@@ -1,6 +1,5 @@
 #include "portablebackuparchive.h"
 
-#include <QBuffer>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -8,16 +7,17 @@
 #include <QHash>
 #include <QTemporaryDir>
 
-#include <miniz.h>
+#include <archive.h>
+#include <archive_entry.h>
 
-#include <cstdlib>
-#include <limits>
+#include <cstdio>
+#include <memory>
 
 namespace AnyKeep {
 namespace {
-    constexpr quint64 MaximumExpandedBytes = 64ULL * 1024 * 1024 * 1024;
-    constexpr size_t MaximumAllocation = 64 * 1024 * 1024;
-    constexpr mz_uint MaximumEntries = 100000;
+    constexpr qint64 MaximumExpandedBytes = 64LL * 1024 * 1024 * 1024;
+    constexpr qsizetype MaximumEntries = 100000;
+    constexpr qsizetype BufferSize = 64 * 1024;
 
     PortableBackupInspection fail(const QString &error)
     {
@@ -28,79 +28,58 @@ namespace {
 
     bool running(const PortableBackup::Continue &callback) { return !callback || callback(); }
 
-    bool boundedAllocation(size_t count, size_t size)
+    QString archiveError(archive *handle, const QString &message)
     {
-        return size == 0 || count <= MaximumAllocation / size;
+        const auto *detail = archive_error_string(handle);
+        return detail ? message + QStringLiteral(": ") + QString::fromUtf8(detail) : message;
     }
-
-    struct Zip {
-        mz_zip_archive archive {};
-        Zip()
-        {
-            archive.m_pAlloc = [](void *, size_t count, size_t size) -> void * {
-                return boundedAllocation(count, size) ? std::malloc(count * size) : nullptr;
-            };
-            archive.m_pRealloc = [](void *, void *ptr, size_t count, size_t size) -> void * {
-                return boundedAllocation(count, size) ? std::realloc(ptr, count * size) : nullptr;
-            };
-            archive.m_pFree = [](void *, void *ptr) { std::free(ptr); };
-        }
-        ~Zip() { mz_zip_end(&archive); }
-    };
 
     struct Io {
-        QIODevice *device;
+        QFile &file;
         const PortableBackup::Continue &keepGoing;
-        bool failed = false;
+        QByteArray buffer;
     };
 
-    size_t readAt(void *opaque, mz_uint64 offset, void *buffer, size_t size)
+    la_ssize_t readArchive(archive *handle, void *opaque, const void **buffer)
     {
         auto &io = *static_cast<Io *>(opaque);
-        if (!running(io.keepGoing) || offset > quint64(std::numeric_limits<qint64>::max())
-            || size > size_t(std::numeric_limits<qint64>::max()) || !io.device->seek(qint64(offset))) {
-            io.failed = true;
-            return 0;
+        if (!running(io.keepGoing)) {
+            archive_set_error(handle, 0, "ZIP reading cancelled");
+            return -1;
         }
-        const auto count = io.device->read(static_cast<char *>(buffer), qint64(size));
-        if (count < 0) {
-            io.failed = true;
-            return 0;
-        }
-        return size_t(count);
+        const auto count = io.file.read(io.buffer.data(), io.buffer.size());
+        if (count < 0)
+            archive_set_error(handle, 0, "ZIP read failed");
+        *buffer = io.buffer.constData();
+        return count;
     }
 
-    size_t writeAt(void *opaque, mz_uint64 offset, const void *buffer, size_t size)
+    la_int64_t seekArchive(archive *handle, void *opaque, la_int64_t offset, int whence)
     {
         auto &io = *static_cast<Io *>(opaque);
-        if (!running(io.keepGoing) || offset > quint64(std::numeric_limits<qint64>::max())
-            || size > size_t(std::numeric_limits<qint64>::max()) || !io.device->seek(qint64(offset))
-            || io.device->write(static_cast<const char *>(buffer), qint64(size)) != qint64(size)) {
-            io.failed = true;
-            return 0;
+        qint64 base = 0;
+        switch (whence) {
+        case SEEK_SET: break;
+        case SEEK_CUR: base = io.file.pos(); break;
+        case SEEK_END: base = io.file.size(); break;
+        default: return ARCHIVE_FATAL;
         }
-        return size;
+        if (!running(io.keepGoing) || base < 0 || offset < -base || offset > io.file.size() - base
+            || !io.file.seek(base + offset)) {
+            archive_set_error(handle, 0, "ZIP seek failed");
+            return ARCHIVE_FATAL;
+        }
+        return io.file.pos();
     }
 
-    struct Sink {
-        QIODevice *device;
-        const PortableBackup::Continue &keepGoing;
-        quint64 expected;
-        quint64 written = 0;
-        QCryptographicHash hash { QCryptographicHash::Sha256 };
-    };
-
-    size_t receive(void *opaque, mz_uint64 offset, const void *buffer, size_t size)
+    la_ssize_t writeArchive(archive *handle, void *opaque, const void *buffer, size_t size)
     {
-        auto &sink = *static_cast<Sink *>(opaque);
-        if (!running(sink.keepGoing) || offset != sink.written || size > sink.expected - sink.written)
-            return 0;
-        const QByteArrayView bytes(static_cast<const char *>(buffer), qsizetype(size));
-        if (sink.device && sink.device->write(bytes.data(), bytes.size()) != bytes.size())
-            return 0;
-        sink.hash.addData(bytes);
-        sink.written += size;
-        return size;
+        auto &io = *static_cast<Io *>(opaque);
+        if (!running(io.keepGoing) || io.file.write(static_cast<const char *>(buffer), qint64(size)) != qint64(size)) {
+            archive_set_error(handle, 0, "ZIP write failed or cancelled");
+            return -1;
+        }
+        return la_ssize_t(size);
     }
 
     bool newPath(const QString &path)
@@ -110,75 +89,73 @@ namespace {
             && QDir(info.absolutePath()).exists();
     }
 
-    // The manifest is the only entry read before validating the complete
-    // inventory. Never use arbitrary ZIP paths as filesystem destinations.
+    // Read only the manifest before creating paths. Every subsequent entry
+    // must match one of the validated inventory entries exactly.
     PortableBackupInspection inspectZip(const QString &source, const QString &output,
                                         const PortableBackup::Continue &keepGoing)
     {
         QFile file(source);
         if (!file.open(QIODevice::ReadOnly))
             return fail(file.errorString());
-        Io io { &file, keepGoing };
-        Zip zip;
-        zip.archive.m_pRead = readAt;
-        zip.archive.m_pIO_opaque = &io;
-        if (!mz_zip_reader_init(&zip.archive, quint64(file.size()), 0))
-            return fail(QStringLiteral("Invalid ZIP archive"));
+        Io io { file, keepGoing, QByteArray(BufferSize, Qt::Uninitialized) };
+        std::unique_ptr<archive, decltype(&archive_read_free)> reader(archive_read_new(), archive_read_free);
+        auto *zip = reader.get();
+        if (!zip)
+            return fail(QStringLiteral("Could not allocate ZIP reader"));
+        // Require the central directory, not a streamable reader that could
+        // accept an archive truncated after its last local entry.
+        if (archive_read_support_format_zip_seekable(zip) != ARCHIVE_OK
+            || archive_read_set_seek_callback(zip, seekArchive) != ARCHIVE_OK
+            || archive_read_open(zip, &io, nullptr, readArchive, nullptr) != ARCHIVE_OK)
+            return fail(archiveError(zip, QStringLiteral("Invalid ZIP archive")));
 
-        const auto count = mz_zip_reader_get_num_files(&zip.archive);
-        if (!count || count > MaximumEntries)
-            return fail(QStringLiteral("Invalid ZIP entry count"));
-        QHash<QString, mz_uint> entries;
-        quint64 total = 0;
-        for (mz_uint i = 0; i < count; ++i) {
-            mz_zip_archive_file_stat stat {};
-            if (!running(keepGoing) || !mz_zip_reader_file_stat(&zip.archive, i, &stat)
-                || !stat.m_is_supported || stat.m_is_directory || stat.m_is_encrypted
-                || stat.m_uncomp_size > MaximumExpandedBytes - total)
-                return fail(QStringLiteral("Unsupported or oversized ZIP entry"));
-            // Reject Unix symlinks and special files; only regular file
-            // contents are ever materialized, without archive attributes.
-            const auto type = (stat.m_external_attr >> 16) & 0170000;
-            if (type && type != 0100000)
-                return fail(QStringLiteral("Non-regular ZIP entry"));
-            const auto length = mz_zip_reader_get_filename(&zip.archive, i, nullptr, 0);
-            if (length < 2 || length > 4096)
-                return fail(QStringLiteral("Invalid ZIP entry name"));
-            QByteArray name(int(length), '\0');
-            if (mz_zip_reader_get_filename(&zip.archive, i, name.data(), length) != length)
-                return fail(QStringLiteral("Invalid ZIP entry name"));
-            name.chop(1);
-            const auto path = QString::fromUtf8(name);
-            if (name.contains('\0') || path.toUtf8() != name || entries.contains(path))
-                return fail(QStringLiteral("Invalid or duplicate ZIP entry name"));
-            entries.insert(path, i);
-            total += stat.m_uncomp_size;
-        }
-
+        archive_entry *entry = nullptr;
+        auto regular = [](archive_entry *e) {
+            return archive_entry_filetype(e) == AE_IFREG && !archive_entry_symlink(e)
+                && !archive_entry_hardlink(e) && archive_entry_is_encrypted(e) == 0
+                && archive_entry_size_is_set(e) && archive_entry_size(e) >= 0;
+        };
         const auto manifestName = QStringLiteral("manifest.json");
-        if (!entries.contains(manifestName))
-            return fail(QStringLiteral("ZIP backup manifest is missing"));
-        mz_zip_archive_file_stat stat {};
-        if (!mz_zip_reader_file_stat(&zip.archive, entries.value(manifestName), &stat)
-            || stat.m_uncomp_size > quint64(PortableBackup::MaximumManifestBytes))
-            return fail(QStringLiteral("ZIP backup manifest is too large"));
+        if (archive_read_next_header(zip, &entry) != ARCHIVE_OK || !regular(entry)
+            || QByteArray(archive_entry_pathname_utf8(entry)) != manifestName.toUtf8()
+            || archive_entry_size(entry) > PortableBackup::MaximumManifestBytes)
+            return fail(QStringLiteral("ZIP backup must start with a bounded manifest"));
+
+        QByteArray buffer(BufferSize, Qt::Uninitialized);
         QByteArray manifest;
-        QBuffer buffer(&manifest);
-        buffer.open(QIODevice::WriteOnly);
-        Sink manifestSink { &buffer, keepGoing, stat.m_uncomp_size };
-        if (!mz_zip_reader_extract_to_callback(&zip.archive, entries.take(manifestName), receive, &manifestSink, 0)
-            || manifestSink.written != manifestSink.expected)
-            return fail(QStringLiteral("Could not read ZIP backup manifest"));
+        auto readEntry = [&](qint64 expected, auto consume) {
+            qint64 remaining = expected;
+            while (running(keepGoing)) {
+                const auto count = archive_read_data(zip, buffer.data(), size_t(buffer.size()));
+                if (count < 0 || count > remaining)
+                    return false;
+                if (!count)
+                    return remaining == 0;
+                if (!consume(buffer.constData(), qsizetype(count)))
+                    return false;
+                remaining -= count;
+            }
+            return false;
+        };
+        if (!readEntry(archive_entry_size(entry), [&](const char *data, qsizetype size) {
+                manifest.append(data, size);
+                return true;
+            }))
+            return fail(archiveError(zip, QStringLiteral("Could not read ZIP backup manifest")));
         auto result = PortableBackup::inspectManifest(manifest, keepGoing);
         if (!result)
             return result;
-        if (entries.size() != result.files.size())
-            return fail(QStringLiteral("ZIP inventory does not match the manifest"));
-        for (const auto &entry : result.files) {
-            if (!entries.contains(entry.path)
-                || !mz_zip_reader_file_stat(&zip.archive, entries.value(entry.path), &stat)
-                || stat.m_uncomp_size != quint64(entry.size))
-                return fail(QStringLiteral("ZIP inventory does not match: %1").arg(entry.path));
+        if (result.files.size() >= MaximumEntries)
+            return fail(QStringLiteral("Too many ZIP backup entries"));
+
+        QHash<QString, qsizetype> pending;
+        qint64 total = manifest.size();
+        for (qsizetype i = 0; i < result.files.size(); ++i) {
+            const auto &expected = result.files.at(i);
+            if (expected.size > MaximumExpandedBytes - total)
+                return fail(QStringLiteral("ZIP backup expanded size exceeds limit"));
+            total += expected.size;
+            pending.insert(expected.path, i);
         }
 
         const QDir root(output);
@@ -191,23 +168,99 @@ namespace {
                 if (!root.mkpath(storage.directory))
                     return fail(QStringLiteral("Could not create staged storage"));
         }
-        for (const auto &entry : result.files) {
+
+        int status = ARCHIVE_FATAL;
+        while (running(keepGoing) && (status = archive_read_next_header(zip, &entry)) == ARCHIVE_OK) {
+            const auto *name = archive_entry_pathname_utf8(entry);
+            const auto path = QString::fromUtf8(name ? name : "");
+            const auto it = pending.constFind(path);
+            if (!name || path.toUtf8() != QByteArray(name) || it == pending.cend() || !regular(entry))
+                return fail(QStringLiteral("Unexpected, duplicate or unsupported ZIP entry: %1").arg(path));
+            const auto &expected = result.files.at(it.value());
+            if (archive_entry_size(entry) != expected.size)
+                return fail(QStringLiteral("ZIP entry size does not match: %1").arg(path));
+
             QFile out;
             if (!output.isEmpty()) {
-                out.setFileName(root.filePath(entry.path));
+                out.setFileName(root.filePath(expected.path));
                 if (!root.mkpath(QFileInfo(out.fileName()).absolutePath())
                     || !out.open(QIODevice::WriteOnly | QIODevice::NewOnly))
-                    return fail(QStringLiteral("Could not create staged file: %1").arg(entry.path));
+                    return fail(QStringLiteral("Could not create staged file: %1").arg(path));
             }
-            Sink sink { output.isEmpty() ? nullptr : &out, keepGoing, quint64(entry.size) };
-            if (!mz_zip_reader_extract_to_callback(&zip.archive, entries.value(entry.path), receive, &sink, 0)
-                || sink.written != sink.expected || sink.hash.result() != entry.sha256
-                || (!output.isEmpty() && !out.flush()))
-                return fail(QStringLiteral("ZIP file verification failed: %1").arg(entry.path));
+            QCryptographicHash hash(QCryptographicHash::Sha256);
+            if (!readEntry(expected.size, [&](const char *data, qsizetype size) {
+                    hash.addData(QByteArrayView(data, size));
+                    return output.isEmpty() || out.write(data, size) == size;
+                }) || hash.result() != expected.sha256 || (!output.isEmpty() && !out.flush()))
+                return fail(archiveError(zip, QStringLiteral("ZIP file verification failed: %1").arg(path)));
+            pending.remove(path);
         }
-        if (io.failed || !running(keepGoing))
-            return fail(QStringLiteral("ZIP reading interrupted"));
+        if (!running(keepGoing) || status != ARCHIVE_EOF || !pending.isEmpty()
+            || archive_read_close(zip) != ARCHIVE_OK)
+            return fail(archiveError(zip, QStringLiteral("ZIP reading interrupted or inventory incomplete")));
         return result;
+    }
+
+    bool writeZip(const QString &source, const QString &destination, const PortableBackupInspection &inspection,
+                  const PortableBackup::Continue &keepGoing, QString &error)
+    {
+        QFile file(destination);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+            error = file.errorString();
+            return false;
+        }
+        Io io { file, keepGoing, {} };
+        std::unique_ptr<archive, decltype(&archive_write_free)> writer(archive_write_new(), archive_write_free);
+        auto *zip = writer.get();
+        if (!zip) {
+            error = QStringLiteral("Could not allocate ZIP writer");
+            return false;
+        }
+        if (archive_write_set_format_zip(zip) != ARCHIVE_OK
+            || archive_write_set_format_option(zip, "zip", "compression", "deflate") != ARCHIVE_OK
+            || archive_write_set_format_option(zip, "zip", "hdrcharset", "UTF-8") != ARCHIVE_OK
+            || archive_write_set_bytes_per_block(zip, 0) != ARCHIVE_OK
+            || archive_write_open(zip, &io, nullptr, writeArchive, nullptr) != ARCHIVE_OK) {
+            error = archiveError(zip, QStringLiteral("Could not initialize ZIP writer"));
+            return false;
+        }
+        QByteArray buffer(BufferSize, Qt::Uninitialized);
+        auto add = [&](const QString &path) {
+            QFile input(QDir(source).filePath(path));
+            if (!running(keepGoing) || !input.open(QIODevice::ReadOnly))
+                return false;
+            std::unique_ptr<archive_entry, decltype(&archive_entry_free)> entry(archive_entry_new(), archive_entry_free);
+            if (!entry)
+                return false;
+            archive_entry_set_pathname_utf8(entry.get(), path.toUtf8().constData());
+            archive_entry_set_filetype(entry.get(), AE_IFREG);
+            archive_entry_set_perm(entry.get(), 0600);
+            archive_entry_set_size(entry.get(), input.size());
+            if (archive_write_header(zip, entry.get()) != ARCHIVE_OK)
+                return false;
+            qint64 remaining = input.size();
+            while (remaining && running(keepGoing)) {
+                const auto count = input.read(buffer.data(), qMin<qint64>(remaining, buffer.size()));
+                if (count <= 0 || archive_write_data(zip, buffer.constData(), size_t(count)) != count)
+                    return false;
+                remaining -= count;
+            }
+            return running(keepGoing) && !remaining && input.atEnd() && archive_write_finish_entry(zip) == ARCHIVE_OK;
+        };
+        if (!add(QStringLiteral("manifest.json"))) {
+            error = archiveError(zip, QStringLiteral("Could not archive manifest"));
+            return false;
+        }
+        for (const auto &entry : inspection.files)
+            if (!add(entry.path)) {
+                error = archiveError(zip, QStringLiteral("Could not archive file: %1").arg(entry.path));
+                return false;
+            }
+        if (archive_write_close(zip) != ARCHIVE_OK || !file.flush()) {
+            error = archiveError(zip, QStringLiteral("Could not finalize ZIP archive"));
+            return false;
+        }
+        return true;
     }
 } // namespace
 
@@ -220,38 +273,21 @@ PortableBackupInspection PortableBackupArchive::create(const QString &source, co
         return result;
     if (!newPath(destination))
         return fail(QStringLiteral("ZIP destination must be a new absolute path"));
+    if (result.files.size() >= MaximumEntries)
+        return fail(QStringLiteral("Too many ZIP backup entries"));
+    qint64 total = QFileInfo(QDir(source).filePath(QStringLiteral("manifest.json"))).size();
+    for (const auto &entry : result.files) {
+        if (entry.size > MaximumExpandedBytes - total)
+            return fail(QStringLiteral("ZIP backup expanded size exceeds limit"));
+        total += entry.size;
+    }
     QTemporaryDir staging(QFileInfo(destination).absolutePath() + QStringLiteral("/.anykeep-zip-XXXXXX"));
     if (!staging.isValid())
         return fail(QStringLiteral("Could not create ZIP staging directory"));
     const auto stagedPath = staging.filePath(QStringLiteral("backup.zip"));
-    {
-        QFile file(stagedPath);
-        if (!file.open(QIODevice::ReadWrite | QIODevice::NewOnly))
-            return fail(file.errorString());
-        Io io { &file, keepGoing };
-        Zip zip;
-        zip.archive.m_pWrite = writeAt;
-        zip.archive.m_pIO_opaque = &io;
-        if (!mz_zip_writer_init_v2(&zip.archive, 0, MZ_ZIP_FLAG_WRITE_ZIP64))
-            return fail(QStringLiteral("Could not initialize ZIP writer"));
-        auto add = [&](const QString &path) {
-            QFile input(QDir(source).filePath(path));
-            if (!input.open(QIODevice::ReadOnly))
-                return false;
-            Io inputIo { &input, keepGoing };
-            return mz_zip_writer_add_read_buf_callback(&zip.archive, path.toUtf8().constData(), readAt, &inputIo,
-                                                       quint64(input.size()), nullptr, nullptr, 0,
-                                                       MZ_DEFAULT_COMPRESSION, nullptr, 0, nullptr, 0)
-                && !inputIo.failed;
-        };
-        if (!add(QStringLiteral("manifest.json")))
-            return fail(QStringLiteral("Could not archive manifest"));
-        for (const auto &entry : result.files)
-            if (!running(keepGoing) || !add(entry.path))
-                return fail(QStringLiteral("Could not archive file: %1").arg(entry.path));
-        if (!mz_zip_writer_finalize_archive(&zip.archive) || io.failed || !file.flush())
-            return fail(QStringLiteral("Could not finalize ZIP archive"));
-    }
+    QString error;
+    if (!writeZip(source, stagedPath, result, keepGoing, error))
+        return fail(error);
     auto verified = inspectZip(stagedPath, {}, keepGoing);
     if (!verified)
         return verified;
