@@ -276,6 +276,7 @@ jobs:
             gstreamer1.0-tools \
             libgl1-mesa-dev \
             libhunspell-dev \
+            libarchive-dev \
             libssl-dev \
             libusrsctp-dev \
             zlib1g-dev \
@@ -503,7 +504,10 @@ jobs:
 
       - name: Configure
         run: |
+          sdk=$(xcrun --show-sdk-path)
           cmake -S . -B build/macos -G Ninja \
+            -DLibArchive_INCLUDE_DIR="$sdk/usr/include" \
+            -DLibArchive_LIBRARY="$sdk/usr/lib/libarchive.tbd" \
             -DCMAKE_BUILD_TYPE=Release \
             -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" \
             -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
