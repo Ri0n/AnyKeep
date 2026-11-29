@@ -412,7 +412,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sdk=$(xcrun --show-sdk-path)
           cmake -S . -B build/package -G Ninja \
+            -DLibArchive_INCLUDE_DIR="$sdk/usr/include" \
+            -DLibArchive_LIBRARY="$sdk/usr/lib/libarchive.tbd" \
             -DCMAKE_BUILD_TYPE=Release \
             -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" \
             -DANYKEEP_XMPP_BACKEND=IRIS \
