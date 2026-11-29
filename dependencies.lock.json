@@ -28,6 +28,10 @@
             "macos-x86_64": "bebc5c7dd883e5f3bf09a6b71b5ea4e48af876f95e6769cc0a77ce692f7712c8"
         }
     },
+    "libarchive": {
+        "version": "3.8.7",
+        "sha256": "d3a8ba457ae25c27c84fd2830a2efdcc5b1d40bf585d4eb0d35f47e99e5d4774"
+    },
     "qtkeychain": {
         "tag": "deps-qtkeychain-0.14.3-r1-qt6.12",
         "version": "0.14.3",
