@@ -82,21 +82,12 @@ if(NOT TARGET Qt6Keychain::Qt6Keychain)
   find_package(Qt6Keychain REQUIRED)
 endif()
 
-# Build the vendored ZIP implementation privately. Debian source packages
-# and other offline builds must not download dependencies during configure.
-enable_language(C)
-set(anykeep_miniz_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/miniz")
-add_library(anykeep_miniz STATIC
-  "${anykeep_miniz_SOURCE_DIR}/miniz.c"
-  "${anykeep_miniz_SOURCE_DIR}/miniz_zip.c"
-  "${anykeep_miniz_SOURCE_DIR}/miniz_tinfl.c"
-  "${anykeep_miniz_SOURCE_DIR}/miniz_tdef.c")
-include(GenerateExportHeader)
-generate_export_header(anykeep_miniz BASE_NAME MINIZ EXPORT_FILE_NAME "${CMAKE_CURRENT_BINARY_DIR}/miniz_export.h")
-target_include_directories(anykeep_miniz PUBLIC "${anykeep_miniz_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
-target_compile_definitions(anykeep_miniz PUBLIC MINIZ_STATIC_DEFINE MINIZ_NO_ZLIB_COMPATIBLE_NAMES)
-set_target_properties(anykeep_miniz PROPERTIES POSITION_INDEPENDENT_CODE ON C_VISIBILITY_PRESET hidden
-  AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+# Desktop uses the system/Conan package; Android supplies a cross-built SDK.
+find_package(LibArchive REQUIRED)
+if(ANDROID)
+  # FindLibArchive's imported target does not carry dependencies of a static SDK.
+  find_package(ZLIB REQUIRED)
+endif()
 
 set(anykeep_CORE_SRCS
     audioattachmentrecorder.cpp
@@ -321,7 +312,10 @@ target_include_directories(
 set_target_properties(anykeep_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(anykeep_core PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Svg)
 target_link_libraries(anykeep_core PRIVATE ${ANYKEEP_QCA_TARGET} QSourceHighlite::QSourceHighlite)
-target_link_libraries(anykeep_core PRIVATE Qt6Keychain::Qt6Keychain Qt6::Network anykeep_miniz)
+target_link_libraries(anykeep_core PRIVATE Qt6Keychain::Qt6Keychain Qt6::Network LibArchive::LibArchive)
+if(ANDROID)
+  target_link_libraries(anykeep_core PRIVATE ZLIB::ZLIB)
+endif()
 if(WIN32)
   target_compile_definitions(anykeep_core PRIVATE NOMINMAX)
 endif()
