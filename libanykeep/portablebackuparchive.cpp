@@ -11,6 +11,7 @@
 #include <archive_entry.h>
 
 #include <cstdio>
+#include <locale.h>
 #include <memory>
 
 namespace AnyKeep {
@@ -33,6 +34,67 @@ namespace {
         const auto *detail = archive_error_string(handle);
         return detail ? message + QStringLiteral(": ") + QString::fromUtf8(detail) : message;
     }
+
+    // libarchive converts ZIP names through the current C locale. Use a
+    // UTF-8 locale only on this worker thread, never change the process locale.
+    class ArchiveLocale {
+    public:
+        ArchiveLocale()
+        {
+#ifdef Q_OS_WIN
+            previousMode_ = _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
+            if (previousMode_ == -1)
+                return;
+            if (const auto *current = setlocale(LC_CTYPE, nullptr))
+                previousName_ = current;
+            valid_ = !previousName_.isEmpty() && setlocale(LC_CTYPE, ".UTF8");
+#else
+            previous_ = uselocale(nullptr);
+            if (!previous_)
+                return;
+            auto base = duplocale(previous_);
+            if (!base)
+                return;
+            for (const auto *name : { "C.UTF-8", "en_US.UTF-8", "UTF-8" }) {
+                locale_ = newlocale(LC_CTYPE_MASK, name, base);
+                if (locale_)
+                    break;
+            }
+            if (!locale_) {
+                freelocale(base);
+                return;
+            }
+            valid_ = uselocale(locale_) != nullptr;
+#endif
+        }
+        ~ArchiveLocale()
+        {
+#ifdef Q_OS_WIN
+            if (previousMode_ != -1) {
+                if (!previousName_.isEmpty())
+                    setlocale(LC_CTYPE, previousName_.constData());
+                _configthreadlocale(previousMode_);
+            }
+#else
+            if (locale_) {
+                if (valid_)
+                    uselocale(previous_);
+                freelocale(locale_);
+            }
+#endif
+        }
+        explicit operator bool() const { return valid_; }
+
+    private:
+        bool valid_ = false;
+#ifdef Q_OS_WIN
+        int previousMode_ = -1;
+        QByteArray previousName_;
+#else
+        locale_t previous_ = nullptr;
+        locale_t locale_ = nullptr;
+#endif
+    };
 
     struct Io {
         QFile &file;
@@ -94,6 +156,9 @@ namespace {
     PortableBackupInspection inspectZip(const QString &source, const QString &output,
                                         const PortableBackup::Continue &keepGoing)
     {
+        ArchiveLocale locale;
+        if (!locale)
+            return fail(QStringLiteral("Could not select a UTF-8 locale for ZIP reading"));
         QFile file(source);
         if (!file.open(QIODevice::ReadOnly))
             return fail(file.errorString());
@@ -204,6 +269,11 @@ namespace {
     bool writeZip(const QString &source, const QString &destination, const PortableBackupInspection &inspection,
                   const PortableBackup::Continue &keepGoing, QString &error)
     {
+        ArchiveLocale locale;
+        if (!locale) {
+            error = QStringLiteral("Could not select a UTF-8 locale for ZIP writing");
+            return false;
+        }
         QFile file(destination);
         if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
             error = file.errorString();
