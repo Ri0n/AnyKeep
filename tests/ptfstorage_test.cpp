@@ -63,10 +63,10 @@ private slots:
         PTFStorage source(media, directory.filePath(QStringLiteral("source")));
         QVERIFY(source.init());
         const QByteArray payload(2 * 1024 * 1024 + 17, 'v');
-        const auto imported = media.importData(payload, QStringLiteral("video.mp4"), QStringLiteral("video/mp4"));
+        const auto imported = media.importData(payload, QStringLiteral("видео-測試.mp4"), QStringLiteral("video/mp4"));
         QVERIFY(imported);
         Note note = source.createNote();
-        note.setTitle(QStringLiteral("Portable ZIP"));
+        note.setTitle(QStringLiteral("Portable ZIP — заметка 測試"));
         note.setText(QStringLiteral("<video src=\"%1\"></video>").arg(imported.value.uri()), Note::Markdown);
         note.setMedia({ imported.value });
         PortableBackupStorage provider;
@@ -97,7 +97,8 @@ private slots:
 
         QFile truncated(archive);
         QVERIFY(truncated.open(QIODevice::ReadWrite));
-        QVERIFY(truncated.resize(16));
+        QVERIFY(truncated.size() > 22);
+        QVERIFY(truncated.resize(truncated.size() - 22));
         truncated.close();
         const auto invalid = directory.filePath(QStringLiteral("invalid"));
         QVERIFY(!PortableBackupArchive::extract(archive, invalid));
