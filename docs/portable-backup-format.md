@@ -316,23 +316,26 @@ and archives for encrypted exports must remain inside private staging.
 
 ## Readable ZIP transport
 
-PortableBackupArchive creates ZIP64 archives of the verified PTF inventory
-and manifest using a pinned miniz library compiled privately into the core.
-File contents are streamed through Qt devices, including Unicode filesystem
-paths. The archive is read back and every entry's size and SHA-256 checked
-before publication. Extraction accepts only the exact validated manifest
-inventory; it rejects duplicate names, encrypted or special entries,
-unexpected paths and directories. It writes regular files into private
-staging, then reuses directory inspection before publishing the tree.
+PortableBackupArchive creates standard ZIP archives (ZIP64 when required)
+of the verified PTF inventory using libarchive. Linux and macOS use the
+system library, Windows uses Conan, and Android supplies a static
+cross-compiled library with NDK zlib. No third-party source is vendored.
 
-The initial reader accepts at most 100,000 entries and 64 GiB of expanded
-data, and limits individual miniz allocations to 64 MiB. These are explicit
-initial resource limits, not limits of the PTF format. The archive contains
-no explicit directory entries; required storage directories are reconstructed
-from the manifest. This is the readable archive transport only; integration
-with backup jobs and whole-archive authenticated encryption follow separately.
-The pinned miniz sources and license are included in 3rdparty/miniz, so
-Debian source packages and other offline builds require no network access.
+File contents are streamed through Qt devices, including Unicode filesystem
+paths. The manifest is the first entry; the seekable ZIP reader requires the
+central directory and validates the manifest before creating paths. Every
+subsequent entry must match the validated inventory, including its size
+and SHA-256. Duplicate names, encrypted or special entries, and unexpected
+paths are rejected. Required storage directories are reconstructed from
+the manifest. Extraction writes only regular files into private staging
+and reuses directory inspection before publication. The writer also reads
+back and verifies the completed archive before publishing it.
+
+The initial transport limits are 100,000 entries (including the manifest)
+and 64 GiB of expanded data; these are not limits of the PTF format.
+The reader uses bounded data buffers, but libarchive manages its own ZIP
+central-directory metadata. This is the readable archive transport only;
+integration with backup jobs and whole-archive encryption follow separately.
 
 ## Remaining work before exposing a user-facing backup
 
