@@ -1,6 +1,11 @@
 [requires]
 hunspell/1.7.2
+libarchive/3.8.7
 # ANYKEEP_CMAKE_EXTRA_REQUIRES
+
+[options]
+libarchive/*:shared=False
+libarchive/*:with_acl=False
 
 [generators]
 CMakeDeps
