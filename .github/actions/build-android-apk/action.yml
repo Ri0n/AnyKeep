@@ -16,9 +16,6 @@ inputs:
   android-api:
     description: Android API level
     required: true
-  android-openssl-revision:
-    description: android_openssl Git revision
-    required: true
   qca-tag:
     description: QCA release tag
     required: true
@@ -143,8 +140,20 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
+        openssl_commit="$(python3 - <<'PY'
+        import json
+        import re
+        from pathlib import Path
+
+        lock = json.loads(Path("dependencies.lock.json").read_text(encoding="utf-8"))
+        commit = lock["android_openssl"]["commit"]
+        if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise SystemExit("dependencies.lock.json: android_openssl.commit must be a full lowercase Git SHA")
+        print(commit)
+        PY
+        )"
         git clone --filter=blob:none --no-checkout https://github.com/KDAB/android_openssl.git android-openssl
-        git -C android-openssl checkout "${{ inputs.android-openssl-revision }}"
+        git -C android-openssl checkout "$openssl_commit"
         test -f "android-openssl/ssl_3/${{ inputs.abi }}/libcrypto_3.so"
         test -f "android-openssl/ssl_3/${{ inputs.abi }}/libssl_3.so"
 
