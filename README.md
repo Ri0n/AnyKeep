@@ -35,7 +35,7 @@ AnyKeep requires:
 * Python 3 for build-time generation of dynamic plugin metadata;
 * Qt 6.4 or newer with the Core, Gui, Widgets, PrintSupport, Network, and XML
   modules;
-* QCA 2 built for Qt 6;
+* [QCA3 (Qt Cryptographic Architecture 3)](https://psi-im.github.io/qca/) built for Qt 6, preferred; installed QCA 2 remains a temporary compatibility option;
 * QtKeychain built for Qt 6.
 
 The default Linux configuration also uses Qt DBus and Qml. Qt Test is required
@@ -107,7 +107,7 @@ Conan support in Qt Creator plugins. You need cmake and ninja in PATH too becaus
 Qt Creator doesn't pass their locations to Conan (just add those installed by
 Qt Maintenance tool). The remaining magic should work automatically.
 
-Windows QCA uses WinCrypto (CNG/Schannel), WinGSS and Cyrus SASL. The source
+Windows QCA3 uses WinCrypto (CNG/Schannel), WinGSS and Cyrus SASL. The source
 fallback builds Cyrus SASL with the matching MSVC runtime and embedded
 PLAIN/SCRAM mechanisms; `ANYKEEP_CYRUS_SASL_ROOT` can select an existing SDK.
 WinCrypto is preferred even when a prebuilt QCA SDK also ships OpenSSL.
