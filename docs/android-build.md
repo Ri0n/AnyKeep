@@ -125,8 +125,11 @@ Android plugin discovery uses the explicit bundled factory registry documented
 in [Android bundled plugin loading](mobile-plugin-loading.md). Nextcloud is
 always included. Android builds QCoro 0.13, QXmpp with OMEMO, libomemo-c 0.5.1
 and the protobuf-c runtime from source by default when suitable target packages
-are unavailable. QCA and QXmpp share the same prebuilt Android OpenSSL bundle
-already used by the application; AnyKeep does not compile a second OpenSSL copy.
+are unavailable. QCA, QXmpp and Qt Network use the same per-ABI shared OpenSSL runtime
+(`libssl_3.so` and `libcrypto_3.so`), including source-built dependencies.
+No static OpenSSL archives are required. CI verifies the APK contains exactly
+one named runtime pair and checks the QCA OpenSSL provider's ELF dependencies
+with the NDK's `llvm-readelf`.
 The native dependency order is:
 
 ```text

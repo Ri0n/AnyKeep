@@ -7,6 +7,9 @@ import argparse
 import os
 from pathlib import Path
 import sys
+import re
+import subprocess
+import tempfile
 import zipfile
 
 
@@ -17,7 +20,34 @@ BASELINE_APK_BYTES = {
 }
 
 
-def inspect_apk(apk_path: Path, abi: str, linked_size: int) -> str:
+OPENSSL_RUNTIME = {"libssl_3.so", "libcrypto_3.so"}
+
+
+def verify_openssl_inventory(libraries, lib_prefix):
+    names = [item.filename[len(lib_prefix):] for item in libraries
+             if re.match(r"lib(?:ssl|crypto)(?:[_.-]|$)", item.filename[len(lib_prefix):])]
+    if sorted(names) != sorted(OPENSSL_RUNTIME):
+        raise ValueError(f"Expected one shared OpenSSL runtime pair, found: {names}")
+
+
+def verify_openssl_dependencies(archive, abi, readelf):
+    prefix = f"lib/{abi}/"
+    provider = f"libplugins_crypto_qca_ossl_{abi}.so"
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, required in ((provider, OPENSSL_RUNTIME),
+                               ("libssl_3.so", {"libcrypto_3.so"})):
+            path = Path(tmp) / name
+            path.write_bytes(archive.read(prefix + name))
+            output = subprocess.check_output([readelf, "-d", str(path)], text=True)
+            needed = set(re.findall(r"\(NEEDED\).*?\[([^\]]+)\]", output))
+            if not required <= needed:
+                raise ValueError(f"{name}: missing shared OpenSSL dependencies {sorted(required - needed)}")
+            unexpected = {n for n in needed if re.match(r"lib(?:ssl|crypto)(?:[_.-]|$)", n)} - OPENSSL_RUNTIME
+            if unexpected:
+                raise ValueError(f"{name}: unexpected OpenSSL dependencies {sorted(unexpected)}")
+
+
+def inspect_apk(apk_path: Path, abi: str, linked_size: int, readelf=None) -> str:
     lib_prefix = f"lib/{abi}/"
     main_name = f"{lib_prefix}libanykeep_{abi}.so"
     with zipfile.ZipFile(apk_path) as archive:
@@ -81,6 +111,10 @@ def inspect_apk(apk_path: Path, abi: str, linked_size: int) -> str:
         if missing:
             raise ValueError(f"Essential runtime plugins missing from Android APK: {missing}")
 
+        verify_openssl_inventory(libraries, lib_prefix)
+        if readelf:
+            verify_openssl_dependencies(archive, abi, readelf)
+
         apk_size = apk_path.stat().st_size
         if apk_size > 140 * 1024 * 1024:
             raise ValueError("Release APK is unexpectedly large after stripping")
@@ -101,6 +135,7 @@ def inspect_apk(apk_path: Path, abi: str, linked_size: int) -> str:
             + (f" (previous {baseline / mib:.2f} MiB; saved {(baseline - apk_size) / mib:.2f} MiB)" if baseline else ""),
             f"- Application ELF: **{linked_size / mib:.2f} MiB**",
             f"- Native shared objects: **{len(libraries)}**",
+            "- OpenSSL: one shared runtime pair" + ("; ELF dependencies verified" if readelf else ""),
             f"- Qt runtime plugins: **{len(native_plugins)}**; QML tooling: **0**",
             "- Qt Quick Controls alternatives: **0** (Fusion, Imagine, Universal, FluentWinUI3)",
             f"- QML plugins: **{len(qml_plugins)}**",
@@ -121,10 +156,11 @@ def main() -> int:
     parser.add_argument("apk", type=Path)
     parser.add_argument("abi", choices=tuple(BASELINE_APK_BYTES))
     parser.add_argument("linked_size", type=int)
+    parser.add_argument("--readelf", help="NDK llvm-readelf executable for dependency verification")
     args = parser.parse_args()
     try:
-        report = inspect_apk(args.apk, args.abi, args.linked_size)
-    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        report = inspect_apk(args.apk, args.abi, args.linked_size, args.readelf)
+    except (ValueError, OSError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         print(f"Android APK verification failed: {exc}", file=sys.stderr)
         return 1
     print(report)

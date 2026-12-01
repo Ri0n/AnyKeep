@@ -168,6 +168,10 @@ def main() -> None:
     args = parser.parse_args()
 
     lock = json.loads(Path(args.lock).read_text(encoding="utf-8"))
+    android_openssl = lock.get("android_openssl", {})
+    openssl_commit = android_openssl.get("commit") if isinstance(android_openssl, dict) else None
+    if not isinstance(openssl_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", openssl_commit):
+        raise ValueError("dependencies.lock.json: android_openssl.commit must be a full lowercase Git SHA")
     qt = qt_configuration(lock)
 
     # Minimum supported runtime versions are independent of the chosen

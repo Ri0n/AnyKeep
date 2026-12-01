@@ -16,9 +16,6 @@ inputs:
   android-api:
     description: Android API level
     required: true
-  android-openssl-revision:
-    description: android_openssl Git revision
-    required: true
   qca-tag:
     description: QCA release tag
     required: true
@@ -143,10 +140,15 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
+        openssl_commit="$(python3 cmake/modules/json_get.py dependencies.lock.json android_openssl commit)"
+        if [[ ! "$openssl_commit" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "dependencies.lock.json: android_openssl.commit must be a full lowercase Git SHA" >&2
+          exit 1
+        fi
         git clone --filter=blob:none --no-checkout https://github.com/KDAB/android_openssl.git android-openssl
-        git -C android-openssl checkout "${{ inputs.android-openssl-revision }}"
-        test -f "android-openssl/ssl_3/${{ inputs.abi }}/libcrypto.a"
-        test -f "android-openssl/ssl_3/${{ inputs.abi }}/libssl.a"
+        git -C android-openssl checkout "$openssl_commit"
+        test -f "android-openssl/ssl_3/${{ inputs.abi }}/libcrypto_3.so"
+        test -f "android-openssl/ssl_3/${{ inputs.abi }}/libssl_3.so"
 
     - name: Cache Qt's Gradle distribution
       uses: actions/cache@v4
@@ -320,4 +322,4 @@ runs:
         apk="${apks[0]}"
 
         bash .github/scripts/sign-android-apk.sh "$apk" "packages/AnyKeep-${{ inputs.abi }}.apk"
-        python3 .github/scripts/inspect-android-apk.py "packages/AnyKeep-${{ inputs.abi }}.apk" "${{ inputs.abi }}" "$app_size"
+        python3 .github/scripts/inspect-android-apk.py "packages/AnyKeep-${{ inputs.abi }}.apk" "${{ inputs.abi }}" "$app_size" --readelf "$readelf_tool"

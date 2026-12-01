@@ -37,5 +37,8 @@
             "version": "0.17.0",
             "commit": "875f77d9f61bd97fd84cca47ce3bc71186dfbd09"
         }
+    },
+    "android_openssl": {
+        "commit": "b71f1470962019bd89534a2919f5925f93bc5779"
     }
 }

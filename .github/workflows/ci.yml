@@ -18,7 +18,6 @@ concurrency:
 env:
   ANDROID_NDK_VERSION: r27c
   ANDROID_API: 28
-  ANDROID_OPENSSL_REVISION: b71f1470962019bd89534a2919f5925f93bc5779
   # aqtinstall 3.3.0 cannot read the Qt 6.11+ Windows repository layout.
   # PR #1000 contains the upstream fix; remove this override after aqt releases it.
   AQT_QT6_SOURCE: "git+https://github.com/miurahr/aqtinstall.git@refs/pull/1000/head"
@@ -40,6 +39,16 @@ jobs:
           git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
           git diff --check FETCH_HEAD HEAD
 
+      - name: Test JSON reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -P cmake/tests/test-json-get.cmake
+          if cmake -DTEST_MISSING=ON -P cmake/tests/test-json-get.cmake > json-error.log 2>&1; then
+            echo "Missing JSON key was accepted" >&2
+            exit 1
+          fi
+          grep -q missing json-error.log
       - name: Validate stable dependency lock
         run: python3 .github/scripts/resolve-package-dependencies.py --mode stable
 
@@ -435,7 +444,6 @@ jobs:
           qt-version: ${{ env.QT_VERSION }}
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
           android-api: ${{ env.ANDROID_API }}
-          android-openssl-revision: ${{ env.ANDROID_OPENSSL_REVISION }}
           qca-tag: ${{ env.QCA_TAG }}
           iris-tag: ${{ env.IRIS_TAG }}
           aqt-source: ${{ env.AQT_QT6_SOURCE }}
@@ -569,7 +577,6 @@ jobs:
           qt-version: ${{ env.QT_VERSION }}
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
           android-api: ${{ env.ANDROID_API }}
-          android-openssl-revision: ${{ env.ANDROID_OPENSSL_REVISION }}
           qca-tag: ${{ env.QCA_TAG }}
           iris-tag: ${{ env.IRIS_TAG }}
           aqt-source: ${{ env.AQT_QT6_SOURCE }}

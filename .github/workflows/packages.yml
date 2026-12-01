@@ -22,7 +22,6 @@ permissions:
 env:
   ANDROID_NDK_VERSION: r27c
   ANDROID_API: 28
-  ANDROID_OPENSSL_REVISION: b71f1470962019bd89534a2919f5925f93bc5779
   WIX_VERSION: 6.0.2
   # Pinned aqtinstall fork handles the Qt 6.11+ Windows repository layout.
   AQT_QT6_SOURCE: "git+https://github.com/miurahr/aqtinstall.git@refs/pull/1000/head"
@@ -581,7 +580,6 @@ jobs:
           qt-version: ${{ env.QT_VERSION }}
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
           android-api: ${{ env.ANDROID_API }}
-          android-openssl-revision: ${{ env.ANDROID_OPENSSL_REVISION }}
           qca-tag: ${{ env.QCA_TAG }}
           iris-tag: ${{ env.IRIS_TAG }}
           aqt-source: ${{ env.AQT_QT6_SOURCE }}
