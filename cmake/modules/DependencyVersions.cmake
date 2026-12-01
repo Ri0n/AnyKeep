@@ -6,29 +6,23 @@ if(NOT EXISTS "${_anykeep_dependency_lock_file}")
   message(FATAL_ERROR "AnyKeep dependency lock is missing: ${_anykeep_dependency_lock_file}")
 endif()
 
-# A lock-file edit must re-run CMake even when no CMake source file changed.
-# This also gives the cleanup below a chance to invalidate the dependency's
-# download, build and install trees before ExternalProject/FetchContent reads
-# their old stamps.
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_anykeep_dependency_lock_file}")
+include("${CMAKE_CURRENT_LIST_DIR}/JsonGet.cmake")
 
-file(READ "${_anykeep_dependency_lock_file}" _anykeep_dependency_lock)
-
-string(JSON ANYKEEP_DEP_QT_TOOLCHAIN_VERSION GET "${_anykeep_dependency_lock}" qt toolchain_version)
-string(JSON ANYKEEP_DEP_QT_MINIMUM_MOBILE GET "${_anykeep_dependency_lock}" qt minimum_mobile)
-string(JSON ANYKEEP_DEP_QT_MINIMUM_DESKTOP GET "${_anykeep_dependency_lock}" qt minimum_desktop)
-string(JSON ANYKEEP_DEP_IRIS_TAG GET "${_anykeep_dependency_lock}" iris tag)
-string(JSON ANYKEEP_DEP_IRIS_COMMIT GET "${_anykeep_dependency_lock}" iris commit)
-string(JSON ANYKEEP_DEP_IRIS_MINIMUM_VERSION GET "${_anykeep_dependency_lock}" iris minimum_version)
-string(JSON ANYKEEP_DEP_QCA_TAG GET "${_anykeep_dependency_lock}" qca tag)
-string(JSON ANYKEEP_DEP_QCA_COMMIT GET "${_anykeep_dependency_lock}" qca commit)
-string(JSON ANYKEEP_DEP_CYRUS_SASL_VERSION GET "${_anykeep_dependency_lock}" cyrus_sasl version)
-string(JSON ANYKEEP_DEP_CYRUS_SASL_REVISION GET "${_anykeep_dependency_lock}" cyrus_sasl revision)
-string(JSON ANYKEEP_DEP_CYRUS_SASL_COMMIT GET "${_anykeep_dependency_lock}" cyrus_sasl commit)
-string(JSON ANYKEEP_DEP_CYRUS_SASL_HASHES GET "${_anykeep_dependency_lock}" cyrus_sasl sha256)
-string(JSON ANYKEEP_DEP_QTKEYCHAIN_TAG GET "${_anykeep_dependency_lock}" qtkeychain tag)
-string(JSON ANYKEEP_DEP_QTKEYCHAIN_VERSION GET "${_anykeep_dependency_lock}" qtkeychain version)
-string(JSON ANYKEEP_DEP_QTKEYCHAIN_REVISION GET "${_anykeep_dependency_lock}" qtkeychain revision)
+json_get(ANYKEEP_DEP_QT_TOOLCHAIN_VERSION "${_anykeep_dependency_lock_file}" qt toolchain_version)
+json_get(ANYKEEP_DEP_QT_MINIMUM_MOBILE "${_anykeep_dependency_lock_file}" qt minimum_mobile)
+json_get(ANYKEEP_DEP_QT_MINIMUM_DESKTOP "${_anykeep_dependency_lock_file}" qt minimum_desktop)
+json_get(ANYKEEP_DEP_IRIS_TAG "${_anykeep_dependency_lock_file}" iris tag)
+json_get(ANYKEEP_DEP_IRIS_COMMIT "${_anykeep_dependency_lock_file}" iris commit)
+json_get(ANYKEEP_DEP_IRIS_MINIMUM_VERSION "${_anykeep_dependency_lock_file}" iris minimum_version)
+json_get(ANYKEEP_DEP_QCA_TAG "${_anykeep_dependency_lock_file}" qca tag)
+json_get(ANYKEEP_DEP_QCA_COMMIT "${_anykeep_dependency_lock_file}" qca commit)
+json_get(ANYKEEP_DEP_CYRUS_SASL_VERSION "${_anykeep_dependency_lock_file}" cyrus_sasl version)
+json_get(ANYKEEP_DEP_CYRUS_SASL_REVISION "${_anykeep_dependency_lock_file}" cyrus_sasl revision)
+json_get(ANYKEEP_DEP_CYRUS_SASL_COMMIT "${_anykeep_dependency_lock_file}" cyrus_sasl commit)
+json_get(ANYKEEP_DEP_CYRUS_SASL_HASHES "${_anykeep_dependency_lock_file}" cyrus_sasl sha256)
+json_get(ANYKEEP_DEP_QTKEYCHAIN_TAG "${_anykeep_dependency_lock_file}" qtkeychain tag)
+json_get(ANYKEEP_DEP_QTKEYCHAIN_VERSION "${_anykeep_dependency_lock_file}" qtkeychain version)
+json_get(ANYKEEP_DEP_QTKEYCHAIN_REVISION "${_anykeep_dependency_lock_file}" qtkeychain revision)
 
 foreach(_anykeep_commit IN ITEMS ANYKEEP_DEP_IRIS_COMMIT ANYKEEP_DEP_QCA_COMMIT ANYKEEP_DEP_CYRUS_SASL_COMMIT)
   string(LENGTH "${${_anykeep_commit}}" _anykeep_commit_length)
@@ -108,7 +102,6 @@ _anykeep_reset_locked_dependency(
 
 unset(_anykeep_commit)
 unset(_anykeep_commit_length)
-unset(_anykeep_dependency_lock)
 unset(_anykeep_dependency_lock_file)
 unset(_anykeep_dependency_root)
 unset(_anykeep_qca_lock_fingerprint)

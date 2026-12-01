@@ -39,6 +39,18 @@ jobs:
           git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
           git diff --check FETCH_HEAD HEAD
 
+      - name: Test JSON reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          for legacy in OFF ON; do
+            cmake -DTEST_LEGACY=$legacy -P cmake/tests/test-json-get.cmake
+            if cmake -DTEST_LEGACY=$legacy -DTEST_MISSING=ON -P cmake/tests/test-json-get.cmake > json-error.log 2>&1; then
+              echo "Missing JSON key was accepted" >&2
+              exit 1
+            fi
+            grep -q missing json-error.log
+          done
       - name: Validate stable dependency lock
         run: python3 .github/scripts/resolve-package-dependencies.py --mode stable
 
