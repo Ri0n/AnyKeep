@@ -4,6 +4,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 
@@ -30,6 +31,8 @@ class ApkInventoryTests(unittest.TestCase):
             f"lib/{self.ABI}/libplugins_crypto_qca_cyrus_sasl_{self.ABI}.so",
             f"lib/{self.ABI}/libqml_QtQuick_Controls_Material_qtquickcontrols2materialstyleplugin_{self.ABI}.so",
             f"lib/{self.ABI}/libqml_QtQuick_Controls_Basic_qtquickcontrols2basicstyleplugin_{self.ABI}.so",
+            f"lib/{self.ABI}/libssl_3.so",
+            f"lib/{self.ABI}/libcrypto_3.so",
         ]
 
     def make_apk(self, *, excluded=(), included=()):
@@ -82,6 +85,28 @@ class ApkInventoryTests(unittest.TestCase):
         self.make_apk()
         with self.assertRaisesRegex(ValueError, "differs from the verified linked ELF"):
             self.verify(linked_size=len(self.app_bytes) + 1)
+
+    def test_missing_openssl_rejected(self):
+        self.make_apk(excluded=(f"lib/{self.ABI}/libcrypto_3.so",))
+        with self.assertRaisesRegex(ValueError, "one shared OpenSSL runtime pair"):
+            self.verify()
+
+    def test_second_openssl_rejected(self):
+        self.make_apk(included=(f"lib/{self.ABI}/libcrypto.so",))
+        with self.assertRaisesRegex(ValueError, "one shared OpenSSL runtime pair"):
+            self.verify()
+
+    def test_dynamic_openssl_dependencies(self):
+        self.make_apk()
+        with zipfile.ZipFile(self.apk) as archive:
+            with patch.object(inspector.subprocess, "check_output", side_effect=[
+                " (NEEDED) Shared library: [libssl_3.so]\n (NEEDED) Shared library: [libcrypto_3.so]",
+                " (NEEDED) Shared library: [libcrypto_3.so]",
+            ]):
+                inspector.verify_openssl_dependencies(archive, self.ABI, "llvm-readelf")
+            with patch.object(inspector.subprocess, "check_output", return_value=""):
+                with self.assertRaisesRegex(ValueError, "missing shared OpenSSL dependencies"):
+                    inspector.verify_openssl_dependencies(archive, self.ABI, "llvm-readelf")
 
     def test_wrong_abi_rejected(self):
         self.make_apk(included=["lib/x86_64/libunexpected.so"])

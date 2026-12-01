@@ -40,17 +40,11 @@ endif()
 
 set(_anykeep_android_openssl_include "${ANYKEEP_ANDROID_OPENSSL_ROOT}/include")
 set(_anykeep_android_openssl_lib_dir "${ANYKEEP_ANDROID_OPENSSL_ROOT}/${_anykeep_android_openssl_abi}")
-set(_anykeep_android_openssl_ssl "${_anykeep_android_openssl_lib_dir}/libssl.a")
-set(_anykeep_android_openssl_crypto "${_anykeep_android_openssl_lib_dir}/libcrypto.a")
 set(_anykeep_android_openssl_ssl_runtime "${_anykeep_android_openssl_lib_dir}/libssl_3.so")
 set(_anykeep_android_openssl_crypto_runtime "${_anykeep_android_openssl_lib_dir}/libcrypto_3.so")
 
 if(NOT EXISTS "${_anykeep_android_openssl_include}/openssl/opensslv.h")
   message(FATAL_ERROR "Android OpenSSL headers were not found under " "${_anykeep_android_openssl_include}")
-endif()
-if(NOT EXISTS "${_anykeep_android_openssl_ssl}" OR NOT EXISTS "${_anykeep_android_openssl_crypto}")
-  message(FATAL_ERROR "Android OpenSSL bundle does not contain static libraries for "
-                      "${_anykeep_android_openssl_abi}: ${ANYKEEP_ANDROID_OPENSSL_ROOT}")
 endif()
 if(NOT EXISTS "${_anykeep_android_openssl_ssl_runtime}" OR NOT EXISTS "${_anykeep_android_openssl_crypto_runtime}")
   message(
@@ -59,16 +53,14 @@ if(NOT EXISTS "${_anykeep_android_openssl_ssl_runtime}" OR NOT EXISTS "${_anykee
       "libssl_3.so and libcrypto_3.so for ${_anykeep_android_openssl_abi}: " "${_anykeep_android_openssl_lib_dir}")
 endif()
 
-# Qt Network's OpenSSL TLS backend resolves OpenSSL dynamically at runtime. The static archives above are used while
-# building bundled QCA and QXmpp, but they do not make TLS available to QSslSocket inside the APK. Keep the matching
-# shared libraries as an explicit, cache-visible list so any Android executable can deploy the same OpenSSL instance
-# without repeating path logic.
+# QCA, QXmpp and Qt Network must use the same shared OpenSSL runtime.
+# Keep the selected per-ABI paths available for explicit APK deployment.
 set(ANYKEEP_ANDROID_OPENSSL_RUNTIME_LIBRARIES
     "${_anykeep_android_openssl_crypto_runtime};${_anykeep_android_openssl_ssl_runtime}"
     CACHE INTERNAL "Android OpenSSL runtime libraries packaged with AnyKeep")
 
 # Do not call FindOpenSSL while cross-compiling. On Unix it consults the host pkg-config database even when exact
-# Android archive paths are supplied. With a modern host OpenSSL that can leak host-only private dependencies such as
+# Android library paths are supplied. With a modern host OpenSSL that can leak host-only private dependencies such as
 # -lzstd or -l:libjitterentropy.a into the Android link command.
 #
 # Create the standard imported targets directly from the already selected per-ABI files. QCA and QXmpp then share
@@ -80,13 +72,13 @@ set(OPENSSL_INCLUDE_DIR
     "${_anykeep_android_openssl_include}"
     CACHE PATH "OpenSSL include directory" FORCE)
 set(OPENSSL_SSL_LIBRARY
-    "${_anykeep_android_openssl_ssl}"
+    "${_anykeep_android_openssl_ssl_runtime}"
     CACHE FILEPATH "OpenSSL SSL library" FORCE)
 set(OPENSSL_CRYPTO_LIBRARY
-    "${_anykeep_android_openssl_crypto}"
+    "${_anykeep_android_openssl_crypto_runtime}"
     CACHE FILEPATH "OpenSSL Crypto library" FORCE)
 set(OPENSSL_USE_STATIC_LIBS
-    ON
+    OFF
     CACHE BOOL "Prefer static OpenSSL libraries" FORCE)
 set(OPENSSL_CRYPTO_LIBRARIES "${OPENSSL_CRYPTO_LIBRARY}")
 set(OPENSSL_SSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
@@ -95,13 +87,13 @@ set(OpenSSL_FOUND TRUE)
 set(OPENSSL_FOUND TRUE)
 
 if(NOT TARGET OpenSSL::Crypto)
-  add_library(OpenSSL::Crypto STATIC IMPORTED GLOBAL)
+  add_library(OpenSSL::Crypto SHARED IMPORTED GLOBAL)
   set_target_properties(OpenSSL::Crypto PROPERTIES IMPORTED_LOCATION "${OPENSSL_CRYPTO_LIBRARY}"
                                                    INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_INCLUDE_DIR}")
 endif()
 
 if(NOT TARGET OpenSSL::SSL)
-  add_library(OpenSSL::SSL STATIC IMPORTED GLOBAL)
+  add_library(OpenSSL::SSL SHARED IMPORTED GLOBAL)
   set_target_properties(
     OpenSSL::SSL
     PROPERTIES IMPORTED_LOCATION "${OPENSSL_SSL_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_INCLUDE_DIR}"
