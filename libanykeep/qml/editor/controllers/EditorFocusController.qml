@@ -89,6 +89,14 @@ QtObject {
     // fits completely; of a taller one only bring the nearer edge in when it
     // is entirely off screen and leave the rest to the caret or selection
     // reveal. Only a row without a delegate is located through ListView.
+    function validListItemAddress(address) {
+        if (!address || !blockModel)
+            return false
+        const row = Number(address.blockIndex)
+        const item = Number(address.listItemIndex)
+        return row >= 0 && item >= 0 && item < blockModel.listItemCountAt(row)
+    }
+
     function revealBlock(blockIndex, address) {
         // Until ListView lays out pending model changes, itemAtIndex() still
         // answers with the delegate that used to be at that row, and a newly
@@ -107,6 +115,11 @@ QtObject {
             editorView.positionViewAtIndex(blockIndex, ListView.Contain)
             return
         }
+        // The requested list item exists in the model, but its editor may
+        // still be registering. Showing the whole resident list at this
+        // point would reveal the wrong end before that editor takes focus.
+        if (validListItemAddress(address))
+            return
         const top = item.mapToItem(editorView, 0, 0).y
         if (item.height <= editorView.height)
             revealViewportSpan(top, item.height, 0)
@@ -263,6 +276,11 @@ QtObject {
         for (const editor of ordered)
             if (addressMatchesEditor(address, editor, true))
                 return editor
+        // A valid list address must resolve to that item, not an arbitrary
+        // resident editor. The fallback below is for removed fields during
+        // history restoration, not a new item whose delegate is still pending.
+        if (validListItemAddress(address))
+            return null
         // A generic block request deliberately selects its first editor.
         const hasSpecificTarget = Number(address && address.listItemIndex) >= 0
                 || Number(address && address.tableCellIndex) >= 0
