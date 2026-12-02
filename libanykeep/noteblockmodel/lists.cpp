@@ -427,7 +427,31 @@ int NoteBlockModel::moveListRangeResolved(int sourceRow, int sourceFirstItem, in
         coalesceListAtBoundary(&updated, sourceGap, &resolvedTargetRow);
         recomputeTaskParentChecks(&updated);
         normalizeTagLinePositions(&updated, markdown_, true);
-        replaceBlocks(std::move(updated));
+
+        // A simple cross-list move removes only the emptied source block.
+        // Keep the destination row alive: replacing the entire (potentially
+        // tall) list makes ListView discard its viewport anchor and editors.
+        // Use the general structural reconciliation only if normalization
+        // changed other blocks as well.
+        bool onlySourceRemoved = updated.size() == blocks_.size() - 1
+            && resolvedTargetRow == adjustedTargetRow
+            && updated.at(resolvedTargetRow).type == blocks_.at(targetRow).type;
+        for (int row = 0; onlySourceRemoved && row < updated.size(); ++row) {
+            if (row != resolvedTargetRow
+                && updated.at(row) != blocks_.at(row < sourceRow ? row : row + 1))
+                onlySourceRemoved = false;
+        }
+        if (onlySourceRemoved) {
+            // Publish the new target contents while its original index is
+            // still valid, then remove the source with a single row signal.
+            blocks_[targetRow] = std::move(updated[resolvedTargetRow]);
+            emit dataChanged(index(targetRow), index(targetRow), { ItemsRole, IndentsRole, ItemTypesRole, CheckedRole });
+            beginRemoveRows({}, sourceRow, sourceRow);
+            blocks_.removeAt(sourceRow);
+            endRemoveRows();
+        } else {
+            replaceBlocks(std::move(updated));
+        }
         emit contentsChanged();
         return resolvedTargetRow;
     } else if (changesIndentOnly) {
