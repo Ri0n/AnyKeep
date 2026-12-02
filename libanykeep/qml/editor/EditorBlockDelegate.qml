@@ -49,7 +49,12 @@ FocusScope {
     width: Math.max(0, editorView.width - editorView.scrollBarInset)
     height: blockLoader.height
     opacity: reorderSourceActive ? 0 : 1
-    transform: Translate { y: blockDelegate.reorderOffset }
+    transform: Translate {
+        // The source Column reserves the missing space for the scroll range.
+        // Render later blocks in the reorder geometry, excluding that reserve.
+        y: blockDelegate.reorderOffset
+           - (blockDelegate.index > reorderController.sourceBlockRow ? reorderController.listDragReservedSpace : 0)
+    }
 
     Reorder.ReorderDisplacement {
         id: blockDisplacement

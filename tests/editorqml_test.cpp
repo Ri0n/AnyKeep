@@ -3296,8 +3296,10 @@ private slots:
         QTest::newRow("whole-list-down") << true << 3 << true << false << false << false << false;
         QTest::newRow("touch-selected-down") << true << 3 << false << true << true << false << false;
         // Removing the one-item source joins the paragraphs on either side.
-        QTest::newRow("append-last-item-up-between-paragraphs") << false << 1 << true << false << false << true << false;
-        QTest::newRow("touch-append-last-item-up-between-paragraphs") << false << 1 << true << false << true << true << false;
+        QTest::newRow("append-last-item-up-between-paragraphs")
+            << false << 1 << true << false << false << true << false;
+        QTest::newRow("touch-append-last-item-up-between-paragraphs")
+            << false << 1 << true << false << true << true << false;
         // A heading and the following paragraph must remain separate.
         QTest::newRow("append-last-item-up-after-heading") << false << 1 << true << false << false << true << true;
         QTest::newRow("touch-append-last-item-up-after-heading") << false << 1 << true << false << true << true << true;
@@ -3313,12 +3315,12 @@ private slots:
         QFETCH(bool, appendAtEnd);
         QFETCH(bool, headingSeparator);
 
-        const int sourceCount = wholeSource ? movedCount : 60;
-        const int first = wholeSource ? 0 : (downward ? sourceCount - movedCount - 2 : 2);
-        const int targetCount = 80;
-        const int insertion = appendAtEnd ? targetCount : 65;
-        const int sourceBlock = downward ? 1 : 3;
-        const int targetBlock = downward ? 3 : 1;
+        const int sourceCount      = wholeSource ? movedCount : 60;
+        const int first            = wholeSource ? 0 : (downward ? sourceCount - movedCount - 2 : 2);
+        const int targetCount      = 80;
+        const int insertion        = appendAtEnd ? targetCount : 65;
+        const int sourceBlock      = downward ? 1 : 3;
+        const int targetBlock      = downward ? 3 : 1;
         const int finalTargetBlock = wholeSource && downward ? targetBlock - 1 : targetBlock;
 
         QStringList sourceItems, targetItems;
@@ -3336,17 +3338,17 @@ private slots:
         Note note(new NoteData(nullptr));
         note.setTitle(QStringLiteral("Cross-list viewport"));
         const auto separator = appendAtEnd && !headingSeparator ? QStringLiteral("\n\nSeparator paragraph\n\n")
-                                                       : QStringLiteral("\n\n## Separator\n\n");
-        const auto trailing = appendAtEnd ? QStringLiteral("\n\nFollowing paragraph")
-            : QStringLiteral("\n\n## Following section\n\n") + longSectionedMarkdown();
+                                                                : QStringLiteral("\n\n## Separator\n\n");
+        const auto trailing  = appendAtEnd ? QStringLiteral("\n\nFollowing paragraph")
+                                           : QStringLiteral("\n\n## Following section\n\n") + longSectionedMarkdown();
         note.setText((downward ? markdown(sourceItems) + separator + markdown(targetItems)
                                : markdown(targetItems) + separator + markdown(sourceItems))
                          + trailing,
                      Note::Markdown);
 
         DraftManager drafts(std::make_unique<MemoryDraftStore>());
-        NoteEditor editor(note, drafts);
-        QQuickView view;
+        NoteEditor   editor(note, drafts);
+        QQuickView   view;
         view.setResizeMode(QQuickView::SizeRootObjectToView);
         view.resize(560, 640);
         installThemedIconImageProvider(view.engine());
@@ -3378,16 +3380,16 @@ private slots:
         };
         const auto centerItem = [editorView](QQuickItem *item) {
             QMetaObject::invokeMethod(editorView, "forceLayout");
-            const qreal y = item->mapToItem(editorView, QPointF()).y();
+            const qreal y      = item->mapToItem(editorView, QPointF()).y();
             const qreal middle = editorView->height() / 2;
             if (qAbs(y - middle) < editorView->height() / 8)
                 return true;
             const qreal current = editorView->property("contentY").toReal();
-            const qreal minimum = editorView->property("originY").toReal()
-                - editorView->property("topMargin").toReal();
-            const qreal maximum = qMax(minimum, editorView->property("originY").toReal()
-                + editorView->property("contentHeight").toReal()
-                + editorView->property("bottomMargin").toReal() - editorView->height());
+            const qreal minimum = editorView->property("originY").toReal() - editorView->property("topMargin").toReal();
+            const qreal maximum
+                = qMax(minimum,
+                       editorView->property("originY").toReal() + editorView->property("contentHeight").toReal()
+                           + editorView->property("bottomMargin").toReal() - editorView->height());
             const qreal next = qBound(minimum, current + y - middle, maximum);
             if (qAbs(next - current) < 1)
                 return y >= 0 && y + item->height() <= editorView->height();
@@ -3427,12 +3429,12 @@ private slots:
         if (!appendAtEnd)
             QVERIFY(after);
         const auto *beforeDocument = before->property("textDocument").value<QQuickTextDocument *>();
-        const auto *afterDocument = after ? after->property("textDocument").value<QQuickTextDocument *>() : nullptr;
+        const auto *afterDocument  = after ? after->property("textDocument").value<QQuickTextDocument *>() : nullptr;
         QPersistentModelIndex targetIndex(editor.model()->index(targetBlock));
         QPersistentModelIndex sourceIndex(editor.model()->index(sourceBlock));
         QPersistentModelIndex separatorIndex(editor.model()->index(2));
         QPersistentModelIndex followingIndex(editor.model()->index(sourceBlock + 1));
-        QSignalSpy resets(editor.model(), &QAbstractItemModel::modelReset);
+        QSignalSpy            resets(editor.model(), &QAbstractItemModel::modelReset);
 
         if (selectedRange) {
             // Drive the same selected-range adapter as the shared handle;
@@ -3441,18 +3443,16 @@ private slots:
             QVERIFY(QMetaObject::invokeMethod(
                 controller, "beginListRangeDrag", Q_ARG(QVariant, QVariant::fromValue(sourceList)),
                 Q_ARG(QVariant, first), Q_ARG(QVariant, first + movedCount),
-                Q_ARG(QVariant, QVariant::fromValue(marker)), Q_ARG(QVariant, QVariant()),
-                Q_ARG(QVariant, press)));
+                Q_ARG(QVariant, QVariant::fromValue(marker)), Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, press)));
         } else if (movedCount == 1) {
             QVERIFY(QMetaObject::invokeMethod(controller, "startListDrag",
                                               Q_ARG(QVariant, QVariant::fromValue(sourceList)),
                                               Q_ARG(QVariant, QVariant::fromValue(sourceRow))));
         } else {
-            QVERIFY(QMetaObject::invokeMethod(controller, "startListRangeDrag",
-                                              Q_ARG(QVariant, QVariant::fromValue(sourceList)),
-                                              Q_ARG(QVariant, first), Q_ARG(QVariant, first + movedCount),
-                                              Q_ARG(QVariant, QVariant::fromValue(marker)),
-                                              Q_ARG(QVariant, QVariant())));
+            QVERIFY(QMetaObject::invokeMethod(
+                controller, "startListRangeDrag", Q_ARG(QVariant, QVariant::fromValue(sourceList)),
+                Q_ARG(QVariant, first), Q_ARG(QVariant, first + movedCount),
+                Q_ARG(QVariant, QVariant::fromValue(marker)), Q_ARG(QVariant, QVariant())));
         }
         QTRY_VERIFY(controller->property("dragging").toBool());
         QCOMPARE(controller->property("selectedListDrag").toBool(), selectedRange);
@@ -3470,18 +3470,17 @@ private slots:
             if (!QMetaObject::invokeMethod(controller, "listInsertionBoundaries", Q_RETURN_ARG(QVariant, result),
                                            Q_ARG(QVariant, QVariant::fromValue(targetList))))
                 return false;
-            const auto boundaries = result.canConvert<QJSValue>() ? result.value<QJSValue>().toVariant().toList()
-                                                                    : result.toList();
+            const auto boundaries
+                = result.canConvert<QJSValue>() ? result.value<QJSValue>().toVariant().toList() : result.toList();
             for (const auto &value : boundaries) {
                 const auto boundary = value.toMap();
                 if (boundary.value(QStringLiteral("item")).toInt() != insertion)
                     continue;
-                const qreal scrollDelta = editorView->property("contentY").toReal()
-                    - controller->property("startContentY").toReal();
+                const qreal scrollDelta
+                    = editorView->property("contentY").toReal() - controller->property("startContentY").toReal();
                 const qreal dy = boundary.value(QStringLiteral("position")).toReal()
                     - controller->property("startDraggedTopY").toReal() - scrollDelta;
-                return QMetaObject::invokeMethod(controller, "moveListDrag", Q_ARG(QVariant, 0.0),
-                                                 Q_ARG(QVariant, dy));
+                return QMetaObject::invokeMethod(controller, "moveListDrag", Q_ARG(QVariant, 0.0), Q_ARG(QVariant, dy));
             }
             return false;
         };
@@ -3497,7 +3496,7 @@ private slots:
         QCOMPARE(controller->property("targetKind").toString(), QStringLiteral("list"));
         QCOMPARE(controller->property("targetBlock").value<QObject *>(), static_cast<QObject *>(targetList));
 
-        const qreal initialY = editorView->property("contentY").toReal();
+        const qreal initialY  = editorView->property("contentY").toReal();
         const qreal rowHeight = destination->property("naturalHeight").toReal();
         QVERIFY(rowHeight > 0);
         // ListView may shift its origin as delegates change. Assert actual
@@ -3507,7 +3506,7 @@ private slots:
         QVERIFY(row(targetBlock, 0)->mapToItem(editorView, QPointF()).y() < -rowHeight * 5);
         QVERIFY(destination->mapToItem(editorView, QPointF()).y() > 0);
         QVERIFY(destination->mapToItem(editorView, QPointF()).y() < editorView->height() - rowHeight);
-        const qreal maximumScroll = controller->property("structuralDraggedHeight").toReal() + 3 * rowHeight + 1;
+        const qreal      maximumScroll = controller->property("structuralDraggedHeight").toReal() + 3 * rowHeight + 1;
         ContentYRecorder recorder(editorView);
         QVERIFY(QMetaObject::invokeMethod(controller, "finishListDrag"));
         QTRY_VERIFY(!controller->property("dragging").toBool());
@@ -3555,9 +3554,10 @@ private slots:
             QCOMPARE(after->property("textDocument").value<QQuickTextDocument *>(), afterDocument);
         }
         for (const qreal y : std::as_const(recorder.values))
-            QVERIFY2(qAbs(y - initialY) < maximumScroll,
-                     qPrintable(QStringLiteral("Cross-list drop at %1 scrolled through %2")
-                                    .arg(initialY).arg(recorder.trace())));
+            QVERIFY2(
+                qAbs(y - initialY) < maximumScroll,
+                qPrintable(
+                    QStringLiteral("Cross-list drop at %1 scrolled through %2").arg(initialY).arg(recorder.trace())));
     }
 
     void draggingLastChecklistItemToPreviousListTail_data()
@@ -3717,19 +3717,65 @@ private slots:
         QCOMPARE(removed.first().at(2).toInt(), sourceBlock);
     }
 
+    void draggingLastListItemKeepsFollowingBlocksStationary()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Checklist drag"));
+        note.setText(QStringLiteral("- [ ] First\n- [ ] Last\n\n## Heading\n\nParagraph"), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(600, 520);
+        host.show();
+        auto *quick = host.quickWidget();
+        auto *root  = qobject_cast<QQuickItem *>(quick->rootObject());
+        QVERIFY(root);
+        auto *controller = root->findChild<QObject *>(QStringLiteral("editorReorderController"));
+        QVERIFY(controller);
+        QQuickItem *handle    = nullptr;
+        QQuickItem *heading   = nullptr;
+        QQuickItem *paragraph = nullptr;
+        QTRY_VERIFY((handle = quickItemByName(root, QStringLiteral("listReorderHandle-1-1"))));
+        QTRY_VERIFY((heading = textEditorForBlock(root, 2)));
+        QTRY_VERIFY((paragraph = textEditorForBlock(root, 3)));
+        const QPoint from = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
+        const QPoint to   = from + QPoint(24, 0);
+
+        QTest::mouseMove(quick, from);
+        const auto  yInView    = [root](QQuickItem *item) { return item->mapToItem(root, QPointF()).y(); };
+        const qreal headingY   = yInView(heading);
+        const qreal paragraphY = yInView(paragraph);
+        QTest::mousePress(quick, Qt::LeftButton, Qt::NoModifier, from);
+        moveMouseAlong(quick, from, to, 6);
+        QTRY_VERIFY(controller->property("dragging").toBool());
+        QCOMPARE(controller->property("targetKind").toString(), QStringLiteral("list"));
+        QCOMPARE(controller->property("targetItem").toInt(), 1);
+        for (int frame = 0; frame < 15; ++frame) {
+            QTest::qWait(16);
+            QVERIFY2(qAbs(yInView(heading) - headingY) < 1,
+                     qPrintable(QStringLiteral("Heading moved from %1 to %2").arg(headingY).arg(yInView(heading))));
+            QVERIFY(qAbs(yInView(paragraph) - paragraphY) < 1);
+        }
+        QVERIFY(QMetaObject::invokeMethod(controller, "cancelDrag"));
+        QTest::mouseRelease(quick, Qt::LeftButton, Qt::NoModifier, to);
+    }
+
     void droppingListItemBeforeFollowingHeadingKeepsViewport_data()
     {
         QTest::addColumn<bool>("lastItem");
         QTest::addColumn<bool>("nested");
-        QTest::newRow("last-root-item") << true << false;
-        QTest::newRow("last-nested-item") << true << true;
-        QTest::newRow("move-to-end") << false << false;
+        QTest::addColumn<bool>("atBottom");
+        QTest::newRow("last-root-item") << true << false << false;
+        QTest::newRow("last-nested-item") << true << true << false;
+        QTest::newRow("move-to-end") << false << false << false;
+        QTest::newRow("last-root-item-at-bottom") << true << false << true;
     }
 
     void droppingListItemBeforeFollowingHeadingKeepsViewport()
     {
         QFETCH(bool, lastItem);
         QFETCH(bool, nested);
+        QFETCH(bool, atBottom);
         constexpr int listBlock    = 2;
         constexpr int headingBlock = 3;
         constexpr int count        = 48;
@@ -3776,7 +3822,7 @@ private slots:
         QTest::qWait(80);
         const qreal bottom = view->property("originY").toReal() + view->property("contentHeight").toReal()
             + view->property("bottomMargin").toReal() - view->height();
-        view->setProperty("contentY", bottom - 2 * source->height());
+        view->setProperty("contentY", atBottom ? bottom : bottom - 2 * source->height());
         QVERIFY(field(0)->mapToItem(view, QPointF()).y() < -view->height());
 
         auto *handle = quickItemByName(root, QStringLiteral("listReorderHandle-%1-%2").arg(listBlock).arg(sourceItem));
@@ -3784,13 +3830,20 @@ private slots:
         const QPoint from = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
         const int    stop = heading->mapToScene(QPointF(0, heading->height() / 2)).toPoint().y();
         QTest::mouseMove(quick, from);
+        const qreal      dragStartY = view->property("contentY").toReal();
+        ContentYRecorder dragScroll(view);
+        const auto       keptScrollPosition = [&] {
+            return std::ranges::all_of(dragScroll.values, [dragStartY](qreal y) { return qAbs(y - dragStartY) < 1; });
+        };
         QTest::mousePress(quick, Qt::LeftButton, Qt::NoModifier, from);
         const QPoint start = from + QPoint(0, 16);
         moveMouseAlong(quick, from, start, 4);
         QTRY_VERIFY(controller->property("dragging").toBool());
         QVERIFY(!controller->property("wholeListBlockDrag").toBool());
-        // Collapsing the dragged row can shift the bottom scroll limit.
+        // Wait for the drag preview to reach its full displacement.
         QTest::qWait(220);
+        if (atBottom)
+            QVERIFY2(keptScrollPosition(), qPrintable(dragScroll.trace()));
         const auto atHeading = [&] { return headingDelegate->property("reorderTargetBefore").toBool(); };
         QPoint     drop      = start;
         for (int y = start.y() + 1; !atHeading() && y <= stop; ++y) {
@@ -3800,7 +3853,18 @@ private slots:
         }
         QVERIFY(atHeading());
         QTest::qWait(220);
+        if (atBottom)
+            QVERIFY2(keptScrollPosition(), qPrintable(dragScroll.trace()));
         QVERIFY(atHeading());
+        if (atBottom) {
+            QTest::mouseMove(quick, from);
+            QTRY_COMPARE(controller->property("targetKind").toString(), QStringLiteral("list"));
+            QTest::qWait(220);
+            QTest::mouseMove(quick, drop);
+            QTRY_VERIFY(atHeading());
+            QTest::qWait(220);
+            QVERIFY2(keptScrollPosition(), qPrintable(dragScroll.trace()));
+        }
 
         expectedItems.move(sourceItem, count - 1);
         const QPersistentModelIndex listIndex(editor.model()->index(listBlock));
@@ -3819,6 +3883,8 @@ private slots:
         QTest::mouseRelease(quick, Qt::LeftButton, Qt::NoModifier, drop);
         QTRY_VERIFY(!controller->property("dragging").toBool());
         QTest::qWait(100);
+        if (atBottom)
+            QVERIFY2(keptScrollPosition(), qPrintable(dragScroll.trace()));
         for (const qreal y : std::as_const(recorder.values))
             QVERIFY2(qAbs(y - initialY) < maxScroll,
                      qPrintable(QStringLiteral("Drop before heading at %1 scrolled through %2")

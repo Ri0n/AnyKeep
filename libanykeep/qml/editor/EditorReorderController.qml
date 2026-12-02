@@ -55,6 +55,16 @@ Item {
     readonly property real structuralDraggedHeight: sourceKind === "list"
                                                     && !wholeListBlockDrag
                                                     ? listDraggedHeight : draggedHeight
+    // A partial list collapses in the ListView layout. A structural target
+    // opens its gap with transforms, which do not contribute to contentHeight.
+    // Keep the missing extent in the source Column so it is laid out in the
+    // same pass as the collapsing rows and the opening/closing list gaps.
+    readonly property real listDragReservedSpace: {
+        if (!dragging || sourceKind !== "list" || wholeListBlockDrag)
+            return 0
+        const flowDisplacement = animatedDisplacementBeforeBlock(editorView.count)
+        return Math.max(0, draggedHeight - flowDisplacement)
+    }
     readonly property bool committingDrop: reorderCore.committingDrop
     readonly property bool sourceListRemovesWholeBlock: sourceKind === "list"
                                                         && sourceRemovesWholeBlock
