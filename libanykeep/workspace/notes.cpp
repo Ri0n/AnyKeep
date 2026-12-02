@@ -362,39 +362,14 @@ bool NotesWorkspaceController::trashNote(const QString &storageId, const QString
     qCInfo(logWorkspaceRecycle) << "Local recycle catalog committed: storage=" << recycleStorageId
                                 << "note=" << diagnosticNoteId(recycleNoteId);
 
-    // An existing XMPP note may have an active durable snapshot. Its
-    // publication already includes the recycle folder, and sending a separate
-    // native folder update here races the draft's own index publication.
-    // Keep the draft as the sole remote writer and let its retry machinery
-    // complete the move after an offline interval.
-    const auto storage = NoteManager::instance()->storage(recycleStorageId);
-    const bool snapshotPublishesFolder = !prepared.value.draftId.isNull() && storage
-        && storage->supportsDraftSnapshotSave();
-    const bool nativeAccepted = snapshotPublishesFolder
-        || folderOperations_->assignNoteFolder(recycleStorageId, recycleNoteId,
-                                               FolderCatalog::recycleBinId(), true);
-    if (!nativeAccepted) {
-        qCWarning(logWorkspaceRecycle) << "Native folder assignment was not accepted:"
-                                       << folderOperations_->errorString();
-        setError(folderOperations_->errorString());
-    }
     trashUndoEntries_.append({ TrashUndoEntry::NoteTrash, recycleStorageId, recycleNoteId, title, {} });
     emit trashUndoChanged();
 
-    if (!prepared.value.draftId.isNull()) {
-        if (const auto readyError = draftManager_->retryDraftNow(prepared.value.draftId)) {
-            qCWarning(logWorkspaceRecycle) << "Could not commit recycled draft for publication:"
-                                           << readyError.message;
-            setError(readyError.message);
-            return false;
-        }
-        qCInfo(logWorkspaceRecycle) << "Recycled draft committed for publication:"
-                                    << prepared.value.draftId.toString(QUuid::WithoutBraces);
-    } else {
-        draftManager_->publishPending();
-    }
-    if (!nativeAccepted)
+    if (!folderOperations_->publishRecycledNote(*draftManager_, recycleStorageId, recycleNoteId,
+                                                prepared.value.draftId)) {
+        setError(folderOperations_->errorString());
         return false;
+    }
     qCInfo(logWorkspaceRecycle) << "Recycle accepted locally; remote acknowledgement may still be pending";
     return true;
 }
