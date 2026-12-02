@@ -415,6 +415,7 @@ int NoteBlockModel::moveListRangeResolved(int sourceRow, int sourceFirstItem, in
     recomputeTaskParentChecks(&target);
 
     if (removeSourceBlock) {
+        const Block movedTarget = target;
         int sourceGap         = sourceRow;
         int resolvedTargetRow = adjustedTargetRow;
         if (normalizeTitleBlock(&updated, markdown_)) {
@@ -427,6 +428,19 @@ int NoteBlockModel::moveListRangeResolved(int sourceRow, int sourceFirstItem, in
         coalesceListAtBoundary(&updated, sourceGap, &resolvedTargetRow);
         recomputeTaskParentChecks(&updated);
         normalizeTagLinePositions(&updated, markdown_, true);
+
+        // Keep the receiving list alive even if removing the source also
+        // joins two adjacent paragraphs. The general reconciliation matches
+        // blocks by value, so the updated list must already be resident before
+        // it reconciles those surrounding structural changes.
+        if (resolvedTargetRow >= 0 && resolvedTargetRow < updated.size()
+            && updated.at(resolvedTargetRow) == movedTarget) {
+            blocks_[targetRow] = movedTarget;
+            emit dataChanged(index(targetRow), index(targetRow), { ItemsRole, IndentsRole, ItemTypesRole, CheckedRole });
+            beginRemoveRows({}, sourceRow, sourceRow);
+            blocks_.removeAt(sourceRow);
+            endRemoveRows();
+        }
         replaceBlocks(std::move(updated));
         emit contentsChanged();
         return resolvedTargetRow;

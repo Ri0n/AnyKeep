@@ -55,6 +55,16 @@ Item {
     readonly property real structuralDraggedHeight: sourceKind === "list"
                                                     && !wholeListBlockDrag
                                                     ? listDraggedHeight : draggedHeight
+    // A partial list collapses in the ListView layout. A structural target
+    // opens its gap with transforms, which do not contribute to contentHeight.
+    // Keep the missing extent in the source Column so it is laid out in the
+    // same pass as the collapsing rows and the opening/closing list gaps.
+    readonly property real listDragReservedSpace: {
+        if (!dragging || sourceKind !== "list" || wholeListBlockDrag)
+            return 0
+        const flowDisplacement = animatedDisplacementBeforeBlock(editorView.count)
+        return Math.max(0, draggedHeight - flowDisplacement)
+    }
     readonly property bool committingDrop: reorderCore.committingDrop
     readonly property bool sourceListRemovesWholeBlock: sourceKind === "list"
                                                         && sourceRemovesWholeBlock
@@ -771,21 +781,35 @@ Item {
         }
         if (!boundary)
             return false
-        if (boundary.kind === "block")
-            return commitListAsBlock(boundary, focus)
-        if (boundary.kind !== "list" || !boundary.block)
+        const listTarget = boundary.kind === "list" ? boundary.block : null
+        if (!listTarget && boundary.kind !== "block")
             return false
 
-        const toBlock = boundary.block.blockIndex
-        const toItem = boundary.item
-        const toIndent = targetIndent
-        if (selectedListDrag && fromBlock === toBlock && fromItem === toItem && toIndent === sourceSelectionDepth)
+        // A block boundary immediately after a list appends to that list.
+        // Keep its delegates and address the moved range at its new offset.
+        const toBlock = listTarget ? listTarget.blockIndex : Number(boundary.insertRow) - 1
+        let toItem = listTarget ? boundary.item : blockModel.listItemCountAt(toBlock)
+        const toIndent = listTarget ? targetIndent : 0
+        const moveSelection = selectedListDrag && listTarget !== null
+        let projectedTarget = moveSelection ? listTarget : null
+        if (!listTarget) {
+            if (toItem === 0)
+                return commitListAsBlock(boundary, focus)
+            if (toBlock === fromBlock) {
+                // The destination index is relative to the remaining list.
+                toItem -= fromEnd - fromItem
+                if (toItem === 0 || (toItem === fromItem && sourceBlock.itemIndent(fromItem) === 0))
+                    return false
+                projectedTarget = sourceBlock
+            }
+        }
+        if (moveSelection && fromBlock === toBlock && fromItem === toItem && toIndent === sourceSelectionDepth)
             return false
         let moved = false
         editorView.runEditTransaction("move-list-item", function() {
             editorView.prepareForStructuralMutation()
-            const resolvedTargetRow = selectedListDrag
-                    ? sourceBlock.moveSelectedItems(fromItem, fromEnd, boundary.block, toItem, toIndent)
+            const resolvedTargetRow = projectedTarget
+                    ? sourceBlock.moveItems(fromItem, fromEnd, projectedTarget, toItem, toIndent, moveSelection)
                     : blockModel.moveListRangeResolved(fromBlock, fromItem, fromEnd - 1,
                                                        toBlock, toItem, toIndent)
             if (resolvedTargetRow < 0) {

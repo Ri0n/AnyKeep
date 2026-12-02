@@ -28,6 +28,16 @@ Column {
     property int handleHoverLevel: -1
     property int handleHoverItem: -1
     readonly property int itemSpacing: Math.max(5, Math.round(editorView.editorFontMetricsHeight * 0.3))
+    readonly property real collapsedTailSpacing: {
+        const first = reorderController.sourceItem
+        if (first <= 0 || !isSourceIndex(listModel.count - 1))
+            return 0
+        const row = rowAt(first)
+        // Removing the tail makes the item above it the last row. Close
+        // its trailing spacing in step with the dragged rows' collapse.
+        return row && row.naturalHeight > 0
+                ? itemSpacing * Math.min(1, row.collapseSpace / row.naturalHeight) : 0
+    }
     readonly property int focusedItem: editorView.activeEditor
                                        && editorView.activeEditor.blockIndex === blockIndex
                                        && editorView.activeEditor.listItemIndex >= 0
@@ -153,7 +163,7 @@ Column {
         }
     }
 
-    function moveSelectedItems(first, end, target, to, indent) {
+    function moveItems(first, end, target, to, indent, selectedItemsOnly) {
         const count = end - first
         const sameList = target === listRoot
         const removesList = !sameList && count === itemCount()
@@ -166,8 +176,8 @@ Column {
             target.pendingItemSplice = { first: to, removed: 0, inserted: count }
         }
         try {
-            const row = editorView.blockModel.moveListRangeResolved(blockIndex, first, end - 1,
-                                                                     target.blockIndex, to, indent, true)
+            const row = editorView.blockModel.moveListRangeResolved(
+                        blockIndex, first, end - 1, target.blockIndex, to, indent, selectedItemsOnly)
             if (row >= 0 && pendingItemMove)
                 syncItems(true)
             return row
@@ -300,7 +310,7 @@ Column {
             return 0
         const sourceDisplacement = row.sourceRow
                 ? Math.max(0, row.naturalHeight - row.collapseSpace) : 0
-        return sourceDisplacement + row.dropSpace
+        return sourceDisplacement + row.dropSpace - row.collapsedTrailingSpace
     }
 
     function animatedLayoutDisplacement() {
@@ -457,12 +467,14 @@ Column {
             readonly property real structuralDropOffset:
                 listRoot.structuralDropOffsetForRow(index)
             readonly property real trailingSpace: index + 1 < listModel.count ? listRoot.itemSpacing : 0
+            readonly property real collapsedTrailingSpace: index + 1 === reorderController.sourceItem
+                                                           ? listRoot.collapsedTailSpacing : 0
             readonly property real naturalHeight: rowContent.implicitHeight + trailingSpace
 
             objectName: "listRow-" + listRoot.blockIndex + "-" + index
             width: listRoot.width
             height: reorderController.wholeListBlockDrag
-                    ? naturalHeight : rowDisplacement.layoutExtent
+                    ? naturalHeight : rowDisplacement.layoutExtent - collapsedTrailingSpace
             z: ownsLevelHandle || (!editorView.touchMode && startsLevelRange) ? 20 : 0
 
             transform: Translate {
@@ -722,6 +734,7 @@ Column {
         readonly property alias dropSpace: endDisplacement.beforeSpace
         width: listRoot.width
         height: reorderController.wholeListBlockDrag ? 0 : dropSpace
+                + (reorderController.sourceBlock === listRoot ? reorderController.listDragReservedSpace : 0)
 
         Reorder.ReorderDisplacement {
             id: endDisplacement
