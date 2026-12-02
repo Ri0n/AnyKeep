@@ -415,6 +415,7 @@ int NoteBlockModel::moveListRangeResolved(int sourceRow, int sourceFirstItem, in
     recomputeTaskParentChecks(&target);
 
     if (removeSourceBlock) {
+        const Block movedTarget = target;
         int sourceGap         = sourceRow;
         int resolvedTargetRow = adjustedTargetRow;
         if (normalizeTitleBlock(&updated, markdown_)) {
@@ -428,30 +429,19 @@ int NoteBlockModel::moveListRangeResolved(int sourceRow, int sourceFirstItem, in
         recomputeTaskParentChecks(&updated);
         normalizeTagLinePositions(&updated, markdown_, true);
 
-        // A simple cross-list move removes only the emptied source block.
-        // Keep the destination row alive: replacing the entire (potentially
-        // tall) list makes ListView discard its viewport anchor and editors.
-        // Use the general structural reconciliation only if normalization
-        // changed other blocks as well.
-        bool onlySourceRemoved = updated.size() == blocks_.size() - 1
-            && resolvedTargetRow == adjustedTargetRow
-            && updated.at(resolvedTargetRow).type == blocks_.at(targetRow).type;
-        for (int row = 0; onlySourceRemoved && row < updated.size(); ++row) {
-            if (row != resolvedTargetRow
-                && updated.at(row) != blocks_.at(row < sourceRow ? row : row + 1))
-                onlySourceRemoved = false;
-        }
-        if (onlySourceRemoved) {
-            // Publish the new target contents while its original index is
-            // still valid, then remove the source with a single row signal.
-            blocks_[targetRow] = std::move(updated[resolvedTargetRow]);
+        // Keep the receiving list alive even if removing the source also
+        // joins two adjacent paragraphs. The general reconciliation matches
+        // blocks by value, so the updated list must already be resident before
+        // it reconciles those surrounding structural changes.
+        if (resolvedTargetRow >= 0 && resolvedTargetRow < updated.size()
+            && updated.at(resolvedTargetRow) == movedTarget) {
+            blocks_[targetRow] = movedTarget;
             emit dataChanged(index(targetRow), index(targetRow), { ItemsRole, IndentsRole, ItemTypesRole, CheckedRole });
             beginRemoveRows({}, sourceRow, sourceRow);
             blocks_.removeAt(sourceRow);
             endRemoveRows();
-        } else {
-            replaceBlocks(std::move(updated));
         }
+        replaceBlocks(std::move(updated));
         emit contentsChanged();
         return resolvedTargetRow;
     } else if (changesIndentOnly) {
