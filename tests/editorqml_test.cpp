@@ -3283,16 +3283,20 @@ private slots:
         QTest::addColumn<bool>("wholeSource");
         QTest::addColumn<bool>("selectedRange");
         QTest::addColumn<bool>("touchMode");
+        QTest::addColumn<bool>("appendAcrossParagraphs");
 
-        QTest::newRow("single-up") << false << 1 << false << false << false;
-        QTest::newRow("single-down") << true << 1 << false << false << false;
-        QTest::newRow("selected-up") << false << 3 << false << true << false;
-        QTest::newRow("selected-down") << true << 3 << false << true << false;
-        QTest::newRow("last-item-up") << false << 1 << true << false << false;
-        QTest::newRow("last-item-down") << true << 1 << true << false << false;
-        QTest::newRow("whole-list-up") << false << 3 << true << false << false;
-        QTest::newRow("whole-list-down") << true << 3 << true << false << false;
-        QTest::newRow("touch-selected-down") << true << 3 << false << true << true;
+        QTest::newRow("single-up") << false << 1 << false << false << false << false;
+        QTest::newRow("single-down") << true << 1 << false << false << false << false;
+        QTest::newRow("selected-up") << false << 3 << false << true << false << false;
+        QTest::newRow("selected-down") << true << 3 << false << true << false << false;
+        QTest::newRow("last-item-up") << false << 1 << true << false << false << false;
+        QTest::newRow("last-item-down") << true << 1 << true << false << false << false;
+        QTest::newRow("whole-list-up") << false << 3 << true << false << false << false;
+        QTest::newRow("whole-list-down") << true << 3 << true << false << false << false;
+        QTest::newRow("touch-selected-down") << true << 3 << false << true << true << false;
+        // Removing the one-item source joins the paragraphs on either side.
+        QTest::newRow("append-last-item-up-between-paragraphs") << false << 1 << true << false << false << true;
+        QTest::newRow("touch-append-last-item-up-between-paragraphs") << false << 1 << true << false << true << true;
     }
 
     void crossListDropKeepsViewport()
@@ -3302,11 +3306,12 @@ private slots:
         QFETCH(bool, wholeSource);
         QFETCH(bool, selectedRange);
         QFETCH(bool, touchMode);
+        QFETCH(bool, appendAcrossParagraphs);
 
         const int sourceCount = wholeSource ? movedCount : 60;
         const int first = wholeSource ? 0 : (downward ? sourceCount - movedCount - 2 : 2);
         const int targetCount = 80;
-        const int insertion = 65;
+        const int insertion = appendAcrossParagraphs ? targetCount : 65;
         const int sourceBlock = downward ? 1 : 3;
         const int targetBlock = downward ? 3 : 1;
         const int finalTargetBlock = wholeSource && downward ? targetBlock - 1 : targetBlock;
@@ -3325,8 +3330,10 @@ private slots:
 
         Note note(new NoteData(nullptr));
         note.setTitle(QStringLiteral("Cross-list viewport"));
-        const auto separator = QStringLiteral("\n\n## Separator\n\n");
-        const auto trailing = QStringLiteral("\n\n## Following section\n\n") + longSectionedMarkdown();
+        const auto separator = appendAcrossParagraphs ? QStringLiteral("\n\nSeparator paragraph\n\n")
+                                                       : QStringLiteral("\n\n## Separator\n\n");
+        const auto trailing = appendAcrossParagraphs ? QStringLiteral("\n\nFollowing paragraph")
+            : QStringLiteral("\n\n## Following section\n\n") + longSectionedMarkdown();
         note.setText((downward ? markdown(sourceItems) + separator + markdown(targetItems)
                                : markdown(targetItems) + separator + markdown(sourceItems))
                          + trailing,
@@ -3370,7 +3377,16 @@ private slots:
             const qreal middle = editorView->height() / 2;
             if (qAbs(y - middle) < editorView->height() / 8)
                 return true;
-            editorView->setProperty("contentY", editorView->property("contentY").toReal() + y - middle);
+            const qreal current = editorView->property("contentY").toReal();
+            const qreal minimum = editorView->property("originY").toReal()
+                - editorView->property("topMargin").toReal();
+            const qreal maximum = qMax(minimum, editorView->property("originY").toReal()
+                + editorView->property("contentHeight").toReal()
+                + editorView->property("bottomMargin").toReal() - editorView->height());
+            const qreal next = qBound(minimum, current + y - middle, maximum);
+            if (qAbs(next - current) < 1)
+                return y >= 0 && y + item->height() <= editorView->height();
+            editorView->setProperty("contentY", next);
             return false;
         };
 
@@ -3392,13 +3408,16 @@ private slots:
         QVERIFY(marker);
 
         QQuickItem *destination = nullptr;
-        QTRY_VERIFY((destination = row(targetBlock, insertion)));
+        QTRY_VERIFY((destination = row(targetBlock, qMin(insertion, targetCount - 1))));
         auto *targetList = ancestorWithProperty(destination, "itemData");
         QVERIFY(targetList);
         QPointer<QQuickItem> before(field(targetBlock, insertion - 1));
         QPointer<QQuickItem> after(field(targetBlock, insertion));
-        QVERIFY(before && after);
-        const auto *afterDocument = after->property("textDocument").value<QQuickTextDocument *>();
+        QVERIFY(before);
+        if (!appendAcrossParagraphs)
+            QVERIFY(after);
+        const auto *beforeDocument = before->property("textDocument").value<QQuickTextDocument *>();
+        const auto *afterDocument = after ? after->property("textDocument").value<QQuickTextDocument *>() : nullptr;
         QPersistentModelIndex targetIndex(editor.model()->index(targetBlock));
         QPersistentModelIndex sourceIndex(editor.model()->index(sourceBlock));
         QPersistentModelIndex separatorIndex(editor.model()->index(2));
@@ -3497,14 +3516,23 @@ private slots:
         QTRY_VERIFY(field(finalTargetBlock, insertion) && field(finalTargetBlock, insertion)->hasActiveFocus());
         QTest::qWait(100);
         QCOMPARE(resets.count(), 0);
-        QVERIFY(separatorIndex.isValid());
+        if (appendAcrossParagraphs) {
+            QCOMPARE(editor.model()->rowCount(), 3);
+            QCOMPARE(editor.model()->blockTextAt(2), QStringLiteral("Separator paragraph\n\nFollowing paragraph"));
+        } else {
+            QVERIFY(separatorIndex.isValid());
+        }
         // The receiving list is never removed, even when the source is.
         QVERIFY(targetIndex.isValid());
         QCOMPARE(targetIndex.row(), finalTargetBlock);
-        QVERIFY(before && after);
+        QVERIFY(before);
         QCOMPARE(field(finalTargetBlock, insertion - 1), before.data());
-        QCOMPARE(field(finalTargetBlock, insertion + movedCount), after.data());
-        QCOMPARE(after->property("textDocument").value<QQuickTextDocument *>(), afterDocument);
+        QCOMPARE(before->property("textDocument").value<QQuickTextDocument *>(), beforeDocument);
+        if (!appendAcrossParagraphs) {
+            QVERIFY(after);
+            QCOMPARE(field(finalTargetBlock, insertion + movedCount), after.data());
+            QCOMPARE(after->property("textDocument").value<QQuickTextDocument *>(), afterDocument);
+        }
         for (const qreal y : std::as_const(recorder.values))
             QVERIFY2(qAbs(y - initialY) < maximumScroll,
                      qPrintable(QStringLiteral("Cross-list drop at %1 scrolled through %2")
