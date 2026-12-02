@@ -153,7 +153,7 @@ Column {
         }
     }
 
-    function moveSelectedItems(first, end, target, to, indent) {
+    function moveItems(first, end, target, to, indent, selectedItemsOnly) {
         const count = end - first
         const sameList = target === listRoot
         const removesList = !sameList && count === itemCount()
@@ -166,8 +166,8 @@ Column {
             target.pendingItemSplice = { first: to, removed: 0, inserted: count }
         }
         try {
-            const row = editorView.blockModel.moveListRangeResolved(blockIndex, first, end - 1,
-                                                                     target.blockIndex, to, indent, true)
+            const row = editorView.blockModel.moveListRangeResolved(
+                        blockIndex, first, end - 1, target.blockIndex, to, indent, selectedItemsOnly)
             if (row >= 0 && pendingItemMove)
                 syncItems(true)
             return row
