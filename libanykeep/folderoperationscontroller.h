@@ -19,6 +19,7 @@ the Free Software Foundation, either version 3 of the License, or
 
 namespace AnyKeep {
 
+class DraftManager;
 class FolderCatalogManager;
 class NoteManager;
 class NoteStorage;
@@ -55,6 +56,9 @@ public:
      */
     bool assignNoteFolder(const QString &storageId, const QString &noteId, const QUuid &folderId,
                           bool overlayAlreadyStored = false);
+    /** Publish a prepared recycle after the local catalog commit, with only one writer per note. */
+    bool publishRecycledNote(DraftManager &drafts, const QString &storageId, const QString &noteId,
+                             const QUuid &draftId);
     /** Persist only the global encrypted overlay; used for a folder change kept in a draft. */
     bool storeOverlayAssignment(const QString &storageId, const QString &noteId, const QUuid &folderId);
     /** Ensure a native provider knows the current tree without changing note assignments. */
