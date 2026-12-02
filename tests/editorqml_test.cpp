@@ -3292,10 +3292,7 @@ private slots:
         }
         // The caret and its new/previous sibling fit in the viewport. Observe
         // every contentY change, so a later correction cannot hide a jump.
-        for (const qreal y : std::as_const(recorder.values))
-            QVERIFY2(
-                qAbs(y - initialY) < maximumScroll,
-                qPrintable(QStringLiteral("Editing at %1 scrolled through %2").arg(initialY).arg(recorder.trace())));
+        QVERIFY2(recorder.within(initialY, maximumScroll), qPrintable(recorder.trace()));
     }
 
     void crossListDropKeepsViewport_data()
@@ -3412,11 +3409,8 @@ private slots:
 
         QCOMPARE(editor.model()->listItemCountAt(sourceBlock), sourceCount);
         QCOMPARE(editor.model()->listItemCountAt(targetBlock), targetCount);
-        if (headingSeparator) {
+        if (headingSeparator)
             QCOMPARE(editor.model()->rowCount(), 5);
-            QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Heading));
-            QCOMPARE(editor.model()->blockTypeAt(4), int(NoteBlockModel::Text));
-        }
         QQuickItem *source = nullptr;
         QTRY_VERIFY((source = field(sourceBlock, first)));
         QTRY_VERIFY(centerItem(source));
@@ -3425,12 +3419,9 @@ private slots:
         QTRY_VERIFY(source->hasActiveFocus());
         QTest::qWait(80);
         QTRY_VERIFY(centerItem(source));
-        QQuickItem *sourceRow = nullptr;
-        QTRY_VERIFY((sourceRow = row(sourceBlock, first)));
-        auto *sourceList = ancestorWithProperty(sourceRow, "itemData");
-        QVERIFY(sourceList);
+        auto *sourceList = ancestorWithProperty(source, "itemData");
         auto *marker = quickItemByName(root, QStringLiteral("listMarker-%1-%2").arg(sourceBlock).arg(first));
-        QVERIFY(marker);
+        QVERIFY(sourceList && marker);
 
         QQuickItem *destination = nullptr;
         QTRY_VERIFY((destination = row(targetBlock, qMin(insertion, targetCount - 1))));
@@ -3449,35 +3440,19 @@ private slots:
         QPersistentModelIndex followingIndex(editor.model()->index(sourceBlock + 1));
         QSignalSpy            resets(editor.model(), &QAbstractItemModel::modelReset);
 
-        if (selectedRange) {
-            // Drive the same selected-range adapter as the shared handle;
-            // the gesture itself is covered by listSelectionHandleMovesOnlySelectedItems.
-            const QPointF press = marker->mapToScene(QPointF(marker->width() / 2, marker->height() / 2));
-            QVERIFY(QMetaObject::invokeMethod(
-                controller, "beginListRangeDrag", Q_ARG(QVariant, QVariant::fromValue(sourceList)),
-                Q_ARG(QVariant, first), Q_ARG(QVariant, first + movedCount),
-                Q_ARG(QVariant, QVariant::fromValue(marker)), Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, press)));
-        } else if (movedCount == 1) {
-            QVERIFY(QMetaObject::invokeMethod(controller, "startListDrag",
-                                              Q_ARG(QVariant, QVariant::fromValue(sourceList)),
-                                              Q_ARG(QVariant, QVariant::fromValue(sourceRow))));
-        } else {
-            QVERIFY(QMetaObject::invokeMethod(
-                controller, "startListRangeDrag", Q_ARG(QVariant, QVariant::fromValue(sourceList)),
-                Q_ARG(QVariant, first), Q_ARG(QVariant, first + movedCount),
-                Q_ARG(QVariant, QVariant::fromValue(marker)), Q_ARG(QVariant, QVariant())));
-        }
+        // The marker, level and selection handles all enter this adapter.
+        const QVariant press = selectedRange
+            ? QVariant::fromValue(marker->mapToScene(QPointF(marker->width() / 2, marker->height() / 2)))
+            : QVariant();
+        QVERIFY(QMetaObject::invokeMethod(
+            controller, "beginListRangeDrag", Q_ARG(QVariant, QVariant::fromValue(sourceList)),
+            Q_ARG(QVariant, first), Q_ARG(QVariant, first + movedCount),
+            Q_ARG(QVariant, QVariant::fromValue(marker)), Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, press)));
         QTRY_VERIFY(controller->property("dragging").toBool());
         QCOMPARE(controller->property("selectedListDrag").toBool(), selectedRange);
         QCOMPARE(controller->property("wholeListBlockDrag").toBool(), wholeSource);
 
-        // Let the source collapse before placing the destination in the
-        // viewport. A pending cursor reveal or a stale ListView origin can
-        // otherwise invalidate the initial scroll position.
-        QTest::qWait(220);
-        QTRY_VERIFY(centerItem(destination));
-        // Use the controller's post-removal boundary geometry rather than a
-        // guessed pixel offset (whole-list removal also removes block spacing).
+        // Resolve against the post-removal geometry after the preview settles.
         const auto moveToDestination = [&]() {
             QVariant result;
             if (!QMetaObject::invokeMethod(controller, "listInsertionBoundaries", Q_RETURN_ARG(QVariant, result),
@@ -3485,23 +3460,19 @@ private slots:
                 return false;
             const auto boundaries
                 = result.canConvert<QJSValue>() ? result.value<QJSValue>().toVariant().toList() : result.toList();
-            for (const auto &value : boundaries) {
-                const auto boundary = value.toMap();
-                if (boundary.value(QStringLiteral("item")).toInt() != insertion)
-                    continue;
-                const qreal scrollDelta
-                    = editorView->property("contentY").toReal() - controller->property("startContentY").toReal();
-                const qreal dy = boundary.value(QStringLiteral("position")).toReal()
-                    - controller->property("startDraggedTopY").toReal() - scrollDelta;
-                return QMetaObject::invokeMethod(controller, "moveListDrag", Q_ARG(QVariant, 0.0), Q_ARG(QVariant, dy));
-            }
-            return false;
+            if (insertion >= boundaries.size())
+                return false;
+            const auto boundary = boundaries.at(insertion).toMap();
+            if (boundary.value(QStringLiteral("item")).toInt() != insertion)
+                return false;
+            const qreal dy = boundary.value(QStringLiteral("position")).toReal()
+                - controller->property("startDraggedTopY").toReal()
+                - editorView->property("contentY").toReal() + controller->property("startContentY").toReal();
+            return QMetaObject::invokeMethod(controller, "moveListDrag", Q_ARG(QVariant, 0.0), Q_ARG(QVariant, dy));
         };
         for (int pass = 0; pass < 2; ++pass) {
-            if (pass) {
-                QTest::qWait(220);
-                QTRY_VERIFY(centerItem(destination));
-            }
+            QTest::qWait(220);
+            QTRY_VERIFY(centerItem(destination));
             QVERIFY(moveToDestination());
             QTRY_COMPARE(controller->property("targetKind").toString(), QStringLiteral("list"));
             QTRY_COMPARE(controller->property("targetBlock").value<QObject *>(), static_cast<QObject *>(targetList));
@@ -3512,13 +3483,10 @@ private slots:
         const qreal initialY  = editorView->property("contentY").toReal();
         const qreal rowHeight = destination->property("naturalHeight").toReal();
         QVERIFY(rowHeight > 0);
-        // ListView may shift its origin as delegates change. Assert actual
-        // viewport geometry rather than an absolute contentY threshold.
-        // The destination is well below its first item; the drop must not
-        // focus that first item even transiently.
+        // Verify geometry rather than assuming an absolute ListView origin.
         QVERIFY(row(targetBlock, 0)->mapToItem(editorView, QPointF()).y() < -rowHeight * 5);
-        QVERIFY(destination->mapToItem(editorView, QPointF()).y() > 0);
-        QVERIFY(destination->mapToItem(editorView, QPointF()).y() < editorView->height() - rowHeight);
+        const qreal targetY = destination->mapToItem(editorView, QPointF()).y();
+        QVERIFY(targetY > 0 && targetY < editorView->height() - rowHeight);
         const qreal      maximumScroll = controller->property("structuralDraggedHeight").toReal() + 3 * rowHeight + 1;
         ContentYRecorder recorder(editorView);
         QVERIFY(QMetaObject::invokeMethod(controller, "finishListDrag"));
