@@ -527,7 +527,7 @@ jobs:
         run: |
           export QCA_PLUGIN_PATH="$PWD/qca-sdk/lib/qca3-qt6"
           export DYLD_LIBRARY_PATH="$PWD/qca-sdk/lib:$PWD/iris-sdk/lib:${DYLD_LIBRARY_PATH:-}"
-          ctest --test-dir build/macos -R '^(cryptoproviders|ptfstorage)_test --output-on-failure --timeout 180
+          ctest --test-dir build/macos -R '^(cryptoproviders|ptfstorage)_test --timeout 180
 
       - name: Verify bundled macOS crypto providers
         run: |
@@ -589,8 +589,7 @@ jobs:
           name: anykeep-pr218-android-${{ matrix.abi }}
           path: packages/AnyKeep-${{ matrix.abi }}.apk
           if-no-files-found: error
-          compression-level: 0
- --output-on-failure --timeout 180
+          compression-level: 0 --output-on-failure --timeout 180
 
       - name: Verify bundled macOS crypto providers
         run: |
