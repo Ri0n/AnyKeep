@@ -3498,17 +3498,13 @@ private slots:
         QTest::qWait(100);
         QCOMPARE(resets.count(), 0);
         QVERIFY(separatorIndex.isValid());
-        if (!wholeSource) {
-            // When both lists survive, their existing delegates must survive.
-            // The whole-source structural path currently replaces the changed
-            // destination block; its separate regression is viewport/focus.
-            QVERIFY(targetIndex.isValid());
-            QCOMPARE(targetIndex.row(), finalTargetBlock);
-            QVERIFY(before && after);
-            QCOMPARE(field(finalTargetBlock, insertion - 1), before.data());
-            QCOMPARE(field(finalTargetBlock, insertion + movedCount), after.data());
-            QCOMPARE(after->property("textDocument").value<QQuickTextDocument *>(), afterDocument);
-        }
+        // The receiving list is never removed, even when the source is.
+        QVERIFY(targetIndex.isValid());
+        QCOMPARE(targetIndex.row(), finalTargetBlock);
+        QVERIFY(before && after);
+        QCOMPARE(field(finalTargetBlock, insertion - 1), before.data());
+        QCOMPARE(field(finalTargetBlock, insertion + movedCount), after.data());
+        QCOMPARE(after->property("textDocument").value<QQuickTextDocument *>(), afterDocument);
         for (const qreal y : std::as_const(recorder.values))
             QVERIFY2(qAbs(y - initialY) < maximumScroll,
                      qPrintable(QStringLiteral("Cross-list drop at %1 scrolled through %2")
