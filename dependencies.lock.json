@@ -11,8 +11,8 @@
         "minimum_version": "1.6.2"
     },
     "qca": {
-        "tag": "v3.2.0",
-        "commit": "64a503a46301c940d6d8c782bf292ad5ca6191f5",
+        "tag": "v3.4.0",
+        "commit": "af26977c71d21c112addcb891422793654a6ba27",
         "nightly_compatibility": "same-minor",
         "minimum_version": "3.0.10"
     },
