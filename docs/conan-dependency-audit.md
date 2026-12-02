@@ -10,7 +10,7 @@ host SDK/package manager.
 | Dependency | AnyKeep requirement | ConanCenter result | Decision |
 | --- | --- | --- | --- |
 | Qt | Qt 6.4+ (6.11 on the current Android branch) | A current Qt 6 recipe exists | Keep the ordinary `find_package(Qt6 ...)` path. `CMakeDeps`/`CMakeToolchain` can provide the same package without AnyKeep-specific code. |
-| libarchive | ZIP transport | `libarchive/3.8.7` | System package on Linux/macOS, static Conan package on Windows; pinned Android cross-build. |
+| libarchive | ZIP transport | `libarchive/3.8.7` | System package on Linux, static Conan package on Windows; pinned static SDK builds on Android/macOS. |
 | Hunspell | 1.7.x | `hunspell/1.7.2` is available | Already consumed from `conanfile.txt`; keep the system-package fallback in the spellchecker plugin. |
 | QSourceHighlite | pinned source revision | No matching ConanCenter recipe found | Try a configured CMake package first (including a private Conan recipe), then build the pinned revision through `ExternalProject`. |
 | protobuf-c | 1.5.x runtime for libomemo-c | `protobuf-c/1.5.2` is available | Candidate for a later OMEMO build-stack migration. The current bundled libomemo-c pipeline expects protobuf-c and libomemo-c in one staging prefix and must remain internally consistent for cross-builds. |

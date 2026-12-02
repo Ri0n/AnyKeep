@@ -317,9 +317,8 @@ and archives for encrypted exports must remain inside private staging.
 ## Readable ZIP transport
 
 PortableBackupArchive creates standard ZIP archives (ZIP64 when required)
-of the verified PTF inventory using libarchive. Linux and macOS use the
-system library, Windows uses Conan, and Android supplies a static
-cross-compiled library with NDK zlib. No third-party source is vendored.
+of the verified PTF inventory using libarchive. Linux uses the system library, Windows uses Conan, and the Android and macOS
+builds supply a pinned static library with platform zlib. No third-party source is vendored.
 
 File contents are streamed through Qt devices, including Unicode filesystem
 paths. The manifest is the first entry; the seekable ZIP reader requires the

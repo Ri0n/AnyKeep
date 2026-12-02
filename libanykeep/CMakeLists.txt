@@ -82,11 +82,14 @@ if(NOT TARGET Qt6Keychain::Qt6Keychain)
   find_package(Qt6Keychain REQUIRED)
 endif()
 
-# Desktop uses the system/Conan package; Android supplies a cross-built SDK.
+# Linux uses the system package; Windows uses Conan. CI supplies a static SDK on Android/macOS.
 find_package(LibArchive REQUIRED)
-if(ANDROID)
+if(ANDROID OR (APPLE AND LibArchive_LIBRARY MATCHES "[.]a$"))
   # FindLibArchive's imported target does not carry dependencies of a static SDK.
   find_package(ZLIB REQUIRED)
+  if(APPLE)
+    find_package(Iconv REQUIRED)
+  endif()
 endif()
 
 set(anykeep_CORE_SRCS
@@ -313,8 +316,11 @@ set_target_properties(anykeep_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(anykeep_core PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Svg)
 target_link_libraries(anykeep_core PRIVATE ${ANYKEEP_QCA_TARGET} QSourceHighlite::QSourceHighlite)
 target_link_libraries(anykeep_core PRIVATE Qt6Keychain::Qt6Keychain Qt6::Network LibArchive::LibArchive)
-if(ANDROID)
+if(ANDROID OR (APPLE AND LibArchive_LIBRARY MATCHES "[.]a$"))
   target_link_libraries(anykeep_core PRIVATE ZLIB::ZLIB)
+  if(APPLE)
+    target_link_libraries(anykeep_core PRIVATE Iconv::Iconv)
+  endif()
 endif()
 if(WIN32)
   target_compile_definitions(anykeep_core PRIVATE NOMINMAX)
