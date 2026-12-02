@@ -15,7 +15,10 @@ python3 - "$checksum" <<'PY'
 import hashlib
 import sys
 with open('libarchive-source.tar.xz', 'rb') as f:
-    if hashlib.file_digest(f, 'sha256').hexdigest() != sys.argv[1]:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: f.read(1024 * 1024), b''):
+        digest.update(chunk)
+    if digest.hexdigest() != sys.argv[1]:
         raise SystemExit('libarchive source checksum mismatch')
 PY
 mkdir -p libarchive-source

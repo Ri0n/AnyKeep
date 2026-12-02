@@ -414,7 +414,9 @@ jobs:
           sdk=$(xcrun --show-sdk-path)
           bash .github/scripts/build-libarchive-sdk.sh \
             -DCMAKE_OSX_SYSROOT="$sdk" \
-            -DZLIB_ROOT="$sdk/usr" \
+            -DCMAKE_MAKE_PROGRAM="$(command -v ninja)" \
+            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
             -DICONV_INCLUDE_DIR="$sdk/usr/include" \
             -DLIBICONV_PATH="$sdk/usr/lib/libiconv.tbd" \
             -DCMAKE_IGNORE_PREFIX_PATH="$(brew --prefix)"
@@ -423,7 +425,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sdk=$(xcrun --show-sdk-path)
           cmake -S . -B build/package -G Ninja \
+            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
+            -DIconv_INCLUDE_DIR="$sdk/usr/include" \
+            -DIconv_LIBRARY="$sdk/usr/lib/libiconv.tbd" \
             -DLibArchive_INCLUDE_DIR="$PWD/libarchive-sdk/include" \
             -DLibArchive_LIBRARY="$PWD/libarchive-sdk/lib/libarchive.a" \
             -DCMAKE_BUILD_TYPE=Release \
