@@ -34,6 +34,21 @@ ApplicationWindow {
         parent: window.contentItem
         controller: notesBackup
         onCheckpointRequested: managerPage.flushEditorChanges()
+        onExportFolderRequested: {
+            const url = notesManagerHost.chooseBackupDirectory(true)
+            if (url.toString().length > 0)
+                exportFolder = url
+        }
+        onRestoreFolderRequested: {
+            const url = notesManagerHost.chooseBackupDirectory(false)
+            if (url.toString().length > 0)
+                chooseSource(url)
+        }
+        onRestoreFileRequested: {
+            const url = notesManagerHost.chooseBackupArchive()
+            if (url.toString().length > 0)
+                chooseSource(url)
+        }
     }
 
     onActiveChanged: {

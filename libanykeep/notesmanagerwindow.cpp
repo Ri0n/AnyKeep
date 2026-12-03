@@ -18,6 +18,8 @@
 #include "windowgeometryutils.h"
 
 #include <QDebug>
+#include <QFileDialog>
+#include <QStandardPaths>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
@@ -78,6 +80,7 @@ NotesManagerWindow::NotesManagerWindow(UpdateController *updates, QObject *paren
     installEditorCursorController(engine_->rootContext());
     engine_->rootContext()->setContextProperty(QStringLiteral("notesWorkspace"), workspace_);
     engine_->rootContext()->setContextProperty(QStringLiteral("notesBackup"), new BackupController(this));
+    engine_->rootContext()->setContextProperty(QStringLiteral("notesManagerHost"), this);
     engine_->rootContext()->setContextProperty(QStringLiteral("desktopEditorPlatform"), platformBackend_);
     engine_->rootContext()->setContextProperty(QStringLiteral("desktopNoteActions"), desktopActions_);
     engine_->rootContext()->setContextProperty(QStringLiteral("desktopSpeech"), speechController_);
@@ -217,6 +220,22 @@ bool NotesManagerWindow::requestWorkspaceClose()
             return result.toBool();
     }
     return workspace_->closeCurrentNote();
+}
+
+QUrl NotesManagerWindow::chooseBackupDirectory(bool destination)
+{
+    return QFileDialog::getExistingDirectoryUrl(
+        nullptr, destination ? tr("Choose backup destination folder") : tr("Choose backup directory"),
+        QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)),
+        QFileDialog::ShowDirsOnly, { QStringLiteral("file") });
+}
+
+QUrl NotesManagerWindow::chooseBackupArchive()
+{
+    return QFileDialog::getOpenFileUrl(
+        nullptr, tr("Choose backup archive"),
+        QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)),
+        tr("Backup archives (*.zip *.akbackup);;All files (*)"), nullptr, {}, { QStringLiteral("file") });
 }
 
 void NotesManagerWindow::flushEditorChanges()

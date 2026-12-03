@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QUuid>
+#include <QUrl>
 
 class QPointF;
 class QRect;
@@ -46,6 +47,8 @@ public:
     void                          show();
     void                          setSpeechRecognitionProvider(SpeechRecognitionProviderInterface *provider);
     bool                          close();
+    Q_INVOKABLE QUrl chooseBackupDirectory(bool destination);
+    Q_INVOKABLE QUrl chooseBackupArchive();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

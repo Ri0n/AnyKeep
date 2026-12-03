@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs as Native
 
 Dialog {
     id: root
@@ -11,6 +10,9 @@ Dialog {
     property url restoreSource: ""
     property var sourceInfo: ({ valid: false, encrypted: false, description: "" })
     signal checkpointRequested()
+    signal exportFolderRequested()
+    signal restoreFolderRequested()
+    signal restoreFileRequested()
 
     title: qsTr("Backup and restore")
     modal: true
@@ -29,31 +31,12 @@ Dialog {
 
     onOpened: {
         controller.clearMessage()
-        if (backupName.text.length === 0)
-            backupName.text = "AnyKeep-" + Qt.formatDateTime(new Date(), "yyyyMMdd-HHmmss")
+        backupName.text = "AnyKeep-" + Qt.formatDateTime(new Date(), "yyyyMMdd-HHmmss")
     }
     onClosed: {
         exportPassword.clear()
         confirmation.clear()
         restorePassword.clear()
-    }
-
-    Native.FolderDialog {
-        id: exportPicker
-        title: qsTr("Choose backup destination folder")
-        onAccepted: root.exportFolder = selectedFolder
-    }
-    Native.FolderDialog {
-        id: restoreFolderPicker
-        title: qsTr("Choose backup directory")
-        onAccepted: root.chooseSource(selectedFolder)
-    }
-    Native.FileDialog {
-        id: restoreFilePicker
-        title: qsTr("Choose backup archive")
-        fileMode: Native.FileDialog.OpenFile
-        nameFilters: [qsTr("Backup archives (*.zip *.akbackup)"), qsTr("All files (*)")]
-        onAccepted: root.chooseSource(selectedFile)
     }
 
     contentItem: ColumnLayout {
@@ -86,7 +69,7 @@ Dialog {
                     }
                     Button {
                         text: qsTr("Choose destination folder…")
-                        onClicked: exportPicker.open()
+                        onClicked: root.exportFolderRequested()
                     }
                     Label {
                         Layout.fillWidth: true
@@ -168,11 +151,11 @@ Dialog {
                 RowLayout {
                     Button {
                         text: qsTr("Choose file…")
-                        onClicked: restoreFilePicker.open()
+                        onClicked: root.restoreFileRequested()
                     }
                     Button {
                         text: qsTr("Choose directory…")
-                        onClicked: restoreFolderPicker.open()
+                        onClicked: root.restoreFolderRequested()
                     }
                 }
                 Label {

@@ -351,21 +351,29 @@ incorrect passwords fail before extraction. The maximum ZIP payload is
 protected directory wire format is unchanged. Only the private staged
 plaintext is passed to the ZIP reader.
 
-## Remaining work before exposing a user-facing backup
+## Desktop backup dialog
+
+The Note Manager toolbar opens the backup dialog. Export uses independent
+Encrypt and Archive options, a new destination name, and password
+confirmation when encryption is selected. A readable ZIP uses .zip and an
+encrypted ZIP uses .akbackup; directory modes use a newly created folder.
+The shared BackupController identifies the transport by contents, not the
+suffix, and runs the existing export/restore jobs. A verified private restore
+preview offers skip, keep draft or create copy, per-note destination mapping,
+and explicit consent for an incomplete backup. All choices stage local drafts;
+nothing is automatically published or overwritten. Desktop uses ordinary
+local paths; Android SAF adapters are not implemented yet.
+
+## Remaining work
 
 1. Capture provider-specific safe recovery metadata, recycle-bin history,
    partial media availability and safe application settings. Prevent
    destructive follow-up actions if coverage or verification fails.
-2. Expose password-protected export/restore in the UI, add a password prompt
-   and optional credential export. Keep authenticated destination verification
+2. Add optional credential export. Keep authenticated destination verification
    before offering uninstall.
-3. Expose the independent archive and encryption options in the UI.
-   Android uses SAF for the file or directory destination;
-   desktop can use the same core with ordinary paths. Verify external
-   destination writes before offering the system uninstall confirmation.
-4. Expose the shared restore job in desktop/mobile UI, with explicit
-   destination mapping and publication after recovery. Resolve folder
-   conflicts and support retries/cleanup across persistence boundaries.
+3. Connect the shared backup dialog and controller to Android SAF for file
+   and directory destinations. Verify external writes before offering the
+   system uninstall confirmation.
+4. Improve recovery folder conflict handling and retries/cleanup across
+   persistence boundaries. Keep publication explicit after recovery.
    No automatic remote deletion or overwrite.
-
-No Settings action or complete restore is exposed yet.
