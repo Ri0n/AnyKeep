@@ -1,6 +1,7 @@
 #include "backupcontroller.h"
 
 #include "backupexportjob.h"
+#include "backupstaging.h"
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "localmediastore.h"
@@ -16,7 +17,7 @@ namespace AnyKeep {
 
 BackupController::BackupController(QObject *parent) :
     BackupController(*NoteManager::instance(), *DraftManager::instance(), *FolderCatalogManager::instance(),
-                     *LocalMediaStore::instance(), Utils::anykeepDataDir(), parent)
+                     *LocalMediaStore::instance(), BackupStaging::profilePath(), parent)
 {
 }
 
@@ -88,7 +89,7 @@ QString BackupController::destinationName(const QString &name, bool archive, boo
 
 bool BackupController::ensureStaging()
 {
-    if (QDir().mkpath(privateParent_))
+    if (!privateParent_.isEmpty() && QDir().mkpath(privateParent_))
         return true;
     setMessage(tr("Could not create the private backup staging parent."));
     return false;

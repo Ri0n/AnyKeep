@@ -1,6 +1,7 @@
 #include "mobileapplication.h"
 
 #include "androidplatformservices.h"
+#include "backupstaging.h"
 #include "corestorageregistry.h"
 #include "dialogservice.h"
 #include "draftmanager.h"
@@ -103,6 +104,7 @@ MobileApplication::MobileApplication(QObject *parent) :
     QObject(parent), platformServices_(new AndroidPlatformServices(this)), dialogs_(new DialogService(this)),
     bundledPlugins_(this), plugins_(&bundledPlugins_, this), storages_(this)
 {
+    BackupStaging::profilePath();
     systemPalette_ = QGuiApplication::palette();
     qCInfo(logMobilePersistence) << "Mobile persistence diagnostics started: pid="
                                  << QCoreApplication::applicationPid();
