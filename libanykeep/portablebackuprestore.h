@@ -22,6 +22,13 @@ public:
         QString *error, const PortableBackup::Progress &progress = {},
         const PortableBackup::Continue &continueReading = {});
 
+    // Take ownership of the private staging parent containing an already
+    // authenticated/validated ptf/ tree. No second filesystem copy.
+    static std::unique_ptr<PortableBackupRestore> prepareStaged(
+        std::unique_ptr<QTemporaryDir> staging, PortableBackupInspection inspection,
+        QString *error, const PortableBackup::Progress &progress = {},
+        const PortableBackup::Continue &continueReading = {});
+
     ~PortableBackupRestore();
 
     struct CopySelection {

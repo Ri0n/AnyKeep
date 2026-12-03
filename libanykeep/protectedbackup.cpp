@@ -18,6 +18,7 @@
 #include <QTemporaryDir>
 
 #include <cstring>
+#include <utility>
 
 namespace AnyKeep {
 namespace {

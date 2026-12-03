@@ -143,12 +143,13 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
         // Authenticate the complete protected transport in private storage
         // before allowing the PTF loader to see any of its metadata. The
         // authenticated manifest digest binds the next preparation step.
-        QTemporaryDir unlocked(QDir(privateParent).filePath(QStringLiteral("anykeep-unlock-job-XXXXXX")));
-        if (!unlocked.isValid()) {
-            state->error = unlocked.errorString();
+        auto unlocked = std::make_unique<QTemporaryDir>(
+            QDir(privateParent).filePath(QStringLiteral("anykeep-restore-XXXXXX")));
+        if (!unlocked->isValid()) {
+            state->error = unlocked->errorString();
             return;
         }
-        const auto plain = unlocked.filePath(QStringLiteral("ptf"));
+        const auto plain = unlocked->filePath(QStringLiteral("ptf"));
         PortableBackupInspection inspected;
         if (archive) {
             inspected = password.isEmpty()
@@ -167,10 +168,8 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
             if (!isFinished())
                 setPhase(Preparing);
         }, Qt::QueuedConnection);
-        state->prepared = PortableBackupRestore::prepareDirectory(plain, inspected.manifestSha256, privateParent,
-                                                                  &state->error, progress, keepGoing);
-        // The intermediate unlocked tree is destroyed here, before the
-        // application thread receives the prepared conflict preview.
+        state->prepared = PortableBackupRestore::prepareStaged(std::move(unlocked), std::move(inspected),
+                                                               &state->error, progress, keepGoing);
     });
     worker_->setParent(this);
     connect(worker_, &QThread::finished, this, &BackupRestoreJob::preparationFinished, Qt::QueuedConnection);

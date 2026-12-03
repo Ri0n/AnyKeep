@@ -120,12 +120,11 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
         return fail(QStringLiteral("The backup has changed since its preview"));
     const auto &verifiedDigest = checked.manifestSha256;
 
-    auto prepared = std::unique_ptr<PortableBackupRestore>(new PortableBackupRestore);
-    prepared->workingDirectory_ = std::make_unique<QTemporaryDir>(
+    auto staging = std::make_unique<QTemporaryDir>(
         QDir(privateParent).filePath(QStringLiteral("anykeep-restore-XXXXXX")));
-    if (!prepared->workingDirectory_->isValid())
-        return fail(prepared->workingDirectory_->errorString());
-    const QDir work(prepared->workingDirectory_->path());
+    if (!staging->isValid())
+        return fail(staging->errorString());
+    const QDir work(staging->path());
     if (!work.mkpath(QStringLiteral("ptf")))
         return fail(QStringLiteral("Could not create the private backup copy"));
     const QDir stage(work.filePath(QStringLiteral("ptf")));
@@ -150,11 +149,41 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
                              continueReading))
         return fail(QStringLiteral("Could not stage the verified backup manifest"));
 
-    prepared->inspection_ = PortableBackup::inspectDirectory(stage.absolutePath(), {}, continueReading);
-    if (!prepared->inspection_)
-        return fail(prepared->inspection_.error);
-    if (prepared->inspection_.manifestSha256 != verifiedDigest)
+    auto inspection = PortableBackup::inspectDirectory(stage.absolutePath(), {}, continueReading);
+    if (!inspection)
+        return fail(inspection.error);
+    if (inspection.manifestSha256 != verifiedDigest)
         return fail(QStringLiteral("The staged backup does not match its preview"));
+    return prepareStaged(std::move(staging), std::move(inspection), error, progress, continueReading);
+}
+
+std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareStaged(
+    std::unique_ptr<QTemporaryDir> staging, PortableBackupInspection inspection,
+    QString *error, const PortableBackup::Progress &progress, const PortableBackup::Continue &continueReading)
+{
+    const auto fail = [error](const QString &message) -> std::unique_ptr<PortableBackupRestore> {
+        if (error)
+            *error = message;
+        return {};
+    };
+    const auto cancelled = [&] { return continueReading && !continueReading(); };
+    if (error)
+        error->clear();
+    if (!staging || !staging->isValid() || !inspection)
+        return fail(QStringLiteral("A validated private backup tree is required"));
+    const QDir work(staging->path());
+    const QDir stage(work.filePath(QStringLiteral("ptf")));
+    for (const auto &entry : inspection.files) {
+        if (cancelled())
+            return fail(QStringLiteral("Backup preparation cancelled"));
+        const auto parts = entry.path.split(QLatin1Char('/'));
+        if ((parts.size() == 2 || parts.last() == QStringLiteral(".anykeep-media.json"))
+            && entry.size > MaxDocumentBytes)
+            return fail(QStringLiteral("Portable document or index exceeds the supported size"));
+    }
+    auto prepared = std::unique_ptr<PortableBackupRestore>(new PortableBackupRestore);
+    prepared->workingDirectory_ = std::move(staging);
+    prepared->inspection_ = std::move(inspection);
 
     const auto key = SecureEnvelope::generateMasterKey();
     if (key.size() != 32)
