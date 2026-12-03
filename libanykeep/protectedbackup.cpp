@@ -567,8 +567,9 @@ PortableBackupInspection ProtectedBackup::unlockDirectory(
             return failed(QStringLiteral("Backup unlocking cancelled"));
         const auto &entry = inspected.files.at(i);
         const auto path = stage.filePath(entry.path);
-        if (!stage.mkpath(QFileInfo(path).absolutePath()))
-            return failed(QStringLiteral("Could not create a private PTF directory"));
+        const QFileInfo targetFile(path);
+        if (targetFile.exists() || targetFile.isSymLink() || !stage.mkpath(targetFile.absolutePath()))
+            return failed(QStringLiteral("Could not create a unique private PTF file"));
         QSaveFile output(path);
         output.setDirectWriteFallback(false);
         if (!output.open(QIODevice::WriteOnly)

@@ -771,6 +771,32 @@ private slots:
         QCOMPARE(inspected.storages.last().drafts.last().operation, DraftRecord::Delete);
         QCOMPARE(inspected.manifestSha256.size(), 32);
 
+        // Exercise legacy readers with the same fixture, without another export.
+        const auto manifestPath = QDir(target).filePath(QStringLiteral("manifest.json"));
+        QFile manifest(manifestPath);
+        QVERIFY(manifest.open(QIODevice::ReadOnly));
+        const auto currentManifest = manifest.readAll();
+        manifest.close();
+        auto legacy = QJsonDocument::fromJson(currentManifest).object();
+        legacy.insert(QStringLiteral("version"), 1);
+        QJsonArray legacyFiles;
+        for (const auto &file : inspected.files) {
+            QFile input(QDir(target).filePath(file.path));
+            QVERIFY(input.open(QIODevice::ReadOnly));
+            legacyFiles.append(QJsonObject {
+                { QStringLiteral("path"), file.path },
+                { QStringLiteral("size"), QString::number(file.size) },
+                { QStringLiteral("sha256"),
+                  QString::fromLatin1(QCryptographicHash::hash(input.readAll(), QCryptographicHash::Sha256).toHex()) }
+            });
+        }
+        legacy.insert(QStringLiteral("files"), legacyFiles);
+        QVERIFY(manifest.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        const auto legacyBytes = QJsonDocument(legacy).toJson();
+        QCOMPARE(manifest.write(legacyBytes), qint64(legacyBytes.size()));
+        manifest.close();
+        QVERIFY(PortableBackup::inspectDirectory(target));
+
         QString attachmentPath;
         for (const auto &file : inspected.files) {
             if (file.path.endsWith(QStringLiteral("/photo.png"))) {
@@ -783,7 +809,11 @@ private slots:
         QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
         QCOMPARE(attachment.write("wrong bytes"), qint64(11)); // same size as original
         attachment.close();
-        // A readable directory is editable. Its manifest is not an integrity signature.
+        QVERIFY(!PortableBackup::inspectDirectory(target)); // Legacy digest mismatch.
+        QVERIFY(manifest.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QCOMPARE(manifest.write(currentManifest), qint64(currentManifest.size()));
+        manifest.close();
+        // Version 2 checks lengths rather than hashing the whole directory.
         QVERIFY(PortableBackup::inspectDirectory(target));
         QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
         attachment.close();
