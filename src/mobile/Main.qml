@@ -18,11 +18,16 @@ ApplicationWindow {
     // A window-level shortcut works even when a text editor has focus.
     Shortcut {
         sequences: ["Back"]
-        enabled: Qt.platform.os === "android" && navigation.depth > 1 && !backupDialog.visible
+        enabled: Qt.platform.os === "android" && (backupDialog.visible || navigation.depth > 1)
         onActivated: window.navigateBack()
     }
 
     function navigateBack() {
+        if (backupDialog.visible) {
+            if (!mobileApp.backupController.busy)
+                backupDialog.close()
+            return
+        }
         if (navigation.depth <= 1)
             return
         const page = navigation.currentItem
@@ -135,13 +140,7 @@ ApplicationWindow {
     }
 
     onClosing: function(close) {
-        if (backupDialog.visible) {
-            close.accepted = false
-            if (!mobileApp.backupController.busy)
-                backupDialog.close()
-            return
-        }
-        if (navigation.depth <= 1)
+        if (!backupDialog.visible && navigation.depth <= 1)
             return
         close.accepted = false
         window.navigateBack()
