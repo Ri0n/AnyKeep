@@ -18,7 +18,7 @@ class NoteManager;
 class ANYKEEP_EXPORT BackupRestoreJob final : public StorageJob {
     Q_OBJECT
 public:
-    enum Phase { Preparing, Comparing, AwaitingSelection, PreparingMedia, CopyingMedia, Committing, Unlocking };
+    enum Phase { Preparing, Comparing, AwaitingSelection, PreparingMedia, CopyingMedia, Committing, Unlocking, Extracting };
     Q_ENUM(Phase)
 
     struct Choice {
@@ -50,6 +50,12 @@ public:
                                                         const QString &privateParent, NoteManager &notes,
                                                         DraftManager &drafts, FolderCatalogManager &folders,
                                                         LocalMediaStore &mediaStore, QObject *owner = nullptr);
+    // Empty password selects a standard ZIP. Authentication of protected
+    // ZIPs finishes before extraction; both use the same isolated preview.
+    static BackupRestoreJob *restoreArchive(const QString &source, const QString &password,
+                                            const QString &privateParent, NoteManager &notes, DraftManager &drafts,
+                                            FolderCatalogManager &folders, LocalMediaStore &mediaStore,
+                                            QObject *owner = nullptr);
     ~BackupRestoreJob() override;
 
     Phase phase() const { return phase_; }
@@ -72,7 +78,7 @@ private:
     BackupRestoreJob(NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders,
                      LocalMediaStore &mediaStore, QObject *owner);
     void startPreparation(const QString &directory, const QByteArray &digest, const QString &privateParent,
-                          const QString &password = {});
+                          const QString &password = {}, bool archive = false);
     void preparationFinished();
     void comparisonFinished();
     void startMediaCopy();

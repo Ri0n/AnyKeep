@@ -19,6 +19,10 @@ namespace AnyKeep {
 namespace {
     constexpr quint32 FileMagic = 0x414b5042; // AKPB
     constexpr quint16 Version = 1;
+    constexpr quint32 ArchiveMagic = 0x414b5a50; // AKZP
+    // The ZIP transport allows 64 GiB of expanded data. Leave room for ZIP
+    // headers and deflate overhead without accepting unbounded ciphertext.
+    constexpr qint64 MaximumArchiveBytes = 65LL * 1024 * 1024 * 1024;
     constexpr qint64 ChunkSize = 1024 * 1024;
     constexpr int Iterations = 600000;
     constexpr qint64 MaxHeaderBytes = 4096;
@@ -62,10 +66,11 @@ namespace {
                                                   Iterations, SecureEnvelope::MasterKeySize);
     }
 
-    QByteArray makeHeader(const QByteArray &salt)
+    QByteArray makeHeader(const QByteArray &salt, bool archive = false)
     {
         return QJsonDocument(QJsonObject {
-            { QStringLiteral("format"), QStringLiteral("anykeep-protected-ptf") },
+            { QStringLiteral("format"), archive ? QStringLiteral("anykeep-protected-zip")
+                                                 : QStringLiteral("anykeep-protected-ptf") },
             { QStringLiteral("version"), Version },
             { QStringLiteral("kdf"), QStringLiteral("pbkdf2-hmac-sha256") },
             { QStringLiteral("iterations"), Iterations },
@@ -73,13 +78,14 @@ namespace {
         }).toJson(QJsonDocument::Compact);
     }
 
-    QByteArray headerSalt(const QByteArray &bytes)
+    QByteArray headerSalt(const QByteArray &bytes, bool archive = false)
     {
         const auto doc = QJsonDocument::fromJson(bytes);
         if (!doc.isObject())
             return {};
         const auto header = doc.object();
-        if (header.value(QStringLiteral("format")).toString() != QStringLiteral("anykeep-protected-ptf")
+        if (header.value(QStringLiteral("format")).toString()
+                != (archive ? QStringLiteral("anykeep-protected-zip") : QStringLiteral("anykeep-protected-ptf"))
             || header.value(QStringLiteral("version")).toInt(-1) != Version
             || header.value(QStringLiteral("kdf")).toString() != QStringLiteral("pbkdf2-hmac-sha256")
             || header.value(QStringLiteral("iterations")).toInt(-1) != Iterations)
@@ -134,16 +140,10 @@ namespace {
     // authenticates the header identity, file identity, total size and index.
     // Even an empty file has one authenticated chunk. The fixed record sizes
     // avoid deserializing attacker-controlled allocation lengths.
-    QString encryptFile(QIODevice &input, const PortableBackupFileInfo &entry, const QString &target,
-                        const QByteArray &key, const QString &container, const QString &fileId,
-                        const PortableBackup::Continue &keepGoing)
+    QString encryptPayload(QIODevice &input, QIODevice &output, const PortableBackupFileInfo &entry,
+                           const QByteArray &key, const QString &container, const QString &fileId,
+                           const PortableBackup::Continue &keepGoing, QByteArray *digest = nullptr)
     {
-        QSaveFile output(target);
-        output.setDirectWriteFallback(false);
-        if (!output.open(QIODevice::WriteOnly))
-            return output.errorString();
-        if (!output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
-            return output.errorString();
         QDataStream stream(&output);
         stream.setVersion(QDataStream::Qt_5_10);
         stream << FileMagic << Version << entry.size;
@@ -169,22 +169,35 @@ namespace {
                 return QStringLiteral("Could not write protected file");
             offset += count;
         } while (offset < entry.size);
-        if (!input.atEnd() || hash.result() != entry.sha256)
+        const auto actualHash = hash.result();
+        if (!input.atEnd() || (!entry.sha256.isEmpty() && actualHash != entry.sha256))
             return QStringLiteral("The portable file changed while protecting it");
+        if (digest)
+            *digest = actualHash;
+        return {};
+    }
+
+    QString encryptFile(QIODevice &input, const PortableBackupFileInfo &entry, const QString &target,
+                        const QByteArray &key, const QString &container, const QString &fileId,
+                        const PortableBackup::Continue &keepGoing)
+    {
+        QSaveFile output(target);
+        output.setDirectWriteFallback(false);
+        if (!output.open(QIODevice::WriteOnly)
+            || !output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
+            return output.errorString();
+        const auto error = encryptPayload(input, output, entry, key, container, fileId, keepGoing);
+        if (!error.isEmpty())
+            return error;
         return output.commit() ? QString() : output.errorString();
     }
 
     // Authenticate every chunk before writing it. The sink is either a private
     // QSaveFile, a bounded manifest buffer, or nullptr for readback verification.
-    QString decryptFile(const QString &path, QIODevice *sink, qint64 expectedSize, qint64 maximumSize,
-                        const QByteArray &expectedHash, const QByteArray &key, const QString &container,
-                        const QString &fileId, const PortableBackup::Continue &keepGoing)
+    QString decryptPayload(QFile &input, QIODevice *sink, qint64 expectedSize, qint64 maximumSize,
+                           const QByteArray &expectedHash, const QByteArray &key, const QString &container,
+                           const QString &fileId, const PortableBackup::Continue &keepGoing)
     {
-        if (!regularFile(QFileInfo(path)))
-            return QStringLiteral("A protected file is missing or unsafe");
-        QFile input(path);
-        if (!input.open(QIODevice::ReadOnly))
-            return input.errorString();
         quint32 magic = 0;
         quint16 version = 0;
         qint64 size = -1;
@@ -225,6 +238,44 @@ namespace {
             || (!expectedHash.isEmpty() && hash.result() != expectedHash))
             return QStringLiteral("Protected file integrity mismatch");
         return {};
+    }
+
+    QString decryptFile(const QString &path, QIODevice *sink, qint64 expectedSize, qint64 maximumSize,
+                        const QByteArray &expectedHash, const QByteArray &key, const QString &container,
+                        const QString &fileId, const PortableBackup::Continue &keepGoing)
+    {
+        if (!regularFile(QFileInfo(path)))
+            return QStringLiteral("A protected file is missing or unsafe");
+        QFile input(path);
+        if (!input.open(QIODevice::ReadOnly))
+            return input.errorString();
+        return decryptPayload(input, sink, expectedSize, maximumSize, expectedHash, key, container, fileId, keepGoing);
+    }
+
+    QByteArray readArchiveHeader(QFile &input)
+    {
+        QDataStream stream(&input);
+        stream.setVersion(QDataStream::Qt_5_10);
+        quint32 magic = 0, length = 0;
+        stream >> magic >> length;
+        if (stream.status() != QDataStream::Ok || magic != ArchiveMagic || !length || length > MaxHeaderBytes)
+            return {};
+        const auto header = input.read(length);
+        return header.size() == length ? header : QByteArray {};
+    }
+
+    // The selected file itself must not be a link. Resolve only its parent,
+    // which can legitimately be an alias such as /var on macOS.
+    QString selectedFile(const QString &path)
+    {
+        const QFileInfo info(QDir::cleanPath(path));
+        if (!QDir::isAbsolutePath(path) || info.isSymLink() || !info.isFile())
+            return {};
+        const auto parent = info.dir().canonicalPath();
+        if (parent.isEmpty())
+            return {};
+        const auto canonical = QDir(parent).filePath(info.fileName());
+        return regularFile(QFileInfo(canonical)) ? canonical : QString();
     }
 
     bool newDirectory(const QFileInfo &target)
@@ -408,6 +459,114 @@ PortableBackupInspection ProtectedBackup::unlockDirectory(
         || !publish(staging, target, keepGoing, beforePublish))
         return failed(QStringLiteral("Could not publish the private unlocked backup"));
     return verified;
+}
+
+QString ProtectedBackup::protectArchive(const QString &privateZip, const QString &destination,
+                                        const QString &password, const PortableBackup::Continue &keepGoing,
+                                        const PortableBackup::Continue &beforePublish)
+{
+    const QFileInfo target(QDir::cleanPath(destination));
+    const auto source = selectedFile(privateZip);
+    if (source.isEmpty() || !QDir::isAbsolutePath(destination) || !newDirectory(target) || password.isEmpty())
+        return QStringLiteral("A verified private ZIP, new destination and password are required");
+    QFile input(source);
+    if (!input.open(QIODevice::ReadOnly))
+        return input.errorString();
+    const auto size = input.size();
+    if (size <= 0 || size > MaximumArchiveBytes || !running(keepGoing))
+        return QStringLiteral("Invalid ZIP size or backup protection cancelled");
+    const auto salt = SecureEnvelope::generateMasterKey();
+    const auto key = passwordKey(password, salt);
+    if (key.size() != SecureEnvelope::MasterKeySize || !running(keepGoing))
+        return QStringLiteral("Could not derive backup key or protection cancelled");
+    const auto header = makeHeader(salt, true);
+    const auto container = headerIdentity(header);
+    const auto parent = target.dir().canonicalPath();
+    if (parent.isEmpty())
+        return QStringLiteral("Could not resolve the archive destination");
+    QTemporaryDir staging(QDir(parent).filePath(QStringLiteral(".anykeep-archive-XXXXXX")));
+    if (!staging.isValid())
+        return staging.errorString();
+    const auto staged = staging.filePath(QStringLiteral("archive.enc"));
+    QByteArray digest;
+    {
+        QSaveFile output(staged);
+        output.setDirectWriteFallback(false);
+        if (!output.open(QIODevice::WriteOnly)
+            || !output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
+            return output.errorString();
+        QDataStream stream(&output);
+        stream.setVersion(QDataStream::Qt_5_10);
+        stream << ArchiveMagic << quint32(header.size());
+        if (stream.status() != QDataStream::Ok || !writeBytes(output, header))
+            return QStringLiteral("Could not write protected archive header");
+        const auto error = encryptPayload(input, output, { {}, size, {} }, key, container,
+                                          QStringLiteral("archive.zip"), keepGoing, &digest);
+        if (!error.isEmpty())
+            return error;
+        if (input.error() != QFileDevice::NoError)
+            return input.errorString();
+        if (!output.commit())
+            return output.errorString();
+    }
+    input.close();
+    // Verify the completed ciphertext before crossing the publication gate.
+    QFile verify(staged);
+    if (!verify.open(QIODevice::ReadOnly) || readArchiveHeader(verify) != header)
+        return QStringLiteral("Could not verify protected archive header");
+    if (const auto error = decryptPayload(verify, nullptr, size, MaximumArchiveBytes, digest, key, container,
+                                          QStringLiteral("archive.zip"), keepGoing); !error.isEmpty())
+        return error;
+    verify.close();
+    if (!running(keepGoing) || !running(beforePublish) || !QFile::rename(staged, target.absoluteFilePath()))
+        return QStringLiteral("Could not publish protected archive");
+    return {};
+}
+
+QString ProtectedBackup::unlockArchive(const QString &source, const QString &privateZip,
+                                       const QString &password, const PortableBackup::Continue &keepGoing,
+                                       const PortableBackup::Continue &beforePublish)
+{
+    const QFileInfo target(QDir::cleanPath(privateZip));
+    const auto selected = selectedFile(source);
+    if (selected.isEmpty() || !QDir::isAbsolutePath(privateZip) || !newDirectory(target) || password.isEmpty())
+        return QStringLiteral("A protected archive, private destination and password are required");
+    if (!running(keepGoing))
+        return QStringLiteral("Archive unlocking cancelled");
+    QFile input(selected);
+    if (!input.open(QIODevice::ReadOnly))
+        return input.errorString();
+    const auto header = readArchiveHeader(input);
+    const auto salt = headerSalt(header, true);
+    if (salt.isEmpty())
+        return QStringLiteral("Unsupported protected archive header");
+    const auto key = passwordKey(password, salt);
+    if (key.size() != SecureEnvelope::MasterKeySize || !running(keepGoing))
+        return QStringLiteral("Could not derive backup key or unlocking cancelled");
+    const auto parent = target.dir().canonicalPath();
+    if (parent.isEmpty())
+        return QStringLiteral("Could not resolve the private archive destination");
+    QTemporaryDir staging(QDir(parent).filePath(QStringLiteral(".anykeep-unlock-archive-XXXXXX")));
+    if (!staging.isValid())
+        return staging.errorString();
+    const auto staged = staging.filePath(QStringLiteral("archive.zip"));
+    {
+        QSaveFile output(staged);
+        output.setDirectWriteFallback(false);
+        if (!output.open(QIODevice::WriteOnly)
+            || !output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
+            return output.errorString();
+        if (const auto error = decryptPayload(input, &output, -1, MaximumArchiveBytes, {}, key,
+                                              headerIdentity(header), QStringLiteral("archive.zip"), keepGoing);
+            !error.isEmpty())
+            return error;
+        if (!output.commit())
+            return output.errorString();
+    }
+    input.close();
+    if (!running(keepGoing) || !running(beforePublish) || !QFile::rename(staged, target.absoluteFilePath()))
+        return QStringLiteral("Could not publish private authenticated ZIP");
+    return {};
 }
 
 } // namespace AnyKeep

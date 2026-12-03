@@ -2,6 +2,7 @@
 
 #include "localmediastore.h"
 #include "protectedbackup.h"
+#include "portablebackuparchive.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -77,12 +78,12 @@ BackupExportJob *BackupExportJob::exportDirectory(const QString &directory,
     return job;
 }
 
-bool BackupExportJob::configureProtection(const QString &privateParent, const QString &password)
+bool BackupExportJob::configureStaging(const QString &privateParent, const QString &password)
 {
     const QFileInfo parent(privateParent);
-    if (password.isEmpty() || !QDir::isAbsolutePath(privateParent) || !parent.isDir()
+    if ((!archive_ && password.isEmpty()) || !QDir::isAbsolutePath(privateParent) || !parent.isDir()
         || parent.isSymLink() || parent.canonicalFilePath().isEmpty()) {
-        result_.error = tr("A password and an existing private staging directory are required");
+        result_.error = tr("An existing private staging directory and, for encrypted directory export, a password are required");
         fail({ StorageError::Other, result_.error, false });
         return false;
     }
@@ -98,7 +99,7 @@ BackupExportJob *BackupExportJob::exportProtectedDirectory(
 {
     auto *job = new BackupExportJob(directory, mediaStore, owner);
     job->start();
-    if (job->configureProtection(privateParent, password))
+    if (job->configureStaging(privateParent, password))
         job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
     return job;
 }
@@ -110,7 +111,33 @@ BackupExportJob *BackupExportJob::exportProtectedDirectory(
 {
     auto *job = new BackupExportJob(directory, mediaStore, owner);
     job->start();
-    if (job->configureProtection(privateParent, password))
+    if (job->configureStaging(privateParent, password))
+        job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
+    return job;
+}
+
+BackupExportJob *BackupExportJob::exportArchive(
+    const QString &destination, const QString &privateParent, const QString &password,
+    NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders, LocalMediaStore &mediaStore,
+    QObject *owner)
+{
+    auto *job = new BackupExportJob(destination, mediaStore, owner);
+    job->start();
+    job->archive_ = true;
+    if (job->configureStaging(privateParent, password))
+        job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
+    return job;
+}
+
+BackupExportJob *BackupExportJob::exportArchive(
+    const QString &destination, const QString &privateParent, const QString &password,
+    const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts,
+    const FolderCatalogSnapshot &folders, LocalMediaStore &mediaStore, QObject *owner)
+{
+    auto *job = new BackupExportJob(destination, mediaStore, owner);
+    job->start();
+    job->archive_ = true;
+    if (job->configureStaging(privateParent, password))
         job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
     return job;
 }
@@ -185,7 +212,7 @@ void BackupExportJob::startWriter()
     auto state = workerState_;
     auto *media = &mediaStore_;
     worker_ = QThread::create([this, state, media, directory = directory_, privateParent = privateParent_,
-                               password = std::exchange(password_, {}), snapshot = std::move(snapshot_)] {
+                               password = std::exchange(password_, {}), archive = archive_, snapshot = std::move(snapshot_)] {
         const auto progress = [this, state](int done, int total) {
             if (!state->mayContinue())
                 return false;
@@ -198,7 +225,7 @@ void BackupExportJob::startWriter()
 
         const auto keepGoing = [state] { return state->mayContinue(); };
         const auto beforePublish = [state] { return state->beginPublish(); };
-        if (password.isEmpty()) {
+        if (!archive && password.isEmpty()) {
             state->result = PortableBackup::exportDirectory(directory, snapshot.storages, snapshot.folders, *media,
                                                               progress, keepGoing, beforePublish);
             return;
@@ -216,14 +243,31 @@ void BackupExportJob::startWriter()
                                                          progress, keepGoing);
         if (!state->result || !keepGoing())
             return;
-        QMetaObject::invokeMethod(this, [this] {
-            if (!isFinished())
-                setPhase(Protecting);
-        }, Qt::QueuedConnection);
-        const auto protectedResult = ProtectedBackup::protectDirectory(plain, directory, password, progress,
-                                                                        keepGoing, beforePublish);
-        if (!protectedResult) {
-            state->result.error = protectedResult.error;
+        const auto announce = [this](Phase phase) {
+            QMetaObject::invokeMethod(this, [this, phase] {
+                if (!isFinished())
+                    setPhase(phase);
+            }, Qt::QueuedConnection);
+        };
+        QString error;
+        if (archive) {
+            announce(Archiving);
+            const bool encrypted = !password.isEmpty();
+            const auto zip = encrypted ? privateStage.filePath(QStringLiteral("backup.zip")) : directory;
+            const auto archived = PortableBackupArchive::create(
+                plain, zip, keepGoing, encrypted ? PortableBackup::Continue {} : PortableBackup::Continue(beforePublish));
+            if (!archived)
+                error = archived.error;
+            else if (encrypted) {
+                announce(Protecting);
+                error = ProtectedBackup::protectArchive(zip, directory, password, keepGoing, beforePublish);
+            }
+        } else {
+            announce(Protecting);
+            error = ProtectedBackup::protectDirectory(plain, directory, password, progress, keepGoing, beforePublish).error;
+        }
+        if (!error.isEmpty()) {
+            state->result.error = error;
             state->result.complete = false;
         }
     });

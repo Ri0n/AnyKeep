@@ -5,7 +5,7 @@
 
 namespace AnyKeep {
 
-// Optional transport for a normal portable PTF directory. Neither the
+// Password-protected transport for a portable PTF directory or a ZIP. Neither the
 // manifest nor any original filename is stored in clear text. Both operations
 // run on a worker; callers must supply an application-private plaintext
 // staging location (also for the source of protectDirectory).
@@ -22,6 +22,15 @@ public:
         const QString &source, const QString &privateDestination, const QString &password,
         const PortableBackup::Progress &progress = {}, const PortableBackup::Continue &keepGoing = {},
         const PortableBackup::Continue &beforePublish = {});
+    // Encrypt one verified ZIP from private staging as a single authenticated
+    // object. The returned string is empty on success. The ZIP is not parsed
+    // here; restoration must verify it with PortableBackupArchive::extract().
+    static QString protectArchive(const QString &privateZip, const QString &destination,
+                                  const QString &password, const PortableBackup::Continue &keepGoing = {},
+                                  const PortableBackup::Continue &beforePublish = {});
+    static QString unlockArchive(const QString &source, const QString &privateZip,
+                                 const QString &password, const PortableBackup::Continue &keepGoing = {},
+                                 const PortableBackup::Continue &beforePublish = {});
 };
 
 } // namespace AnyKeep

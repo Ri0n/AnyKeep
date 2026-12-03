@@ -333,8 +333,23 @@ back and verifies the completed archive before publishing it.
 The initial transport limits are 100,000 entries (including the manifest)
 and 64 GiB of expanded data; these are not limits of the PTF format.
 The reader uses bounded data buffers, but libarchive manages its own ZIP
-central-directory metadata. This is the readable archive transport only;
-integration with backup jobs and whole-archive encryption follow separately.
+central-directory metadata. BackupExportJob and BackupRestoreJob expose archive factories for both
+readable and password-protected ZIPs. The ordinary PTF directory is staged
+privately; only the final ZIP or encrypted archive consumes the export
+publication gate. Restore authenticates a protected ZIP before extracting
+it, then uses the existing isolated PTF preview and recovery selection.
+
+The protected ZIP transport begins with big-endian AKZP magic and a bounded
+32-bit JSON header length, followed by the versioned header and one AKPB
+chunk-authenticated payload. The header uses format anykeep-protected-zip
+instead of anykeep-protected-ptf; the existing PBKDF2 parameters and
+authenticated chunk context are reused with archive.zip as the logical file
+identity. The payload authenticates its total length and each chunk index,
+including the final chunk; truncation, extra bytes, header modification and
+incorrect passwords fail before extraction. The maximum ZIP payload is
+65 GiB (allowing for ZIP metadata and compression overhead). Existing
+protected directory wire format is unchanged. Only the private staged
+plaintext is passed to the ZIP reader.
 
 ## Remaining work before exposing a user-facing backup
 
@@ -344,8 +359,8 @@ integration with backup jobs and whole-archive encryption follow separately.
 2. Expose password-protected export/restore in the UI, add a password prompt
    and optional credential export. Keep authenticated destination verification
    before offering uninstall.
-3. Implement the independent archive option and whole-archive protection
-   described above. Android uses SAF for the file or directory destination;
+3. Expose the independent archive and encryption options in the UI.
+   Android uses SAF for the file or directory destination;
    desktop can use the same core with ordinary paths. Verify external
    destination writes before offering the system uninstall confirmation.
 4. Expose the shared restore job in desktop/mobile UI, with explicit
