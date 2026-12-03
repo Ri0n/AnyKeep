@@ -22,7 +22,10 @@ BackupStaging::BackupStaging(const QString &profileDirectory) :
         return;
     }
 
-    const QDir profile(QDir(profileDirectory).canonicalPath());
+    const auto canonicalProfile = QDir(profileDirectory).canonicalPath();
+    if (canonicalProfile.isEmpty())
+        return;
+    const QDir profile(canonicalProfile);
     const auto root = profile.filePath(QStringLiteral("backup-staging"));
     const QFileInfo info(root);
     if (info.isSymLink() || info.isJunction() || (info.exists() && !info.isDir())

@@ -89,7 +89,8 @@ QString BackupController::destinationName(const QString &name, bool archive, boo
 
 bool BackupController::ensureStaging()
 {
-    if (!privateParent_.isEmpty() && QDir().mkpath(privateParent_))
+    const QFileInfo info(privateParent_);
+    if (!privateParent_.isEmpty() && info.isDir() && !info.isSymLink() && !info.isJunction())
         return true;
     setMessage(tr("Could not create the private backup staging parent."));
     return false;
@@ -107,6 +108,15 @@ bool BackupController::startExport(const QUrl &parent, const QString &name, bool
         || Utils::portableFileName(fileName) != fileName) {
         setMessage(tr("Choose a local destination folder and a valid backup name."));
         return false;
+    }
+    const auto privateRoot = QFileInfo(privateParent_).canonicalFilePath();
+    if (!privateParent_.isEmpty() && !privateRoot.isEmpty()) {
+        const auto relative = QDir(privateRoot).relativeFilePath(QDir(parent.toLocalFile()).canonicalPath());
+        if (!QDir::isAbsolutePath(relative) && relative != QStringLiteral("..")
+            && !relative.startsWith(QStringLiteral("../"))) {
+            setMessage(tr("Choose a destination outside the private backup staging directory."));
+            return false;
+        }
     }
     const auto target = QDir(parent.toLocalFile()).filePath(fileName);
     const QFileInfo info(target);

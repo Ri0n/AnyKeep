@@ -106,6 +106,26 @@ private slots:
 #endif
     }
 
+    void backupControllerRejectsOutputInsidePrivateStaging()
+    {
+        QTemporaryDir profile;
+        QVERIFY(profile.isValid());
+        BackupStaging staging(profile.path());
+        QVERIFY(!staging.path().isEmpty());
+        const auto key = SecureEnvelope::generateMasterKey();
+        LocalMediaStore media(profile.filePath(QStringLiteral("media")), key);
+        DraftManager drafts(std::make_unique<FileDraftStore>(profile.filePath(QStringLiteral("drafts")), key));
+        FolderCatalogManager folders(std::make_unique<FileFolderCatalogStore>(
+            profile.filePath(QStringLiteral("folders")), key));
+        BackupController controller(*NoteManager::instance(), drafts, folders, media, staging.path());
+        QVERIFY(QDir(staging.path()).mkdir(QStringLiteral("nested")));
+        QVERIFY(!controller.startExport(QUrl::fromLocalFile(staging.path()), QStringLiteral("backup"), false, false, {}));
+        QVERIFY(!controller.startExport(QUrl::fromLocalFile(QDir(staging.path()).filePath(QStringLiteral("nested"))),
+                                        QStringLiteral("backup"), true, true, QStringLiteral("password")));
+        QVERIFY(!controller.busy());
+        QVERIFY(!controller.message().isEmpty());
+    }
+
     void portableZipRoundTripAndCancellation()
     {
         QTemporaryDir directory;
