@@ -2,6 +2,7 @@
 
 #include "androidplatformservices.h"
 #include "backupstaging.h"
+#include "backupcontroller.h"
 #include "corestorageregistry.h"
 #include "dialogservice.h"
 #include "draftmanager.h"
@@ -164,6 +165,7 @@ MobileApplication::MobileApplication(QObject *parent) :
     connect(editorPlatformBackend_, &EditorPlatformBackend::operationFailed, this, &MobileApplication::operationFailed);
     connect(platformServices_, &AndroidPlatformServices::speechRecognized, this, &MobileApplication::speechRecognized);
     connect(platformServices_, &AndroidPlatformServices::operationFailed, this, &MobileApplication::operationFailed);
+    connect(platformServices_, &AndroidPlatformServices::backupDocumentSelected, this, &MobileApplication::backupDocumentSelected);
     connect(platformServices_, &AndroidPlatformServices::exportCompleted, this,
             [this]() { emit operationCompleted(tr("Note exported.")); });
     connect(speechController_, &SpeechRecognitionController::stateChanged, this,
@@ -410,6 +412,21 @@ bool MobileApplication::discardDraft(const QString &draftId)
         return false;
     }
     return true;
+}
+
+QObject *MobileApplication::backupController()
+{
+    if (!backupController_)
+        backupController_ = new BackupController(this);
+    return backupController_;
+}
+
+bool MobileApplication::requestBackupDocument(const QString &name)
+{
+    if (platformServices_->requestBackupDocument(name))
+        return true;
+    emit operationFailed(tr("Could not open the system backup document picker."));
+    return false;
 }
 
 bool MobileApplication::saveCurrentNote()

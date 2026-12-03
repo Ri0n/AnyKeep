@@ -18,7 +18,7 @@ class NoteManager;
 class ANYKEEP_EXPORT BackupRestoreJob final : public StorageJob {
     Q_OBJECT
 public:
-    enum Phase { Preparing, Comparing, AwaitingSelection, PreparingMedia, CopyingMedia, Committing, Unlocking, Extracting };
+    enum Phase { Preparing, Comparing, AwaitingSelection, PreparingMedia, CopyingMedia, Committing, Unlocking, Extracting, Transferring };
     Q_ENUM(Phase)
 
     struct Choice {

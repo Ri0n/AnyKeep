@@ -4,6 +4,7 @@
 #include "backupcontroller.h"
 #include "backuprestorejob.h"
 #include "backupstaging.h"
+#include "backupdocument.h"
 #include "draftmanager.h"
 #include "filedraftstore.h"
 #include "filefoldercatalogstore.h"
@@ -58,6 +59,29 @@ class PTFStorageTest : public QObject {
     }
 
 private slots:
+    void backupDocumentTransferIsBoundedAndVerified()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto source = directory.filePath(QStringLiteral("source"));
+        const auto destination = directory.filePath(QStringLiteral("document"));
+        QByteArray bytes(3 * 64 * 1024 + 17, 'a');
+        bytes[64 * 1024] = 'b';
+        QFile input(source);
+        QVERIFY(input.open(QIODevice::WriteOnly));
+        QCOMPARE(input.write(bytes), qint64(bytes.size()));
+        input.close();
+        const auto error = BackupDocument::copy(source, destination, true);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QFile output(destination);
+        QVERIFY(output.open(QIODevice::ReadOnly));
+        QCOMPARE(output.readAll(), bytes);
+        output.close();
+        QVERIFY(!BackupDocument::copy(source, destination, false, {}, bytes.size() - 1).isEmpty());
+        int checks = 0;
+        QVERIFY(!BackupDocument::copy(source, destination, false, [&] { return ++checks < 2; }).isEmpty());
+    }
+
     void backupStagingCleansOnlyAnInactivePrivateTree()
     {
         QTemporaryDir profile;

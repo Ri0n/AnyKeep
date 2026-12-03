@@ -18,7 +18,7 @@ ApplicationWindow {
     // A window-level shortcut works even when a text editor has focus.
     Shortcut {
         sequences: ["Back"]
-        enabled: Qt.platform.os === "android" && navigation.depth > 1
+        enabled: Qt.platform.os === "android" && navigation.depth > 1 && !backupDialog.visible
         onActivated: window.navigateBack()
     }
 
@@ -59,6 +59,18 @@ ApplicationWindow {
         }
     }
 
+    BackupDialog {
+        id: backupDialog
+        controller: mobileApp.backupController
+        documentMode: true
+        onCheckpointRequested: {
+            if (mobileApp.currentNoteEditor)
+                mobileApp.saveCurrentNote()
+        }
+        onExportDocumentRequested: (name) => mobileApp.requestBackupDocument(name)
+        onRestoreFileRequested: mobileApp.requestBackupDocument("")
+    }
+
     DialogHost {
         dialogService: mobileApp.dialogs
     }
@@ -82,6 +94,14 @@ ApplicationWindow {
                         navigation.pop()
                 })
             }
+        }
+        function onBackupDocumentSelected(url, exporting) {
+            if (!backupDialog.visible)
+                return
+            if (exporting)
+                backupDialog.exportToDocument(url)
+            else
+                backupDialog.chooseSource(url)
         }
         function onOperationFailed(message) {
             mobileApp.dialogs.inform(qsTr("AnyKeep"), message)
@@ -115,6 +135,12 @@ ApplicationWindow {
     }
 
     onClosing: function(close) {
+        if (backupDialog.visible) {
+            close.accepted = false
+            if (!mobileApp.backupController.busy)
+                backupDialog.close()
+            return
+        }
         if (navigation.depth <= 1)
             return
         close.accepted = false
@@ -135,6 +161,7 @@ ApplicationWindow {
             onBackRequested: navigation.pop()
             onOpenGeneral: navigation.push(appSettings)
             onOpenDrafts: navigation.push(draftsPage)
+            onOpenBackup: backupDialog.open()
             onOpenStorages: navigation.push(storagesSettings)
             onOpenPlugins: navigation.push(pluginsSettings)
         }

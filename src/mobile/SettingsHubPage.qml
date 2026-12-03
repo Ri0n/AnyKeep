@@ -8,6 +8,7 @@ Page {
     signal backRequested()
     signal openGeneral()
     signal openDrafts()
+    signal openBackup()
     signal openStorages()
     signal openPlugins()
 
@@ -45,6 +46,11 @@ Page {
             Layout.fillWidth: true
             text: qsTr("Drafts (%1)").arg(mobileApp.recoverableDrafts.length)
             onClicked: root.openDrafts()
+        }
+        ItemDelegate {
+            Layout.fillWidth: true
+            text: qsTr("Backup and restore")
+            onClicked: root.openBackup()
         }
         ItemDelegate {
             Layout.fillWidth: true

@@ -1,4 +1,5 @@
 #include "backuprestorejob.h"
+#include "backupdocument.h"
 
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
@@ -8,6 +9,7 @@
 #include "portablebackuparchive.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QMetaObject>
 #include <QThread>
@@ -44,7 +46,7 @@ BackupRestoreJob *BackupRestoreJob::restoreBackup(
 {
     auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
     job->start();
-    if (format == BackupFormat::Unknown) {
+    if (format == BackupFormat::Unknown || (BackupDocument::isUri(source) && !backupIsArchive(format))) {
         job->fail({ StorageError::Other, tr("Unknown backup format"), false });
         return job;
     }
@@ -124,15 +126,36 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QString 
             state->error = unlocked->errorString();
             return;
         }
+        auto source = directory;
+        if (BackupDocument::isUri(source)) {
+            if (!archive) {
+                state->error = tr("A document source must be an archive");
+                return;
+            }
+            source = unlocked->filePath(QStringLiteral("source"));
+            QMetaObject::invokeMethod(this, [this] {
+                if (!isFinished())
+                    setPhase(Transferring);
+            }, Qt::QueuedConnection);
+            state->error = BackupDocument::copy(directory, source, false, keepGoing);
+            if (!state->error.isEmpty() || !keepGoing())
+                return;
+            QMetaObject::invokeMethod(this, [this, encrypted = !password.isEmpty()] {
+                if (!isFinished())
+                    setPhase(encrypted ? Unlocking : Extracting);
+            }, Qt::QueuedConnection);
+        }
         const auto plain = unlocked->filePath(QStringLiteral("ptf"));
         PortableBackupInspection inspected;
         if (archive) {
             inspected = password.isEmpty()
-                ? PortableBackupArchive::extract(directory, plain, keepGoing)
-                : ProtectedBackup::extractArchive(directory, plain, password, keepGoing);
+                ? PortableBackupArchive::extract(source, plain, keepGoing)
+                : ProtectedBackup::extractArchive(source, plain, password, keepGoing);
         } else {
             inspected = ProtectedBackup::unlockDirectory(directory, plain, password, progress, keepGoing);
         }
+        if (source != directory)
+            QFile::remove(source);
         if (!inspected) {
             state->error = inspected.error;
             return;

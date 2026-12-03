@@ -1,4 +1,5 @@
 #include "backupexportjob.h"
+#include "backupdocument.h"
 
 #include "localmediastore.h"
 #include "protectedbackup.h"
@@ -65,6 +66,11 @@ bool BackupExportJob::configure(BackupFormat format, const QString &privateParen
         return false;
     }
     archive_ = backupIsArchive(format);
+    if (BackupDocument::isUri(directory_) && !archive_) {
+        result_.error = tr("A document destination requires an archive");
+        fail({ StorageError::Other, result_.error, false });
+        return false;
+    }
     if (backupIsEncrypted(format) && password.isEmpty()) {
         result_.error = tr("A backup password is required");
         fail({ StorageError::Other, result_.error, false });
@@ -217,21 +223,32 @@ void BackupExportJob::startWriter()
             }, Qt::QueuedConnection);
         };
         QString error;
+        const bool document = BackupDocument::isUri(directory);
+        const auto output = document ? privateStage.filePath(QStringLiteral("output")) : directory;
+        const PortableBackup::Continue publish = document ? PortableBackup::Continue {} : PortableBackup::Continue(beforePublish);
         if (archive) {
             announce(Archiving);
             const bool encrypted = !password.isEmpty();
-            const auto zip = encrypted ? privateStage.filePath(QStringLiteral("backup.zip")) : directory;
+            const auto zip = encrypted ? privateStage.filePath(QStringLiteral("backup.zip")) : output;
             const auto archived = PortableBackupArchive::create(
-                plain, zip, keepGoing, encrypted ? PortableBackup::Continue {} : PortableBackup::Continue(beforePublish));
+                plain, zip, keepGoing, encrypted ? PortableBackup::Continue {} : publish);
             if (!archived)
                 error = archived.error;
             else if (encrypted) {
                 announce(Protecting);
-                error = ProtectedBackup::protectArchive(zip, directory, password, keepGoing, beforePublish);
+                error = ProtectedBackup::protectArchive(zip, output, password, keepGoing, publish);
             }
         } else {
             announce(Protecting);
             error = ProtectedBackup::protectDirectory(plain, directory, password, progress, keepGoing, beforePublish).error;
+        }
+        if (document && error.isEmpty() && keepGoing()) {
+            announce(Transferring);
+            if (beforePublish()) {
+                error = BackupDocument::copy(output, directory, true);
+                if (!error.isEmpty())
+                    error = tr("Could not verify the external backup document; an incomplete file may remain: %1").arg(error);
+            }
         }
         if (!error.isEmpty()) {
             state->result.error = error;

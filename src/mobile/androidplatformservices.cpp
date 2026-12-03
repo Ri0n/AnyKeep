@@ -46,6 +46,7 @@ namespace {
     constexpr int ImageRequestCode  = 0x514e03;
     constexpr int FileRequestCode   = 0x514e04;
     constexpr int PhotoRequestCode  = 0x514e05;
+    constexpr int BackupDocumentRequestCode = 0x514e06;
     constexpr int ActivityResultOk  = -1;
 
     QJniObject androidContext() { return QNativeInterface::QAndroidApplication::context(); }
@@ -351,6 +352,53 @@ bool AndroidPlatformServices::exportData(const QString &fileName, const QString 
     Q_UNUSED(fileName)
     Q_UNUSED(mimeType)
     Q_UNUSED(contents)
+    return false;
+#endif
+}
+
+bool AndroidPlatformServices::requestBackupDocument(const QString &fileName)
+{
+#ifdef Q_OS_ANDROID
+    if (backupPickerPending_)
+        return false;
+    const bool exporting = !fileName.isEmpty();
+    auto intent = newIntent(exporting ? "android.intent.action.CREATE_DOCUMENT" : "android.intent.action.OPEN_DOCUMENT");
+    if (!intent.isValid())
+        return false;
+    const auto category = javaString(QStringLiteral("android.intent.category.OPENABLE"));
+    intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", category.object<jstring>());
+    const auto mime = javaString(exporting
+        ? (fileName.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive) ? QStringLiteral("application/zip")
+                                                                        : QStringLiteral("application/octet-stream"))
+        : QStringLiteral("*/*"));
+    intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", mime.object<jstring>());
+    if (exporting)
+        putStringExtra(intent, "android.intent.extra.TITLE", fileName);
+    intent.callObjectMethod("addFlags", "(I)Landroid/content/Intent;", jint(exporting ? 3 : 1));
+
+    backupPickerPending_ = true;
+    const QPointer<AndroidPlatformServices> guard(this);
+    QtAndroidPrivate::startActivity(intent, BackupDocumentRequestCode,
+        [guard, exporting](int requestCode, int resultCode, const QJniObject &data) {
+            if (!guard || requestCode != BackupDocumentRequestCode)
+                return;
+            QUrl url;
+            if (resultCode == ActivityResultOk && data.isValid()) {
+                const auto uri = data.callObjectMethod("getData", "()Landroid/net/Uri;");
+                if (uri.isValid())
+                    url = QUrl::fromEncoded(uri.toString().toUtf8());
+            }
+            QMetaObject::invokeMethod(guard.data(), [guard, url, exporting] {
+                if (!guard)
+                    return;
+                guard->backupPickerPending_ = false;
+                if (url.isValid() && url.scheme() == QStringLiteral("content"))
+                    emit guard->backupDocumentSelected(url, exporting);
+            }, Qt::QueuedConnection);
+        });
+    return true;
+#else
+    Q_UNUSED(fileName)
     return false;
 #endif
 }

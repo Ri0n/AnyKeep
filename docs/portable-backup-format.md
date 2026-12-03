@@ -360,8 +360,16 @@ The shared BackupController identifies the transport by contents, not the
 suffix, and runs the existing export/restore jobs. A verified private restore
 preview offers skip, keep draft or create copy, per-note destination mapping,
 and explicit consent for an incomplete backup. All choices stage local drafts;
-nothing is automatically published or overwritten. Desktop uses ordinary
-local paths; Android SAF adapters are not implemented yet.
+nothing is automatically published or overwritten. Desktop uses ordinary local paths. Android reuses the same dialog for the
+two archive formats, using the system CREATE_DOCUMENT and OPEN_DOCUMENT
+intents. Qt's content file engine opens provider descriptors; transfer uses
+bounded buffers on the backup worker. A completed local archive is copied
+to the new document and read back before success is reported. External
+writes are not atomic; cancellation after publication starts is not accepted,
+and an incomplete document may remain after failure or interruption. Restore
+spools the provider document into private staging to support sequential or
+non-seekable providers, then runs the existing ZIP verification and preview.
+Directory-tree SAF support is a separate follow-up.
 
 ## Private staging lifetime
 
@@ -381,9 +389,9 @@ destination directories are never scanned or deleted by this startup cleanup.
    destructive follow-up actions if coverage or verification fails.
 2. Add optional credential export. Keep authenticated destination verification
    before offering uninstall.
-3. Connect the shared backup dialog and controller to Android SAF for file
-   and directory destinations. Verify external writes before offering the
-   system uninstall confirmation.
+3. Add Android SAF directory-tree import/export, and exercise file and tree
+   operations on devices with local and cloud providers. Verify external
+   writes before offering the system uninstall confirmation.
 4. Improve recovery folder conflict handling and retries/cleanup across
    persistence boundaries. Keep publication explicit after recovery.
    No automatic remote deletion or overwrite.
