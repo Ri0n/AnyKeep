@@ -402,15 +402,9 @@ bool NoteDialog::trashNote()
         }
 
         auto *folderOperations = FolderOperationsController::instance();
-        if (!folderOperations->assignNoteFolder(recycleStorageId, recycleNoteId, FolderCatalog::recycleBinId(), true)) {
+        if (!folderOperations->publishRecycledNote(*drafts, recycleStorageId, recycleNoteId,
+                                                    prepared.value.draftId)) {
             emit operationFailed(folderOperations->errorString());
-            return false;
-        }
-    }
-
-    if (!prepared.value.draftId.isNull()) {
-        if (const auto readyError = drafts->retryDraftNow(prepared.value.draftId)) {
-            emit operationFailed(readyError.message);
             return false;
         }
     } else {

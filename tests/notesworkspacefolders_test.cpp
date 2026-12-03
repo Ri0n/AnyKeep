@@ -3,6 +3,7 @@
 #include "filefoldercatalogstore.h"
 #include "foldercatalogmanager.h"
 #include "foldernotesmodel.h"
+#include "folderoperationscontroller.h"
 #include "noteblockmodel.h"
 #include "notedata.h"
 #include "noteeditor.h"
@@ -118,6 +119,7 @@ private slots:
     void exposesFoldersAndMovesCleanEditorMetadata();
     void recycleBinHidesNotesUntilRestored();
     void draftAndRecycleChangesKeepAnUnrelatedEditorAndRows();
+    void recyclesLiveSnapshotWithOneStorageWriter_data();
     void recyclesLiveSnapshotWithOneStorageWriter();
     void pendingRecycledSnapshotAppearsInRecycleBinNotDrafts();
     void deletesFolderBranchesWithSessionUndo();
@@ -388,8 +390,16 @@ void NotesWorkspaceFoldersTest::recycleBinHidesNotesUntilRestored()
     QVERIFY(!workspace.canUndoTrash());
 }
 
+void NotesWorkspaceFoldersTest::recyclesLiveSnapshotWithOneStorageWriter_data()
+{
+    QTest::addColumn<bool>("standalone");
+    QTest::newRow("workspace") << false;
+    QTest::newRow("standalone-publication") << true;
+}
+
 void NotesWorkspaceFoldersTest::recyclesLiveSnapshotWithOneStorageWriter()
 {
+    QFETCH(bool, standalone);
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
     FolderCatalogManager catalog(makeCatalogStore(directory));
@@ -412,7 +422,20 @@ void NotesWorkspaceFoldersTest::recyclesLiveSnapshotWithOneStorageWriter()
     QVERIFY(workspace.openNote(raw->systemName(), QStringLiteral("note")));
     QTRY_VERIFY(workspace.editor() != nullptr);
     workspace.editor()->setText(QStringLiteral("Edited before recycling"));
-    QVERIFY(workspace.trashNote(raw->systemName(), QStringLiteral("note")));
+    if (standalone) {
+        // Exercise the same prepared recycle path as NoteDialog, without
+        // constructing a second workspace or using the singleton catalog.
+        const auto prepared = drafts.prepareForRecycle(raw->systemName(), QStringLiteral("note"),
+                                                        FolderCatalog::recycleBinId(), workspace.editor()->draftId());
+        QVERIFY(prepared);
+        QVERIFY(!prepared.value.draftId.isNull());
+        QVERIFY(!catalog.recycleNote(prepared.value.storageId, prepared.value.noteId, {}));
+        FolderOperationsController operations(&catalog, manager);
+        QVERIFY(operations.publishRecycledNote(drafts, prepared.value.storageId, prepared.value.noteId,
+                                               prepared.value.draftId));
+    } else {
+        QVERIFY(workspace.trashNote(raw->systemName(), QStringLiteral("note")));
+    }
 
     QVERIFY(catalog.catalog().isRecycled(raw->systemName(), QStringLiteral("note")));
     QTRY_COMPARE(workspace.recentNotesModel()->rowCount(), 0);

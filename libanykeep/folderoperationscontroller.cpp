@@ -10,6 +10,7 @@ the Free Software Foundation, either version 3 of the License, or
 
 #include "folderoperationscontroller.h"
 
+#include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "notemanager.h"
 #include "notesindex.h"
@@ -101,6 +102,27 @@ bool FolderOperationsController::assignNoteFolder(const QString &storageId, cons
 
     startNativeAssignment(storage, note, folderId);
     return true;
+}
+
+bool FolderOperationsController::publishRecycledNote(DraftManager &drafts, const QString &storageId,
+                                                     const QString &noteId, const QUuid &draftId)
+{
+    setError({});
+    // Snapshot providers publish the recycle folder with the durable draft.
+    // A second metadata-only write would create competing revisions.
+    const auto storage = noteManager_->storage(storageId);
+    const bool snapshotPublishesFolder = !draftId.isNull() && storage && storage->supportsDraftSnapshotSave();
+    const bool nativeAccepted = snapshotPublishesFolder
+        || assignNoteFolder(storageId, noteId, FolderCatalog::recycleBinId(), true);
+    if (!draftId.isNull()) {
+        if (const auto error = drafts.retryDraftNow(draftId)) {
+            setError(error.message);
+            return false;
+        }
+    } else {
+        drafts.publishPending();
+    }
+    return nativeAccepted;
 }
 
 bool FolderOperationsController::storeOverlayAssignment(const QString &storageId, const QString &noteId,
