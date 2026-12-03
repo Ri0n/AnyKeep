@@ -56,10 +56,11 @@ Dialog {
             currentIndex: root.controller.previewReady ? 2 : root.controller.busy ? 3 : tabs.currentIndex
 
             ScrollView {
+                id: exportScroll
                 clip: true
                 contentWidth: availableWidth
                 ColumnLayout {
-                    width: parent.width
+                    width: exportScroll.availableWidth
                     spacing: 8
 
                     Label {

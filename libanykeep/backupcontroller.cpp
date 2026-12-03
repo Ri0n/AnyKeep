@@ -313,8 +313,17 @@ void BackupController::selectAllDrafts()
 {
     if (!previewReady())
         return;
-    for (int row = 0; row < choices_.size(); ++row)
-        setAction(row, BackupRestoreJob::Choice::KeepDraft);
+    if (choices_.isEmpty())
+        return;
+    bool changed = false;
+    for (auto &choice : choices_) {
+        if (choice.action != BackupRestoreJob::Choice::KeepDraft) {
+            choice.action = BackupRestoreJob::Choice::KeepDraft;
+            changed = true;
+        }
+    }
+    if (changed)
+        emit dataChanged(index(0), index(rowCount() - 1), { ActionRole });
 }
 
 bool BackupController::apply(bool importFolders, bool acceptIncomplete)
@@ -362,7 +371,17 @@ void BackupController::finish()
     } else if (job_->state() == StorageJob::Cancelled) {
         setMessage(tr("Backup operation cancelled."));
     } else {
-        setMessage(job_->error().message);
+        auto message = job_->error().message;
+        if (const auto *restore = qobject_cast<BackupRestoreJob *>(job_)) {
+            const auto &result = restore->result();
+            if (result.foldersMerged)
+                message += QStringLiteral("\n") + tr("The folder catalog was already merged.");
+            if (!result.draftIds.isEmpty())
+                message += QStringLiteral("\n") + tr("%1 recovered drafts may remain.").arg(result.draftIds.size());
+            if (result.mediaMayRemain)
+                message += QStringLiteral("\n") + tr("Unused recovered attachments may remain in the local store.");
+        }
+        setMessage(message);
     }
     clearPreview();
     delete job_;
