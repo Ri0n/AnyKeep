@@ -16,6 +16,7 @@
 namespace AnyKeep {
 
 class AndroidPlatformServices;
+class BackupController;
 class SpeechRecognitionController;
 class SpeechRecognitionProviderInterface;
 class DialogService;
@@ -29,6 +30,7 @@ class MobileApplication final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QAbstractItemModel *notesModel READ notesModel CONSTANT)
     Q_PROPERTY(QObject *workspace READ workspace CONSTANT)
+    Q_PROPERTY(QObject *backupController READ backupController CONSTANT)
     Q_PROPERTY(QObject *dialogs READ dialogs CONSTANT)
     Q_PROPERTY(QAbstractItemModel *pluginsModel READ pluginsModel CONSTANT)
     Q_PROPERTY(QAbstractItemModel *storagesModel READ storagesModel CONSTANT)
@@ -68,6 +70,7 @@ public:
     QObject            *editorPlatformBackend() const;
     QObject            *speechController() const;
     QObject            *workspace();
+    QObject            *backupController();
     QObject            *dialogs() const;
 
     bool           askBeforeDelete() const;
@@ -87,6 +90,7 @@ public:
     QVariantList   recoverableDrafts() const;
 
     Q_INVOKABLE bool     createNote();
+    Q_INVOKABLE bool     requestBackupDocument(const QString &name);
     Q_INVOKABLE bool     saveCurrentNote();
     Q_INVOKABLE bool     closeCurrentNote();
     Q_INVOKABLE bool     shareCurrentNote();
@@ -125,6 +129,7 @@ signals:
     void speechRecognized(const QString &text);
     void operationFailed(const QString &message);
     void operationCompleted(const QString &message);
+    void backupDocumentSelected(const QUrl &url, bool exporting);
 
 private:
     bool           openEditor(const Note &note, const QUuid &draftId = {});
@@ -139,6 +144,7 @@ private:
 
     QMetaObject::Connection playbackStateConnection_;
 
+    BackupController            *backupController_ { nullptr };
     AndroidPlatformServices     *platformServices_ { nullptr };
     SpeechRecognitionController *speechController_ { nullptr };
     DialogService               *dialogs_ { nullptr };

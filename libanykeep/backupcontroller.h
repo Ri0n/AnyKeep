@@ -43,6 +43,7 @@ public:
     Q_INVOKABLE QString destinationName(const QString &name, bool archive, bool encrypted) const;
     Q_INVOKABLE bool startExport(const QUrl &parent, const QString &name, bool archive, bool encrypted,
                                  const QString &password);
+    Q_INVOKABLE bool startDocumentExport(const QUrl &destination, bool encrypted, const QString &password);
     Q_INVOKABLE bool startRestore(const QUrl &source, const QString &password);
     Q_INVOKABLE void setAction(int row, int action);
     Q_INVOKABLE void setDestination(int row, const QString &storageId);

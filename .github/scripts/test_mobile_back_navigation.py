@@ -16,7 +16,7 @@ class AndroidBackNavigationTest(unittest.TestCase):
             qml,
             r'Shortcut\s*\{\s*sequences:\s*\["Back"\]\s*'
             r'enabled:\s*Qt\.platform\.os\s*===\s*"android"\s*&&\s*'
-            r'navigation\.depth\s*>\s*1\s*'
+            r'\(backupDialog\.visible\s*\|\|\s*navigation\.depth\s*>\s*1\)\s*'
             r'onActivated:\s*window\.navigateBack\(\)',
         )
         self.assertNotIn("StandardKey.Back", qml)
@@ -26,6 +26,9 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertRegex(
             qml,
             r'function navigateBack\(\)\s*\{\s*'
+            r'if \(backupDialog\.visible\)\s*\{\s*'
+            r'if \(!mobileApp\.backupController\.busy\)\s*'
+            r'backupDialog\.close\(\)\s*return\s*\}\s*'
             r'if \(navigation\.depth <= 1\)\s*return\s*'
             r'const page = navigation\.currentItem\s*'
             r'if \(page && typeof page\.closeEditor === "function"\)\s*'
@@ -34,7 +37,7 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertRegex(
             qml,
             r'onClosing:\s*function\(close\)\s*\{\s*'
-            r'if \(navigation\.depth <= 1\)\s*return\s*'
+            r'if \(!backupDialog\.visible && navigation\.depth <= 1\)\s*return\s*'
             r'close\.accepted = false\s*window\.navigateBack\(\)',
         )
 

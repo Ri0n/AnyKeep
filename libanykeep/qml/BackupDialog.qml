@@ -6,6 +6,8 @@ Dialog {
     id: root
     objectName: "backupDialog"
     required property var controller
+    property bool documentMode: false
+    signal exportDocumentRequested(string name)
     property url exportFolder: ""
     property url restoreSource: ""
     property var sourceInfo: ({ valid: false, encrypted: false, description: "" })
@@ -27,6 +29,15 @@ Dialog {
         sourceInfo = controller.inspectSource(url)
         restorePassword.clear()
         controller.clearMessage()
+    }
+
+    function exportToDocument(url) {
+        if (!visible)
+            return
+        if (controller.startDocumentExport(url, encryptBox.checked, exportPassword.text)) {
+            exportPassword.clear()
+            confirmation.clear()
+        }
     }
 
     onOpened: {
@@ -69,12 +80,14 @@ Dialog {
                         text: qsTr("Export notes, drafts, available attachments and folders from your configured storages.")
                     }
                     Button {
+                        visible: !root.documentMode
                         text: qsTr("Choose destination folder…")
                         onClicked: root.exportFolderRequested()
                     }
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WrapAnywhere
+                        visible: !root.documentMode
                         text: root.exportFolder.toString()
                     }
                     Label { text: qsTr("Backup name") }
@@ -99,6 +112,8 @@ Dialog {
                         id: archiveBox
                         objectName: "backupArchive"
                         text: qsTr("Archive")
+                        checked: root.documentMode
+                        enabled: !root.documentMode
                     }
                     Label {
                         Layout.fillWidth: true
@@ -147,7 +162,8 @@ Dialog {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: qsTr("Choose a backup file or directory. Its format is detected automatically.")
+                    text: root.documentMode ? qsTr("Choose a backup archive. Its format is detected automatically.")
+                                            : qsTr("Choose a backup file or directory. Its format is detected automatically.")
                 }
                 RowLayout {
                     Button {
@@ -155,6 +171,7 @@ Dialog {
                         onClicked: root.restoreFileRequested()
                     }
                     Button {
+                        visible: !root.documentMode
                         text: qsTr("Choose directory…")
                         onClicked: root.restoreFolderRequested()
                     }
@@ -310,7 +327,7 @@ Dialog {
                 enabled: root.controller.previewReady
                          ? (!root.controller.incomplete || acceptIncomplete.checked)
                          : tabs.currentIndex === 0
-                           ? (root.exportFolder.toString().length > 0 && backupName.text.trim().length > 0
+                           ? ((root.documentMode || root.exportFolder.toString().length > 0) && backupName.text.trim().length > 0
                               && (!encryptBox.checked || (exportPassword.text.length > 0
                                                           && exportPassword.text === confirmation.text)))
                            : (root.sourceInfo.valid && (!root.sourceInfo.encrypted || restorePassword.text.length > 0))
@@ -319,7 +336,9 @@ Dialog {
                         root.controller.apply(importFolders.checked, acceptIncomplete.checked)
                     } else if (tabs.currentIndex === 0) {
                         root.checkpointRequested()
-                        if (root.controller.startExport(root.exportFolder, backupName.text, archiveBox.checked,
+                        if (root.documentMode) {
+                            root.exportDocumentRequested(root.controller.destinationName(backupName.text, true, encryptBox.checked))
+                        } else if (root.controller.startExport(root.exportFolder, backupName.text, archiveBox.checked,
                                                         encryptBox.checked, exportPassword.text)) {
                             exportPassword.clear()
                             confirmation.clear()

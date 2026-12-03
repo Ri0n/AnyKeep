@@ -1,6 +1,7 @@
 #include "backupcontroller.h"
 
 #include "backupexportjob.h"
+#include "backupdocument.h"
 #include "backupstaging.h"
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
@@ -36,20 +37,21 @@ BackupController::~BackupController()
 
 BackupFormat BackupController::detectSource(const QUrl &source)
 {
-    if (!source.isLocalFile())
+    const auto path = source.isLocalFile() ? source.toLocalFile() : source.toString(QUrl::FullyEncoded);
+    if (!source.isLocalFile() && !BackupDocument::isUri(path))
         return BackupFormat::Unknown;
-    const QFileInfo info(source.toLocalFile());
-    if (info.isSymLink() || !info.isReadable())
+    const QFileInfo info(path);
+    if (source.isLocalFile() && (info.isSymLink() || !info.isReadable()))
         return BackupFormat::Unknown;
-    if (info.isDir()) {
+    if (source.isLocalFile() && info.isDir()) {
         const QDir dir(info.absoluteFilePath());
         const bool plain = QFileInfo::exists(dir.filePath(QStringLiteral("manifest.json")));
         const bool encrypted = QFileInfo::exists(dir.filePath(QStringLiteral("header.json")));
         return plain == encrypted ? BackupFormat::Unknown : (plain ? BackupFormat::PlainDirectory : BackupFormat::ProtectedDirectory);
     }
-    if (!info.isFile())
+    if (source.isLocalFile() && !info.isFile())
         return BackupFormat::Unknown;
-    QFile file(info.absoluteFilePath());
+    QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return BackupFormat::Unknown;
     const auto magic = file.read(4);
@@ -132,6 +134,19 @@ bool BackupController::startExport(const QUrl &parent, const QString &name, bool
     return true;
 }
 
+bool BackupController::startDocumentExport(const QUrl &destination, bool encrypted, const QString &password)
+{
+    if (busy())
+        return false;
+    clearMessage();
+    const auto path = destination.toString(QUrl::FullyEncoded);
+    if (!BackupDocument::isUri(path) || !ensureStaging())
+        return false;
+    observe(BackupExportJob::exportBackup(path, backupFormat(true, encrypted),
+                                          privateParent_, password, notes_, drafts_, folders_, media_, this));
+    return true;
+}
+
 bool BackupController::startRestore(const QUrl &source, const QString &password)
 {
     if (busy())
@@ -144,7 +159,8 @@ bool BackupController::startRestore(const QUrl &source, const QString &password)
     }
     if (!ensureStaging())
         return false;
-    observe(BackupRestoreJob::restoreBackup(source.toLocalFile(), format, privateParent_, password,
+    observe(BackupRestoreJob::restoreBackup(source.isLocalFile() ? source.toLocalFile() : source.toString(QUrl::FullyEncoded),
+                                             format, privateParent_, password,
                                              notes_, drafts_, folders_, media_, this));
     return true;
 }
@@ -187,6 +203,7 @@ QString BackupController::phaseText() const
         case BackupExportJob::Writing: return tr("Writing PTF backup");
         case BackupExportJob::Protecting: return tr("Encrypting backup");
         case BackupExportJob::Archiving: return tr("Creating ZIP archive");
+        case BackupExportJob::Transferring: return tr("Writing and verifying the external document");
         }
     } else if (const auto *job = qobject_cast<BackupRestoreJob *>(job_)) {
         switch (job->phase()) {
@@ -198,6 +215,7 @@ QString BackupController::phaseText() const
         case BackupRestoreJob::Committing: return tr("Saving recovered drafts");
         case BackupRestoreJob::Unlocking: return tr("Authenticating backup");
         case BackupRestoreJob::Extracting: return tr("Extracting ZIP archive");
+        case BackupRestoreJob::Transferring: return tr("Reading the external document");
         }
     }
     return {};

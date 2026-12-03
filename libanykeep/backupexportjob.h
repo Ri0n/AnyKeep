@@ -15,7 +15,7 @@ namespace AnyKeep {
 class ANYKEEP_EXPORT BackupExportJob final : public StorageJob {
     Q_OBJECT
 public:
-    enum Phase { Collecting, PreparingMedia, Writing, Protecting, Archiving };
+    enum Phase { Collecting, PreparingMedia, Writing, Protecting, Archiving, Transferring };
     Q_ENUM(Phase)
 
     // All transports share snapshot collection and publication. Private staging
