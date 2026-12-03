@@ -1036,6 +1036,14 @@ Item {
             onTriggered: actionController.raiseStoragePriority(root.selectedStorageId)
         }
         CompactContextMenuItem {
+            objectName: "storageContextBackup"
+            icon.source: "qrc:/svg/archive-symbolic.svg"
+            text: qsTr("Backup and restore…")
+            visible: root.backupAvailable
+            enabled: visible
+            onTriggered: root.backupRequested()
+        }
+        CompactContextMenuItem {
             objectName: "storageContextSettings"
             icon.source: "qrc:/svg/preferences-system-symbolic.svg"
             text: qsTr("Storage settings…")
