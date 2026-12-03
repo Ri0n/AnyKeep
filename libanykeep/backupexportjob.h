@@ -18,35 +18,17 @@ public:
     enum Phase { Collecting, PreparingMedia, Writing, Protecting, Archiving };
     Q_ENUM(Phase)
 
-    static BackupExportJob *exportDirectory(const QString &directory, NoteManager &notes, DraftManager &drafts,
-                                             FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                             QObject *owner = nullptr);
-    static BackupExportJob *exportDirectory(const QString &directory, const QMap<QString, NoteStorage::Ptr> &providers,
-                                             DraftManager &drafts, const FolderCatalogSnapshot &folders,
-                                             LocalMediaStore &mediaStore, QObject *owner = nullptr);
-
-    // The caller supplies an existing application-private parent for plaintext
-    // staging. The final destination receives only authenticated ciphertext.
-    static BackupExportJob *exportProtectedDirectory(const QString &directory, const QString &privateParent,
-                                                      const QString &password, NoteManager &notes, DraftManager &drafts,
-                                                      FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                                      QObject *owner = nullptr);
-    static BackupExportJob *exportProtectedDirectory(const QString &directory, const QString &privateParent,
-                                                      const QString &password,
-                                                      const QMap<QString, NoteStorage::Ptr> &providers,
-                                                      DraftManager &drafts, const FolderCatalogSnapshot &folders,
-                                                      LocalMediaStore &mediaStore, QObject *owner = nullptr);
-
-    // An empty password selects readable ZIP; otherwise encrypt the ZIP as a
-    // whole. Both modes require private staging for the intermediate PTF.
-    static BackupExportJob *exportArchive(const QString &destination, const QString &privateParent,
-                                           const QString &password, NoteManager &notes, DraftManager &drafts,
-                                           FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                           QObject *owner = nullptr);
-    static BackupExportJob *exportArchive(const QString &destination, const QString &privateParent,
-                                           const QString &password, const QMap<QString, NoteStorage::Ptr> &providers,
-                                           DraftManager &drafts, const FolderCatalogSnapshot &folders,
-                                           LocalMediaStore &mediaStore, QObject *owner = nullptr);
+    // All transports share snapshot collection and publication. Private staging
+    // is required for archives and encrypted directories.
+    static BackupExportJob *exportBackup(const QString &destination, BackupFormat format,
+                                         const QString &privateParent, const QString &password,
+                                         NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders,
+                                         LocalMediaStore &mediaStore, QObject *owner = nullptr);
+    static BackupExportJob *exportBackup(const QString &destination, BackupFormat format,
+                                         const QString &privateParent, const QString &password,
+                                         const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts,
+                                         const FolderCatalogSnapshot &folders, LocalMediaStore &mediaStore,
+                                         QObject *owner = nullptr);
 
     ~BackupExportJob() override;
     Phase phase() const { return phase_; }
@@ -60,7 +42,7 @@ signals:
 private:
     struct WorkerState;
     explicit BackupExportJob(const QString &directory, LocalMediaStore &mediaStore, QObject *owner);
-    bool configureStaging(const QString &privateParent, const QString &password);
+    bool configure(BackupFormat format, const QString &privateParent, const QString &password);
     void observeSnapshot(BackupSnapshotJob *job);
     void snapshotFinished();
     void startWriter();

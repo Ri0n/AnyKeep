@@ -57,87 +57,49 @@ BackupExportJob::~BackupExportJob()
     }
 }
 
-BackupExportJob *BackupExportJob::exportDirectory(const QString &directory, NoteManager &notes, DraftManager &drafts,
-                                                    FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                                    QObject *owner)
+bool BackupExportJob::configure(BackupFormat format, const QString &privateParent, const QString &password)
 {
-    auto *job = new BackupExportJob(directory, mediaStore, owner);
-    job->start();
-    job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
-    return job;
-}
-
-BackupExportJob *BackupExportJob::exportDirectory(const QString &directory,
-                                                    const QMap<QString, NoteStorage::Ptr> &providers,
-                                                    DraftManager &drafts, const FolderCatalogSnapshot &folders,
-                                                    LocalMediaStore &mediaStore, QObject *owner)
-{
-    auto *job = new BackupExportJob(directory, mediaStore, owner);
-    job->start();
-    job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
-    return job;
-}
-
-bool BackupExportJob::configureStaging(const QString &privateParent, const QString &password)
-{
+    archive_ = backupIsArchive(format);
+    if (backupIsEncrypted(format) && password.isEmpty()) {
+        result_.error = tr("A backup password is required");
+        fail({ StorageError::Other, result_.error, false });
+        return false;
+    }
+    if (format == BackupFormat::PlainDirectory)
+        return true;
     const QFileInfo parent(privateParent);
-    if ((!archive_ && password.isEmpty()) || !QDir::isAbsolutePath(privateParent) || !parent.isDir()
+    if (!QDir::isAbsolutePath(privateParent) || !parent.isDir()
         || parent.isSymLink() || parent.canonicalFilePath().isEmpty()) {
-        result_.error = tr("An existing private staging directory and, for encrypted directory export, a password are required");
+        result_.error = tr("An existing private staging directory is required");
         fail({ StorageError::Other, result_.error, false });
         return false;
     }
     privateParent_ = parent.canonicalFilePath();
-    password_ = password;
+    if (backupIsEncrypted(format))
+        password_ = password;
     return true;
 }
 
-BackupExportJob *BackupExportJob::exportProtectedDirectory(
-    const QString &directory, const QString &privateParent, const QString &password,
-    NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-    QObject *owner)
-{
-    auto *job = new BackupExportJob(directory, mediaStore, owner);
-    job->start();
-    if (job->configureStaging(privateParent, password))
-        job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
-    return job;
-}
-
-BackupExportJob *BackupExportJob::exportProtectedDirectory(
-    const QString &directory, const QString &privateParent, const QString &password,
-    const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts,
-    const FolderCatalogSnapshot &folders, LocalMediaStore &mediaStore, QObject *owner)
-{
-    auto *job = new BackupExportJob(directory, mediaStore, owner);
-    job->start();
-    if (job->configureStaging(privateParent, password))
-        job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
-    return job;
-}
-
-BackupExportJob *BackupExportJob::exportArchive(
-    const QString &destination, const QString &privateParent, const QString &password,
+BackupExportJob *BackupExportJob::exportBackup(
+    const QString &destination, BackupFormat format, const QString &privateParent, const QString &password,
     NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders, LocalMediaStore &mediaStore,
     QObject *owner)
 {
     auto *job = new BackupExportJob(destination, mediaStore, owner);
     job->start();
-    job->archive_ = true;
-    if (job->configureStaging(privateParent, password))
+    if (job->configure(format, privateParent, password))
         job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
     return job;
 }
 
-BackupExportJob *BackupExportJob::exportArchive(
-    const QString &destination, const QString &privateParent, const QString &password,
+BackupExportJob *BackupExportJob::exportBackup(
+    const QString &destination, BackupFormat format, const QString &privateParent, const QString &password,
     const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts,
     const FolderCatalogSnapshot &folders, LocalMediaStore &mediaStore, QObject *owner)
 {
     auto *job = new BackupExportJob(destination, mediaStore, owner);
     job->start();
-    job->archive_ = true;
-    if (job->configureStaging(privateParent, password))
+    if (job->configure(format, privateParent, password))
         job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
     return job;
 }

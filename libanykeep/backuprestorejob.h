@@ -40,23 +40,13 @@ public:
         bool mediaMayRemain { false };
     };
 
-    // An empty digest requests an initial verified inspection on the worker.
-    static BackupRestoreJob *restoreDirectory(const QString &directory, const QByteArray &previewManifestSha256,
-                                              const QString &privateParent, NoteManager &notes, DraftManager &drafts,
-                                              FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                              QObject *owner = nullptr);
-    // Authenticate the protected tree and prepare the same conflict/selection
-    // preview in one job. No separate plaintext preview is published.
-    static BackupRestoreJob *restoreProtectedDirectory(const QString &directory, const QString &password,
-                                                        const QString &privateParent, NoteManager &notes,
-                                                        DraftManager &drafts, FolderCatalogManager &folders,
-                                                        LocalMediaStore &mediaStore, QObject *owner = nullptr);
-    // Empty password selects a standard ZIP. Protected ZIP chunks are
-    // authenticated while extracting into private staging, before preview.
-    static BackupRestoreJob *restoreArchive(const QString &source, const QString &password,
-                                            const QString &privateParent, NoteManager &notes, DraftManager &drafts,
-                                            FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                            QObject *owner = nullptr);
+    // An empty digest requests an initial verified inspection. The digest is
+    // only used for a previously inspected readable directory.
+    static BackupRestoreJob *restoreBackup(const QString &source, BackupFormat format,
+                                           const QString &privateParent, const QString &password,
+                                           const QByteArray &previewManifestSha256, NoteManager &notes,
+                                           DraftManager &drafts, FolderCatalogManager &folders,
+                                           LocalMediaStore &mediaStore, QObject *owner = nullptr);
     ~BackupRestoreJob() override;
 
     Phase phase() const { return phase_; }

@@ -38,52 +38,25 @@ BackupRestoreJob::~BackupRestoreJob()
     stopWorker();
 }
 
-BackupRestoreJob *BackupRestoreJob::restoreDirectory(const QString &directory, const QByteArray &previewManifestSha256,
-                                                    const QString &privateParent, NoteManager &notes,
-                                                    DraftManager &drafts, FolderCatalogManager &folders,
-                                                    LocalMediaStore &mediaStore, QObject *owner)
-{
-    auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
-    job->start();
-    job->startPreparation(directory, previewManifestSha256, privateParent);
-    return job;
-}
-
-BackupRestoreJob *BackupRestoreJob::restoreProtectedDirectory(
-    const QString &directory, const QString &password, const QString &privateParent,
-    NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-    QObject *owner)
+BackupRestoreJob *BackupRestoreJob::restoreBackup(
+    const QString &source, BackupFormat format, const QString &privateParent, const QString &password,
+    const QByteArray &previewManifestSha256, NoteManager &notes, DraftManager &drafts,
+    FolderCatalogManager &folders, LocalMediaStore &mediaStore, QObject *owner)
 {
     auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
     job->start();
     const QFileInfo parent(privateParent);
-    if (password.isEmpty() || !QDir::isAbsolutePath(privateParent) || !parent.isDir()
+    const bool encrypted = backupIsEncrypted(format);
+    const bool archive = backupIsArchive(format);
+    if ((encrypted && password.isEmpty()) || !QDir::isAbsolutePath(privateParent) || !parent.isDir()
         || parent.isSymLink() || parent.canonicalFilePath().isEmpty()) {
-        job->fail({ StorageError::Other, tr("A password and an existing private staging directory are required"), false });
+        job->fail({ StorageError::Other, tr("An existing private staging directory and any required password are needed"), false });
         return job;
     }
-    job->setPhase(Unlocking);
+    job->setPhase(encrypted ? Unlocking : archive ? Extracting : Preparing);
     if (!job->isFinished())
-        job->startPreparation(directory, {}, parent.canonicalFilePath(), password);
-    return job;
-}
-
-BackupRestoreJob *BackupRestoreJob::restoreArchive(
-    const QString &source, const QString &password, const QString &privateParent,
-    NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-    QObject *owner)
-{
-    auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
-    job->start();
-    const QFileInfo parent(privateParent);
-    if (!QDir::isAbsolutePath(privateParent) || !parent.isDir()
-        || parent.isSymLink() || parent.canonicalFilePath().isEmpty()) {
-        job->fail({ StorageError::Other, tr("An existing private staging directory is required"), false });
-        return job;
-    }
-    job->setPhase(password.isEmpty() ? Extracting : Unlocking);
-    if (!job->isFinished())
-        job->startPreparation(source, {}, parent.canonicalFilePath(), password, true);
+        job->startPreparation(source, format == BackupFormat::PlainDirectory ? previewManifestSha256 : QByteArray(),
+                              parent.canonicalFilePath(), encrypted ? password : QString(), archive);
     return job;
 }
 

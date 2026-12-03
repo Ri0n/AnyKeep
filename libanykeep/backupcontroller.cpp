@@ -129,14 +129,9 @@ bool BackupController::startExport(const QUrl &parent, const QString &name, bool
     }
     if ((archive || encrypted) && !ensureStaging())
         return false;
-    if (archive)
-        observe(BackupExportJob::exportArchive(target, staging_->path(), encrypted ? password : QString(),
-                                                notes_, drafts_, folders_, media_, this));
-    else if (encrypted)
-        observe(BackupExportJob::exportProtectedDirectory(target, staging_->path(), password,
-                                                           notes_, drafts_, folders_, media_, this));
-    else
-        observe(BackupExportJob::exportDirectory(target, notes_, drafts_, folders_, media_, this));
+    observe(BackupExportJob::exportBackup(target, backupFormat(archive, encrypted),
+                                           staging_ ? staging_->path() : QString(), password,
+                                           notes_, drafts_, folders_, media_, this));
     return true;
 }
 
@@ -156,22 +151,10 @@ bool BackupController::startRestore(const QUrl &source, const QString &password)
     }
     if (!ensureStaging())
         return false;
-    const auto path = source.toLocalFile();
-    switch (format) {
-    case PlainDirectory:
-        observe(BackupRestoreJob::restoreDirectory(path, {}, staging_->path(), notes_, drafts_, folders_, media_, this));
-        break;
-    case ProtectedDirectory:
-        observe(BackupRestoreJob::restoreProtectedDirectory(path, password, staging_->path(),
-                                                             notes_, drafts_, folders_, media_, this));
-        break;
-    case Zip:
-    case ProtectedZip:
-        observe(BackupRestoreJob::restoreArchive(path, format == ProtectedZip ? password : QString(),
-                                                  staging_->path(), notes_, drafts_, folders_, media_, this));
-        break;
-    default: return false;
-    }
+    const auto transport = backupFormat(format == Zip || format == ProtectedZip,
+                                        format == ProtectedDirectory || format == ProtectedZip);
+    observe(BackupRestoreJob::restoreBackup(source.toLocalFile(), transport, staging_->path(), password,
+                                             {}, notes_, drafts_, folders_, media_, this));
     return true;
 }
 

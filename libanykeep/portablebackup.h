@@ -12,6 +12,25 @@ namespace AnyKeep {
 
 class LocalMediaStore;
 
+// Transport selection is explicit, including for encrypted formats with an empty password.
+enum class BackupFormat { PlainDirectory, ProtectedDirectory, Zip, ProtectedZip };
+
+constexpr BackupFormat backupFormat(bool archive, bool encrypted)
+{
+    return archive ? (encrypted ? BackupFormat::ProtectedZip : BackupFormat::Zip)
+                   : (encrypted ? BackupFormat::ProtectedDirectory : BackupFormat::PlainDirectory);
+}
+
+constexpr bool backupIsArchive(BackupFormat format)
+{
+    return format == BackupFormat::Zip || format == BackupFormat::ProtectedZip;
+}
+
+constexpr bool backupIsEncrypted(BackupFormat format)
+{
+    return format == BackupFormat::ProtectedDirectory || format == BackupFormat::ProtectedZip;
+}
+
 // The caller supplies immutable, loaded snapshots, including checkpoints of
 // active editors. Provider discovery and asynchronous loading belong to the
 // controller, not the portable file writer.

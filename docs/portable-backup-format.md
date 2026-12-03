@@ -77,7 +77,8 @@ time, not a distributed transaction across independent remote providers.
 
 BackupExportJob joins snapshot collection, asynchronous keychain preparation
 on the application thread, and PTF writing on a dedicated worker. Its phases
-are Collecting, PreparingMedia and Writing, with phase-local progress. It
+are Collecting, PreparingMedia and Writing, followed by Archiving and/or
+Protecting as required, with phase-local progress. It
 never blocks the application event loop waiting for a remote storage or the
 keychain. The worker uses only detached snapshots and the initialized media
 store. Cancellation stops collection or cooperatively stops copying, including
@@ -334,8 +335,8 @@ also reads back and validates the completed archive before publishing it.
 The initial transport limits are 100,000 entries (including the manifest)
 and 64 GiB of expanded data; these are not limits of the PTF format.
 The reader uses bounded data buffers, but libarchive manages its own ZIP
-central-directory metadata. BackupExportJob and BackupRestoreJob expose archive factories for both
-readable and password-protected ZIPs. The ordinary PTF directory is staged
+central-directory metadata. BackupExportJob and BackupRestoreJob expose one format-explicit factory API
+for all four transports. An empty password never downgrades a protected format. The ordinary PTF directory is staged
 privately; only the final ZIP or encrypted archive consumes the export
 publication gate. Restore authenticates protected ZIP chunks while extracting
 and transfers the resulting private PTF tree directly to the recovery preview.
