@@ -19,7 +19,6 @@ struct ANYKEEP_EXPORT BackupRestoreDecision {
     qsizetype noteIndex { 0 };
     QString originStorageId;
     QString originNoteId;
-    QString destinationStorageId;
     Status status { Unrouted };
     QString message;
     ConflictResolution resolution;

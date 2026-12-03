@@ -180,6 +180,7 @@ set(anykeep_CORE_SRCS
     portablebackuprestore.cpp
     backupsnapshotjob.cpp
     backupexportjob.cpp
+    backupcontroller.cpp
     backuprestorepreviewjob.cpp
     backuprestorejob.cpp
     ptfstorage.cpp
@@ -268,6 +269,7 @@ set(anykeep_CORE_HDRS
     portablebackuprestore.h
     backupsnapshotjob.h
     backupexportjob.h
+    backupcontroller.h
     backuprestorepreviewjob.h
     backuprestorejob.h
     ptfstorage.h

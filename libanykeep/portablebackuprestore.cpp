@@ -3,13 +3,10 @@
 #include "localmediastore.h"
 #include "notedata.h"
 #include "ptfstorage.h"
-#include "secureenvelope.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QHash>
 #include <QPair>
 #include <QSaveFile>
 #include <QSet>
@@ -46,7 +43,6 @@ namespace {
         if (!output.open(QIODevice::WriteOnly))
             return false;
         output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        QCryptographicHash hash(QCryptographicHash::Sha256);
         QByteArray buffer(1024 * 1024, Qt::Uninitialized);
         qint64 offset = 0;
         while (offset < entry.size) {
@@ -55,10 +51,10 @@ namespace {
             const auto count = input.read(buffer.data(), qMin<qint64>(buffer.size(), entry.size - offset));
             if (count <= 0 || output.write(buffer.constData(), count) != count)
                 return false;
-            hash.addData(QByteArrayView(buffer.constData(), count));
             offset += count;
         }
-        return input.atEnd() && input.size() == entry.size && hash.result() == entry.sha256 && output.commit();
+        return input.atEnd() && input.size() == entry.size && input.error() == QFileDevice::NoError
+            && output.commit();
     }
 
     bool missingReference(const PortableBackupMissingMedia &missing, MediaReference *reference)
@@ -98,8 +94,9 @@ PortableBackupRestore::PortableBackupRestore() = default;
 PortableBackupRestore::~PortableBackupRestore() = default;
 
 std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
-    const QString &directory, const QByteArray &previewManifestSha256, const QString &privateParent,
-    QString *error, const PortableBackup::Progress &progress, const PortableBackup::Continue &continueReading)
+    const QString &directory, const QString &privateParent,
+    LocalMediaStore &mediaStore, QString *error, const PortableBackup::Progress &progress,
+    const PortableBackup::Continue &continueReading)
 {
     const auto fail = [error](const QString &message) -> std::unique_ptr<PortableBackupRestore> {
         if (error)
@@ -109,29 +106,25 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     const auto cancelled = [&] { return continueReading && !continueReading(); };
     if (error)
         error->clear();
-    if (previewManifestSha256.size() != 32)
-        return fail(QStringLiteral("A verified backup preview is required"));
     if (!QDir::isAbsolutePath(privateParent) || !QFileInfo(privateParent).isDir())
         return fail(QStringLiteral("An existing private staging directory is required"));
     const auto checked = PortableBackup::inspectDirectory(directory, {}, continueReading);
     if (!checked)
         return fail(checked.error);
-    if (checked.manifestSha256 != previewManifestSha256)
-        return fail(QStringLiteral("The backup has changed since its preview"));
+    const auto &verifiedDigest = checked.manifestSha256;
 
-    auto prepared = std::unique_ptr<PortableBackupRestore>(new PortableBackupRestore);
-    prepared->workingDirectory_ = std::make_unique<QTemporaryDir>(
+    auto staging = std::make_unique<QTemporaryDir>(
         QDir(privateParent).filePath(QStringLiteral("anykeep-restore-XXXXXX")));
-    if (!prepared->workingDirectory_->isValid())
-        return fail(prepared->workingDirectory_->errorString());
-    const QDir work(prepared->workingDirectory_->path());
+    if (!staging->isValid())
+        return fail(staging->errorString());
+    const QDir work(staging->path());
     if (!work.mkpath(QStringLiteral("ptf")))
         return fail(QStringLiteral("Could not create the private backup copy"));
     const QDir stage(work.filePath(QStringLiteral("ptf")));
     const QDir source(QFileInfo(directory).canonicalFilePath());
 
-    // Copy only verified inventory entries and check their bytes again while
-    // copying. Never open PTF against a user-writable source directory.
+    // Copy only verified inventory paths and lengths. Never open PTF against
+    // a user-writable source directory.
     for (const auto &entry : checked.files) {
         if (cancelled())
             return fail(QStringLiteral("Backup preparation cancelled"));
@@ -145,27 +138,54 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     }
     const QFileInfo manifest(source.filePath(QStringLiteral("manifest.json")));
     if (manifest.size() < 0 || manifest.size() > MaxDocumentBytes
-        || !copyVerifiedFile(source, stage, { QStringLiteral("manifest.json"), manifest.size(), previewManifestSha256 },
+        || !copyVerifiedFile(source, stage, { QStringLiteral("manifest.json"), manifest.size() },
                              continueReading))
         return fail(QStringLiteral("Could not stage the verified backup manifest"));
 
-    prepared->inspection_ = PortableBackup::inspectDirectory(stage.absolutePath(), {}, continueReading);
-    if (!prepared->inspection_)
-        return fail(prepared->inspection_.error);
-    if (prepared->inspection_.manifestSha256 != previewManifestSha256)
+    auto inspection = PortableBackup::inspectDirectory(stage.absolutePath(), {}, continueReading);
+    if (!inspection)
+        return fail(inspection.error);
+    if (inspection.manifestSha256 != verifiedDigest)
         return fail(QStringLiteral("The staged backup does not match its preview"));
+    return prepareStaged(std::move(staging), std::move(inspection), mediaStore, error, progress, continueReading);
+}
 
-    const auto key = SecureEnvelope::generateMasterKey();
-    if (key.size() != 32)
-        return fail(QStringLiteral("Could not create an isolated media key"));
-    prepared->mediaStore_ = std::make_unique<LocalMediaStore>(work.filePath(QStringLiteral("media")), key);
+std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareStaged(
+    std::unique_ptr<QTemporaryDir> staging, PortableBackupInspection inspection,
+    LocalMediaStore &mediaStore, QString *error, const PortableBackup::Progress &progress,
+    const PortableBackup::Continue &continueReading)
+{
+    const auto fail = [error](const QString &message) -> std::unique_ptr<PortableBackupRestore> {
+        if (error)
+            *error = message;
+        return {};
+    };
+    const auto cancelled = [&] { return continueReading && !continueReading(); };
+    if (error)
+        error->clear();
+    if (!staging || !staging->isValid() || !inspection)
+        return fail(QStringLiteral("A validated private backup tree is required"));
+    const QDir work(staging->path());
+    const QDir stage(work.filePath(QStringLiteral("ptf")));
+    for (const auto &entry : inspection.files) {
+        if (cancelled())
+            return fail(QStringLiteral("Backup preparation cancelled"));
+        const auto parts = entry.path.split(QLatin1Char('/'));
+        if ((parts.size() == 2 || parts.last() == QStringLiteral(".anykeep-media.json"))
+            && entry.size > MaxDocumentBytes)
+            return fail(QStringLiteral("Portable document or index exceeds the supported size"));
+    }
+    auto prepared = std::unique_ptr<PortableBackupRestore>(new PortableBackupRestore);
+    prepared->workingDirectory_ = std::move(staging);
+    prepared->inspection_ = std::move(inspection);
+
     FolderCatalog catalog;
     int done = 0;
     const int total = prepared->inspection_.notesWritten;
     for (const auto &sourceInfo : prepared->inspection_.storages) {
         if (cancelled())
             return fail(QStringLiteral("Backup preparation cancelled"));
-        PTFStorage ptf(*prepared->mediaStore_, stage.filePath(sourceInfo.directory));
+        PTFStorage ptf(mediaStore, stage.filePath(sourceInfo.directory));
         if (!ptf.init())
             return fail(QStringLiteral("Could not open the staged PTF folder index"));
         FolderCatalogSnapshot folders;
@@ -231,15 +251,7 @@ DraftStoreResult<QList<RecoveredNoteCopy>> PortableBackupRestore::prepareCopies(
         selected.insert(key);
     }
 
-    // The verified PTF tree already contains the clear bytes. Reuse those
-    // files instead of decrypting the temporary cache into another copy.
     const QDir stage(QDir(workingDirectory_->path()).filePath(QStringLiteral("ptf")));
-    QHash<QString, QList<const PortableBackupFileInfo *>> sidecars;
-    for (const auto &file : inspection_.files) {
-        const auto parts = file.path.split(QLatin1Char('/'));
-        if (parts.size() == 3 && parts.last() != QStringLiteral(".anykeep-media.json"))
-            sidecars[parts[0] + QLatin1Char('/') + parts[1]].append(&file);
-    }
 
     QList<RecoveredNoteCopy> copies;
     copies.reserve(selection.size());
@@ -252,7 +264,7 @@ DraftStoreResult<QList<RecoveredNoteCopy>> PortableBackupRestore::prepareCopies(
         const auto &source = storages_.at(item.storageIndex).notes.at(item.noteIndex).snapshot;
         Note note = source;
         note.setId({});
-        const auto candidates = sidecars.value(storageInfo.directory + QLatin1Char('/') + noteInfo.ptfId);
+        const QDir sidecar(stage.filePath(storageInfo.directory + QLatin1Char('/') + noteInfo.ptfId));
         QSet<QUuid> unavailable;
         for (const auto &missing : noteInfo.unavailableMedia)
             unavailable.insert(missing.id);
@@ -269,20 +281,16 @@ DraftStoreResult<QList<RecoveredNoteCopy>> PortableBackupRestore::prepareCopies(
             copy.remoteData.clear();
             copy.posterBlobId.clear();
             if (!unavailable.contains(reference.id)) {
-                const PortableBackupFileInfo *matching = nullptr;
-                for (const auto *candidate : candidates) {
-                    if (candidate->size == reference.size && candidate->sha256 == reference.checksum) {
-                        matching = candidate;
-                        break;
-                    }
-                }
-                if (!matching)
-                    return fail(DraftStoreError::Corrupt, QStringLiteral("Missing verified recovery attachment"));
-                const auto imported = destination.importFile(stage.filePath(matching->path), copy.id);
+                const QFileInfo file(sidecar.filePath(reference.portableName));
+                if (!file.isFile() || file.isSymLink() || file.size() != reference.size)
+                    return fail(DraftStoreError::Corrupt, QStringLiteral("Missing recovery attachment"));
+                const auto imported = destination.importFile(file.absoluteFilePath(), copy.id);
                 if (!imported)
                     return fail(DraftStoreError::Io, imported.error);
-                if (imported.value.size != reference.size || imported.value.checksum != reference.checksum)
+                if (imported.value.size != reference.size
+                    || (!reference.checksum.isEmpty() && imported.value.checksum != reference.checksum))
                     return fail(DraftStoreError::Corrupt, QStringLiteral("Recovery attachment changed during import"));
+                copy.checksum = imported.value.checksum;
                 copy.blobId = imported.value.blobId;
             }
             title.replace(reference.uri(), copy.uri());

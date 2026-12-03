@@ -11,6 +11,16 @@
 #include <QSettings>
 #include <QtTest>
 
+#include "backupcontroller.h"
+#include "filedraftstore.h"
+#include "filefoldercatalogstore.h"
+#include "foldercatalogmanager.h"
+#include "localmediastore.h"
+#include "notemanager.h"
+#include "secureenvelope.h"
+
+#include <QTemporaryDir>
+
 #include "desktopeditorplatformbackend.h"
 #include "desktopnoteeditorhost.h"
 #include "draftmanager.h"
@@ -158,6 +168,57 @@ private slots:
         qApp->setPalette(changed);
 
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
+    }
+
+    void backupDialogKeepsArchiveAndEncryptionIndependent()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto key = SecureEnvelope::generateMasterKey();
+        DraftManager drafts(std::make_unique<FileDraftStore>(directory.filePath(QStringLiteral("drafts")), key));
+        FolderCatalogManager folders(std::make_unique<FileFolderCatalogStore>(
+            directory.filePath(QStringLiteral("folders")), key));
+        LocalMediaStore media(directory.filePath(QStringLiteral("media")), key);
+        BackupController controller(*NoteManager::instance(), drafts, folders, media, directory.path());
+        QQmlEngine engine;
+        QQuickWindow window;
+        window.resize(800, 700);
+        QQmlComponent component(&engine, QUrl(QStringLiteral("qrc:/qml/BackupDialog.qml")));
+        QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+        std::unique_ptr<QObject> dialog(component.createWithInitialProperties({
+            { QStringLiteral("controller"), QVariant::fromValue(static_cast<QObject *>(&controller)) },
+            { QStringLiteral("parent"), QVariant::fromValue(window.contentItem()) }
+        }));
+        QVERIFY2(dialog, qPrintable(component.errorString()));
+        window.show();
+        QVERIFY(QMetaObject::invokeMethod(dialog.get(), "open"));
+
+        auto *encrypt = dialog->findChild<QObject *>(QStringLiteral("backupEncrypt"));
+        auto *archive = dialog->findChild<QObject *>(QStringLiteral("backupArchive"));
+        auto *password = dialog->findChild<QObject *>(QStringLiteral("backupExportPassword"));
+        auto *confirm = dialog->findChild<QObject *>(QStringLiteral("backupPasswordConfirmation"));
+        auto *start = dialog->findChild<QObject *>(QStringLiteral("backupStart"));
+        QVERIFY(encrypt && archive && password && confirm && start);
+        QVERIFY(dialog->setProperty("exportFolder", QUrl::fromLocalFile(directory.path())));
+        QTRY_VERIFY(start->property("enabled").toBool());
+        QVERIFY(!encrypt->property("checked").toBool());
+        QVERIFY(archive->setProperty("checked", true));
+        QVERIFY(!encrypt->property("checked").toBool());
+        QTRY_VERIFY(start->property("enabled").toBool());
+        QVERIFY(encrypt->setProperty("checked", true));
+        QVERIFY(archive->property("checked").toBool());
+        QTRY_VERIFY(!start->property("enabled").toBool());
+        QVERIFY(password->setProperty("text", QStringLiteral("backup password")));
+        QVERIFY(confirm->setProperty("text", QStringLiteral("other password")));
+        QTRY_VERIFY(!start->property("enabled").toBool());
+        QVERIFY(confirm->setProperty("text", QStringLiteral("backup password")));
+        QTRY_VERIFY(start->property("enabled").toBool());
+        QVERIFY(archive->setProperty("checked", false));
+        QVERIFY(encrypt->property("checked").toBool());
+        QTRY_VERIFY(start->property("enabled").toBool());
+        QVERIFY(QMetaObject::invokeMethod(dialog.get(), "close"));
+        QTRY_VERIFY(password->property("text").toString().isEmpty());
+        QTRY_VERIFY(confirm->property("text").toString().isEmpty());
     }
 
     void genericSettingsFormCreatesBoundEditors()

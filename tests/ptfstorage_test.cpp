@@ -1,6 +1,7 @@
 #include <QtTest>
 
 #include "backupexportjob.h"
+#include "backupcontroller.h"
 #include "backuprestorejob.h"
 #include "draftmanager.h"
 #include "filedraftstore.h"
@@ -25,6 +26,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
+#include <QRandomGenerator>
 #include <QTemporaryDir>
 #include <QUuid>
 
@@ -105,8 +107,20 @@ private slots:
         QVERIFY(!QFileInfo::exists(invalid));
     }
 
-    void protectedBackupJobsRecoverAttachmentsUnderNewProfileKey()
+    void backupJobsRecoverAttachmentsUnderNewProfileKey_data()
     {
+        QTest::addColumn<bool>("archive");
+        QTest::addColumn<bool>("encrypted");
+        QTest::newRow("plain-directory") << false << false;
+        QTest::newRow("protected-directory") << false << true;
+        QTest::newRow("zip") << true << false;
+        QTest::newRow("protected-zip") << true << true;
+    }
+
+    void backupJobsRecoverAttachmentsUnderNewProfileKey()
+    {
+        QFETCH(bool, archive);
+        QFETCH(bool, encrypted);
         QTemporaryDir directory;
         QVERIFY(directory.isValid());
         const auto privatePath = directory.filePath(QStringLiteral("private"));
@@ -116,7 +130,13 @@ private slots:
         };
         const auto sourceKey = SecureEnvelope::generateMasterKey();
         LocalMediaStore sourceMedia(directory.filePath(QStringLiteral("source-media")), sourceKey);
-        const QByteArray payload(2 * 1024 * 1024 + 17, 'x');
+        QByteArray payload(2 * 1024 * 1024 + 17, 'x');
+        if (archive && encrypted) {
+            // Ensure the compressed ZIP spans several authenticated chunks.
+            QRandomGenerator random(42);
+            for (auto &byte : payload)
+                byte = char(random.generate());
+        }
         const auto imported = sourceMedia.importData(payload, QStringLiteral("private-image.png"),
                                                       QStringLiteral("image/png"));
         QVERIFY(imported);
@@ -132,19 +152,36 @@ private slots:
         DraftManager sourceDrafts(std::move(store));
         const QMap<QString, NoteStorage::Ptr> providers;
         const auto destination = directory.filePath(QStringLiteral("protected"));
-        const auto password = QStringLiteral("portable recovery password");
-        auto *exportJob = BackupExportJob::exportProtectedDirectory(destination, privatePath, password,
-                                                                     providers, sourceDrafts, {}, sourceMedia, this);
+        const auto password = encrypted ? QStringLiteral("portable recovery password") : QString();
+        const auto format = backupFormat(archive, encrypted);
+        if (encrypted) {
+            auto *missing = BackupExportJob::exportBackup(destination, format, privatePath, {},
+                                                          providers, sourceDrafts, {}, sourceMedia, this);
+            QCOMPARE(missing->state(), StorageJob::Failed);
+            QVERIFY(!QFileInfo::exists(destination));
+            QVERIFY(privateEntries().isEmpty());
+            delete missing;
+        }
+        auto *exportJob = BackupExportJob::exportBackup(destination, format, privatePath, password,
+                                                        providers, sourceDrafts, {}, sourceMedia, this);
         QSignalSpy phases(exportJob, &BackupExportJob::phaseChanged);
         QTRY_VERIFY_WITH_TIMEOUT(exportJob->isFinished(), 30000);
         QVERIFY2(exportJob->state() == StorageJob::Succeeded, qPrintable(exportJob->error().message));
         QCOMPARE(exportJob->result().notesWritten, 1);
         QVERIFY(exportJob->result().complete);
-        QCOMPARE(exportJob->phase(), BackupExportJob::Protecting);
-        QCOMPARE(phases.size(), 3);
+        QCOMPARE(BackupController::detectSource(QUrl::fromLocalFile(destination)),
+                 archive ? (encrypted ? BackupFormat::ProtectedZip : BackupFormat::Zip)
+                         : (encrypted ? BackupFormat::ProtectedDirectory : BackupFormat::PlainDirectory));
+        QCOMPARE(exportJob->phase(), encrypted ? BackupExportJob::Protecting
+                                               : archive ? BackupExportJob::Archiving : BackupExportJob::Writing);
+        QCOMPARE(phases.size(), 2 + int(archive) + int(encrypted));
         QVERIFY(privateEntries().isEmpty());
-        QVERIFY(!QFileInfo::exists(QDir(destination).filePath(QStringLiteral("manifest.json"))));
-        QVERIFY(QFileInfo::exists(QDir(destination).filePath(QStringLiteral("manifest.enc"))));
+        if (archive) {
+            QVERIFY(QFileInfo(destination).isFile());
+        } else {
+            QCOMPARE(QFileInfo::exists(QDir(destination).filePath(QStringLiteral("manifest.json"))), !encrypted);
+            QCOMPARE(QFileInfo::exists(QDir(destination).filePath(QStringLiteral("manifest.enc"))), encrypted);
+        }
         QCOMPARE(sourceDrafts.pendingDrafts().size(), 1);
         delete exportJob;
 
@@ -155,18 +192,25 @@ private slots:
             directory.filePath(QStringLiteral("new-folders")), newKey));
         QVERIFY(folders.initialize());
 
-        auto *wrong = BackupRestoreJob::restoreProtectedDirectory(destination, QStringLiteral("wrong password"),
-            privatePath, *NoteManager::instance(), newDrafts, folders, newMedia, this);
-        QTRY_VERIFY_WITH_TIMEOUT(wrong->isFinished(), 30000);
-        QCOMPARE(wrong->state(), StorageJob::Failed);
-        QVERIFY(wrong->decisions().isEmpty());
-        QVERIFY(!wrong->prepared());
-        QVERIFY(newDrafts.pendingDrafts().isEmpty());
-        QVERIFY(privateEntries().isEmpty());
-        delete wrong;
+        const auto restore = [&](const QString &secret) {
+            return BackupRestoreJob::restoreBackup(destination, format, privatePath, secret,
+                                                   *NoteManager::instance(), newDrafts, folders, newMedia, this);
+        };
+        if (encrypted) {
+            auto *missing = restore({});
+            QCOMPARE(missing->state(), StorageJob::Failed);
+            delete missing;
+            auto *wrong = restore(QStringLiteral("wrong password"));
+            QTRY_VERIFY_WITH_TIMEOUT(wrong->isFinished(), 30000);
+            QCOMPARE(wrong->state(), StorageJob::Failed);
+            QVERIFY(wrong->decisions().isEmpty());
+            QVERIFY(!wrong->prepared());
+            QVERIFY(newDrafts.pendingDrafts().isEmpty());
+            QVERIFY(privateEntries().isEmpty());
+            delete wrong;
+        }
 
-        auto *restoreJob = BackupRestoreJob::restoreProtectedDirectory(destination, password, privatePath,
-            *NoteManager::instance(), newDrafts, folders, newMedia, this);
+        auto *restoreJob = restore(password);
         QTRY_VERIFY_WITH_TIMEOUT(restoreJob->phase() == BackupRestoreJob::AwaitingSelection
                                      || restoreJob->isFinished(), 30000);
         QVERIFY2(!restoreJob->isFinished(), qPrintable(restoreJob->error().message));
@@ -175,7 +219,7 @@ private slots:
         // Only the isolated prepared tree remains, not the decrypted
         // transport intermediate.
         QCOMPARE(privateEntries().size(), 1);
-        QVERIFY(!restoreJob->apply({ { 0, BackupRestoreJob::Choice::KeepDraft, {}, {} } }, true, false));
+        QVERIFY(!restoreJob->apply({ { BackupRestoreJob::Choice::KeepDraft, {} } }, true, false));
         QTRY_VERIFY_WITH_TIMEOUT(restoreJob->isFinished(), 30000);
         QVERIFY2(restoreJob->state() == StorageJob::Succeeded, qPrintable(restoreJob->error().message));
         QCOMPARE(restoreJob->result().draftIds.size(), 1);
@@ -190,6 +234,28 @@ private slots:
         QCOMPARE(restored.value, payload);
         delete restoreJob;
         QVERIFY(privateEntries().isEmpty());
+
+        if (archive && encrypted) {
+            // A valid prefix must never expose a partial decrypted ZIP.
+            QFile encryptedZip(destination);
+            QVERIFY(encryptedZip.open(QIODevice::ReadWrite));
+            const auto size = encryptedZip.size();
+            QVERIFY(size > 2 * 1024 * 1024);
+            QVERIFY(encryptedZip.seek(size - 1));
+            const auto last = encryptedZip.read(1);
+            QCOMPARE(last.size(), 1);
+            QVERIFY(encryptedZip.seek(size - 1));
+            QCOMPARE(encryptedZip.write(QByteArray(1, char(last.at(0) ^ 1))), qint64(1));
+            encryptedZip.close();
+            const auto privateTree = QDir(privatePath).filePath(QStringLiteral("invalid"));
+            QVERIFY(!ProtectedBackup::extractArchive(destination, privateTree, password));
+            QVERIFY(privateEntries().isEmpty());
+            QVERIFY(encryptedZip.open(QIODevice::ReadWrite));
+            QVERIFY(encryptedZip.resize(size - 1));
+            encryptedZip.close();
+            QVERIFY(!ProtectedBackup::extractArchive(destination, privateTree, password));
+            QVERIFY(privateEntries().isEmpty());
+        }
     }
 
     void protectedBackupJobsCancelWithoutPublishingPlaintext()
@@ -205,7 +271,7 @@ private slots:
         const auto destination = directory.filePath(QStringLiteral("backup"));
         const auto password = QStringLiteral("portable recovery password");
 
-        auto *job = BackupExportJob::exportProtectedDirectory(destination, privatePath, password,
+        auto *job = BackupExportJob::exportBackup(destination, BackupFormat::ProtectedDirectory, privatePath, password,
                                                                providers, drafts, {}, media, this);
         connect(job, &BackupExportJob::phaseChanged, job, [job](BackupExportJob::Phase phase) {
             if (phase == BackupExportJob::Writing)
@@ -217,7 +283,7 @@ private slots:
         QVERIFY(QDir(privatePath).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
         delete job;
 
-        job = BackupExportJob::exportProtectedDirectory(destination, privatePath, {}, providers, drafts, {}, media, this);
+        job = BackupExportJob::exportBackup(destination, BackupFormat::ProtectedDirectory, privatePath, {}, providers, drafts, {}, media, this);
         QCOMPARE(job->state(), StorageJob::Failed);
         QVERIFY(!QFileInfo::exists(destination));
         delete job;
@@ -277,7 +343,6 @@ private slots:
         QCOMPARE(decrypted.files.size(), original.files.size());
         for (qsizetype i = 0; i < original.files.size(); ++i) {
             QCOMPARE(decrypted.files.at(i).path, original.files.at(i).path);
-            QCOMPARE(decrypted.files.at(i).sha256, original.files.at(i).sha256);
         }
         QVERIFY(QDir(unlocked).removeRecursively());
 
@@ -398,7 +463,8 @@ private slots:
             directory.filePath(QStringLiteral("folders")), key));
         QVERIFY(folders.initialize());
 
-        auto *job = BackupRestoreJob::restoreDirectory(target, preview.manifestSha256, privatePath,
+        QCOMPARE(BackupController::detectSource(QUrl::fromLocalFile(target)), BackupFormat::PlainDirectory);
+        auto *job = BackupRestoreJob::restoreBackup(target, BackupFormat::PlainDirectory, privatePath, {},
                                                        *NoteManager::instance(), drafts, folders, profileMedia, this);
         QTRY_VERIFY_WITH_TIMEOUT(job->phase() == BackupRestoreJob::AwaitingSelection || job->isFinished(), 15000);
         QVERIFY2(!job->isFinished(), qPrintable(job->error().message));
@@ -407,8 +473,8 @@ private slots:
         QVERIFY(drafts.pendingDrafts().isEmpty());
         QVERIFY(!folders.catalog().folder(folder));
         const QList<BackupRestoreJob::Choice> choices {
-            { 0, BackupRestoreJob::Choice::CreateCopy, {}, QStringLiteral("Recovered title") },
-            { 1, BackupRestoreJob::Choice::Skip, {}, {} }
+            { BackupRestoreJob::Choice::CreateCopy, {} },
+            { BackupRestoreJob::Choice::Skip, {} }
         };
         QVERIFY(job->apply(choices, true, false)); // incomplete requires explicit consent
         QVERIFY(job->apply({ choices.first() }, true, true)); // missing row
@@ -429,7 +495,7 @@ private slots:
         const auto record = drafts.pendingDraft(job->result().draftIds.first());
         QVERIFY(record);
         QCOMPARE(record.value.state, DraftRecord::Editing);
-        QCOMPARE(record.value.title, QStringLiteral("Recovered title"));
+        QCOMPARE(record.value.title, first.title());
         QCOMPARE(record.value.media.size(), 1);
         QVERIFY(record.value.remoteNoteId.isEmpty());
         const auto data = profileMedia.data(record.value.media.first());
@@ -455,7 +521,7 @@ private slots:
         FolderCatalogManager folders(std::make_unique<FileFolderCatalogStore>(
             directory.filePath(QStringLiteral("folders")), key));
         QVERIFY(folders.initialize());
-        auto *job = BackupRestoreJob::restoreDirectory(target, preview.manifestSha256, privatePath,
+        auto *job = BackupRestoreJob::restoreBackup(target, BackupFormat::PlainDirectory, privatePath, {},
                                                        *NoteManager::instance(), drafts, folders, media, this);
         job->cancel();
         QTRY_VERIFY_WITH_TIMEOUT(job->isFinished(), 15000);
@@ -506,7 +572,7 @@ private slots:
         QVERIFY(!preview.complete);
         QCOMPARE(preview.unavailableMedia, 1);
         QString error;
-        auto restored = PortableBackupRestore::prepareDirectory(target, preview.manifestSha256, privatePath, &error);
+        auto restored = PortableBackupRestore::prepareDirectory(target, privatePath, oldMedia, &error);
         QVERIFY2(restored, qPrintable(error));
         QVERIFY(!restored->inspection().complete);
         QCOMPARE(restored->storages().size(), 1);
@@ -524,22 +590,23 @@ private slots:
         for (const auto &reference : entry.snapshot.media()) {
             if (reference.id == present.value.id) {
                 foundPresent = true;
-                QVERIFY(reference.blobId != present.value.blobId);
-                const auto data = restored->mediaStore().data(reference);
-                QVERIFY(data);
-                QCOMPARE(data.value, QByteArrayLiteral("real image"));
+                QVERIFY(reference.blobId.isEmpty());
+                QCOMPARE(reference.checksum, present.value.checksum);
+                QCOMPARE(reference.size, present.value.size);
             } else if (reference.id == missing.id) {
                 foundMissing = true;
                 QVERIFY(reference.blobId.isEmpty());
                 QCOMPARE(reference.checksum, missing.checksum);
                 QCOMPARE(reference.uri(), missing.uri());
-                QVERIFY(!restored->mediaStore().contains(reference));
             }
         }
         QVERIFY(foundPresent && foundMissing);
+        const auto stagingEntries = QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        QCOMPARE(stagingEntries.size(), 1);
+        QCOMPARE(QDir(QDir(privatePath).filePath(stagingEntries.first())).entryList(
+                     QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot), QStringList { QStringLiteral("ptf") });
 
-        // Recovery copies are encrypted under the actual destination key,
-        // not the key of the temporary preparation or the old installation.
+        // Only selected media are imported, under the new profile key.
         const auto profileKey = SecureEnvelope::generateMasterKey();
         LocalMediaStore profileMedia(directory.filePath(QStringLiteral("profile-media")), profileKey);
         const auto copies = restored->prepareCopies({ { 0, 0, {} } }, profileMedia);
@@ -592,11 +659,8 @@ private slots:
         restored.reset();
         QVERIFY(QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty());
 
-        auto wrong = PortableBackupRestore::prepareDirectory(target, QByteArray(32, 'x'), privatePath, &error);
-        QVERIFY(!wrong);
-        QVERIFY(!error.isEmpty());
         auto cancelled = PortableBackupRestore::prepareDirectory(
-            target, preview.manifestSha256, privatePath, &error, [](int, int) { return false; });
+            target, privatePath, oldMedia, &error, [](int, int) { return false; });
         QVERIFY(!cancelled);
         QVERIFY(QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty());
     }
@@ -712,6 +776,17 @@ private slots:
         QCOMPARE(inspected.storages.last().drafts.last().operation, DraftRecord::Delete);
         QCOMPARE(inspected.manifestSha256.size(), 32);
 
+        // Reject unsupported manifest versions without another export.
+        const auto manifestPath = QDir(target).filePath(QStringLiteral("manifest.json"));
+        QFile manifest(manifestPath);
+        QVERIFY(manifest.open(QIODevice::ReadOnly));
+        const auto currentManifest = manifest.readAll();
+        manifest.close();
+        auto unsupported = QJsonDocument::fromJson(currentManifest).object();
+        QCOMPARE(unsupported.value(QStringLiteral("version")).toInt(), 1);
+        unsupported.insert(QStringLiteral("version"), 2);
+        QVERIFY(!PortableBackup::inspectManifest(QJsonDocument(unsupported).toJson()));
+
         QString attachmentPath;
         for (const auto &file : inspected.files) {
             if (file.path.endsWith(QStringLiteral("/photo.png"))) {
@@ -724,9 +799,13 @@ private slots:
         QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
         QCOMPARE(attachment.write("wrong bytes"), qint64(11)); // same size as original
         attachment.close();
+        // Readable directories check lengths, not general content integrity.
+        QVERIFY(PortableBackup::inspectDirectory(target));
+        QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        attachment.close();
         const auto damaged = PortableBackup::inspectDirectory(target);
         QVERIFY(!damaged);
-        QVERIFY(damaged.error.contains(QStringLiteral("integrity")));
+        QVERIFY(damaged.error.contains(QStringLiteral("size")));
     }
 
     void backupInspectionRejectsMissingExtraAndUnsafeEntries()
@@ -848,7 +927,7 @@ private slots:
 
         const QMap<QString, NoteStorage::Ptr> providers { { source.systemName(), &source } };
         const auto destination = directory.filePath(QStringLiteral("backup"));
-        auto *job = BackupExportJob::exportDirectory(destination, providers, drafts, {}, media, this);
+        auto *job = BackupExportJob::exportBackup(destination, BackupFormat::PlainDirectory, {}, {}, providers, drafts, {}, media, this);
         QSignalSpy phases(job, &BackupExportJob::phaseChanged);
         QSignalSpy finished(job, &StorageJob::finished);
         QTRY_VERIFY_WITH_TIMEOUT(job->isFinished(), 15000);
@@ -876,8 +955,7 @@ private slots:
             QVERIFY(file.open(QIODevice::ReadOnly));
             const auto bytes = file.readAll();
             QCOMPARE(item.value(QStringLiteral("size")).toString(), QString::number(bytes.size()));
-            QCOMPARE(item.value(QStringLiteral("sha256")).toString(),
-                     QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex()));
+            QVERIFY(!item.contains(QStringLiteral("sha256")));
             if (path.endsWith(QStringLiteral("/diagram.png"))) {
                 QCOMPARE(bytes, imageBytes);
                 ++matchedImages;
@@ -899,7 +977,7 @@ private slots:
         DraftManager drafts(std::make_unique<FileDraftStore>(directory.filePath(QStringLiteral("drafts")), key));
         const QMap<QString, NoteStorage::Ptr> providers;
         const auto earlyPath = directory.filePath(QStringLiteral("early"));
-        auto *early = BackupExportJob::exportDirectory(earlyPath, providers, drafts, {}, media, this);
+        auto *early = BackupExportJob::exportBackup(earlyPath, BackupFormat::PlainDirectory, {}, {}, providers, drafts, {}, media, this);
         early->cancel();
         QCOMPARE(early->state(), StorageJob::Cancelled);
         QCoreApplication::processEvents();
@@ -907,7 +985,7 @@ private slots:
         delete early;
 
         const auto writingPath = directory.filePath(QStringLiteral("writing"));
-        auto *writing = BackupExportJob::exportDirectory(writingPath, providers, drafts, {}, media, this);
+        auto *writing = BackupExportJob::exportBackup(writingPath, BackupFormat::PlainDirectory, {}, {}, providers, drafts, {}, media, this);
         connect(writing, &BackupExportJob::phaseChanged, writing, [writing](BackupExportJob::Phase phase) {
             if (phase == BackupExportJob::Writing)
                 writing->cancel();

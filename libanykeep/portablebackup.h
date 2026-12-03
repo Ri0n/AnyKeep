@@ -12,6 +12,25 @@ namespace AnyKeep {
 
 class LocalMediaStore;
 
+// Transport selection is explicit, including for encrypted formats with an empty password.
+enum class BackupFormat { Unknown, PlainDirectory, ProtectedDirectory, Zip, ProtectedZip };
+
+constexpr BackupFormat backupFormat(bool archive, bool encrypted)
+{
+    return archive ? (encrypted ? BackupFormat::ProtectedZip : BackupFormat::Zip)
+                   : (encrypted ? BackupFormat::ProtectedDirectory : BackupFormat::PlainDirectory);
+}
+
+constexpr bool backupIsArchive(BackupFormat format)
+{
+    return format == BackupFormat::Zip || format == BackupFormat::ProtectedZip;
+}
+
+constexpr bool backupIsEncrypted(BackupFormat format)
+{
+    return format == BackupFormat::ProtectedDirectory || format == BackupFormat::ProtectedZip;
+}
+
 // The caller supplies immutable, loaded snapshots, including checkpoints of
 // active editors. Provider discovery and asynchronous loading belong to the
 // controller, not the portable file writer.
@@ -60,7 +79,6 @@ struct ANYKEEP_EXPORT PortableBackupResult {
 struct ANYKEEP_EXPORT PortableBackupFileInfo {
     QString path;
     qint64 size { 0 };
-    QByteArray sha256;
 };
 
 struct ANYKEEP_EXPORT PortableBackupMissingMedia {
@@ -130,7 +148,8 @@ public:
 
     // Validate a directory without importing media or touching application
     // state. A valid but incomplete backup is a successful inspection with
-    // complete=false. This is integrity checking, not authentication.
+    // complete=false. Checks the tree structure and declared file sizes,
+    // not the content integrity of a readable directory.
     // Revalidate a private staged copy before using it for restoration.
     static PortableBackupInspection inspectDirectory(const QString &directory,
                                                       const Progress &progress = {},
@@ -142,6 +161,7 @@ public:
     static PortableBackupInspection inspectManifest(const QByteArray &bytes,
                                                      const Continue &continueReading = {});
 
+    static constexpr int ManifestVersion = 1;
     static constexpr qint64 MaximumManifestBytes = 32 * 1024 * 1024;
 };
 

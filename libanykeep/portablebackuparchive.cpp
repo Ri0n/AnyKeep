@@ -1,6 +1,5 @@
 #include "portablebackuparchive.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -97,7 +96,7 @@ namespace {
     };
 
     struct Io {
-        QFile &file;
+        QIODevice &file;
         const PortableBackup::Continue &keepGoing;
         QByteArray buffer;
     };
@@ -153,15 +152,14 @@ namespace {
 
     // Read only the manifest before creating paths. Every subsequent entry
     // must match one of the validated inventory entries exactly.
-    PortableBackupInspection inspectZip(const QString &source, const QString &output,
+    PortableBackupInspection inspectZip(QIODevice &file, const QString &output,
                                         const PortableBackup::Continue &keepGoing)
     {
         ArchiveLocale locale;
         if (!locale)
             return fail(QStringLiteral("Could not select a UTF-8 locale for ZIP reading"));
-        QFile file(source);
-        if (!file.open(QIODevice::ReadOnly))
-            return fail(file.errorString());
+        if (!file.isReadable() || file.isSequential() || !file.seek(0))
+            return fail(QStringLiteral("A seekable ZIP source is required"));
         Io io { file, keepGoing, QByteArray(BufferSize, Qt::Uninitialized) };
         std::unique_ptr<archive, decltype(&archive_read_free)> reader(archive_read_new(), archive_read_free);
         auto *zip = reader.get();
@@ -252,11 +250,9 @@ namespace {
                     || !out.open(QIODevice::WriteOnly | QIODevice::NewOnly))
                     return fail(QStringLiteral("Could not create staged file: %1").arg(path));
             }
-            QCryptographicHash hash(QCryptographicHash::Sha256);
             if (!readEntry(expected.size, [&](const char *data, qsizetype size) {
-                    hash.addData(QByteArrayView(data, size));
                     return output.isEmpty() || out.write(data, size) == size;
-                }) || hash.result() != expected.sha256 || (!output.isEmpty() && !out.flush()))
+                }) || (!output.isEmpty() && !out.flush()))
                 return fail(archiveError(zip, QStringLiteral("ZIP file verification failed: %1").arg(path)));
             pending.remove(path);
         }
@@ -358,7 +354,11 @@ PortableBackupInspection PortableBackupArchive::create(const QString &source, co
     QString error;
     if (!writeZip(source, stagedPath, result, keepGoing, error))
         return fail(error);
-    auto verified = inspectZip(stagedPath, {}, keepGoing);
+    QFile stagedFile(stagedPath);
+    if (!stagedFile.open(QIODevice::ReadOnly))
+        return fail(stagedFile.errorString());
+    auto verified = inspectZip(stagedFile, {}, keepGoing);
+    stagedFile.close();
     if (!verified)
         return verified;
     if (verified.manifestSha256 != result.manifestSha256)
@@ -372,6 +372,16 @@ PortableBackupInspection PortableBackupArchive::extract(const QString &source, c
                                                          const PortableBackup::Continue &keepGoing,
                                                          const PortableBackup::Continue &beforePublish)
 {
+    QFile file(source);
+    if (!file.open(QIODevice::ReadOnly))
+        return fail(file.errorString());
+    return extract(file, privateDestination, keepGoing, beforePublish);
+}
+
+PortableBackupInspection PortableBackupArchive::extract(QIODevice &source, const QString &privateDestination,
+                                                         const PortableBackup::Continue &keepGoing,
+                                                         const PortableBackup::Continue &beforePublish)
+{
     if (!newPath(privateDestination))
         return fail(QStringLiteral("ZIP extraction destination must be a new absolute path"));
     QTemporaryDir staging(QFileInfo(privateDestination).absolutePath() + QStringLiteral("/.anykeep-unzip-XXXXXX"));
@@ -380,14 +390,11 @@ PortableBackupInspection PortableBackupArchive::extract(const QString &source, c
     auto result = inspectZip(source, staging.path(), keepGoing);
     if (!result)
         return result;
-    auto verified = PortableBackup::inspectDirectory(staging.path(), {}, keepGoing);
-    if (!verified)
-        return verified;
-    if (verified.manifestSha256 != result.manifestSha256 || !running(keepGoing) || !running(beforePublish)
+    if (!running(keepGoing) || !running(beforePublish)
         || !QDir().rename(staging.path(), privateDestination))
         return fail(QStringLiteral("Could not publish extracted ZIP tree"));
     staging.setAutoRemove(false);
-    return verified;
+    return result;
 }
 
 } // namespace AnyKeep

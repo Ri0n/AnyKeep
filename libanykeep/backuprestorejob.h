@@ -18,17 +18,13 @@ class NoteManager;
 class ANYKEEP_EXPORT BackupRestoreJob final : public StorageJob {
     Q_OBJECT
 public:
-    enum Phase { Preparing, Comparing, AwaitingSelection, PreparingMedia, CopyingMedia, Committing, Unlocking };
+    enum Phase { Preparing, Comparing, AwaitingSelection, PreparingMedia, CopyingMedia, Committing, Unlocking, Extracting };
     Q_ENUM(Phase)
 
     struct Choice {
         enum Action { Skip, KeepDraft, CreateCopy };
-        qsizetype decisionIndex { -1 };
         Action action { Skip };
         QString destinationStorageId;
-        // Explicit user-supplied title; CreateCopy uses the resolver's suggested
-        // title if this is empty. KeepDraft keeps the original title.
-        QString title;
     };
 
     struct Result {
@@ -40,16 +36,12 @@ public:
         bool mediaMayRemain { false };
     };
 
-    static BackupRestoreJob *restoreDirectory(const QString &directory, const QByteArray &previewManifestSha256,
-                                              const QString &privateParent, NoteManager &notes, DraftManager &drafts,
-                                              FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                              QObject *owner = nullptr);
-    // Authenticate the protected tree and prepare the same conflict/selection
-    // preview in one job. No separate plaintext preview is published.
-    static BackupRestoreJob *restoreProtectedDirectory(const QString &directory, const QString &password,
-                                                        const QString &privateParent, NoteManager &notes,
-                                                        DraftManager &drafts, FolderCatalogManager &folders,
-                                                        LocalMediaStore &mediaStore, QObject *owner = nullptr);
+    // Verify and prepare the selected transport before exposing a preview.
+    static BackupRestoreJob *restoreBackup(const QString &source, BackupFormat format,
+                                           const QString &privateParent, const QString &password,
+                                           NoteManager &notes,
+                                           DraftManager &drafts, FolderCatalogManager &folders,
+                                           LocalMediaStore &mediaStore, QObject *owner = nullptr);
     ~BackupRestoreJob() override;
 
     Phase phase() const { return phase_; }
@@ -57,7 +49,7 @@ public:
     const PortableBackupRestore *prepared() const { return prepared_.get(); }
     const Result &result() const { return result_; }
 
-    // Every preview row needs an explicit decision, including skipped rows.
+    // Choices follow decisions() in order, including skipped rows.
     // Empty destination means an unrouted local draft. Returns validation
     // errors without leaving AwaitingSelection, so the caller can correct it.
     StorageError apply(const QList<Choice> &choices, bool importFolders, bool acceptIncomplete);
@@ -71,8 +63,8 @@ private:
     struct WorkerState;
     BackupRestoreJob(NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders,
                      LocalMediaStore &mediaStore, QObject *owner);
-    void startPreparation(const QString &directory, const QByteArray &digest, const QString &privateParent,
-                          const QString &password = {});
+    void startPreparation(const QString &directory, const QString &privateParent,
+                          const QString &password = {}, bool archive = false);
     void preparationFinished();
     void comparisonFinished();
     void startMediaCopy();

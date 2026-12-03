@@ -9,33 +9,26 @@ class QThread;
 
 namespace AnyKeep {
 
-// Shared desktop/mobile orchestration for readable and password-protected directory export.
+// Shared desktop/mobile orchestration for readable and password-protected backup export.
 // Call on the application thread. The media store must outlive the job.
 // Deleting the job cancels outstanding work and joins its file writer.
 class ANYKEEP_EXPORT BackupExportJob final : public StorageJob {
     Q_OBJECT
 public:
-    enum Phase { Collecting, PreparingMedia, Writing, Protecting };
+    enum Phase { Collecting, PreparingMedia, Writing, Protecting, Archiving };
     Q_ENUM(Phase)
 
-    static BackupExportJob *exportDirectory(const QString &directory, NoteManager &notes, DraftManager &drafts,
-                                             FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                             QObject *owner = nullptr);
-    static BackupExportJob *exportDirectory(const QString &directory, const QMap<QString, NoteStorage::Ptr> &providers,
-                                             DraftManager &drafts, const FolderCatalogSnapshot &folders,
-                                             LocalMediaStore &mediaStore, QObject *owner = nullptr);
-
-    // The caller supplies an existing application-private parent for plaintext
-    // staging. The final destination receives only authenticated ciphertext.
-    static BackupExportJob *exportProtectedDirectory(const QString &directory, const QString &privateParent,
-                                                      const QString &password, NoteManager &notes, DraftManager &drafts,
-                                                      FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-                                                      QObject *owner = nullptr);
-    static BackupExportJob *exportProtectedDirectory(const QString &directory, const QString &privateParent,
-                                                      const QString &password,
-                                                      const QMap<QString, NoteStorage::Ptr> &providers,
-                                                      DraftManager &drafts, const FolderCatalogSnapshot &folders,
-                                                      LocalMediaStore &mediaStore, QObject *owner = nullptr);
+    // All transports share snapshot collection and publication. Private staging
+    // is required for archives and encrypted directories.
+    static BackupExportJob *exportBackup(const QString &destination, BackupFormat format,
+                                         const QString &privateParent, const QString &password,
+                                         NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders,
+                                         LocalMediaStore &mediaStore, QObject *owner = nullptr);
+    static BackupExportJob *exportBackup(const QString &destination, BackupFormat format,
+                                         const QString &privateParent, const QString &password,
+                                         const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts,
+                                         const FolderCatalogSnapshot &folders, LocalMediaStore &mediaStore,
+                                         QObject *owner = nullptr);
 
     ~BackupExportJob() override;
     Phase phase() const { return phase_; }
@@ -49,7 +42,7 @@ signals:
 private:
     struct WorkerState;
     explicit BackupExportJob(const QString &directory, LocalMediaStore &mediaStore, QObject *owner);
-    bool configureProtection(const QString &privateParent, const QString &password);
+    bool configure(BackupFormat format, const QString &privateParent, const QString &password);
     void observeSnapshot(BackupSnapshotJob *job);
     void snapshotFinished();
     void startWriter();
@@ -59,6 +52,7 @@ private:
     QString directory_;
     QString privateParent_;
     QString password_;
+    bool archive_ { false };
     LocalMediaStore &mediaStore_;
     QPointer<BackupSnapshotJob> snapshotJob_;
     BackupSnapshot snapshot_;

@@ -25,6 +25,30 @@ ApplicationWindow {
         speechController: desktopSpeech
         updateController: anykeepUpdates
         embeddedEditor: true
+        backupAvailable: true
+        onBackupRequested: backupDialog.open()
+    }
+
+    BackupDialog {
+        id: backupDialog
+        parent: window.contentItem
+        controller: notesBackup
+        onCheckpointRequested: managerPage.flushEditorChanges()
+        onExportFolderRequested: {
+            const url = notesManagerHost.chooseBackupDirectory(true)
+            if (url.toString().length > 0)
+                exportFolder = url
+        }
+        onRestoreFolderRequested: {
+            const url = notesManagerHost.chooseBackupDirectory(false)
+            if (url.toString().length > 0)
+                chooseSource(url)
+        }
+        onRestoreFileRequested: {
+            const url = notesManagerHost.chooseBackupArchive()
+            if (url.toString().length > 0)
+                chooseSource(url)
+        }
     }
 
     onActiveChanged: {
@@ -35,6 +59,10 @@ ApplicationWindow {
     }
 
     onClosing: function(close) {
+        if (notesBackup.busy) {
+            close.accepted = false
+            return
+        }
         if (!managerPage.closeWorkspace()) {
             close.accepted = false
             return

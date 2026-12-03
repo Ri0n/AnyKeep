@@ -5,11 +5,11 @@
 #include "localmediastore.h"
 #include "notemanager.h"
 #include "protectedbackup.h"
+#include "portablebackuparchive.h"
 
 #include <QDir>
 #include <QFileInfo>
 #include <QMetaObject>
-#include <QSet>
 #include <QThread>
 #include <QTemporaryDir>
 
@@ -37,33 +37,28 @@ BackupRestoreJob::~BackupRestoreJob()
     stopWorker();
 }
 
-BackupRestoreJob *BackupRestoreJob::restoreDirectory(const QString &directory, const QByteArray &previewManifestSha256,
-                                                    const QString &privateParent, NoteManager &notes,
-                                                    DraftManager &drafts, FolderCatalogManager &folders,
-                                                    LocalMediaStore &mediaStore, QObject *owner)
+BackupRestoreJob *BackupRestoreJob::restoreBackup(
+    const QString &source, BackupFormat format, const QString &privateParent, const QString &password,
+    NoteManager &notes, DraftManager &drafts,
+    FolderCatalogManager &folders, LocalMediaStore &mediaStore, QObject *owner)
 {
     auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
     job->start();
-    job->startPreparation(directory, previewManifestSha256, privateParent);
-    return job;
-}
-
-BackupRestoreJob *BackupRestoreJob::restoreProtectedDirectory(
-    const QString &directory, const QString &password, const QString &privateParent,
-    NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-    QObject *owner)
-{
-    auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
-    job->start();
-    const QFileInfo parent(privateParent);
-    if (password.isEmpty() || !QDir::isAbsolutePath(privateParent) || !parent.isDir()
-        || parent.isSymLink() || parent.canonicalFilePath().isEmpty()) {
-        job->fail({ StorageError::Other, tr("A password and an existing private staging directory are required"), false });
+    if (format == BackupFormat::Unknown) {
+        job->fail({ StorageError::Other, tr("Unknown backup format"), false });
         return job;
     }
-    job->setPhase(Unlocking);
+    const QFileInfo parent(privateParent);
+    const bool encrypted = backupIsEncrypted(format);
+    const bool archive = backupIsArchive(format);
+    if ((encrypted && password.isEmpty()) || !QDir::isAbsolutePath(privateParent) || !parent.isDir()
+        || parent.isSymLink() || parent.canonicalFilePath().isEmpty()) {
+        job->fail({ StorageError::Other, tr("An existing private staging directory and any required password are needed"), false });
+        return job;
+    }
+    job->setPhase(encrypted ? Unlocking : archive ? Extracting : Preparing);
     if (!job->isFinished())
-        job->startPreparation(directory, {}, parent.canonicalFilePath(), password);
+        job->startPreparation(source, parent.canonicalFilePath(), encrypted ? password : QString(), archive);
     return job;
 }
 
@@ -98,12 +93,12 @@ void BackupRestoreJob::stopComparison()
     }
 }
 
-void BackupRestoreJob::startPreparation(const QString &directory, const QByteArray &digest,
-                                         const QString &privateParent, const QString &password)
+void BackupRestoreJob::startPreparation(const QString &directory, const QString &privateParent,
+                                          const QString &password, bool archive)
 {
     workerState_ = std::make_shared<WorkerState>();
     auto state = workerState_;
-    worker_ = QThread::create([this, state, directory, digest, privateParent, password] {
+    worker_ = QThread::create([this, state, directory, privateParent, password, archive] {
         const auto keepGoing = [state] { return !state->cancelled.load(); };
         const auto progress = [this, state](int done, int total) {
             if (state->cancelled.load())
@@ -114,22 +109,30 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
             }, Qt::QueuedConnection);
             return true;
         };
-        if (password.isEmpty()) {
-            state->prepared = PortableBackupRestore::prepareDirectory(directory, digest, privateParent, &state->error,
-                                                                      progress, keepGoing);
+        if (!archive && password.isEmpty()) {
+            state->prepared = PortableBackupRestore::prepareDirectory(directory, privateParent,
+                                                                      mediaStore_, &state->error, progress, keepGoing);
             return;
         }
 
         // Authenticate the complete protected transport in private storage
         // before allowing the PTF loader to see any of its metadata. The
         // authenticated manifest digest binds the next preparation step.
-        QTemporaryDir unlocked(QDir(privateParent).filePath(QStringLiteral("anykeep-unlock-job-XXXXXX")));
-        if (!unlocked.isValid()) {
-            state->error = unlocked.errorString();
+        auto unlocked = std::make_unique<QTemporaryDir>(
+            QDir(privateParent).filePath(QStringLiteral("anykeep-restore-XXXXXX")));
+        if (!unlocked->isValid()) {
+            state->error = unlocked->errorString();
             return;
         }
-        const auto plain = unlocked.filePath(QStringLiteral("ptf"));
-        const auto inspected = ProtectedBackup::unlockDirectory(directory, plain, password, progress, keepGoing);
+        const auto plain = unlocked->filePath(QStringLiteral("ptf"));
+        PortableBackupInspection inspected;
+        if (archive) {
+            inspected = password.isEmpty()
+                ? PortableBackupArchive::extract(directory, plain, keepGoing)
+                : ProtectedBackup::extractArchive(directory, plain, password, keepGoing);
+        } else {
+            inspected = ProtectedBackup::unlockDirectory(directory, plain, password, progress, keepGoing);
+        }
         if (!inspected) {
             state->error = inspected.error;
             return;
@@ -140,10 +143,8 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
             if (!isFinished())
                 setPhase(Preparing);
         }, Qt::QueuedConnection);
-        state->prepared = PortableBackupRestore::prepareDirectory(plain, inspected.manifestSha256, privateParent,
-                                                                  &state->error, progress, keepGoing);
-        // The intermediate unlocked tree is destroyed here, before the
-        // application thread receives the prepared conflict preview.
+        state->prepared = PortableBackupRestore::prepareStaged(std::move(unlocked), std::move(inspected),
+                                                               mediaStore_, &state->error, progress, keepGoing);
     });
     worker_->setParent(this);
     connect(worker_, &QThread::finished, this, &BackupRestoreJob::preparationFinished, Qt::QueuedConnection);
@@ -223,17 +224,13 @@ StorageError BackupRestoreJob::validateChoices(const QList<Choice> &choices, boo
             return { StorageError::Conflict, error.message, false };
     }
 
-    QSet<qsizetype> seen;
-    for (const auto &choice : choices) {
-        if (choice.decisionIndex < 0 || choice.decisionIndex >= decisions_.size()
-            || seen.contains(choice.decisionIndex))
-            return { StorageError::Other, tr("Invalid or duplicate recovery choice"), false };
-        seen.insert(choice.decisionIndex);
+    for (qsizetype i = 0; i < choices.size(); ++i) {
+        const auto &choice = choices.at(i);
         if (choice.action == Choice::Skip)
             continue;
         if (choice.action != Choice::KeepDraft && choice.action != Choice::CreateCopy)
             return { StorageError::Other, tr("Unknown recovery action"), false };
-        const auto &decision = decisions_.at(choice.decisionIndex);
+        const auto &decision = decisions_.at(i);
         const auto &note = prepared_->storages().at(decision.storageIndex).notes.at(decision.noteIndex).snapshot;
         if (!note.folderId().isNull() && !FolderCatalog::isRecycleBinId(note.folderId())) {
             const auto *folder = candidate.folder(note.folderId());
@@ -294,17 +291,15 @@ void BackupRestoreJob::startMediaCopy()
         return;
     QList<PortableBackupRestore::CopySelection> selection;
     QStringList titles;
-    for (const auto &choice : choices_) {
+    for (qsizetype i = 0; i < choices_.size(); ++i) {
+        const auto &choice = choices_.at(i);
         if (choice.action == Choice::Skip)
             continue;
-        const auto &decision = decisions_.at(choice.decisionIndex);
+        const auto &decision = decisions_.at(i);
         selection.append({ decision.storageIndex, decision.noteIndex, choice.destinationStorageId });
-        QString title = choice.title;
-        if (title.isEmpty() && choice.action == Choice::CreateCopy
-            && decision.status == BackupRestoreDecision::Conflict
-            && decision.resolution.action == ConflictResolution::CreateCopy)
-            title = decision.resolution.copyTitle;
-        titles.append(title);
+        titles.append(choice.action == Choice::CreateCopy && decision.status == BackupRestoreDecision::Conflict
+                              && decision.resolution.action == ConflictResolution::CreateCopy
+                          ? decision.resolution.copyTitle : QString());
     }
     workerState_ = std::make_shared<WorkerState>();
     auto state = workerState_;

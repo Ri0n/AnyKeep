@@ -77,20 +77,25 @@ time, not a distributed transaction across independent remote providers.
 
 BackupExportJob joins snapshot collection, asynchronous keychain preparation
 on the application thread, and PTF writing on a dedicated worker. Its phases
-are Collecting, PreparingMedia and Writing, with phase-local progress. It
+are Collecting, PreparingMedia and Writing, followed by Archiving and/or
+Protecting as required, with phase-local progress. It
 never blocks the application event loop waiting for a remote storage or the
 keychain. The worker uses only detached snapshots and the initialized media
 store. Cancellation stops collection or cooperatively stops copying, including
-between media chunks and staged file readback chunks. A final publish gate
+between media chunks and directory entries. A final publish gate
 arbitrates cancellation against the directory rename; once the rename is
 authorized, report the actual write outcome. Destroying the job requests
 cancellation and joins the writer.
 
 The manifest includes a sorted inventory of all staged regular files other
 than the manifest itself, including hidden PTF indexes. Each entry has a
-relative path, decimal byte size and SHA-256 read from disk. This supports
-later input/destination verification; it is not yet an authenticated manifest,
-and does not establish that a separate SAF copy has been verified.
+relative path and decimal byte size. The first public manifest format
+(version 1) has no per-file SHA-256 inventory: ZIP provides entry CRCs and
+password protection provides AEAD. Readable directory backups have no general
+content-integrity guarantee. Attachment checksums calculated by the PTF writer
+are retained in the backup sidecar metadata, without another file read.
+Pre-release formats are not a compatibility target.
+An independent SAF copy still needs destination verification.
 
 ## Read-only inspection
 
@@ -100,13 +105,10 @@ restore preview. It does not construct PTFStorage, resolve a media key, import
 attachments, or mutate any provider. It recomputes coverage and counts, checks
 the required PTF note and folder-index paths, rejects duplicate or aliased
 paths, unexpected files and directories, traversal, symbolic links and
-redirected entries, and streams every inventoried file to verify its size and
-SHA-256. Inspection can be cancelled between read chunks. A consistent but
-incomplete export is a valid preview with complete=false.
+redirected entries, and checks declared file sizes without reading file payloads. A consistent but incomplete export is a valid preview
+with complete=false.
 
-Only the current inventory-bearing directory format is accepted; a manifest
-without an inventory cannot be verified and is rejected. Both writer and
-reader enforce the same 32 MiB manifest limit. Portable note copies and
+The writer and reader enforce the same 32 MiB manifest limit. Portable note copies and
 sidecar attachment names avoid case-folded aliases, and reserve PTF metadata
 filenames instead of overwriting attachments with sidecar indexes.
 
@@ -119,18 +121,17 @@ authorize any automatic remote operation.
 
 ## Private restore preparation
 
-PortableBackupRestore::prepareDirectory requires the manifest digest from
-a successful preview and an existing application-private staging parent.
-It rechecks the source, copies only verified inventory entries with
-streamed SHA-256 verification, and inspects the private copy again before
-opening any PTF storage. It uses a separate temporary LocalMediaStore
-encrypted with a newly generated key, not the current profile's keychain
-or attachment cache. The prepared object owns both temporary directories
-and removes them on destruction or failure.
+PortableBackupRestore::prepareDirectory inspects a readable directory and
+copies it once into an application-private staging parent, revalidating the
+manifest before exposing the preview.
+For ZIP and protected directory transports, prepareStaged takes ownership of
+the existing private tree and its validated inspection; there is no second
+copy. The prepared object removes the staging tree on destruction or failure.
 
 PTFStorage::readSnapshot reuses the PTF document loader with strict
-sidecar metadata. It imports all declared sidecar files into the isolated
-media store and rewrites only the corresponding relative references.
+sidecar metadata. It reads attachment identities, filenames, sizes and
+available checksums without importing attachment bytes, and rewrites only the
+corresponding relative references. There is no temporary LocalMediaStore.
 Unmaterialized anykeep-media URIs are not resolved by filename. Their
 UUID, URI, expected size and checksum are retained from the backup manifest.
 The prepared snapshots carry the original provider/note/draft identities,
@@ -138,8 +139,8 @@ folder, favorite and timestamp, but are detached from provider QObjects.
 Draft deletion and transfer intents are still descriptive.
 
 Preparation is a worker operation; cancellation is checked during file
-staging and between notes. A single PTF media import is not yet
-interruptible. PTF documents and indexes are limited to 32 MiB each during
+staging and between notes. A single selected attachment import at recovery
+time is not yet interruptible. PTF documents and indexes are limited to 32 MiB each during
 preparation; media are streamed without that document limit. No live
 profile data is written during preparation. The later commit operation
 must transfer media into the destination profile, resolve conflicts and
@@ -207,7 +208,7 @@ Discard or Identical decision must not silently discard backup data.
 
 BackupRestoreJob runs private preparation on a worker, compares observed
 provider versions on the application thread, and pauses at AwaitingSelection.
-Every row requires an explicit Skip, KeepDraft or CreateCopy choice.
+Every row requires a Skip, KeepDraft or CreateCopy choice in preview order.
 An incomplete source requires separate consent. An unconfigured target,
 unsupported media or conflicting/missing folder is rejected before copying;
 destination and folder validation is repeated before committing. The
@@ -216,7 +217,7 @@ folder preview and persistence use the same FolderCatalog merge operation.
 The media key is prepared asynchronously, and selected attachments are
 copied on a worker. The final commit imports folders if requested and
 writes durable Editing drafts using DraftManager. CreateCopy accepts the
-suggested conflict title or an explicit title, but does not publish; a
+suggested conflict title when available, but does not publish; a
 normal subsequent publication is a separate action. No automatic rule
 routing or remote write occurs during recovery. Skipping is an explicit
 user choice based on the observed preview, not a promise that the remote
@@ -250,14 +251,14 @@ payload includes the existing serialized associated-data context binding the
 SHA-256 of the exact public header, opaque file identity, format version,
 total plaintext size and chunk index. There are no untrusted variable-length
 allocation fields. The encrypted manifest authenticates original paths and
-the expected content fingerprints. File counts and sizes are not hidden.
+the expected file lengths. File counts and sizes are not hidden.
 
 Protection verifies the input PTF inventory, encrypts each file, reads back
 and authenticates the ciphertext, then publishes only the encrypted tree
 at the selected destination. Unlocking authenticates the manifest first,
 uses the common structural manifest validator before creating paths,
-requires the exact opaque file inventory, authenticates every chunk and
-checks the resulting PTF hashes before publishing a private temporary tree.
+requires the exact opaque file inventory and authenticates every chunk
+before publishing a private temporary tree.
 Cancellation or failure discards staging; the source is never modified.
 
 The protected export/restore job factories require an existing application-private
@@ -268,18 +269,16 @@ until the protected destination is published. The temporary plaintext tree is
 removed before completion.
 
 BackupRestoreJob authenticates and unlocks the selected protected tree in
-private staging, then passes the authenticated manifest digest into the
-same isolated preparation and conflict preview used for readable backups.
-The intermediate unlocked tree is removed before showing the selection.
-The isolated prepared tree lives with the restore job; destroying it removes
-the remaining private staging. A wrong password never reaches the selection
+private staging, then transfers ownership of the tree and authenticated
+manifest inspection into recovery preparation and conflict preview.
+The prepared tree lives with the restore job; destroying it removes
+the private staging. A wrong password never reaches the selection
 phase or mutates the profile. The password is not persisted.
 
 The caller must choose a genuinely application-private parent; this API
 does not establish sandbox policy. The current implementation does not
 promise secure deletion on flash storage, cleanup after an abrupt process
-termination, or zeroization of Qt strings. Archive/SAF and UI remain separate
-follow-up work.
+termination, or zeroization of Qt strings. Android SAF remains follow-up work.
 
 ## Independent archive and encryption options
 
@@ -303,11 +302,11 @@ must precede encryption. The protected archive must authenticate its
 format/header and the entire archive payload, including chunk ordering
 and completeness, without buffering large attachments in memory.
 
-Restore reverses these steps: authenticate and decrypt the protected
-archive before extraction, safely extract in private staging, then reuse
-the normal PTF manifest verification and restore workflow. Never expose
-an unauthenticated or partially extracted tree to the note loader.
-Use an established archive library rather than a custom archive codec.
+Restore uses a seekable authenticated plaintext view over the protected ZIP.
+Libarchive reads and authenticates chunks on demand, extracting directly into
+private PTF staging, without writing a decrypted ZIP. All skipped records are
+authenticated before the extracted tree is accepted. Never expose an
+unauthenticated or partially extracted tree to the note loader.
 
 Both options are independent on desktop and Android. Archive mode permits
 a single SAF document, whereas directory mode requires a destination tree.
@@ -323,34 +322,57 @@ builds supply a pinned static library with platform zlib. No third-party source 
 File contents are streamed through Qt devices, including Unicode filesystem
 paths. The manifest is the first entry; the seekable ZIP reader requires the
 central directory and validates the manifest before creating paths. Every
-subsequent entry must match the validated inventory, including its size
-and SHA-256. Duplicate names, encrypted or special entries, and unexpected
+subsequent entry must match the validated inventory and declared size.
+Libarchive validates entry CRCs. Duplicate names, encrypted or special entries, and unexpected
 paths are rejected. Required storage directories are reconstructed from
-the manifest. Extraction writes only regular files into private staging
-and reuses directory inspection before publication. The writer also reads
-back and verifies the completed archive before publishing it.
+the manifest. Extraction writes regular files into private staging. The writer
+also reads back and validates the completed archive before publishing it.
 
 The initial transport limits are 100,000 entries (including the manifest)
 and 64 GiB of expanded data; these are not limits of the PTF format.
 The reader uses bounded data buffers, but libarchive manages its own ZIP
-central-directory metadata. This is the readable archive transport only;
-integration with backup jobs and whole-archive encryption follow separately.
+central-directory metadata. BackupExportJob and BackupRestoreJob expose one format-explicit factory API
+for all four transports. An empty password never downgrades a protected format. The ordinary PTF directory is staged
+privately; only the final ZIP or encrypted archive consumes the export
+publication gate. Restore authenticates protected ZIP chunks while extracting
+and transfers the resulting private PTF tree directly to the recovery preview.
 
-## Remaining work before exposing a user-facing backup
+The protected ZIP transport begins with big-endian AKZP magic and a bounded
+32-bit JSON header length, followed by the versioned header and one AKPB
+chunk-authenticated payload. The header uses format anykeep-protected-zip
+instead of anykeep-protected-ptf; the existing PBKDF2 parameters and
+authenticated chunk context are reused with archive.zip as the logical file
+identity. The payload authenticates its total length and each chunk index,
+including the final chunk; truncation, extra bytes, header modification and
+incorrect passwords prevent publication of the extracted tree. The maximum
+ZIP payload is 65 GiB. The seekable QIODevice reader derives record offsets
+from the authenticated format context and caches one 1 MiB decoded chunk.
+No intermediate decrypted archive is created. The protected transport and
+inner PTF manifest each start at version 1.
+
+## Desktop backup dialog
+
+The Note Manager toolbar opens the backup dialog. Export uses independent
+Encrypt and Archive options, a new destination name, and password
+confirmation when encryption is selected. A readable ZIP uses .zip and an
+encrypted ZIP uses .akbackup; directory modes use a newly created folder.
+The shared BackupController identifies the transport by contents, not the
+suffix, and runs the existing export/restore jobs. A verified private restore
+preview offers skip, keep draft or create copy, per-note destination mapping,
+and explicit consent for an incomplete backup. All choices stage local drafts;
+nothing is automatically published or overwritten. Desktop uses ordinary
+local paths; Android SAF adapters are not implemented yet.
+
+## Remaining work
 
 1. Capture provider-specific safe recovery metadata, recycle-bin history,
    partial media availability and safe application settings. Prevent
    destructive follow-up actions if coverage or verification fails.
-2. Expose password-protected export/restore in the UI, add a password prompt
-   and optional credential export. Keep authenticated destination verification
+2. Add optional credential export. Keep authenticated destination verification
    before offering uninstall.
-3. Implement the independent archive option and whole-archive protection
-   described above. Android uses SAF for the file or directory destination;
-   desktop can use the same core with ordinary paths. Verify external
-   destination writes before offering the system uninstall confirmation.
-4. Expose the shared restore job in desktop/mobile UI, with explicit
-   destination mapping and publication after recovery. Resolve folder
-   conflicts and support retries/cleanup across persistence boundaries.
+3. Connect the shared backup dialog and controller to Android SAF for file
+   and directory destinations. Verify external writes before offering the
+   system uninstall confirmation.
+4. Improve recovery folder conflict handling and retries/cleanup across
+   persistence boundaries. Keep publication explicit after recovery.
    No automatic remote deletion or overwrite.
-
-No Settings action or complete restore is exposed yet.
