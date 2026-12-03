@@ -29,9 +29,12 @@ public:
     static QString protectArchive(const QString &privateZip, const QString &destination,
                                   const QString &password, const PortableBackup::Continue &keepGoing = {},
                                   const PortableBackup::Continue &beforePublish = {});
-    static QString unlockArchive(const QString &source, const QString &privateZip,
-                                 const QString &password, const PortableBackup::Continue &keepGoing = {},
-                                 const PortableBackup::Continue &beforePublish = {});
+    // Feed authenticated chunks directly into libarchive; never write a
+    // decrypted ZIP. Authenticate even chunks skipped by the ZIP reader before
+    // publishing the private extracted tree.
+    static PortableBackupInspection extractArchive(const QString &source, const QString &privateDestination,
+                                                   const QString &password, const PortableBackup::Continue &keepGoing = {},
+                                                   const PortableBackup::Continue &beforePublish = {});
 };
 
 } // namespace AnyKeep

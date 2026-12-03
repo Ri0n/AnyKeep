@@ -238,13 +238,13 @@ private slots:
             QVERIFY(encryptedZip.seek(size - 1));
             QCOMPARE(encryptedZip.write(QByteArray(1, char(last.at(0) ^ 1))), qint64(1));
             encryptedZip.close();
-            const auto privateZip = QDir(privatePath).filePath(QStringLiteral("invalid.zip"));
-            QVERIFY(!ProtectedBackup::unlockArchive(destination, privateZip, password).isEmpty());
+            const auto privateTree = QDir(privatePath).filePath(QStringLiteral("invalid"));
+            QVERIFY(!ProtectedBackup::extractArchive(destination, privateTree, password));
             QVERIFY(privateEntries().isEmpty());
             QVERIFY(encryptedZip.open(QIODevice::ReadWrite));
             QVERIFY(encryptedZip.resize(size - 1));
             encryptedZip.close();
-            QVERIFY(!ProtectedBackup::unlockArchive(destination, privateZip, password).isEmpty());
+            QVERIFY(!ProtectedBackup::extractArchive(destination, privateTree, password));
             QVERIFY(privateEntries().isEmpty());
         }
     }

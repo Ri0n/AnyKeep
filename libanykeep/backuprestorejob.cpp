@@ -151,18 +151,9 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
         const auto plain = unlocked.filePath(QStringLiteral("ptf"));
         PortableBackupInspection inspected;
         if (archive) {
-            auto zip = directory;
-            if (!password.isEmpty()) {
-                zip = unlocked.filePath(QStringLiteral("backup.zip"));
-                state->error = ProtectedBackup::unlockArchive(directory, zip, password, keepGoing);
-                if (!state->error.isEmpty() || !keepGoing())
-                    return;
-                QMetaObject::invokeMethod(this, [this] {
-                    if (!isFinished())
-                        setPhase(Extracting);
-                }, Qt::QueuedConnection);
-            }
-            inspected = PortableBackupArchive::extract(zip, plain, keepGoing);
+            inspected = password.isEmpty()
+                ? PortableBackupArchive::extract(directory, plain, keepGoing)
+                : ProtectedBackup::extractArchive(directory, plain, password, keepGoing);
         } else {
             inspected = ProtectedBackup::unlockDirectory(directory, plain, password, progress, keepGoing);
         }

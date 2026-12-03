@@ -3,6 +3,8 @@
 
 #include "portablebackup.h"
 
+class QIODevice;
+
 namespace AnyKeep {
 
 // ZIP is a transport for the ordinary PTF tree, not another note format.
@@ -14,6 +16,10 @@ public:
                                            const PortableBackup::Continue &keepGoing = {},
                                            const PortableBackup::Continue &beforePublish = {});
     static PortableBackupInspection extract(const QString &source, const QString &privateDestination,
+                                            const PortableBackup::Continue &keepGoing = {},
+                                            const PortableBackup::Continue &beforePublish = {});
+    // Seekable, already-open plaintext view (also used by protected ZIPs).
+    static PortableBackupInspection extract(QIODevice &source, const QString &privateDestination,
                                             const PortableBackup::Continue &keepGoing = {},
                                             const PortableBackup::Continue &beforePublish = {});
 };

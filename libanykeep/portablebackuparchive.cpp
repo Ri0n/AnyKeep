@@ -97,7 +97,7 @@ namespace {
     };
 
     struct Io {
-        QFile &file;
+        QIODevice &file;
         const PortableBackup::Continue &keepGoing;
         QByteArray buffer;
     };
@@ -153,15 +153,14 @@ namespace {
 
     // Read only the manifest before creating paths. Every subsequent entry
     // must match one of the validated inventory entries exactly.
-    PortableBackupInspection inspectZip(const QString &source, const QString &output,
+    PortableBackupInspection inspectZip(QIODevice &file, const QString &output,
                                         const PortableBackup::Continue &keepGoing)
     {
         ArchiveLocale locale;
         if (!locale)
             return fail(QStringLiteral("Could not select a UTF-8 locale for ZIP reading"));
-        QFile file(source);
-        if (!file.open(QIODevice::ReadOnly))
-            return fail(file.errorString());
+        if (!file.isReadable() || file.isSequential() || !file.seek(0))
+            return fail(QStringLiteral("A seekable ZIP source is required"));
         Io io { file, keepGoing, QByteArray(BufferSize, Qt::Uninitialized) };
         std::unique_ptr<archive, decltype(&archive_read_free)> reader(archive_read_new(), archive_read_free);
         auto *zip = reader.get();
@@ -358,7 +357,11 @@ PortableBackupInspection PortableBackupArchive::create(const QString &source, co
     QString error;
     if (!writeZip(source, stagedPath, result, keepGoing, error))
         return fail(error);
-    auto verified = inspectZip(stagedPath, {}, keepGoing);
+    QFile stagedFile(stagedPath);
+    if (!stagedFile.open(QIODevice::ReadOnly))
+        return fail(stagedFile.errorString());
+    auto verified = inspectZip(stagedFile, {}, keepGoing);
+    stagedFile.close();
     if (!verified)
         return verified;
     if (verified.manifestSha256 != result.manifestSha256)
@@ -369,6 +372,16 @@ PortableBackupInspection PortableBackupArchive::create(const QString &source, co
 }
 
 PortableBackupInspection PortableBackupArchive::extract(const QString &source, const QString &privateDestination,
+                                                         const PortableBackup::Continue &keepGoing,
+                                                         const PortableBackup::Continue &beforePublish)
+{
+    QFile file(source);
+    if (!file.open(QIODevice::ReadOnly))
+        return fail(file.errorString());
+    return extract(file, privateDestination, keepGoing, beforePublish);
+}
+
+PortableBackupInspection PortableBackupArchive::extract(QIODevice &source, const QString &privateDestination,
                                                          const PortableBackup::Continue &keepGoing,
                                                          const PortableBackup::Continue &beforePublish)
 {

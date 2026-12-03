@@ -51,8 +51,8 @@ public:
                                                         const QString &privateParent, NoteManager &notes,
                                                         DraftManager &drafts, FolderCatalogManager &folders,
                                                         LocalMediaStore &mediaStore, QObject *owner = nullptr);
-    // Empty password selects a standard ZIP. Authentication of protected
-    // ZIPs finishes before extraction; both use the same isolated preview.
+    // Empty password selects a standard ZIP. Protected ZIP chunks are
+    // authenticated while extracting into private staging, before preview.
     static BackupRestoreJob *restoreArchive(const QString &source, const QString &password,
                                             const QString &privateParent, NoteManager &notes, DraftManager &drafts,
                                             FolderCatalogManager &folders, LocalMediaStore &mediaStore,
