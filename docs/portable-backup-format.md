@@ -89,12 +89,12 @@ cancellation and joins the writer.
 
 The manifest includes a sorted inventory of all staged regular files other
 than the manifest itself, including hidden PTF indexes. Each entry has a
-relative path and decimal byte size. Version 2 deliberately omits the
-redundant per-file SHA-256 inventory: ZIP provides entry CRCs and password
-protection provides AEAD. Readable directory backups have no general
-content-integrity guarantee. Experimental version 1 inventories are not
-supported; no stable release shipped them. Attachment checksums calculated by the PTF
-writer are retained in the backup sidecar metadata, without another file read.
+relative path and decimal byte size. The first public manifest format
+(version 1) has no per-file SHA-256 inventory: ZIP provides entry CRCs and
+password protection provides AEAD. Readable directory backups have no general
+content-integrity guarantee. Attachment checksums calculated by the PTF writer
+are retained in the backup sidecar metadata, without another file read.
+Pre-release formats are not a compatibility target.
 An independent SAF copy still needs destination verification.
 
 ## Read-only inspection
@@ -347,8 +347,8 @@ including the final chunk; truncation, extra bytes, header modification and
 incorrect passwords prevent publication of the extracted tree. The maximum
 ZIP payload is 65 GiB. The seekable QIODevice reader derives record offsets
 from the authenticated format context and caches one 1 MiB decoded chunk.
-No intermediate decrypted archive is created. The protected wire format is
-unchanged; version 2 concerns only the inner PTF manifest.
+No intermediate decrypted archive is created. The protected transport and
+inner PTF manifest each start at version 1.
 
 ## Desktop backup dialog
 

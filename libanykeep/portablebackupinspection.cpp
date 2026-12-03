@@ -342,7 +342,7 @@ PortableBackupInspection PortableBackup::inspectManifest(const QByteArray &bytes
     const auto object = document.object();
     const int version = object.value(QStringLiteral("version")).toInt(-1);
     if (object.value(QStringLiteral("format")).toString() != QStringLiteral("anykeep-ptf-backup")
-        || version != 2)
+        || version != ManifestVersion)
         return fail(QStringLiteral("Unsupported backup format or version"));
     PortableBackupInspection result;
     if (!object.value(QStringLiteral("complete")).isBool()
@@ -437,7 +437,7 @@ PortableBackupInspection PortableBackup::inspectManifest(const QByteArray &bytes
         const auto fileObject = entry.toObject();
         PortableBackupFileInfo file;
         file.path = fileObject.value(QStringLiteral("path")).toString();
-        if (!safePath(file.path) || file.path == ManifestName
+        if (fileObject.size() != 2 || !safePath(file.path) || file.path == ManifestName
             || aliases.contains(portablePathKey(file.path))
             || !decimal(fileObject.value(QStringLiteral("size")), &file.size))
             return fail(QStringLiteral("Unsafe or duplicate path in backup inventory"));

@@ -783,7 +783,8 @@ private slots:
         const auto currentManifest = manifest.readAll();
         manifest.close();
         auto unsupported = QJsonDocument::fromJson(currentManifest).object();
-        unsupported.insert(QStringLiteral("version"), 1);
+        QCOMPARE(unsupported.value(QStringLiteral("version")).toInt(), 1);
+        unsupported.insert(QStringLiteral("version"), 2);
         QVERIFY(!PortableBackup::inspectManifest(QJsonDocument(unsupported).toJson()));
 
         QString attachmentPath;

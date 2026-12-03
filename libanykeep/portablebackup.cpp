@@ -216,7 +216,7 @@ PortableBackupResult PortableBackup::exportDirectory(const QString &directory,
     complete = complete && result.unavailableMedia == 0;
     const QJsonObject manifest {
         { QStringLiteral("format"), QStringLiteral("anykeep-ptf-backup") },
-        { QStringLiteral("version"), 2 },
+        { QStringLiteral("version"), ManifestVersion },
         { QStringLiteral("createdUtc"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs) },
         { QStringLiteral("complete"), complete },
         { QStringLiteral("notesWritten"), result.notesWritten },
