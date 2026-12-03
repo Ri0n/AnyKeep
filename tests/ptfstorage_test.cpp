@@ -62,7 +62,7 @@ private slots:
     {
         QTemporaryDir profile;
         QVERIFY(profile.isValid());
-        const auto root = profile.filePath(QStringLiteral("backup-staging"));
+        const auto root = QDir(QFileInfo(profile.path()).canonicalFilePath()).filePath(QStringLiteral("backup-staging"));
         const auto orphan = QDir(root).filePath(QStringLiteral("anykeep-restore-orphan"));
         QVERIFY(QDir().mkpath(orphan));
         const auto write = [](const QString &path) {
