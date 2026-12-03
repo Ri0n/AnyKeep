@@ -309,21 +309,51 @@ private slots:
         QVERIFY(!QFileInfo::exists(unlocked));
     }
 
+    void protectedBackupHonorsCancellationAndEmptyInventory_data()
+    {
+        QTest::addColumn<bool>("aliasedParent");
+        QTest::newRow("ordinary-parent") << false;
+#ifndef Q_OS_WIN
+        QTest::newRow("symlinked-parent") << true;
+#endif
+    }
+
     void protectedBackupHonorsCancellationAndEmptyInventory()
     {
+        QFETCH(bool, aliasedParent);
         QTemporaryDir directory;
         QVERIFY(directory.isValid());
         LocalMediaStore media(directory.filePath(QStringLiteral("media")), SecureEnvelope::generateMasterKey());
         const auto plain = directory.filePath(QStringLiteral("plain"));
         QVERIFY(PortableBackup::exportDirectory(plain, {}, {}, media));
-        const auto target = directory.filePath(QStringLiteral("protected"));
+        QDir output(directory.path());
+        if (aliasedParent) {
+            QVERIFY(output.mkdir(QStringLiteral("real")));
+            QVERIFY(QFile::link(output.filePath(QStringLiteral("real")), output.filePath(QStringLiteral("alias"))));
+            QVERIFY(output.cd(QStringLiteral("alias")));
+            QVERIFY(output.absolutePath() != output.canonicalPath());
+        }
+        const auto target = output.filePath(QStringLiteral("protected"));
         const auto password = QStringLiteral("password for empty backup");
         QVERIFY(!ProtectedBackup::protectDirectory(plain, target, password, {}, [] { return false; }));
         QVERIFY(!QFileInfo::exists(target));
         QVERIFY(!ProtectedBackup::protectDirectory(plain, target, password, {}, {}, [] { return false; }));
         QVERIFY(!QFileInfo::exists(target));
-        QVERIFY(ProtectedBackup::protectDirectory(plain, target, password));
-        const auto unlocked = directory.filePath(QStringLiteral("unlocked"));
+        const auto protectedResult = ProtectedBackup::protectDirectory(plain, target, password);
+        QVERIFY2(protectedResult, qPrintable(protectedResult.error));
+        const auto unlocked = output.filePath(QStringLiteral("unlocked"));
+#ifndef Q_OS_WIN
+        // An alias in the selected parent is fine; an actual link inside the
+        // protected tree is still forbidden, even if its bytes authenticate.
+        const auto manifest = QDir(target).filePath(QStringLiteral("manifest.enc"));
+        const auto outside = directory.filePath(QStringLiteral("outside.enc"));
+        QVERIFY(QFile::rename(manifest, outside));
+        QVERIFY(QFile::link(outside, manifest));
+        QVERIFY(!ProtectedBackup::unlockDirectory(target, unlocked, password));
+        QVERIFY(!QFileInfo::exists(unlocked));
+        QVERIFY(QFile::remove(manifest));
+        QVERIFY(QFile::rename(outside, manifest));
+#endif
         QVERIFY(!ProtectedBackup::unlockDirectory(target, unlocked, password, {}, {}, [] { return false; }));
         QVERIFY(!QFileInfo::exists(unlocked));
         QVERIFY(ProtectedBackup::unlockDirectory(target, unlocked, password));
