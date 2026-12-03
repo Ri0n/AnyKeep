@@ -272,7 +272,8 @@ QVariant BackupController::data(const QModelIndex &index, int role) const
     switch (role) {
     case TitleRole: return storage.notes.at(decision.noteIndex).snapshot.title();
     case OriginRole: return storage.displayName.isEmpty() ? storage.storageId : storage.displayName;
-    case StatusRole: return decision.message;
+    case StatusRole: return decision.status == BackupRestoreDecision::Identical
+            ? tr("Identical to the current note") : decision.message;
     case ActionRole: return int(choice.action);
     case DestinationRole:
         for (qsizetype i = 0; i < destinations_.size(); ++i) {

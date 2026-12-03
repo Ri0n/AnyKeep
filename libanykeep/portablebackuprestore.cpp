@@ -109,15 +109,16 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     const auto cancelled = [&] { return continueReading && !continueReading(); };
     if (error)
         error->clear();
-    if (previewManifestSha256.size() != 32)
-        return fail(QStringLiteral("A verified backup preview is required"));
+    if (!previewManifestSha256.isEmpty() && previewManifestSha256.size() != 32)
+        return fail(QStringLiteral("Invalid backup preview digest"));
     if (!QDir::isAbsolutePath(privateParent) || !QFileInfo(privateParent).isDir())
         return fail(QStringLiteral("An existing private staging directory is required"));
     const auto checked = PortableBackup::inspectDirectory(directory, {}, continueReading);
     if (!checked)
         return fail(checked.error);
-    if (checked.manifestSha256 != previewManifestSha256)
+    if (!previewManifestSha256.isEmpty() && checked.manifestSha256 != previewManifestSha256)
         return fail(QStringLiteral("The backup has changed since its preview"));
+    const auto &verifiedDigest = checked.manifestSha256;
 
     auto prepared = std::unique_ptr<PortableBackupRestore>(new PortableBackupRestore);
     prepared->workingDirectory_ = std::make_unique<QTemporaryDir>(
@@ -145,14 +146,14 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     }
     const QFileInfo manifest(source.filePath(QStringLiteral("manifest.json")));
     if (manifest.size() < 0 || manifest.size() > MaxDocumentBytes
-        || !copyVerifiedFile(source, stage, { QStringLiteral("manifest.json"), manifest.size(), previewManifestSha256 },
+        || !copyVerifiedFile(source, stage, { QStringLiteral("manifest.json"), manifest.size(), verifiedDigest },
                              continueReading))
         return fail(QStringLiteral("Could not stage the verified backup manifest"));
 
     prepared->inspection_ = PortableBackup::inspectDirectory(stage.absolutePath(), {}, continueReading);
     if (!prepared->inspection_)
         return fail(prepared->inspection_.error);
-    if (prepared->inspection_.manifestSha256 != previewManifestSha256)
+    if (prepared->inspection_.manifestSha256 != verifiedDigest)
         return fail(QStringLiteral("The staged backup does not match its preview"));
 
     const auto key = SecureEnvelope::generateMasterKey();

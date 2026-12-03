@@ -15,6 +15,8 @@ namespace AnyKeep {
 // the working copy and its temporary media. Run preparation on a worker.
 class ANYKEEP_EXPORT PortableBackupRestore final {
 public:
+    // A supplied digest binds preparation to an earlier preview. Otherwise
+    // the initial verified inspection supplies the digest for the staged copy.
     static std::unique_ptr<PortableBackupRestore> prepareDirectory(
         const QString &directory, const QByteArray &previewManifestSha256, const QString &privateParent,
         QString *error, const PortableBackup::Progress &progress = {},

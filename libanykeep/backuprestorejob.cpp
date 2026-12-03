@@ -135,18 +135,7 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
             return true;
         };
         if (!archive && password.isEmpty()) {
-            // A caller without a separate inspection UI gets its verified
-            // digest on the worker before the isolated preparation/preview.
-            auto verifiedDigest = digest;
-            if (verifiedDigest.isEmpty()) {
-                const auto inspected = PortableBackup::inspectDirectory(directory, progress, keepGoing);
-                if (!inspected) {
-                    state->error = inspected.error;
-                    return;
-                }
-                verifiedDigest = inspected.manifestSha256;
-            }
-            state->prepared = PortableBackupRestore::prepareDirectory(directory, verifiedDigest, privateParent,
+            state->prepared = PortableBackupRestore::prepareDirectory(directory, digest, privateParent,
                                                                       &state->error, progress, keepGoing);
             return;
         }
