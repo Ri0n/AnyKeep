@@ -10,7 +10,6 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QMetaObject>
-#include <QSet>
 #include <QThread>
 #include <QTemporaryDir>
 
@@ -225,17 +224,13 @@ StorageError BackupRestoreJob::validateChoices(const QList<Choice> &choices, boo
             return { StorageError::Conflict, error.message, false };
     }
 
-    QSet<qsizetype> seen;
-    for (const auto &choice : choices) {
-        if (choice.decisionIndex < 0 || choice.decisionIndex >= decisions_.size()
-            || seen.contains(choice.decisionIndex))
-            return { StorageError::Other, tr("Invalid or duplicate recovery choice"), false };
-        seen.insert(choice.decisionIndex);
+    for (qsizetype i = 0; i < choices.size(); ++i) {
+        const auto &choice = choices.at(i);
         if (choice.action == Choice::Skip)
             continue;
         if (choice.action != Choice::KeepDraft && choice.action != Choice::CreateCopy)
             return { StorageError::Other, tr("Unknown recovery action"), false };
-        const auto &decision = decisions_.at(choice.decisionIndex);
+        const auto &decision = decisions_.at(i);
         const auto &note = prepared_->storages().at(decision.storageIndex).notes.at(decision.noteIndex).snapshot;
         if (!note.folderId().isNull() && !FolderCatalog::isRecycleBinId(note.folderId())) {
             const auto *folder = candidate.folder(note.folderId());
@@ -296,17 +291,15 @@ void BackupRestoreJob::startMediaCopy()
         return;
     QList<PortableBackupRestore::CopySelection> selection;
     QStringList titles;
-    for (const auto &choice : choices_) {
+    for (qsizetype i = 0; i < choices_.size(); ++i) {
+        const auto &choice = choices_.at(i);
         if (choice.action == Choice::Skip)
             continue;
-        const auto &decision = decisions_.at(choice.decisionIndex);
+        const auto &decision = decisions_.at(i);
         selection.append({ decision.storageIndex, decision.noteIndex, choice.destinationStorageId });
-        QString title = choice.title;
-        if (title.isEmpty() && choice.action == Choice::CreateCopy
-            && decision.status == BackupRestoreDecision::Conflict
-            && decision.resolution.action == ConflictResolution::CreateCopy)
-            title = decision.resolution.copyTitle;
-        titles.append(title);
+        titles.append(choice.action == Choice::CreateCopy && decision.status == BackupRestoreDecision::Conflict
+                              && decision.resolution.action == ConflictResolution::CreateCopy
+                          ? decision.resolution.copyTitle : QString());
     }
     workerState_ = std::make_shared<WorkerState>();
     auto state = workerState_;

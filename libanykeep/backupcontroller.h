@@ -29,7 +29,7 @@ public:
     bool previewReady() const;
     bool incomplete() const;
     QString message() const { return message_; }
-    QString phaseText() const { return phaseText_; }
+    QString phaseText() const;
     double progress() const { return progress_; }
     QVariantList destinations() const { return destinations_; }
 
@@ -45,7 +45,7 @@ public:
                                  const QString &password);
     Q_INVOKABLE bool startRestore(const QUrl &source, const QString &password);
     Q_INVOKABLE void setAction(int row, int action);
-    Q_INVOKABLE void setDestination(int row, int destination);
+    Q_INVOKABLE void setDestination(int row, const QString &storageId);
     Q_INVOKABLE void selectAllDrafts();
     Q_INVOKABLE bool apply(bool importFolders, bool acceptIncomplete);
     Q_INVOKABLE void cancel();
@@ -59,7 +59,8 @@ signals:
 private:
     enum Role { TitleRole = Qt::UserRole + 1, OriginRole, StatusRole, ActionRole, DestinationRole };
     bool ensureStaging();
-    void observe(StorageJob *job);
+    template<typename Job> void observe(Job *job);
+    BackupRestoreJob *previewJob() const;
     void updatePhase();
     void finish();
     void setMessage(const QString &message);
@@ -74,7 +75,6 @@ private:
     QList<BackupRestoreJob::Choice> choices_;
     QVariantList destinations_;
     QString message_;
-    QString phaseText_;
     double progress_ { -1 };
 };
 

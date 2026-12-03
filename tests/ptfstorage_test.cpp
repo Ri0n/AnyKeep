@@ -219,7 +219,7 @@ private slots:
         // Only the isolated prepared tree remains, not the decrypted
         // transport intermediate.
         QCOMPARE(privateEntries().size(), 1);
-        QVERIFY(!restoreJob->apply({ { 0, BackupRestoreJob::Choice::KeepDraft, {}, {} } }, true, false));
+        QVERIFY(!restoreJob->apply({ { BackupRestoreJob::Choice::KeepDraft, {} } }, true, false));
         QTRY_VERIFY_WITH_TIMEOUT(restoreJob->isFinished(), 30000);
         QVERIFY2(restoreJob->state() == StorageJob::Succeeded, qPrintable(restoreJob->error().message));
         QCOMPARE(restoreJob->result().draftIds.size(), 1);
@@ -473,8 +473,8 @@ private slots:
         QVERIFY(drafts.pendingDrafts().isEmpty());
         QVERIFY(!folders.catalog().folder(folder));
         const QList<BackupRestoreJob::Choice> choices {
-            { 0, BackupRestoreJob::Choice::CreateCopy, {}, QStringLiteral("Recovered title") },
-            { 1, BackupRestoreJob::Choice::Skip, {}, {} }
+            { BackupRestoreJob::Choice::CreateCopy, {} },
+            { BackupRestoreJob::Choice::Skip, {} }
         };
         QVERIFY(job->apply(choices, true, false)); // incomplete requires explicit consent
         QVERIFY(job->apply({ choices.first() }, true, true)); // missing row
@@ -495,7 +495,7 @@ private slots:
         const auto record = drafts.pendingDraft(job->result().draftIds.first());
         QVERIFY(record);
         QCOMPARE(record.value.state, DraftRecord::Editing);
-        QCOMPARE(record.value.title, QStringLiteral("Recovered title"));
+        QCOMPARE(record.value.title, first.title());
         QCOMPARE(record.value.media.size(), 1);
         QVERIFY(record.value.remoteNoteId.isEmpty());
         const auto data = profileMedia.data(record.value.media.first());

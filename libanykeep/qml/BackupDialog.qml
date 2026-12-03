@@ -212,7 +212,7 @@ Dialog {
                         required property string origin
                         required property string comparison
                         required property int recoveryAction
-                        required property int destinationIndex
+                        required property string destinationStorageId
                         width: preview.width - 12
                         spacing: 4
                         Label {
@@ -239,8 +239,9 @@ Dialog {
                                 enabled: row.recoveryAction !== 0
                                 model: root.controller.destinations
                                 textRole: "name"
-                                currentIndex: row.destinationIndex
-                                onActivated: root.controller.setDestination(row.index, currentIndex)
+                                valueRole: "id"
+                                currentValue: row.destinationStorageId
+                                onActivated: root.controller.setDestination(row.index, currentValue)
                             }
                         }
                         Rectangle {

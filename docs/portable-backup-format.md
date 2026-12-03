@@ -208,7 +208,7 @@ Discard or Identical decision must not silently discard backup data.
 
 BackupRestoreJob runs private preparation on a worker, compares observed
 provider versions on the application thread, and pauses at AwaitingSelection.
-Every row requires an explicit Skip, KeepDraft or CreateCopy choice.
+Every row requires a Skip, KeepDraft or CreateCopy choice in preview order.
 An incomplete source requires separate consent. An unconfigured target,
 unsupported media or conflicting/missing folder is rejected before copying;
 destination and folder validation is repeated before committing. The
@@ -217,7 +217,7 @@ folder preview and persistence use the same FolderCatalog merge operation.
 The media key is prepared asynchronously, and selected attachments are
 copied on a worker. The final commit imports folders if requested and
 writes durable Editing drafts using DraftManager. CreateCopy accepts the
-suggested conflict title or an explicit title, but does not publish; a
+suggested conflict title when available, but does not publish; a
 normal subsequent publication is a separate action. No automatic rule
 routing or remote write occurs during recovery. Skipping is an explicit
 user choice based on the observed preview, not a promise that the remote

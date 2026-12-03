@@ -69,7 +69,7 @@ QVariantMap BackupController::inspectSource(const QUrl &source) const
     default: description = tr("Unknown backup format"); break;
     }
     return { { QStringLiteral("valid"), format != BackupFormat::Unknown },
-             { QStringLiteral("encrypted"), format == BackupFormat::ProtectedDirectory || format == BackupFormat::ProtectedZip },
+             { QStringLiteral("encrypted"), backupIsEncrypted(format) },
              { QStringLiteral("description"), description } };
 }
 
@@ -107,10 +107,6 @@ bool BackupController::startExport(const QUrl &parent, const QString &name, bool
         setMessage(tr("Choose a local destination folder and a valid backup name."));
         return false;
     }
-    if (encrypted && password.isEmpty()) {
-        setMessage(tr("Enter a backup password."));
-        return false;
-    }
     const auto target = QDir(parent.toLocalFile()).filePath(fileName);
     const QFileInfo info(target);
     if (info.exists() || info.isSymLink()) {
@@ -135,10 +131,6 @@ bool BackupController::startRestore(const QUrl &source, const QString &password)
         setMessage(tr("Choose a supported local backup file or directory."));
         return false;
     }
-    if ((format == BackupFormat::ProtectedDirectory || format == BackupFormat::ProtectedZip) && password.isEmpty()) {
-        setMessage(tr("Enter the backup password."));
-        return false;
-    }
     if (!ensureStaging())
         return false;
     observe(BackupRestoreJob::restoreBackup(source.toLocalFile(), format, privateParent_, password,
@@ -146,76 +138,75 @@ bool BackupController::startRestore(const QUrl &source, const QString &password)
     return true;
 }
 
-void BackupController::observe(StorageJob *job)
+template<typename Job>
+void BackupController::observe(Job *job)
 {
     job_ = job;
-    const auto progress = [this](int done, int total) {
+    connect(job, &Job::phaseChanged, this, &BackupController::updatePhase);
+    connect(job, &Job::progressChanged, this, [this](int done, int total) {
         progress_ = total > 0 ? qBound(0.0, double(done) / total, 1.0) : -1.0;
         emit progressChanged();
-    };
-    if (auto *exportJob = qobject_cast<BackupExportJob *>(job)) {
-        connect(exportJob, &BackupExportJob::phaseChanged, this, &BackupController::updatePhase);
-        connect(exportJob, &BackupExportJob::progressChanged, this, progress);
-    } else if (auto *restore = qobject_cast<BackupRestoreJob *>(job)) {
-        connect(restore, &BackupRestoreJob::phaseChanged, this, &BackupController::updatePhase);
-        connect(restore, &BackupRestoreJob::progressChanged, this, progress);
-    }
+    });
     connect(job, &StorageJob::finished, this, &BackupController::finish, Qt::QueuedConnection);
     updatePhase();
     if (job->isFinished())
         QMetaObject::invokeMethod(this, &BackupController::finish, Qt::QueuedConnection);
 }
 
-bool BackupController::previewReady() const
+BackupRestoreJob *BackupController::previewJob() const
 {
-    const auto *restore = qobject_cast<BackupRestoreJob *>(job_);
-    return restore && !restore->isFinished() && restore->phase() == BackupRestoreJob::AwaitingSelection;
+    auto *job = qobject_cast<BackupRestoreJob *>(job_);
+    return job && !job->isFinished() && job->phase() == BackupRestoreJob::AwaitingSelection ? job : nullptr;
 }
+
+bool BackupController::previewReady() const { return previewJob() != nullptr; }
 
 bool BackupController::incomplete() const
 {
-    const auto *restore = qobject_cast<BackupRestoreJob *>(job_);
-    return previewReady() && restore->prepared() && !restore->prepared()->inspection().complete;
+    const auto *job = previewJob();
+    return job && !job->prepared()->inspection().complete;
+}
+
+QString BackupController::phaseText() const
+{
+    if (const auto *job = qobject_cast<BackupExportJob *>(job_)) {
+        switch (job->phase()) {
+        case BackupExportJob::Collecting: return tr("Collecting notes");
+        case BackupExportJob::PreparingMedia: return tr("Preparing attachments");
+        case BackupExportJob::Writing: return tr("Writing PTF backup");
+        case BackupExportJob::Protecting: return tr("Encrypting backup");
+        case BackupExportJob::Archiving: return tr("Creating ZIP archive");
+        }
+    } else if (const auto *job = qobject_cast<BackupRestoreJob *>(job_)) {
+        switch (job->phase()) {
+        case BackupRestoreJob::Preparing: return tr("Verifying backup");
+        case BackupRestoreJob::Comparing: return tr("Comparing notes");
+        case BackupRestoreJob::AwaitingSelection: return tr("Choose notes to recover");
+        case BackupRestoreJob::PreparingMedia: return tr("Preparing attachments");
+        case BackupRestoreJob::CopyingMedia: return tr("Recovering attachments");
+        case BackupRestoreJob::Committing: return tr("Saving recovered drafts");
+        case BackupRestoreJob::Unlocking: return tr("Authenticating backup");
+        case BackupRestoreJob::Extracting: return tr("Extracting ZIP archive");
+        }
+    }
+    return {};
 }
 
 void BackupController::updatePhase()
 {
     progress_ = -1;
-    if (const auto *job = qobject_cast<BackupExportJob *>(job_)) {
-        switch (job->phase()) {
-        case BackupExportJob::Collecting: phaseText_ = tr("Collecting notes"); break;
-        case BackupExportJob::PreparingMedia: phaseText_ = tr("Preparing attachments"); break;
-        case BackupExportJob::Writing: phaseText_ = tr("Writing PTF backup"); break;
-        case BackupExportJob::Protecting: phaseText_ = tr("Encrypting backup"); break;
-        case BackupExportJob::Archiving: phaseText_ = tr("Creating ZIP archive"); break;
+    if (const auto *job = previewJob()) {
+        beginResetModel();
+        choices_ = QList<BackupRestoreJob::Choice>(job->decisions().size());
+        destinations_ = { QVariantMap { { QStringLiteral("id"), QString() },
+                                         { QStringLiteral("name"), tr("Unrouted draft") } } };
+        const auto storages = notes_.storages(true);
+        for (auto it = storages.cbegin(); it != storages.cend(); ++it) {
+            if (it.value() && !it.value()->availableFormats().isEmpty())
+                destinations_.append(QVariantMap { { QStringLiteral("id"), it.key() },
+                                                   { QStringLiteral("name"), it.value()->name() } });
         }
-    } else if (const auto *job = qobject_cast<BackupRestoreJob *>(job_)) {
-        switch (job->phase()) {
-        case BackupRestoreJob::Preparing: phaseText_ = tr("Verifying backup"); break;
-        case BackupRestoreJob::Comparing: phaseText_ = tr("Comparing notes"); break;
-        case BackupRestoreJob::AwaitingSelection: {
-            phaseText_ = tr("Choose notes to recover");
-            beginResetModel();
-            choices_.clear();
-            destinations_ = { QVariantMap { { QStringLiteral("id"), QString() },
-                                             { QStringLiteral("name"), tr("Unrouted draft") } } };
-            const auto storages = notes_.storages(true);
-            for (auto it = storages.cbegin(); it != storages.cend(); ++it) {
-                if (it.value() && !it.value()->availableFormats().isEmpty())
-                    destinations_.append(QVariantMap { { QStringLiteral("id"), it.key() },
-                                                       { QStringLiteral("name"), it.value()->name() } });
-            }
-            for (qsizetype i = 0; i < job->decisions().size(); ++i)
-                choices_.append({ i, BackupRestoreJob::Choice::Skip, {}, {} });
-            endResetModel();
-            break;
-        }
-        case BackupRestoreJob::PreparingMedia: phaseText_ = tr("Preparing attachments"); break;
-        case BackupRestoreJob::CopyingMedia: phaseText_ = tr("Recovering attachments"); break;
-        case BackupRestoreJob::Committing: phaseText_ = tr("Saving recovered drafts"); break;
-        case BackupRestoreJob::Unlocking: phaseText_ = tr("Authenticating backup"); break;
-        case BackupRestoreJob::Extracting: phaseText_ = tr("Extracting ZIP archive"); break;
-        }
+        endResetModel();
     }
     emit progressChanged();
     emit stateChanged();
@@ -229,7 +220,7 @@ int BackupController::rowCount(const QModelIndex &parent) const
 QHash<int, QByteArray> BackupController::roleNames() const
 {
     return { { TitleRole, "noteTitle" }, { OriginRole, "origin" }, { StatusRole, "comparison" },
-             { ActionRole, "recoveryAction" }, { DestinationRole, "destinationIndex" } };
+             { ActionRole, "recoveryAction" }, { DestinationRole, "destinationStorageId" } };
 }
 
 QVariant BackupController::data(const QModelIndex &index, int role) const
@@ -238,7 +229,7 @@ QVariant BackupController::data(const QModelIndex &index, int role) const
     if (!job || !job->prepared() || !index.isValid() || index.row() < 0 || index.row() >= choices_.size())
         return {};
     const auto &choice = choices_.at(index.row());
-    const auto &decision = job->decisions().at(choice.decisionIndex);
+    const auto &decision = job->decisions().at(index.row());
     const auto &storage = job->prepared()->storages().at(decision.storageIndex);
     switch (role) {
     case TitleRole: return storage.notes.at(decision.noteIndex).snapshot.title();
@@ -246,12 +237,7 @@ QVariant BackupController::data(const QModelIndex &index, int role) const
     case StatusRole: return decision.status == BackupRestoreDecision::Identical
             ? tr("Identical to the current note") : decision.message;
     case ActionRole: return int(choice.action);
-    case DestinationRole:
-        for (qsizetype i = 0; i < destinations_.size(); ++i) {
-            if (destinations_.at(i).toMap().value(QStringLiteral("id")).toString() == choice.destinationStorageId)
-                return int(i);
-        }
-        return 0;
+    case DestinationRole: return choice.destinationStorageId;
     default: return {};
     }
 }
@@ -268,23 +254,20 @@ void BackupController::setAction(int row, int action)
     emit dataChanged(index(row), index(row), { ActionRole });
 }
 
-void BackupController::setDestination(int row, int destination)
+void BackupController::setDestination(int row, const QString &storageId)
 {
-    if (!previewReady() || row < 0 || row >= choices_.size() || destination < 0 || destination >= destinations_.size())
+    if (!previewReady() || row < 0 || row >= choices_.size())
         return;
     auto &choice = choices_[row];
-    const auto id = destinations_.at(destination).toMap().value(QStringLiteral("id")).toString();
-    if (choice.destinationStorageId == id)
+    if (choice.destinationStorageId == storageId)
         return;
-    choice.destinationStorageId = id;
+    choice.destinationStorageId = storageId;
     emit dataChanged(index(row), index(row), { DestinationRole });
 }
 
 void BackupController::selectAllDrafts()
 {
-    if (!previewReady())
-        return;
-    if (choices_.isEmpty())
+    if (!previewReady() || choices_.isEmpty())
         return;
     bool changed = false;
     for (auto &choice : choices_) {
@@ -299,10 +282,11 @@ void BackupController::selectAllDrafts()
 
 bool BackupController::apply(bool importFolders, bool acceptIncomplete)
 {
-    if (!previewReady())
+    auto *job = previewJob();
+    if (!job)
         return false;
     clearMessage();
-    const auto error = static_cast<BackupRestoreJob *>(job_)->apply(choices_, importFolders, acceptIncomplete);
+    const auto error = job->apply(choices_, importFolders, acceptIncomplete);
     if (error) {
         setMessage(error.message);
         return false;
@@ -318,6 +302,8 @@ void BackupController::cancel()
 
 void BackupController::clearPreview()
 {
+    if (destinations_.isEmpty())
+        return;
     beginResetModel();
     choices_.clear();
     destinations_.clear();
@@ -356,7 +342,6 @@ void BackupController::finish()
     clearPreview();
     delete job_;
     job_ = nullptr;
-    phaseText_.clear();
     progress_ = -1;
     emit progressChanged();
     emit stateChanged();

@@ -23,12 +23,8 @@ public:
 
     struct Choice {
         enum Action { Skip, KeepDraft, CreateCopy };
-        qsizetype decisionIndex { -1 };
         Action action { Skip };
         QString destinationStorageId;
-        // Explicit user-supplied title; CreateCopy uses the resolver's suggested
-        // title if this is empty. KeepDraft keeps the original title.
-        QString title;
     };
 
     struct Result {
@@ -53,7 +49,7 @@ public:
     const PortableBackupRestore *prepared() const { return prepared_.get(); }
     const Result &result() const { return result_; }
 
-    // Every preview row needs an explicit decision, including skipped rows.
+    // Choices follow decisions() in order, including skipped rows.
     // Empty destination means an unrouted local draft. Returns validation
     // errors without leaving AwaitingSelection, so the caller can correct it.
     StorageError apply(const QList<Choice> &choices, bool importFolders, bool acceptIncomplete);
