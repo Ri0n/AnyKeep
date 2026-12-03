@@ -46,7 +46,7 @@ BackupRestoreJob *BackupRestoreJob::restoreBackup(
 {
     auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
     job->start();
-    if (format == BackupFormat::Unknown || (BackupDocument::isUri(source) && !backupIsArchive(format))) {
+    if (format == BackupFormat::Unknown) {
         job->fail({ StorageError::Other, tr("Unknown backup format"), false });
         return job;
     }
@@ -111,7 +111,7 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QString 
             }, Qt::QueuedConnection);
             return true;
         };
-        if (!archive && password.isEmpty()) {
+        if (!BackupDocument::isUri(directory) && !archive && password.isEmpty()) {
             state->prepared = PortableBackupRestore::prepareDirectory(directory, privateParent,
                                                                       mediaStore_, &state->error, progress, keepGoing);
             return;
@@ -128,21 +128,19 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QString 
         }
         auto source = directory;
         if (BackupDocument::isUri(source)) {
-            if (!archive) {
-                state->error = tr("A document source must be an archive");
-                return;
-            }
-            source = unlocked->filePath(QStringLiteral("source"));
+            const auto stagedName = !archive && password.isEmpty() ? QStringLiteral("ptf") : QStringLiteral("source");
+            source = unlocked->filePath(stagedName);
             QMetaObject::invokeMethod(this, [this] {
                 if (!isFinished())
                     setPhase(Transferring);
             }, Qt::QueuedConnection);
-            state->error = BackupDocument::copy(directory, source, false, keepGoing);
+            state->error = archive ? BackupDocument::copy(directory, source, false, keepGoing)
+                                  : BackupDocument::copyTree(directory, unlocked->path(), stagedName, false, keepGoing);
             if (!state->error.isEmpty() || !keepGoing())
                 return;
-            QMetaObject::invokeMethod(this, [this, encrypted = !password.isEmpty()] {
+            QMetaObject::invokeMethod(this, [this, encrypted = !password.isEmpty(), archive] {
                 if (!isFinished())
-                    setPhase(encrypted ? Unlocking : Extracting);
+                    setPhase(encrypted ? Unlocking : archive ? Extracting : Preparing);
             }, Qt::QueuedConnection);
         }
         const auto plain = unlocked->filePath(QStringLiteral("ptf"));
@@ -151,11 +149,17 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QString 
             inspected = password.isEmpty()
                 ? PortableBackupArchive::extract(source, plain, keepGoing)
                 : ProtectedBackup::extractArchive(source, plain, password, keepGoing);
+        } else if (password.isEmpty()) {
+            inspected = PortableBackup::inspectDirectory(plain, {}, keepGoing);
         } else {
-            inspected = ProtectedBackup::unlockDirectory(directory, plain, password, progress, keepGoing);
+            inspected = ProtectedBackup::unlockDirectory(source, plain, password, progress, keepGoing);
         }
-        if (source != directory)
-            QFile::remove(source);
+        if (source != directory && source != plain) {
+            if (archive)
+                QFile::remove(source);
+            else
+                QDir(source).removeRecursively();
+        }
         if (!inspected) {
             state->error = inspected.error;
             return;

@@ -40,6 +40,11 @@ BackupFormat BackupController::detectSource(const QUrl &source)
     const auto path = source.isLocalFile() ? source.toLocalFile() : source.toString(QUrl::FullyEncoded);
     if (!source.isLocalFile() && !BackupDocument::isUri(path))
         return BackupFormat::Unknown;
+    if (BackupDocument::isTreeUri(path)) {
+        const auto format = BackupDocument::directoryFormat(path);
+        if (format != BackupFormat::Unknown)
+            return format;
+    }
     const QFileInfo info(path);
     if (source.isLocalFile() && (info.isSymLink() || !info.isReadable()))
         return BackupFormat::Unknown;
@@ -105,10 +110,22 @@ bool BackupController::startExport(const QUrl &parent, const QString &name, bool
         return false;
     clearMessage();
     const auto fileName = destinationName(name, archive, encrypted);
-    if (!parent.isLocalFile() || !QFileInfo(parent.toLocalFile()).isDir() || fileName.isEmpty()
+    if (fileName.isEmpty()
         || fileName == QStringLiteral(".") || fileName == QStringLiteral("..")
         || Utils::portableFileName(fileName) != fileName) {
-        setMessage(tr("Choose a local destination folder and a valid backup name."));
+        setMessage(tr("Choose a valid backup name."));
+        return false;
+    }
+    const auto parentPath = parent.toString(QUrl::FullyEncoded);
+    if (!archive && BackupDocument::isTreeUri(parentPath)) {
+        if (!ensureStaging())
+            return false;
+        observe(BackupExportJob::exportBackup(parentPath, backupFormat(false, encrypted),
+                                              privateParent_, password, notes_, drafts_, folders_, media_, this, fileName));
+        return true;
+    }
+    if (!parent.isLocalFile() || !QFileInfo(parent.toLocalFile()).isDir()) {
+        setMessage(tr("Choose a local destination folder."));
         return false;
     }
     const auto privateRoot = QFileInfo(privateParent_).canonicalFilePath();
@@ -154,7 +171,7 @@ bool BackupController::startRestore(const QUrl &source, const QString &password)
     clearMessage();
     const auto format = detectSource(source);
     if (format == BackupFormat::Unknown) {
-        setMessage(tr("Choose a supported local backup file or directory."));
+        setMessage(tr("Choose a supported backup file or directory."));
         return false;
     }
     if (!ensureStaging())

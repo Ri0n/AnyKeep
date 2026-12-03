@@ -90,7 +90,7 @@ public:
     QVariantList   recoverableDrafts() const;
 
     Q_INVOKABLE bool     createNote();
-    Q_INVOKABLE bool     requestBackupDocument(const QString &name);
+    Q_INVOKABLE bool     requestBackupDocument(const QString &name, bool directory = false, bool write = false);
     Q_INVOKABLE bool     saveCurrentNote();
     Q_INVOKABLE bool     closeCurrentNote();
     Q_INVOKABLE bool     shareCurrentNote();
@@ -129,7 +129,7 @@ signals:
     void speechRecognized(const QString &text);
     void operationFailed(const QString &message);
     void operationCompleted(const QString &message);
-    void backupDocumentSelected(const QUrl &url, bool exporting);
+    void backupDocumentSelected(const QUrl &url, bool exporting, bool directory);
 
 private:
     bool           openEditor(const Note &note, const QUuid &draftId = {});

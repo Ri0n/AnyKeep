@@ -59,6 +59,41 @@ class PTFStorageTest : public QObject {
     }
 
 private slots:
+    void backupDocumentTreePreservesNamesAndRejectsExistingDestinations()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        const QDir root(temp.path());
+        QVERIFY(root.mkpath(QStringLiteral("source/storage/media")));
+        QVERIFY(root.mkdir(QStringLiteral("destination")));
+        const auto write = [&](const QString &path, const QByteArray &bytes) {
+            QFile file(root.filePath(path));
+            return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size();
+        };
+        QVERIFY(write(QStringLiteral("source/manifest.json"), "{}"));
+        QVERIFY(write(QStringLiteral("source/storage/.anykeep-media.json"), "[]"));
+        const QByteArray payload(128 * 1024 + 5, 'a');
+        QVERIFY(write(QStringLiteral("source/storage/media/clip.bin"), payload));
+        const auto source = root.filePath(QStringLiteral("source"));
+        const auto destination = root.filePath(QStringLiteral("destination"));
+        QCOMPARE(BackupDocument::directoryFormat(source), BackupFormat::PlainDirectory);
+        const auto error = BackupDocument::copyTree(source, destination, QStringLiteral("backup"), true);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QFile copied(root.filePath(QStringLiteral("destination/backup/storage/media/clip.bin")));
+        QVERIFY(copied.open(QIODevice::ReadOnly));
+        QCOMPARE(copied.readAll(), payload);
+        QVERIFY(QFileInfo::exists(root.filePath(QStringLiteral("destination/backup/storage/.anykeep-media.json"))));
+        QVERIFY(!BackupDocument::copyTree(source, destination, QStringLiteral("BACKUP"), true).isEmpty());
+        QVERIFY(!BackupDocument::copyTree(source, source, QStringLiteral("nested"), false).isEmpty());
+        QVERIFY(!BackupDocument::copyTree(source, destination, QStringLiteral("../escape"), false).isEmpty());
+        QVERIFY(!BackupDocument::copyTree(source, destination, QStringLiteral("cancelled"), false, [] { return false; }).isEmpty());
+        QVERIFY(!QFileInfo::exists(root.filePath(QStringLiteral("destination/cancelled/manifest.json"))));
+#ifdef Q_OS_UNIX
+        QVERIFY(QFile::link(source, root.filePath(QStringLiteral("source/loop"))));
+        QVERIFY(!BackupDocument::copyTree(source, destination, QStringLiteral("unsafe"), false).isEmpty());
+#endif
+    }
+
     void backupDocumentTransferIsBoundedAndVerified()
     {
         QTemporaryDir directory;
@@ -285,8 +320,17 @@ private slots:
             directory.filePath(QStringLiteral("new-folders")), newKey));
         QVERIFY(folders.initialize());
 
+        auto restoreSource = destination;
+        if (!archive) {
+            // Exercise the same tree transfer used by SAF with a real
+            // backup, then recover it through the normal job.
+            const auto error = BackupDocument::copyTree(destination, directory.path(), QStringLiteral("transferred"), true);
+            QVERIFY2(error.isEmpty(), qPrintable(error));
+            restoreSource = directory.filePath(QStringLiteral("transferred"));
+            QCOMPARE(BackupDocument::directoryFormat(restoreSource), format);
+        }
         const auto restore = [&](const QString &secret) {
-            return BackupRestoreJob::restoreBackup(destination, format, privatePath, secret,
+            return BackupRestoreJob::restoreBackup(restoreSource, format, privatePath, secret,
                                                    *NoteManager::instance(), newDrafts, folders, newMedia, this);
         };
         if (encrypted) {

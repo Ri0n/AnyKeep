@@ -80,14 +80,14 @@ Dialog {
                         text: qsTr("Export notes, drafts, available attachments and folders from your configured storages.")
                     }
                     Button {
-                        visible: !root.documentMode
+                        visible: !root.documentMode || !archiveBox.checked
                         text: qsTr("Choose destination folder…")
                         onClicked: root.exportFolderRequested()
                     }
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WrapAnywhere
-                        visible: !root.documentMode
+                        visible: !root.documentMode || !archiveBox.checked
                         text: root.exportFolder.toString()
                     }
                     Label { text: qsTr("Backup name") }
@@ -113,7 +113,6 @@ Dialog {
                         objectName: "backupArchive"
                         text: qsTr("Archive")
                         checked: root.documentMode
-                        enabled: !root.documentMode
                     }
                     Label {
                         Layout.fillWidth: true
@@ -162,8 +161,7 @@ Dialog {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: root.documentMode ? qsTr("Choose a backup archive. Its format is detected automatically.")
-                                            : qsTr("Choose a backup file or directory. Its format is detected automatically.")
+                    text: qsTr("Choose a backup file or directory. Its format is detected automatically.")
                 }
                 RowLayout {
                     Button {
@@ -171,7 +169,6 @@ Dialog {
                         onClicked: root.restoreFileRequested()
                     }
                     Button {
-                        visible: !root.documentMode
                         text: qsTr("Choose directory…")
                         onClicked: root.restoreFolderRequested()
                     }
@@ -327,7 +324,7 @@ Dialog {
                 enabled: root.controller.previewReady
                          ? (!root.controller.incomplete || acceptIncomplete.checked)
                          : tabs.currentIndex === 0
-                           ? ((root.documentMode || root.exportFolder.toString().length > 0) && backupName.text.trim().length > 0
+                           ? (((root.documentMode && archiveBox.checked) || root.exportFolder.toString().length > 0) && backupName.text.trim().length > 0
                               && (!encryptBox.checked || (exportPassword.text.length > 0
                                                           && exportPassword.text === confirmation.text)))
                            : (root.sourceInfo.valid && (!root.sourceInfo.encrypted || restorePassword.text.length > 0))
@@ -336,7 +333,7 @@ Dialog {
                         root.controller.apply(importFolders.checked, acceptIncomplete.checked)
                     } else if (tabs.currentIndex === 0) {
                         root.checkpointRequested()
-                        if (root.documentMode) {
+                        if (root.documentMode && archiveBox.checked) {
                             root.exportDocumentRequested(root.controller.destinationName(backupName.text, true, encryptBox.checked))
                         } else if (root.controller.startExport(root.exportFolder, backupName.text, archiveBox.checked,
                                                         encryptBox.checked, exportPassword.text)) {

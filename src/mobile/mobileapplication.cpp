@@ -421,9 +421,9 @@ QObject *MobileApplication::backupController()
     return backupController_;
 }
 
-bool MobileApplication::requestBackupDocument(const QString &name)
+bool MobileApplication::requestBackupDocument(const QString &name, bool directory, bool write)
 {
-    if (platformServices_->requestBackupDocument(name))
+    if (platformServices_->requestBackupDocument(name, directory, write))
         return true;
     emit operationFailed(tr("Could not open the system backup document picker."));
     return false;

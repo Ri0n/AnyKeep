@@ -161,6 +161,7 @@ public:
     static PortableBackupInspection inspectManifest(const QByteArray &bytes,
                                                      const Continue &continueReading = {});
 
+    static bool isSafePath(const QString &path);
     static constexpr int ManifestVersion = 1;
     static constexpr qint64 MaximumManifestBytes = 32 * 1024 * 1024;
 };

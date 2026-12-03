@@ -66,8 +66,8 @@ bool BackupExportJob::configure(BackupFormat format, const QString &privateParen
         return false;
     }
     archive_ = backupIsArchive(format);
-    if (BackupDocument::isUri(directory_) && !archive_) {
-        result_.error = tr("A document destination requires an archive");
+    if (BackupDocument::isUri(directory_) && !archive_ && treeName_.isEmpty()) {
+        result_.error = tr("A document directory requires a backup name");
         fail({ StorageError::Other, result_.error, false });
         return false;
     }
@@ -76,7 +76,7 @@ bool BackupExportJob::configure(BackupFormat format, const QString &privateParen
         fail({ StorageError::Other, result_.error, false });
         return false;
     }
-    if (format == BackupFormat::PlainDirectory)
+    if (format == BackupFormat::PlainDirectory && !BackupDocument::isUri(directory_))
         return true;
     const QFileInfo parent(privateParent);
     if (!QDir::isAbsolutePath(privateParent) || !parent.isDir()
@@ -94,9 +94,10 @@ bool BackupExportJob::configure(BackupFormat format, const QString &privateParen
 BackupExportJob *BackupExportJob::exportBackup(
     const QString &destination, BackupFormat format, const QString &privateParent, const QString &password,
     NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders, LocalMediaStore &mediaStore,
-    QObject *owner)
+    QObject *owner, const QString &treeName)
 {
     auto *job = new BackupExportJob(destination, mediaStore, owner);
+    job->treeName_ = treeName;
     job->start();
     if (job->configure(format, privateParent, password))
         job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
@@ -185,7 +186,8 @@ void BackupExportJob::startWriter()
     auto state = workerState_;
     auto *media = &mediaStore_;
     worker_ = QThread::create([this, state, media, directory = directory_, privateParent = privateParent_,
-                               password = std::exchange(password_, {}), archive = archive_, snapshot = std::move(snapshot_)] {
+                               password = std::exchange(password_, {}), archive = archive_, treeName = treeName_,
+                               snapshot = std::move(snapshot_)] {
         const auto progress = [this, state](int done, int total) {
             if (!state->mayContinue())
                 return false;
@@ -198,7 +200,8 @@ void BackupExportJob::startWriter()
 
         const auto keepGoing = [state] { return state->mayContinue(); };
         const auto beforePublish = [state] { return state->beginPublish(); };
-        if (!archive && password.isEmpty()) {
+        const bool document = BackupDocument::isUri(directory);
+        if (!document && !archive && password.isEmpty()) {
             state->result = PortableBackup::exportDirectory(directory, snapshot.storages, snapshot.folders, *media,
                                                               progress, keepGoing, beforePublish);
             return;
@@ -223,7 +226,6 @@ void BackupExportJob::startWriter()
             }, Qt::QueuedConnection);
         };
         QString error;
-        const bool document = BackupDocument::isUri(directory);
         const auto output = document ? privateStage.filePath(QStringLiteral("output")) : directory;
         const PortableBackup::Continue publish = document ? PortableBackup::Continue {} : PortableBackup::Continue(beforePublish);
         if (archive) {
@@ -238,16 +240,17 @@ void BackupExportJob::startWriter()
                 announce(Protecting);
                 error = ProtectedBackup::protectArchive(zip, output, password, keepGoing, publish);
             }
-        } else {
+        } else if (!password.isEmpty()) {
             announce(Protecting);
-            error = ProtectedBackup::protectDirectory(plain, directory, password, progress, keepGoing, beforePublish).error;
+            error = ProtectedBackup::protectDirectory(plain, output, password, progress, keepGoing, publish).error;
         }
         if (document && error.isEmpty() && keepGoing()) {
             announce(Transferring);
             if (beforePublish()) {
-                error = BackupDocument::copy(output, directory, true);
+                error = archive ? BackupDocument::copy(output, directory, true)
+                                : BackupDocument::copyTree(password.isEmpty() ? plain : output, directory, treeName, true);
                 if (!error.isEmpty())
-                    error = tr("Could not verify the external backup document; an incomplete file may remain: %1").arg(error);
+                    error = tr("Could not verify the external backup document; an incomplete backup may remain: %1").arg(error);
             }
         }
         if (!error.isEmpty()) {

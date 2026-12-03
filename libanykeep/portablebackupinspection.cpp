@@ -43,17 +43,20 @@ namespace {
         return true;
     }
 
-    bool safePath(const QString &path)
-    {
-        if (path.isEmpty() || QDir::isAbsolutePath(path))
-            return false;
-        for (const auto &component : path.split(QLatin1Char('/'))) {
-            if (!safeComponent(component))
-                return false;
-        }
-        return true;
-    }
+} // namespace
 
+bool PortableBackup::isSafePath(const QString &path)
+{
+    if (path.isEmpty() || QDir::isAbsolutePath(path))
+        return false;
+    for (const auto &component : path.split(QLatin1Char('/'))) {
+        if (!safeComponent(component))
+            return false;
+    }
+    return true;
+}
+
+namespace {
     // Reject aliases, not just byte-identical duplicate JSON paths. Portable
     // trees must not overwrite a different file on case-insensitive hosts.
     QString portablePathKey(const QString &path)
@@ -294,7 +297,7 @@ PortableBackupInspection PortableBackup::inspectDirectory(const QString &directo
         entries.next();
         const auto info = entries.fileInfo();
         const auto path = root.relativeFilePath(info.absoluteFilePath());
-        if (!regularEntry(info) || !safePath(path))
+        if (!regularEntry(info) || !isSafePath(path))
             return fail(QStringLiteral("Unsafe backup filesystem entry: %1").arg(path));
         if (path == ManifestName)
             continue;
@@ -437,7 +440,7 @@ PortableBackupInspection PortableBackup::inspectManifest(const QByteArray &bytes
         const auto fileObject = entry.toObject();
         PortableBackupFileInfo file;
         file.path = fileObject.value(QStringLiteral("path")).toString();
-        if (fileObject.size() != 2 || !safePath(file.path) || file.path == ManifestName
+        if (fileObject.size() != 2 || !isSafePath(file.path) || file.path == ManifestName
             || aliases.contains(portablePathKey(file.path))
             || !decimal(fileObject.value(QStringLiteral("size")), &file.size))
             return fail(QStringLiteral("Unsafe or duplicate path in backup inventory"));

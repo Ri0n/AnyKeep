@@ -17,7 +17,7 @@ public:
 
     bool shareText(const QString &title, const QString &text);
     bool exportData(const QString &fileName, const QString &mimeType, const QByteArray &contents);
-    bool requestBackupDocument(const QString &fileName);
+    bool requestBackupDocument(const QString &fileName, bool directory = false, bool write = false);
     bool requestSpeechRecognition(const QString &language = {});
     bool requestImage();
     bool requestFile();
@@ -32,7 +32,7 @@ signals:
     void fileSelected(const QByteArray &data, const QString &name, const QString &mediaType);
     void operationFailed(const QString &message);
     void exportCompleted();
-    void backupDocumentSelected(const QUrl &url, bool exporting);
+    void backupDocumentSelected(const QUrl &url, bool exporting, bool directory);
 
 private:
     bool backupPickerPending_ { false };
