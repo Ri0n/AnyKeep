@@ -136,7 +136,7 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
         };
         if (!archive && password.isEmpty()) {
             state->prepared = PortableBackupRestore::prepareDirectory(directory, digest, privateParent,
-                                                                      &state->error, progress, keepGoing);
+                                                                      mediaStore_, &state->error, progress, keepGoing);
             return;
         }
 
@@ -169,7 +169,7 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
                 setPhase(Preparing);
         }, Qt::QueuedConnection);
         state->prepared = PortableBackupRestore::prepareStaged(std::move(unlocked), std::move(inspected),
-                                                               &state->error, progress, keepGoing);
+                                                               mediaStore_, &state->error, progress, keepGoing);
     });
     worker_->setParent(this);
     connect(worker_, &QThread::finished, this, &BackupRestoreJob::preparationFinished, Qt::QueuedConnection);

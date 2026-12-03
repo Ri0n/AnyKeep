@@ -564,7 +564,7 @@ private slots:
         QVERIFY(!preview.complete);
         QCOMPARE(preview.unavailableMedia, 1);
         QString error;
-        auto restored = PortableBackupRestore::prepareDirectory(target, preview.manifestSha256, privatePath, &error);
+        auto restored = PortableBackupRestore::prepareDirectory(target, preview.manifestSha256, privatePath, oldMedia, &error);
         QVERIFY2(restored, qPrintable(error));
         QVERIFY(!restored->inspection().complete);
         QCOMPARE(restored->storages().size(), 1);
@@ -582,22 +582,23 @@ private slots:
         for (const auto &reference : entry.snapshot.media()) {
             if (reference.id == present.value.id) {
                 foundPresent = true;
-                QVERIFY(reference.blobId != present.value.blobId);
-                const auto data = restored->mediaStore().data(reference);
-                QVERIFY(data);
-                QCOMPARE(data.value, QByteArrayLiteral("real image"));
+                QVERIFY(reference.blobId.isEmpty());
+                QCOMPARE(reference.checksum, present.value.checksum);
+                QCOMPARE(reference.size, present.value.size);
             } else if (reference.id == missing.id) {
                 foundMissing = true;
                 QVERIFY(reference.blobId.isEmpty());
                 QCOMPARE(reference.checksum, missing.checksum);
                 QCOMPARE(reference.uri(), missing.uri());
-                QVERIFY(!restored->mediaStore().contains(reference));
             }
         }
         QVERIFY(foundPresent && foundMissing);
+        const auto stagingEntries = QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        QCOMPARE(stagingEntries.size(), 1);
+        QCOMPARE(QDir(QDir(privatePath).filePath(stagingEntries.first())).entryList(
+                     QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot), QStringList { QStringLiteral("ptf") });
 
-        // Recovery copies are encrypted under the actual destination key,
-        // not the key of the temporary preparation or the old installation.
+        // Only selected media are imported, under the new profile key.
         const auto profileKey = SecureEnvelope::generateMasterKey();
         LocalMediaStore profileMedia(directory.filePath(QStringLiteral("profile-media")), profileKey);
         const auto copies = restored->prepareCopies({ { 0, 0, {} } }, profileMedia);
@@ -650,11 +651,11 @@ private slots:
         restored.reset();
         QVERIFY(QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty());
 
-        auto wrong = PortableBackupRestore::prepareDirectory(target, QByteArray(32, 'x'), privatePath, &error);
+        auto wrong = PortableBackupRestore::prepareDirectory(target, QByteArray(32, 'x'), privatePath, oldMedia, &error);
         QVERIFY(!wrong);
         QVERIFY(!error.isEmpty());
         auto cancelled = PortableBackupRestore::prepareDirectory(
-            target, preview.manifestSha256, privatePath, &error, [](int, int) { return false; });
+            target, preview.manifestSha256, privatePath, oldMedia, &error, [](int, int) { return false; });
         QVERIFY(!cancelled);
         QVERIFY(QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty());
     }

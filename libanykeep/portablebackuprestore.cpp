@@ -3,13 +3,11 @@
 #include "localmediastore.h"
 #include "notedata.h"
 #include "ptfstorage.h"
-#include "secureenvelope.h"
 
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QHash>
 #include <QPair>
 #include <QSaveFile>
 #include <QSet>
@@ -99,7 +97,8 @@ PortableBackupRestore::~PortableBackupRestore() = default;
 
 std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     const QString &directory, const QByteArray &previewManifestSha256, const QString &privateParent,
-    QString *error, const PortableBackup::Progress &progress, const PortableBackup::Continue &continueReading)
+    LocalMediaStore &mediaStore, QString *error, const PortableBackup::Progress &progress,
+    const PortableBackup::Continue &continueReading)
 {
     const auto fail = [error](const QString &message) -> std::unique_ptr<PortableBackupRestore> {
         if (error)
@@ -154,12 +153,13 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
         return fail(inspection.error);
     if (inspection.manifestSha256 != verifiedDigest)
         return fail(QStringLiteral("The staged backup does not match its preview"));
-    return prepareStaged(std::move(staging), std::move(inspection), error, progress, continueReading);
+    return prepareStaged(std::move(staging), std::move(inspection), mediaStore, error, progress, continueReading);
 }
 
 std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareStaged(
     std::unique_ptr<QTemporaryDir> staging, PortableBackupInspection inspection,
-    QString *error, const PortableBackup::Progress &progress, const PortableBackup::Continue &continueReading)
+    LocalMediaStore &mediaStore, QString *error, const PortableBackup::Progress &progress,
+    const PortableBackup::Continue &continueReading)
 {
     const auto fail = [error](const QString &message) -> std::unique_ptr<PortableBackupRestore> {
         if (error)
@@ -185,17 +185,13 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareStaged(
     prepared->workingDirectory_ = std::move(staging);
     prepared->inspection_ = std::move(inspection);
 
-    const auto key = SecureEnvelope::generateMasterKey();
-    if (key.size() != 32)
-        return fail(QStringLiteral("Could not create an isolated media key"));
-    prepared->mediaStore_ = std::make_unique<LocalMediaStore>(work.filePath(QStringLiteral("media")), key);
     FolderCatalog catalog;
     int done = 0;
     const int total = prepared->inspection_.notesWritten;
     for (const auto &sourceInfo : prepared->inspection_.storages) {
         if (cancelled())
             return fail(QStringLiteral("Backup preparation cancelled"));
-        PTFStorage ptf(*prepared->mediaStore_, stage.filePath(sourceInfo.directory));
+        PTFStorage ptf(mediaStore, stage.filePath(sourceInfo.directory));
         if (!ptf.init())
             return fail(QStringLiteral("Could not open the staged PTF folder index"));
         FolderCatalogSnapshot folders;
@@ -261,15 +257,7 @@ DraftStoreResult<QList<RecoveredNoteCopy>> PortableBackupRestore::prepareCopies(
         selected.insert(key);
     }
 
-    // The verified PTF tree already contains the clear bytes. Reuse those
-    // files instead of decrypting the temporary cache into another copy.
     const QDir stage(QDir(workingDirectory_->path()).filePath(QStringLiteral("ptf")));
-    QHash<QString, QList<const PortableBackupFileInfo *>> sidecars;
-    for (const auto &file : inspection_.files) {
-        const auto parts = file.path.split(QLatin1Char('/'));
-        if (parts.size() == 3 && parts.last() != QStringLiteral(".anykeep-media.json"))
-            sidecars[parts[0] + QLatin1Char('/') + parts[1]].append(&file);
-    }
 
     QList<RecoveredNoteCopy> copies;
     copies.reserve(selection.size());
@@ -282,7 +270,7 @@ DraftStoreResult<QList<RecoveredNoteCopy>> PortableBackupRestore::prepareCopies(
         const auto &source = storages_.at(item.storageIndex).notes.at(item.noteIndex).snapshot;
         Note note = source;
         note.setId({});
-        const auto candidates = sidecars.value(storageInfo.directory + QLatin1Char('/') + noteInfo.ptfId);
+        const QDir sidecar(stage.filePath(storageInfo.directory + QLatin1Char('/') + noteInfo.ptfId));
         QSet<QUuid> unavailable;
         for (const auto &missing : noteInfo.unavailableMedia)
             unavailable.insert(missing.id);
@@ -299,20 +287,16 @@ DraftStoreResult<QList<RecoveredNoteCopy>> PortableBackupRestore::prepareCopies(
             copy.remoteData.clear();
             copy.posterBlobId.clear();
             if (!unavailable.contains(reference.id)) {
-                const PortableBackupFileInfo *matching = nullptr;
-                for (const auto *candidate : candidates) {
-                    if (candidate->size == reference.size && candidate->sha256 == reference.checksum) {
-                        matching = candidate;
-                        break;
-                    }
-                }
-                if (!matching)
-                    return fail(DraftStoreError::Corrupt, QStringLiteral("Missing verified recovery attachment"));
-                const auto imported = destination.importFile(stage.filePath(matching->path), copy.id);
+                const QFileInfo file(sidecar.filePath(reference.portableName));
+                if (!file.isFile() || file.isSymLink() || file.size() != reference.size)
+                    return fail(DraftStoreError::Corrupt, QStringLiteral("Missing recovery attachment"));
+                const auto imported = destination.importFile(file.absoluteFilePath(), copy.id);
                 if (!imported)
                     return fail(DraftStoreError::Io, imported.error);
-                if (imported.value.size != reference.size || imported.value.checksum != reference.checksum)
+                if (imported.value.size != reference.size
+                    || (!reference.checksum.isEmpty() && imported.value.checksum != reference.checksum))
                     return fail(DraftStoreError::Corrupt, QStringLiteral("Recovery attachment changed during import"));
+                copy.checksum = imported.value.checksum;
                 copy.blobId = imported.value.blobId;
             }
             title.replace(reference.uri(), copy.uri());

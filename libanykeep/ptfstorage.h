@@ -55,8 +55,8 @@ public:
     Note createNote() override;
     Note note(const QString &noteId) override;
     bool loadNote(Note &note) override;
-    // Read a verified portable Markdown note and all declared attachments.
-    // Only for detached PTF instances; unresolved original URIs are preserved.
+    // Read a portable Markdown note and its validated attachment metadata.
+    // Only for detached PTF instances; no media import, unresolved URIs preserved.
     Note readSnapshot(const QString &noteId, QString *error);
     bool saveNote(const Note &note) override;
     // Copy a loaded snapshot without publication or global storage lookup.

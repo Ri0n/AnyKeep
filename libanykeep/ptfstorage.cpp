@@ -25,6 +25,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLoggingCategory>
+#include <QMimeDatabase>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSettings>
@@ -306,15 +307,24 @@ namespace {
                     return fail(QStringLiteral("Missing or unsafe portable attachment"));
                 ids.insert(entry->id);
                 files.insert(name);
-                auto imported = mediaStore.importFile(info.absoluteFilePath(), entry->id);
-                if (!imported)
-                    return fail(imported.error);
-                if (!entry->originalName.isEmpty())
-                    imported.value.originalName = entry->originalName;
-                if (!entry->mediaType.isEmpty())
-                    imported.value.mediaType = entry->mediaType;
-                portableMedia.insert(name, imported.value);
-                media.append(imported.value);
+                // A restore preview needs the document identity, not a
+                // second encrypted copy of the attachment. The validated
+                // private sidecar remains the source until selection.
+                MediaReference reference;
+                reference.id = entry->id;
+                reference.portableName = name;
+                reference.originalName = entry->originalName.isEmpty() ? name : entry->originalName;
+                reference.mediaType = entry->mediaType.isEmpty()
+                    ? QMimeDatabase().mimeTypeForFile(info, QMimeDatabase::MatchExtension).name()
+                    : entry->mediaType;
+                reference.size = info.size();
+                const auto checksum = item.value(QStringLiteral("sha256")).toString().toLatin1();
+                reference.checksum = QByteArray::fromHex(checksum);
+                if (!checksum.isEmpty()
+                    && (reference.checksum.size() != 32 || reference.checksum.toHex() != checksum))
+                    return fail(QStringLiteral("Invalid portable attachment checksum"));
+                portableMedia.insert(name, reference);
+                media.append(reference);
             }
             const auto entries = sidecar.entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
             if (entries.size() != files.size())
@@ -835,6 +845,8 @@ bool PTFStorage::saveNoteImpl(const Note &note, Note *savedNote, QList<MediaRefe
             item.insert(QStringLiteral("file"), materializedName);
             item.insert(QStringLiteral("originalName"), reference.originalName);
             item.insert(QStringLiteral("mediaType"), reference.mediaType);
+            if (savedNote)
+                item.insert(QStringLiteral("sha256"), QString::fromLatin1(hash.result().toHex()));
             manifest.append(item);
         }
         QSaveFile  manifestFile(sidecar.filePath(MediaManifestName));
