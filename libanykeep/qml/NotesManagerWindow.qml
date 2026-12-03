@@ -25,6 +25,15 @@ ApplicationWindow {
         speechController: desktopSpeech
         updateController: anykeepUpdates
         embeddedEditor: true
+        backupAvailable: true
+        onBackupRequested: backupDialog.open()
+    }
+
+    BackupDialog {
+        id: backupDialog
+        parent: window.contentItem
+        controller: notesBackup
+        onCheckpointRequested: managerPage.flushEditorChanges()
     }
 
     onActiveChanged: {
@@ -35,6 +44,10 @@ ApplicationWindow {
     }
 
     onClosing: function(close) {
+        if (notesBackup.busy) {
+            close.accepted = false
+            return
+        }
         if (!managerPage.closeWorkspace()) {
             close.accepted = false
             return

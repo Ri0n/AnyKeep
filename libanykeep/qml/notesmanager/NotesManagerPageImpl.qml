@@ -21,6 +21,8 @@ Item {
     property var updateController: null
     property bool embeddedEditor: true
     property bool showCreateButton: true
+    property bool backupAvailable: false
+    signal backupRequested()
     property bool showViewModeSelector: true
     property bool touchActions: false
     // An embedding may disable confirmation (the mobile app binds this to
@@ -403,6 +405,26 @@ Item {
                                 ToolTip.visible: hovered
                                 ToolTip.text: Accessible.name
                                 onClicked: root.createNote()
+                            }
+
+                            ToolButton {
+                                objectName: "backupButton"
+                                visible: root.backupAvailable
+                                Layout.preferredWidth: 36
+                                Layout.preferredHeight: 36
+                                padding: 6
+                                display: AbstractButton.IconOnly
+                                contentItem: Shared.ThemedIcon {
+                                    themeName: "__bundled__"
+                                    fallbackName: "archive-symbolic.svg"
+                                    recolorFallback: true
+                                    fallbackTintMode: "auto"
+                                    pixelSize: 24
+                                }
+                                Accessible.name: qsTr("Backup and restore")
+                                ToolTip.visible: hovered
+                                ToolTip.text: Accessible.name
+                                onClicked: root.backupRequested()
                             }
 
                             ToolButton {

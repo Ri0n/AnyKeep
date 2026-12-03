@@ -1,5 +1,7 @@
 #include "notesmanagerwindow.h"
 
+#include "backupcontroller.h"
+
 #include "desktopeditorplatformbackend.h"
 #include "desktopnoteactions.h"
 #include "editorcursorcontroller.h"
@@ -75,6 +77,7 @@ NotesManagerWindow::NotesManagerWindow(UpdateController *updates, QObject *paren
     installThemedIconImageProvider(engine_);
     installEditorCursorController(engine_->rootContext());
     engine_->rootContext()->setContextProperty(QStringLiteral("notesWorkspace"), workspace_);
+    engine_->rootContext()->setContextProperty(QStringLiteral("notesBackup"), new BackupController(this));
     engine_->rootContext()->setContextProperty(QStringLiteral("desktopEditorPlatform"), platformBackend_);
     engine_->rootContext()->setContextProperty(QStringLiteral("desktopNoteActions"), desktopActions_);
     engine_->rootContext()->setContextProperty(QStringLiteral("desktopSpeech"), speechController_);

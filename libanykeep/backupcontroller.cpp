@@ -222,7 +222,7 @@ void BackupController::updatePhase()
         switch (job->phase()) {
         case BackupRestoreJob::Preparing: phaseText_ = tr("Verifying backup"); break;
         case BackupRestoreJob::Comparing: phaseText_ = tr("Comparing notes"); break;
-        case BackupRestoreJob::AwaitingSelection:
+        case BackupRestoreJob::AwaitingSelection: {
             phaseText_ = tr("Choose notes to recover");
             beginResetModel();
             choices_.clear();
@@ -238,6 +238,7 @@ void BackupController::updatePhase()
                 choices_.append({ i, BackupRestoreJob::Choice::Skip, {}, {} });
             endResetModel();
             break;
+        }
         case BackupRestoreJob::PreparingMedia: phaseText_ = tr("Preparing attachments"); break;
         case BackupRestoreJob::CopyingMedia: phaseText_ = tr("Recovering attachments"); break;
         case BackupRestoreJob::Committing: phaseText_ = tr("Saving recovered drafts"); break;

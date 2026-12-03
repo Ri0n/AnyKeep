@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QUrl>
 #include <QVariantList>
+#include <QVariantMap>
 #include <memory>
 
 class QTemporaryDir;

@@ -1,6 +1,7 @@
 #include <QtTest>
 
 #include "backupexportjob.h"
+#include "backupcontroller.h"
 #include "backuprestorejob.h"
 #include "draftmanager.h"
 #include "filedraftstore.h"
@@ -160,6 +161,9 @@ private slots:
         QVERIFY2(exportJob->state() == StorageJob::Succeeded, qPrintable(exportJob->error().message));
         QCOMPARE(exportJob->result().notesWritten, 1);
         QVERIFY(exportJob->result().complete);
+        QCOMPARE(BackupController::detectSource(QUrl::fromLocalFile(destination)),
+                 archive ? (encrypted ? BackupController::ProtectedZip : BackupController::Zip)
+                         : BackupController::ProtectedDirectory);
         QCOMPARE(exportJob->phase(), encrypted ? BackupExportJob::Protecting : BackupExportJob::Archiving);
         QCOMPARE(phases.size(), archive && encrypted ? 4 : 3);
         QVERIFY(privateEntries().isEmpty());
@@ -451,7 +455,8 @@ private slots:
             directory.filePath(QStringLiteral("folders")), key));
         QVERIFY(folders.initialize());
 
-        auto *job = BackupRestoreJob::restoreDirectory(target, preview.manifestSha256, privatePath,
+        QCOMPARE(BackupController::detectSource(QUrl::fromLocalFile(target)), BackupController::PlainDirectory);
+        auto *job = BackupRestoreJob::restoreDirectory(target, {}, privatePath,
                                                        *NoteManager::instance(), drafts, folders, profileMedia, this);
         QTRY_VERIFY_WITH_TIMEOUT(job->phase() == BackupRestoreJob::AwaitingSelection || job->isFinished(), 15000);
         QVERIFY2(!job->isFinished(), qPrintable(job->error().message));
