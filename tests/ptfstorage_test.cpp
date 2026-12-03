@@ -154,6 +154,14 @@ private slots:
         const auto destination = directory.filePath(QStringLiteral("protected"));
         const auto password = encrypted ? QStringLiteral("portable recovery password") : QString();
         const auto format = backupFormat(archive, encrypted);
+        if (encrypted) {
+            auto *missing = BackupExportJob::exportBackup(destination, format, privatePath, {},
+                                                          providers, sourceDrafts, {}, sourceMedia, this);
+            QCOMPARE(missing->state(), StorageJob::Failed);
+            QVERIFY(!QFileInfo::exists(destination));
+            QVERIFY(privateEntries().isEmpty());
+            delete missing;
+        }
         auto *exportJob = BackupExportJob::exportBackup(destination, format, privatePath, password,
                                                         providers, sourceDrafts, {}, sourceMedia, this);
         QSignalSpy phases(exportJob, &BackupExportJob::phaseChanged);
