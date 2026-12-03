@@ -126,8 +126,8 @@ namespace {
 
     QJniObject resolver()
     {
-        return QNativeInterface::QAndroidApplication::context().callObjectMethod(
-            "getContentResolver", "()Landroid/content/ContentResolver;");
+        const QJniObject context = QNativeInterface::QAndroidApplication::context();
+        return context.callObjectMethod("getContentResolver", "()Landroid/content/ContentResolver;");
     }
 
     QJniObject documentUri(const QJniObject &tree, const QJniObject &id)
