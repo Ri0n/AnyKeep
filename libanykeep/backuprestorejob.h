@@ -40,11 +40,10 @@ public:
         bool mediaMayRemain { false };
     };
 
-    // An empty digest requests an initial verified inspection. The digest is
-    // only used for a previously inspected readable directory.
+    // Verify and prepare the selected transport before exposing a preview.
     static BackupRestoreJob *restoreBackup(const QString &source, BackupFormat format,
                                            const QString &privateParent, const QString &password,
-                                           const QByteArray &previewManifestSha256, NoteManager &notes,
+                                           NoteManager &notes,
                                            DraftManager &drafts, FolderCatalogManager &folders,
                                            LocalMediaStore &mediaStore, QObject *owner = nullptr);
     ~BackupRestoreJob() override;
@@ -68,7 +67,7 @@ private:
     struct WorkerState;
     BackupRestoreJob(NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders,
                      LocalMediaStore &mediaStore, QObject *owner);
-    void startPreparation(const QString &directory, const QByteArray &digest, const QString &privateParent,
+    void startPreparation(const QString &directory, const QString &privateParent,
                           const QString &password = {}, bool archive = false);
     void preparationFinished();
     void comparisonFinished();

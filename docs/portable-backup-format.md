@@ -121,9 +121,9 @@ authorize any automatic remote operation.
 
 ## Private restore preparation
 
-PortableBackupRestore::prepareDirectory accepts an optional manifest digest
-from an earlier preview and an application-private staging parent. A readable
-directory selected outside private storage is copied once into that parent.
+PortableBackupRestore::prepareDirectory inspects a readable directory and
+copies it once into an application-private staging parent, revalidating the
+manifest before exposing the preview.
 For ZIP and protected directory transports, prepareStaged takes ownership of
 the existing private tree and its validated inspection; there is no second
 copy. The prepared object removes the staging tree on destruction or failure.

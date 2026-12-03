@@ -11,7 +11,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QTemporaryDir>
 
 namespace AnyKeep {
 
@@ -30,32 +29,32 @@ BackupController::BackupController(NoteManager &notes, DraftManager &drafts, Fol
 
 BackupController::~BackupController()
 {
-    // Jobs join their workers on destruction, before the private parent disappears.
+    // Jobs join their workers on destruction.
     delete job_;
 }
 
-BackupController::SourceFormat BackupController::detectSource(const QUrl &source)
+BackupFormat BackupController::detectSource(const QUrl &source)
 {
     if (!source.isLocalFile())
-        return Unknown;
+        return BackupFormat::Unknown;
     const QFileInfo info(source.toLocalFile());
     if (info.isSymLink() || !info.isReadable())
-        return Unknown;
+        return BackupFormat::Unknown;
     if (info.isDir()) {
         const QDir dir(info.absoluteFilePath());
         const bool plain = QFileInfo::exists(dir.filePath(QStringLiteral("manifest.json")));
         const bool encrypted = QFileInfo::exists(dir.filePath(QStringLiteral("header.json")));
-        return plain == encrypted ? Unknown : (plain ? PlainDirectory : ProtectedDirectory);
+        return plain == encrypted ? BackupFormat::Unknown : (plain ? BackupFormat::PlainDirectory : BackupFormat::ProtectedDirectory);
     }
     if (!info.isFile())
-        return Unknown;
+        return BackupFormat::Unknown;
     QFile file(info.absoluteFilePath());
     if (!file.open(QIODevice::ReadOnly))
-        return Unknown;
+        return BackupFormat::Unknown;
     const auto magic = file.read(4);
     if (ProtectedBackup::hasArchiveMagic(magic))
-        return ProtectedZip;
-    return magic == QByteArray::fromHex("504b0304") ? Zip : Unknown;
+        return BackupFormat::ProtectedZip;
+    return magic == QByteArray::fromHex("504b0304") ? BackupFormat::Zip : BackupFormat::Unknown;
 }
 
 QVariantMap BackupController::inspectSource(const QUrl &source) const
@@ -63,14 +62,14 @@ QVariantMap BackupController::inspectSource(const QUrl &source) const
     const auto format = detectSource(source);
     QString description;
     switch (format) {
-    case PlainDirectory: description = tr("PTF directory"); break;
-    case ProtectedDirectory: description = tr("Encrypted PTF directory"); break;
-    case Zip: description = tr("ZIP archive"); break;
-    case ProtectedZip: description = tr("Encrypted ZIP archive"); break;
+    case BackupFormat::PlainDirectory: description = tr("PTF directory"); break;
+    case BackupFormat::ProtectedDirectory: description = tr("Encrypted PTF directory"); break;
+    case BackupFormat::Zip: description = tr("ZIP archive"); break;
+    case BackupFormat::ProtectedZip: description = tr("Encrypted ZIP archive"); break;
     default: description = tr("Unknown backup format"); break;
     }
-    return { { QStringLiteral("valid"), format != Unknown },
-             { QStringLiteral("encrypted"), format == ProtectedDirectory || format == ProtectedZip },
+    return { { QStringLiteral("valid"), format != BackupFormat::Unknown },
+             { QStringLiteral("encrypted"), format == BackupFormat::ProtectedDirectory || format == BackupFormat::ProtectedZip },
              { QStringLiteral("description"), description } };
 }
 
@@ -89,19 +88,10 @@ QString BackupController::destinationName(const QString &name, bool archive, boo
 
 bool BackupController::ensureStaging()
 {
-    if (staging_)
+    if (QDir().mkpath(privateParent_))
         return true;
-    if (!QDir().mkpath(privateParent_)) {
-        setMessage(tr("Could not create the private backup staging parent."));
-        return false;
-    }
-    auto staging = std::make_unique<QTemporaryDir>(QDir(privateParent_).filePath(QStringLiteral("backup-ui-XXXXXX")));
-    if (!staging->isValid()) {
-        setMessage(staging->errorString());
-        return false;
-    }
-    staging_ = std::move(staging);
-    return true;
+    setMessage(tr("Could not create the private backup staging parent."));
+    return false;
 }
 
 bool BackupController::startExport(const QUrl &parent, const QString &name, bool archive, bool encrypted,
@@ -130,7 +120,7 @@ bool BackupController::startExport(const QUrl &parent, const QString &name, bool
     if ((archive || encrypted) && !ensureStaging())
         return false;
     observe(BackupExportJob::exportBackup(target, backupFormat(archive, encrypted),
-                                           staging_ ? staging_->path() : QString(), password,
+                                           privateParent_, password,
                                            notes_, drafts_, folders_, media_, this));
     return true;
 }
@@ -141,20 +131,18 @@ bool BackupController::startRestore(const QUrl &source, const QString &password)
         return false;
     clearMessage();
     const auto format = detectSource(source);
-    if (format == Unknown) {
+    if (format == BackupFormat::Unknown) {
         setMessage(tr("Choose a supported local backup file or directory."));
         return false;
     }
-    if ((format == ProtectedDirectory || format == ProtectedZip) && password.isEmpty()) {
+    if ((format == BackupFormat::ProtectedDirectory || format == BackupFormat::ProtectedZip) && password.isEmpty()) {
         setMessage(tr("Enter the backup password."));
         return false;
     }
     if (!ensureStaging())
         return false;
-    const auto transport = backupFormat(format == Zip || format == ProtectedZip,
-                                        format == ProtectedDirectory || format == ProtectedZip);
-    observe(BackupRestoreJob::restoreBackup(source.toLocalFile(), transport, staging_->path(), password,
-                                             {}, notes_, drafts_, folders_, media_, this));
+    observe(BackupRestoreJob::restoreBackup(source.toLocalFile(), format, privateParent_, password,
+                                             notes_, drafts_, folders_, media_, this));
     return true;
 }
 
@@ -319,7 +307,6 @@ bool BackupController::apply(bool importFolders, bool acceptIncomplete)
         setMessage(error.message);
         return false;
     }
-    emit stateChanged();
     return true;
 }
 
@@ -369,7 +356,6 @@ void BackupController::finish()
     clearPreview();
     delete job_;
     job_ = nullptr;
-    staging_.reset();
     phaseText_.clear();
     progress_ = -1;
     emit progressChanged();

@@ -59,6 +59,11 @@ BackupExportJob::~BackupExportJob()
 
 bool BackupExportJob::configure(BackupFormat format, const QString &privateParent, const QString &password)
 {
+    if (format == BackupFormat::Unknown) {
+        result_.error = tr("Unknown backup format");
+        fail({ StorageError::Other, result_.error, false });
+        return false;
+    }
     archive_ = backupIsArchive(format);
     if (backupIsEncrypted(format) && password.isEmpty()) {
         result_.error = tr("A backup password is required");

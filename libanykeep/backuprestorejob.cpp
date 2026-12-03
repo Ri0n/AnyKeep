@@ -40,11 +40,15 @@ BackupRestoreJob::~BackupRestoreJob()
 
 BackupRestoreJob *BackupRestoreJob::restoreBackup(
     const QString &source, BackupFormat format, const QString &privateParent, const QString &password,
-    const QByteArray &previewManifestSha256, NoteManager &notes, DraftManager &drafts,
+    NoteManager &notes, DraftManager &drafts,
     FolderCatalogManager &folders, LocalMediaStore &mediaStore, QObject *owner)
 {
     auto *job = new BackupRestoreJob(notes, drafts, folders, mediaStore, owner);
     job->start();
+    if (format == BackupFormat::Unknown) {
+        job->fail({ StorageError::Other, tr("Unknown backup format"), false });
+        return job;
+    }
     const QFileInfo parent(privateParent);
     const bool encrypted = backupIsEncrypted(format);
     const bool archive = backupIsArchive(format);
@@ -55,8 +59,7 @@ BackupRestoreJob *BackupRestoreJob::restoreBackup(
     }
     job->setPhase(encrypted ? Unlocking : archive ? Extracting : Preparing);
     if (!job->isFinished())
-        job->startPreparation(source, format == BackupFormat::PlainDirectory ? previewManifestSha256 : QByteArray(),
-                              parent.canonicalFilePath(), encrypted ? password : QString(), archive);
+        job->startPreparation(source, parent.canonicalFilePath(), encrypted ? password : QString(), archive);
     return job;
 }
 
@@ -91,12 +94,12 @@ void BackupRestoreJob::stopComparison()
     }
 }
 
-void BackupRestoreJob::startPreparation(const QString &directory, const QByteArray &digest,
-                                         const QString &privateParent, const QString &password, bool archive)
+void BackupRestoreJob::startPreparation(const QString &directory, const QString &privateParent,
+                                          const QString &password, bool archive)
 {
     workerState_ = std::make_shared<WorkerState>();
     auto state = workerState_;
-    worker_ = QThread::create([this, state, directory, digest, privateParent, password, archive] {
+    worker_ = QThread::create([this, state, directory, privateParent, password, archive] {
         const auto keepGoing = [state] { return !state->cancelled.load(); };
         const auto progress = [this, state](int done, int total) {
             if (state->cancelled.load())
@@ -108,7 +111,7 @@ void BackupRestoreJob::startPreparation(const QString &directory, const QByteArr
             return true;
         };
         if (!archive && password.isEmpty()) {
-            state->prepared = PortableBackupRestore::prepareDirectory(directory, digest, privateParent,
+            state->prepared = PortableBackupRestore::prepareDirectory(directory, privateParent,
                                                                       mediaStore_, &state->error, progress, keepGoing);
             return;
         }

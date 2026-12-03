@@ -13,7 +13,7 @@ namespace AnyKeep {
 class LocalMediaStore;
 
 // Transport selection is explicit, including for encrypted formats with an empty password.
-enum class BackupFormat { PlainDirectory, ProtectedDirectory, Zip, ProtectedZip };
+enum class BackupFormat { Unknown, PlainDirectory, ProtectedDirectory, Zip, ProtectedZip };
 
 constexpr BackupFormat backupFormat(bool archive, bool encrypted)
 {

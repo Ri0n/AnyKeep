@@ -94,7 +94,7 @@ PortableBackupRestore::PortableBackupRestore() = default;
 PortableBackupRestore::~PortableBackupRestore() = default;
 
 std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
-    const QString &directory, const QByteArray &previewManifestSha256, const QString &privateParent,
+    const QString &directory, const QString &privateParent,
     LocalMediaStore &mediaStore, QString *error, const PortableBackup::Progress &progress,
     const PortableBackup::Continue &continueReading)
 {
@@ -106,15 +106,11 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     const auto cancelled = [&] { return continueReading && !continueReading(); };
     if (error)
         error->clear();
-    if (!previewManifestSha256.isEmpty() && previewManifestSha256.size() != 32)
-        return fail(QStringLiteral("Invalid backup preview digest"));
     if (!QDir::isAbsolutePath(privateParent) || !QFileInfo(privateParent).isDir())
         return fail(QStringLiteral("An existing private staging directory is required"));
     const auto checked = PortableBackup::inspectDirectory(directory, {}, continueReading);
     if (!checked)
         return fail(checked.error);
-    if (!previewManifestSha256.isEmpty() && checked.manifestSha256 != previewManifestSha256)
-        return fail(QStringLiteral("The backup has changed since its preview"));
     const auto &verifiedDigest = checked.manifestSha256;
 
     auto staging = std::make_unique<QTemporaryDir>(

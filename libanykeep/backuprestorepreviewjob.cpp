@@ -132,8 +132,6 @@ BackupRestorePreviewJob *BackupRestorePreviewJob::compare(
                 decision.originStorageId = origin.storageId;
                 decision.originNoteId = origin.noteId;
             }
-            if (providers.value(decision.originStorageId))
-                decision.destinationStorageId = decision.originStorageId;
             job->decisions_.append(std::move(decision));
         }
     }

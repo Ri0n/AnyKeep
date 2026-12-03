@@ -170,8 +170,8 @@ private slots:
         QCOMPARE(exportJob->result().notesWritten, 1);
         QVERIFY(exportJob->result().complete);
         QCOMPARE(BackupController::detectSource(QUrl::fromLocalFile(destination)),
-                 archive ? (encrypted ? BackupController::ProtectedZip : BackupController::Zip)
-                         : (encrypted ? BackupController::ProtectedDirectory : BackupController::PlainDirectory));
+                 archive ? (encrypted ? BackupFormat::ProtectedZip : BackupFormat::Zip)
+                         : (encrypted ? BackupFormat::ProtectedDirectory : BackupFormat::PlainDirectory));
         QCOMPARE(exportJob->phase(), encrypted ? BackupExportJob::Protecting
                                                : archive ? BackupExportJob::Archiving : BackupExportJob::Writing);
         QCOMPARE(phases.size(), 2 + int(archive) + int(encrypted));
@@ -193,7 +193,7 @@ private slots:
         QVERIFY(folders.initialize());
 
         const auto restore = [&](const QString &secret) {
-            return BackupRestoreJob::restoreBackup(destination, format, privatePath, secret, {},
+            return BackupRestoreJob::restoreBackup(destination, format, privatePath, secret,
                                                    *NoteManager::instance(), newDrafts, folders, newMedia, this);
         };
         if (encrypted) {
@@ -463,8 +463,8 @@ private slots:
             directory.filePath(QStringLiteral("folders")), key));
         QVERIFY(folders.initialize());
 
-        QCOMPARE(BackupController::detectSource(QUrl::fromLocalFile(target)), BackupController::PlainDirectory);
-        auto *job = BackupRestoreJob::restoreBackup(target, BackupFormat::PlainDirectory, privatePath, {}, {},
+        QCOMPARE(BackupController::detectSource(QUrl::fromLocalFile(target)), BackupFormat::PlainDirectory);
+        auto *job = BackupRestoreJob::restoreBackup(target, BackupFormat::PlainDirectory, privatePath, {},
                                                        *NoteManager::instance(), drafts, folders, profileMedia, this);
         QTRY_VERIFY_WITH_TIMEOUT(job->phase() == BackupRestoreJob::AwaitingSelection || job->isFinished(), 15000);
         QVERIFY2(!job->isFinished(), qPrintable(job->error().message));
@@ -521,7 +521,7 @@ private slots:
         FolderCatalogManager folders(std::make_unique<FileFolderCatalogStore>(
             directory.filePath(QStringLiteral("folders")), key));
         QVERIFY(folders.initialize());
-        auto *job = BackupRestoreJob::restoreBackup(target, BackupFormat::PlainDirectory, privatePath, {}, preview.manifestSha256,
+        auto *job = BackupRestoreJob::restoreBackup(target, BackupFormat::PlainDirectory, privatePath, {},
                                                        *NoteManager::instance(), drafts, folders, media, this);
         job->cancel();
         QTRY_VERIFY_WITH_TIMEOUT(job->isFinished(), 15000);
@@ -572,7 +572,7 @@ private slots:
         QVERIFY(!preview.complete);
         QCOMPARE(preview.unavailableMedia, 1);
         QString error;
-        auto restored = PortableBackupRestore::prepareDirectory(target, preview.manifestSha256, privatePath, oldMedia, &error);
+        auto restored = PortableBackupRestore::prepareDirectory(target, privatePath, oldMedia, &error);
         QVERIFY2(restored, qPrintable(error));
         QVERIFY(!restored->inspection().complete);
         QCOMPARE(restored->storages().size(), 1);
@@ -659,11 +659,8 @@ private slots:
         restored.reset();
         QVERIFY(QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty());
 
-        auto wrong = PortableBackupRestore::prepareDirectory(target, QByteArray(32, 'x'), privatePath, oldMedia, &error);
-        QVERIFY(!wrong);
-        QVERIFY(!error.isEmpty());
         auto cancelled = PortableBackupRestore::prepareDirectory(
-            target, preview.manifestSha256, privatePath, oldMedia, &error, [](int, int) { return false; });
+            target, privatePath, oldMedia, &error, [](int, int) { return false; });
         QVERIFY(!cancelled);
         QVERIFY(QDir(privatePath).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty());
     }

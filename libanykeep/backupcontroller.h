@@ -6,9 +6,6 @@
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
-#include <memory>
-
-class QTemporaryDir;
 
 namespace AnyKeep {
 
@@ -23,8 +20,6 @@ class ANYKEEP_EXPORT BackupController final : public QAbstractListModel {
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(QVariantList destinations READ destinations NOTIFY stateChanged)
 public:
-    enum SourceFormat { Unknown, PlainDirectory, ProtectedDirectory, Zip, ProtectedZip };
-    Q_ENUM(SourceFormat)
     explicit BackupController(QObject *parent = nullptr);
     BackupController(NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders,
                      LocalMediaStore &media, const QString &privateParent, QObject *parent = nullptr);
@@ -43,7 +38,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     // Cheap format identification only. The restore job verifies all contents.
-    static SourceFormat detectSource(const QUrl &source);
+    static BackupFormat detectSource(const QUrl &source);
     Q_INVOKABLE QVariantMap inspectSource(const QUrl &source) const;
     Q_INVOKABLE QString destinationName(const QString &name, bool archive, bool encrypted) const;
     Q_INVOKABLE bool startExport(const QUrl &parent, const QString &name, bool archive, bool encrypted,
@@ -75,7 +70,6 @@ private:
     FolderCatalogManager &folders_;
     LocalMediaStore &media_;
     QString privateParent_;
-    std::unique_ptr<QTemporaryDir> staging_;
     StorageJob *job_ { nullptr };
     QList<BackupRestoreJob::Choice> choices_;
     QVariantList destinations_;
