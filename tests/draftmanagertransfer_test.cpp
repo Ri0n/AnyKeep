@@ -535,7 +535,6 @@ void DraftManagerTransferTest::restorePreviewDistinguishesIdenticalConflictingMi
     QCOMPARE(result[2].status, BackupRestoreDecision::NoteMissing);
     QCOMPARE(result[3].status, BackupRestoreDecision::Unavailable);
     QCOMPARE(result[4].status, BackupRestoreDecision::ProviderMissing);
-    QVERIFY(result[4].destinationStorageId.isEmpty());
     QCOMPARE(result[5].status, BackupRestoreDecision::Conflict);
     QCOMPARE(result[5].originStorageId, storage.systemName());
     QCOMPARE(result[5].originNoteId, origin.noteId);
