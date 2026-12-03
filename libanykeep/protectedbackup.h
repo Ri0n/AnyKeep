@@ -11,6 +11,7 @@ namespace AnyKeep {
 // staging location (also for the source of protectDirectory).
 class ANYKEEP_EXPORT ProtectedBackup final {
 public:
+    static bool hasArchiveMagic(const QByteArray &prefix);
     static PortableBackupInspection protectDirectory(
         const QString &privatePlainDirectory, const QString &destination, const QString &password,
         const PortableBackup::Progress &progress = {}, const PortableBackup::Continue &keepGoing = {},

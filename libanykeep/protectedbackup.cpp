@@ -461,6 +461,14 @@ PortableBackupInspection ProtectedBackup::unlockDirectory(
     return verified;
 }
 
+bool ProtectedBackup::hasArchiveMagic(const QByteArray &prefix)
+{
+    QDataStream stream(prefix);
+    quint32 magic = 0;
+    stream >> magic;
+    return stream.status() == QDataStream::Ok && magic == ArchiveMagic;
+}
+
 QString ProtectedBackup::protectArchive(const QString &privateZip, const QString &destination,
                                         const QString &password, const PortableBackup::Continue &keepGoing,
                                         const PortableBackup::Continue &beforePublish)

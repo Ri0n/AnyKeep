@@ -40,6 +40,7 @@ public:
         bool mediaMayRemain { false };
     };
 
+    // An empty digest requests an initial verified inspection on the worker.
     static BackupRestoreJob *restoreDirectory(const QString &directory, const QByteArray &previewManifestSha256,
                                               const QString &privateParent, NoteManager &notes, DraftManager &drafts,
                                               FolderCatalogManager &folders, LocalMediaStore &mediaStore,
