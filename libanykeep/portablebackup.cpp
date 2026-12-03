@@ -2,7 +2,6 @@
 
 #include "ptfstorage.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -190,12 +189,11 @@ PortableBackupResult PortableBackup::exportDirectory(const QString &directory,
     if (cancelled() || (progress && !progress(result.notesWritten, total)))
         return fail(QStringLiteral("Backup cancelled"));
 
-    // Inventory the actual staged files, including the PTF sidecar indexes.
-    // Stream the readback so large media files do not require another full
-    // in-memory copy. The manifest itself is not part of its own inventory.
+    // Record paths and sizes for completeness and protected-directory routing.
+    // ZIP checks its entries, and protected transports authenticate their data.
     QJsonArray inventory;
     QStringList relativePaths;
-    QDir root(staging.path());
+    const QDir root(staging.path());
     QDirIterator files(staging.path(), QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System,
                        QDirIterator::Subdirectories);
     while (files.hasNext()) {
@@ -209,38 +207,16 @@ PortableBackupResult PortableBackup::exportDirectory(const QString &directory,
             relativePaths.append(root.relativeFilePath(info.absoluteFilePath()));
     }
     relativePaths.sort(Qt::CaseSensitive);
-    QByteArray buffer(1024 * 1024, Qt::Uninitialized);
-    for (const auto &path : relativePaths) {
-        QFile file(root.filePath(path));
-        if (!file.open(QIODevice::ReadOnly))
-            return fail(QStringLiteral("Could not read back a staged backup file"));
-        QCryptographicHash hash(QCryptographicHash::Sha256);
-        const qint64 expectedSize = file.size();
-        qint64 size = 0;
-        while (true) {
-            if (cancelled())
-                return fail(QStringLiteral("Backup cancelled"));
-            const qint64 count = file.read(buffer.data(), buffer.size());
-            if (count < 0)
-                return fail(QStringLiteral("Could not read back a staged backup file"));
-            if (count == 0)
-                break;
-            hash.addData(QByteArrayView(buffer.constData(), count));
-            size += count;
-        }
-        if (size != expectedSize || file.size() != expectedSize)
-            return fail(QStringLiteral("A staged backup file changed during verification"));
+    for (const auto &path : relativePaths)
         inventory.append(QJsonObject {
             { QStringLiteral("path"), path },
-            { QStringLiteral("size"), QString::number(size) },
-            { QStringLiteral("sha256"), QString::fromLatin1(hash.result().toHex()) }
+            { QStringLiteral("size"), QString::number(QFileInfo(root.filePath(path)).size()) }
         });
-    }
 
     complete = complete && result.unavailableMedia == 0;
     const QJsonObject manifest {
         { QStringLiteral("format"), QStringLiteral("anykeep-ptf-backup") },
-        { QStringLiteral("version"), 1 },
+        { QStringLiteral("version"), 2 },
         { QStringLiteral("createdUtc"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs) },
         { QStringLiteral("complete"), complete },
         { QStringLiteral("notesWritten"), result.notesWritten },

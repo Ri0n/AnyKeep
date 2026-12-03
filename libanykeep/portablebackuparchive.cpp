@@ -253,9 +253,11 @@ namespace {
             }
             QCryptographicHash hash(QCryptographicHash::Sha256);
             if (!readEntry(expected.size, [&](const char *data, qsizetype size) {
-                    hash.addData(QByteArrayView(data, size));
+                    if (!expected.sha256.isEmpty())
+                        hash.addData(QByteArrayView(data, size));
                     return output.isEmpty() || out.write(data, size) == size;
-                }) || hash.result() != expected.sha256 || (!output.isEmpty() && !out.flush()))
+                }) || (!expected.sha256.isEmpty() && hash.result() != expected.sha256)
+                || (!output.isEmpty() && !out.flush()))
                 return fail(archiveError(zip, QStringLiteral("ZIP file verification failed: %1").arg(path)));
             pending.remove(path);
         }
@@ -393,14 +395,11 @@ PortableBackupInspection PortableBackupArchive::extract(QIODevice &source, const
     auto result = inspectZip(source, staging.path(), keepGoing);
     if (!result)
         return result;
-    auto verified = PortableBackup::inspectDirectory(staging.path(), {}, keepGoing);
-    if (!verified)
-        return verified;
-    if (verified.manifestSha256 != result.manifestSha256 || !running(keepGoing) || !running(beforePublish)
+    if (!running(keepGoing) || !running(beforePublish)
         || !QDir().rename(staging.path(), privateDestination))
         return fail(QStringLiteral("Could not publish extracted ZIP tree"));
     staging.setAutoRemove(false);
-    return verified;
+    return result;
 }
 
 } // namespace AnyKeep

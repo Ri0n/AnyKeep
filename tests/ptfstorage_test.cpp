@@ -783,9 +783,13 @@ private slots:
         QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
         QCOMPARE(attachment.write("wrong bytes"), qint64(11)); // same size as original
         attachment.close();
+        // A readable directory is editable. Its manifest is not an integrity signature.
+        QVERIFY(PortableBackup::inspectDirectory(target));
+        QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        attachment.close();
         const auto damaged = PortableBackup::inspectDirectory(target);
         QVERIFY(!damaged);
-        QVERIFY(damaged.error.contains(QStringLiteral("integrity")));
+        QVERIFY(damaged.error.contains(QStringLiteral("size")));
     }
 
     void backupInspectionRejectsMissingExtraAndUnsafeEntries()
@@ -935,8 +939,7 @@ private slots:
             QVERIFY(file.open(QIODevice::ReadOnly));
             const auto bytes = file.readAll();
             QCOMPARE(item.value(QStringLiteral("size")).toString(), QString::number(bytes.size()));
-            QCOMPARE(item.value(QStringLiteral("sha256")).toString(),
-                     QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex()));
+            QVERIFY(!item.contains(QStringLiteral("sha256")));
             if (path.endsWith(QStringLiteral("/diagram.png"))) {
                 QCOMPARE(bytes, imageBytes);
                 ++matchedImages;

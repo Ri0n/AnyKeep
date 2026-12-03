@@ -53,10 +53,12 @@ namespace {
             const auto count = input.read(buffer.data(), qMin<qint64>(buffer.size(), entry.size - offset));
             if (count <= 0 || output.write(buffer.constData(), count) != count)
                 return false;
-            hash.addData(QByteArrayView(buffer.constData(), count));
+            if (!entry.sha256.isEmpty())
+                hash.addData(QByteArrayView(buffer.constData(), count));
             offset += count;
         }
-        return input.atEnd() && input.size() == entry.size && hash.result() == entry.sha256 && output.commit();
+        return input.atEnd() && input.size() == entry.size
+            && (entry.sha256.isEmpty() || hash.result() == entry.sha256) && output.commit();
     }
 
     bool missingReference(const PortableBackupMissingMedia &missing, MediaReference *reference)
