@@ -286,7 +286,6 @@ PortableBackupInspection PortableBackup::inspectDirectory(const QString &directo
 
     QSet<QString> seen;
     QSet<QString> treeAliases { portablePathKey(ManifestName) };
-    QByteArray buffer;
     QDirIterator entries(root.absolutePath(), QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System,
                          QDirIterator::Subdirectories);
     while (entries.hasNext()) {
@@ -315,25 +314,6 @@ PortableBackupInspection PortableBackup::inspectDirectory(const QString &directo
         QFile file(info.absoluteFilePath());
         if (!file.open(QIODevice::ReadOnly) || file.size() != fileInfo.size)
             return fail(QStringLiteral("Backup file size mismatch: %1").arg(path));
-        // Version 1 inventories carried per-file digests. Keep reading them
-        // without imposing a full read pass on newly written backups.
-        if (!fileInfo.sha256.isEmpty()) {
-            if (buffer.isEmpty())
-                buffer.resize(1024 * 1024);
-            QCryptographicHash hash(QCryptographicHash::Sha256);
-            qint64 remaining = fileInfo.size;
-            while (remaining) {
-                if (cancelled())
-                    return fail(QStringLiteral("Backup inspection cancelled"));
-                const auto count = file.read(buffer.data(), qMin<qint64>(buffer.size(), remaining));
-                if (count <= 0)
-                    return fail(QStringLiteral("Could not read backup file: %1").arg(path));
-                hash.addData(QByteArrayView(buffer.constData(), count));
-                remaining -= count;
-            }
-            if (!file.atEnd() || hash.result() != fileInfo.sha256)
-                return fail(QStringLiteral("Backup file integrity mismatch: %1").arg(path));
-        }
         seen.insert(path);
     }
     if (seen.size() != inventory.size())
@@ -362,7 +342,7 @@ PortableBackupInspection PortableBackup::inspectManifest(const QByteArray &bytes
     const auto object = document.object();
     const int version = object.value(QStringLiteral("version")).toInt(-1);
     if (object.value(QStringLiteral("format")).toString() != QStringLiteral("anykeep-ptf-backup")
-        || (version != 1 && version != 2))
+        || version != 2)
         return fail(QStringLiteral("Unsupported backup format or version"));
     PortableBackupInspection result;
     if (!object.value(QStringLiteral("complete")).isBool()
@@ -459,8 +439,7 @@ PortableBackupInspection PortableBackup::inspectManifest(const QByteArray &bytes
         file.path = fileObject.value(QStringLiteral("path")).toString();
         if (!safePath(file.path) || file.path == ManifestName
             || aliases.contains(portablePathKey(file.path))
-            || !decimal(fileObject.value(QStringLiteral("size")), &file.size)
-            || (version == 1 && !digest(fileObject.value(QStringLiteral("sha256")), &file.sha256)))
+            || !decimal(fileObject.value(QStringLiteral("size")), &file.size))
             return fail(QStringLiteral("Unsafe or duplicate path in backup inventory"));
         const auto parts = file.path.split(QLatin1Char('/'));
         const bool allowed = requiredFiles.contains(file.path)

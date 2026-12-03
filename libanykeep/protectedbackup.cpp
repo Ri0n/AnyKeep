@@ -145,28 +145,25 @@ namespace {
     // authenticates the header identity, file identity, total size and index.
     // Even an empty file has one authenticated chunk. The fixed record sizes
     // avoid deserializing attacker-controlled allocation lengths.
-    QString encryptPayload(QIODevice &input, QIODevice &output, const PortableBackupFileInfo &entry,
+    QString encryptPayload(QIODevice &input, QIODevice &output, qint64 size,
                            const QByteArray &key, const QString &container, const QString &fileId,
                            const PortableBackup::Continue &keepGoing)
     {
         QDataStream stream(&output);
         stream.setVersion(QDataStream::Qt_5_10);
-        stream << FileMagic << Version << entry.size;
+        stream << FileMagic << Version << size;
         if (stream.status() != QDataStream::Ok)
             return QStringLiteral("Could not write protected file header");
-        QCryptographicHash hash(QCryptographicHash::Sha256);
         qint64 offset = 0;
         quint64 index = 0;
         do {
             if (!running(keepGoing))
                 return QStringLiteral("Backup protection cancelled");
-            const auto count = qMin(ChunkSize, entry.size - offset);
+            const auto count = qMin(ChunkSize, size - offset);
             const auto plain = input.read(count);
             if (plain.size() != count)
                 return QStringLiteral("The portable file changed while protecting it");
-            if (!entry.sha256.isEmpty())
-                hash.addData(plain);
-            const auto context = chunkContext(container, fileId, entry.size, index++);
+            const auto context = chunkContext(container, fileId, size, index++);
             const auto sealed = SecureEnvelope::encryptAead(context + plain, key, KeyDomain::PortableBackup);
             if (!sealed)
                 return sealed.error.message;
@@ -174,13 +171,13 @@ namespace {
                 || !writeBytes(output, sealed.value.cipherText))
                 return QStringLiteral("Could not write protected file");
             offset += count;
-        } while (offset < entry.size);
-        if (!input.atEnd() || (!entry.sha256.isEmpty() && hash.result() != entry.sha256))
+        } while (offset < size);
+        if (!input.atEnd())
             return QStringLiteral("The portable file changed while protecting it");
         return {};
     }
 
-    QString encryptFile(QIODevice &input, const PortableBackupFileInfo &entry, const QString &target,
+    QString encryptFile(QIODevice &input, qint64 size, const QString &target,
                         const QByteArray &key, const QString &container, const QString &fileId,
                         const PortableBackup::Continue &keepGoing)
     {
@@ -189,7 +186,7 @@ namespace {
         if (!output.open(QIODevice::WriteOnly)
             || !output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
             return output.errorString();
-        const auto error = encryptPayload(input, output, entry, key, container, fileId, keepGoing);
+        const auto error = encryptPayload(input, output, size, key, container, fileId, keepGoing);
         if (!error.isEmpty())
             return error;
         return output.commit() ? QString() : output.errorString();
@@ -230,13 +227,12 @@ namespace {
     // The sink is a private file, a bounded manifest buffer, or nullptr for
     // readback verification. The archive reader shares the same chunk decoder.
     QString decryptPayload(QFile &input, QIODevice *sink, qint64 expectedSize, qint64 maximumSize,
-                           const QByteArray &expectedHash, const QByteArray &key, const QString &container,
+                           const QByteArray &key, const QString &container,
                            const QString &fileId, const PortableBackup::Continue &keepGoing)
     {
         qint64 size = -1;
         if (!readPayloadHeader(input, size, maximumSize) || (expectedSize >= 0 && size != expectedSize))
             return QStringLiteral("Invalid protected file header");
-        QCryptographicHash hash(QCryptographicHash::Sha256);
         qint64 offset = 0;
         quint64 index = 0;
         do {
@@ -247,14 +243,11 @@ namespace {
             if (const auto error = readChunk(input, count, chunkContext(container, fileId, size, index++), key, plain);
                 !error.isEmpty())
                 return error;
-            if (!expectedHash.isEmpty())
-                hash.addData(plain);
             if (sink && !writeBytes(*sink, plain))
                 return QStringLiteral("Could not write authenticated portable file");
             offset += count;
         } while (offset < size);
-        if (!input.atEnd() || input.error() != QFileDevice::NoError
-            || (!expectedHash.isEmpty() && hash.result() != expectedHash))
+        if (!input.atEnd() || input.error() != QFileDevice::NoError)
             return QStringLiteral("Protected file integrity mismatch");
         return {};
     }
@@ -373,7 +366,7 @@ namespace {
     };
 
     QString decryptFile(const QString &path, QIODevice *sink, qint64 expectedSize, qint64 maximumSize,
-                        const QByteArray &expectedHash, const QByteArray &key, const QString &container,
+                        const QByteArray &key, const QString &container,
                         const QString &fileId, const PortableBackup::Continue &keepGoing)
     {
         if (!regularFile(QFileInfo(path)))
@@ -381,7 +374,7 @@ namespace {
         QFile input(path);
         if (!input.open(QIODevice::ReadOnly))
             return input.errorString();
-        return decryptPayload(input, sink, expectedSize, maximumSize, expectedHash, key, container, fileId, keepGoing);
+        return decryptPayload(input, sink, expectedSize, maximumSize, key, container, fileId, keepGoing);
     }
 
     QByteArray readArchiveHeader(QFile &input)
@@ -483,12 +476,11 @@ PortableBackupInspection ProtectedBackup::protectDirectory(
     QBuffer manifestInput;
     manifestInput.setData(manifest);
     manifestInput.open(QIODevice::ReadOnly);
-    const PortableBackupFileInfo manifestInfo { PlainManifestName, manifest.size(), inspected.manifestSha256 };
-    if (const auto error = encryptFile(manifestInput, manifestInfo, staging.filePath(ManifestName), key, container,
+    if (const auto error = encryptFile(manifestInput, manifest.size(), staging.filePath(ManifestName), key, container,
                                       PlainManifestName, keepGoing); !error.isEmpty())
         return failed(error);
     if (const auto error = decryptFile(staging.filePath(ManifestName), nullptr, manifest.size(),
-                                      PortableBackup::MaximumManifestBytes, inspected.manifestSha256, key,
+                                      PortableBackup::MaximumManifestBytes, key,
                                       container, PlainManifestName, keepGoing); !error.isEmpty())
         return failed(error);
 
@@ -503,10 +495,10 @@ PortableBackupInspection ProtectedBackup::protectDirectory(
         if (!input.open(QIODevice::ReadOnly) || input.size() != entry.size)
             return failed(QStringLiteral("A portable file changed before protection"));
         const auto protectedPath = staging.filePath(opaqueFileName(i));
-        if (const auto error = encryptFile(input, entry, protectedPath, key, container, opaqueFileName(i), keepGoing);
+        if (const auto error = encryptFile(input, entry.size, protectedPath, key, container, opaqueFileName(i), keepGoing);
             !error.isEmpty())
             return failed(error);
-        if (const auto error = decryptFile(protectedPath, nullptr, entry.size, entry.size, entry.sha256, key,
+        if (const auto error = decryptFile(protectedPath, nullptr, entry.size, entry.size, key,
                                           container, opaqueFileName(i), keepGoing); !error.isEmpty())
             return failed(error);
     }
@@ -544,7 +536,7 @@ PortableBackupInspection ProtectedBackup::unlockDirectory(
     QBuffer manifest;
     manifest.open(QIODevice::WriteOnly);
     if (const auto error = decryptFile(source.filePath(ManifestName), &manifest, -1,
-                                      PortableBackup::MaximumManifestBytes, {}, key, container,
+                                      PortableBackup::MaximumManifestBytes, key, container,
                                       PlainManifestName, keepGoing); !error.isEmpty())
         return failed(error);
     const auto inspected = PortableBackup::inspectManifest(manifest.data(), keepGoing);
@@ -576,7 +568,7 @@ PortableBackupInspection ProtectedBackup::unlockDirectory(
             || !output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
             return failed(output.errorString());
         if (const auto error = decryptFile(source.filePath(opaqueFileName(i)), &output, entry.size, entry.size,
-                                          entry.sha256, key, container, opaqueFileName(i), keepGoing); !error.isEmpty())
+                                          key, container, opaqueFileName(i), keepGoing); !error.isEmpty())
             return failed(error);
         if (!output.commit())
             return failed(output.errorString());
@@ -636,7 +628,7 @@ QString ProtectedBackup::protectArchive(const QString &privateZip, const QString
         stream << ArchiveMagic << quint32(header.size());
         if (stream.status() != QDataStream::Ok || !writeBytes(output, header))
             return QStringLiteral("Could not write protected archive header");
-        const auto error = encryptPayload(input, output, { {}, size, {} }, key, container,
+        const auto error = encryptPayload(input, output, size, key, container,
                                           QStringLiteral("archive.zip"), keepGoing);
         if (!error.isEmpty())
             return error;
@@ -650,7 +642,7 @@ QString ProtectedBackup::protectArchive(const QString &privateZip, const QString
     QFile verify(staged);
     if (!verify.open(QIODevice::ReadOnly) || readArchiveHeader(verify) != header)
         return QStringLiteral("Could not verify protected archive header");
-    if (const auto error = decryptPayload(verify, nullptr, size, MaximumArchiveBytes, {}, key, container,
+    if (const auto error = decryptPayload(verify, nullptr, size, MaximumArchiveBytes, key, container,
                                           QStringLiteral("archive.zip"), keepGoing); !error.isEmpty())
         return error;
     verify.close();

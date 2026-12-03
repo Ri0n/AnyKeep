@@ -92,8 +92,8 @@ than the manifest itself, including hidden PTF indexes. Each entry has a
 relative path and decimal byte size. Version 2 deliberately omits the
 redundant per-file SHA-256 inventory: ZIP provides entry CRCs and password
 protection provides AEAD. Readable directory backups have no general
-content-integrity guarantee. Version 1 inventories remain readable and their
-legacy hashes are checked. Attachment checksums already calculated by the PTF
+content-integrity guarantee. Experimental version 1 inventories are not
+supported; no stable release shipped them. Attachment checksums calculated by the PTF
 writer are retained in the backup sidecar metadata, without another file read.
 An independent SAF copy still needs destination verification.
 
@@ -105,13 +105,10 @@ restore preview. It does not construct PTFStorage, resolve a media key, import
 attachments, or mutate any provider. It recomputes coverage and counts, checks
 the required PTF note and folder-index paths, rejects duplicate or aliased
 paths, unexpected files and directories, traversal, symbolic links and
-redirected entries, and checks declared file sizes. Version 1 backups also
-have their file hashes verified; version 2 does not read the file payload
-during inspection. A consistent but incomplete export is a valid preview
+redirected entries, and checks declared file sizes without reading file payloads. A consistent but incomplete export is a valid preview
 with complete=false.
 
-Both versions of the inventory-bearing directory format are accepted. The
-writer and reader enforce the same 32 MiB manifest limit. Portable note copies and
+The writer and reader enforce the same 32 MiB manifest limit. Portable note copies and
 sidecar attachment names avoid case-folded aliases, and reserve PTF metadata
 filenames instead of overwriting attachments with sidecar indexes.
 
@@ -326,8 +323,7 @@ File contents are streamed through Qt devices, including Unicode filesystem
 paths. The manifest is the first entry; the seekable ZIP reader requires the
 central directory and validates the manifest before creating paths. Every
 subsequent entry must match the validated inventory and declared size.
-Libarchive validates entry CRCs; legacy version 1 inventories additionally
-carry SHA-256. Duplicate names, encrypted or special entries, and unexpected
+Libarchive validates entry CRCs. Duplicate names, encrypted or special entries, and unexpected
 paths are rejected. Required storage directories are reconstructed from
 the manifest. Extraction writes regular files into private staging. The writer
 also reads back and validates the completed archive before publishing it.

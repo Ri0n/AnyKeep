@@ -79,7 +79,6 @@ struct ANYKEEP_EXPORT PortableBackupResult {
 struct ANYKEEP_EXPORT PortableBackupFileInfo {
     QString path;
     qint64 size { 0 };
-    QByteArray sha256; // Version 1 inventory only; empty for new backups.
 };
 
 struct ANYKEEP_EXPORT PortableBackupMissingMedia {
@@ -150,7 +149,7 @@ public:
     // Validate a directory without importing media or touching application
     // state. A valid but incomplete backup is a successful inspection with
     // complete=false. Checks the tree structure and declared file sizes,
-    // including legacy version 1 digests when present. Not authentication.
+    // not the content integrity of a readable directory.
     // Revalidate a private staged copy before using it for restoration.
     static PortableBackupInspection inspectDirectory(const QString &directory,
                                                       const Progress &progress = {},

@@ -343,7 +343,6 @@ private slots:
         QCOMPARE(decrypted.files.size(), original.files.size());
         for (qsizetype i = 0; i < original.files.size(); ++i) {
             QCOMPARE(decrypted.files.at(i).path, original.files.at(i).path);
-            QCOMPARE(decrypted.files.at(i).sha256, original.files.at(i).sha256);
         }
         QVERIFY(QDir(unlocked).removeRecursively());
 
@@ -780,31 +779,15 @@ private slots:
         QCOMPARE(inspected.storages.last().drafts.last().operation, DraftRecord::Delete);
         QCOMPARE(inspected.manifestSha256.size(), 32);
 
-        // Exercise legacy readers with the same fixture, without another export.
+        // Reject unsupported manifest versions without another export.
         const auto manifestPath = QDir(target).filePath(QStringLiteral("manifest.json"));
         QFile manifest(manifestPath);
         QVERIFY(manifest.open(QIODevice::ReadOnly));
         const auto currentManifest = manifest.readAll();
         manifest.close();
-        auto legacy = QJsonDocument::fromJson(currentManifest).object();
-        legacy.insert(QStringLiteral("version"), 1);
-        QJsonArray legacyFiles;
-        for (const auto &file : inspected.files) {
-            QFile input(QDir(target).filePath(file.path));
-            QVERIFY(input.open(QIODevice::ReadOnly));
-            legacyFiles.append(QJsonObject {
-                { QStringLiteral("path"), file.path },
-                { QStringLiteral("size"), QString::number(file.size) },
-                { QStringLiteral("sha256"),
-                  QString::fromLatin1(QCryptographicHash::hash(input.readAll(), QCryptographicHash::Sha256).toHex()) }
-            });
-        }
-        legacy.insert(QStringLiteral("files"), legacyFiles);
-        QVERIFY(manifest.open(QIODevice::WriteOnly | QIODevice::Truncate));
-        const auto legacyBytes = QJsonDocument(legacy).toJson();
-        QCOMPARE(manifest.write(legacyBytes), qint64(legacyBytes.size()));
-        manifest.close();
-        QVERIFY(PortableBackup::inspectDirectory(target));
+        auto unsupported = QJsonDocument::fromJson(currentManifest).object();
+        unsupported.insert(QStringLiteral("version"), 1);
+        QVERIFY(!PortableBackup::inspectManifest(QJsonDocument(unsupported).toJson()));
 
         QString attachmentPath;
         for (const auto &file : inspected.files) {
@@ -818,11 +801,7 @@ private slots:
         QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
         QCOMPARE(attachment.write("wrong bytes"), qint64(11)); // same size as original
         attachment.close();
-        QVERIFY(!PortableBackup::inspectDirectory(target)); // Legacy digest mismatch.
-        QVERIFY(manifest.open(QIODevice::WriteOnly | QIODevice::Truncate));
-        QCOMPARE(manifest.write(currentManifest), qint64(currentManifest.size()));
-        manifest.close();
-        // Version 2 checks lengths rather than hashing the whole directory.
+        // Readable directories check lengths, not general content integrity.
         QVERIFY(PortableBackup::inspectDirectory(target));
         QVERIFY(attachment.open(QIODevice::WriteOnly | QIODevice::Truncate));
         attachment.close();

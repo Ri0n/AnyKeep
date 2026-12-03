@@ -1,6 +1,5 @@
 #include "portablebackuparchive.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -251,13 +250,9 @@ namespace {
                     || !out.open(QIODevice::WriteOnly | QIODevice::NewOnly))
                     return fail(QStringLiteral("Could not create staged file: %1").arg(path));
             }
-            QCryptographicHash hash(QCryptographicHash::Sha256);
             if (!readEntry(expected.size, [&](const char *data, qsizetype size) {
-                    if (!expected.sha256.isEmpty())
-                        hash.addData(QByteArrayView(data, size));
                     return output.isEmpty() || out.write(data, size) == size;
-                }) || (!expected.sha256.isEmpty() && hash.result() != expected.sha256)
-                || (!output.isEmpty() && !out.flush()))
+                }) || (!output.isEmpty() && !out.flush()))
                 return fail(archiveError(zip, QStringLiteral("ZIP file verification failed: %1").arg(path)));
             pending.remove(path);
         }

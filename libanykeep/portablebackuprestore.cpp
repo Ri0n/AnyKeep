@@ -4,7 +4,6 @@
 #include "notedata.h"
 #include "ptfstorage.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -44,7 +43,6 @@ namespace {
         if (!output.open(QIODevice::WriteOnly))
             return false;
         output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        QCryptographicHash hash(QCryptographicHash::Sha256);
         QByteArray buffer(1024 * 1024, Qt::Uninitialized);
         qint64 offset = 0;
         while (offset < entry.size) {
@@ -53,12 +51,10 @@ namespace {
             const auto count = input.read(buffer.data(), qMin<qint64>(buffer.size(), entry.size - offset));
             if (count <= 0 || output.write(buffer.constData(), count) != count)
                 return false;
-            if (!entry.sha256.isEmpty())
-                hash.addData(QByteArrayView(buffer.constData(), count));
             offset += count;
         }
-        return input.atEnd() && input.size() == entry.size
-            && (entry.sha256.isEmpty() || hash.result() == entry.sha256) && output.commit();
+        return input.atEnd() && input.size() == entry.size && input.error() == QFileDevice::NoError
+            && output.commit();
     }
 
     bool missingReference(const PortableBackupMissingMedia &missing, MediaReference *reference)
@@ -131,8 +127,8 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     const QDir stage(work.filePath(QStringLiteral("ptf")));
     const QDir source(QFileInfo(directory).canonicalFilePath());
 
-    // Copy only verified inventory entries and check their bytes again while
-    // copying. Never open PTF against a user-writable source directory.
+    // Copy only verified inventory paths and lengths. Never open PTF against
+    // a user-writable source directory.
     for (const auto &entry : checked.files) {
         if (cancelled())
             return fail(QStringLiteral("Backup preparation cancelled"));
@@ -146,7 +142,7 @@ std::unique_ptr<PortableBackupRestore> PortableBackupRestore::prepareDirectory(
     }
     const QFileInfo manifest(source.filePath(QStringLiteral("manifest.json")));
     if (manifest.size() < 0 || manifest.size() > MaxDocumentBytes
-        || !copyVerifiedFile(source, stage, { QStringLiteral("manifest.json"), manifest.size(), verifiedDigest },
+        || !copyVerifiedFile(source, stage, { QStringLiteral("manifest.json"), manifest.size() },
                              continueReading))
         return fail(QStringLiteral("Could not stage the verified backup manifest"));
 
