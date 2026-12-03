@@ -360,16 +360,19 @@ The shared BackupController identifies the transport by contents, not the
 suffix, and runs the existing export/restore jobs. A verified private restore
 preview offers skip, keep draft or create copy, per-note destination mapping,
 and explicit consent for an incomplete backup. All choices stage local drafts;
-nothing is automatically published or overwritten. Desktop uses ordinary local paths. Android reuses the same dialog for the
-two archive formats, using the system CREATE_DOCUMENT and OPEN_DOCUMENT
-intents. Qt's content file engine opens provider descriptors; transfer uses
-bounded buffers on the backup worker. A completed local archive is copied
-to the new document and read back before success is reported. External
-writes are not atomic; cancellation after publication starts is not accepted,
-and an incomplete document may remain after failure or interruption. Restore
-spools the provider document into private staging to support sequential or
-non-seekable providers, then runs the existing ZIP verification and preview.
-Directory-tree SAF support is a separate follow-up.
+nothing is automatically published or overwritten. Desktop uses ordinary local paths. Android exposes all four formats through the
+same dialog: CREATE_DOCUMENT / OPEN_DOCUMENT for archives, OPEN_DOCUMENT_TREE
+for directories. The tree adapter uses DocumentsContract document IDs rather
+than fabricated paths; it creates a new backup child, preserves exact names
+(including hidden PTF sidecars), rejects path aliases, cycles and excessive
+depth, and bounds the transfer to 100,000 entries and 66 GiB. Qt opens document
+descriptors and transfers bounded chunks on the existing worker; each exported
+file is read back and the resulting directory inventory is checked. The format
+marker is transferred last. External writes are not atomic and an incomplete
+backup may remain on error. Restore stages provider files privately, then uses
+the same validation and preview; a readable staged PTF tree is adopted directly,
+without a second full directory copy. Protected formats remain authenticated.
+Device testing with real SAF providers is still required.
 
 ## Private staging lifetime
 
@@ -389,8 +392,7 @@ destination directories are never scanned or deleted by this startup cleanup.
    destructive follow-up actions if coverage or verification fails.
 2. Add optional credential export. Keep authenticated destination verification
    before offering uninstall.
-3. Add Android SAF directory-tree import/export, and exercise file and tree
-   operations on devices with local and cloud providers. Verify external
+3. Exercise SAF file and tree operations on devices with local and cloud providers. Verify external
    writes before offering the system uninstall confirmation.
 4. Improve recovery folder conflict handling and retries/cleanup across
    persistence boundaries. Keep publication explicit after recovery.

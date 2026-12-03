@@ -72,8 +72,10 @@ ApplicationWindow {
             if (mobileApp.currentNoteEditor)
                 mobileApp.saveCurrentNote()
         }
-        onExportDocumentRequested: (name) => mobileApp.requestBackupDocument(name)
-        onRestoreFileRequested: mobileApp.requestBackupDocument("")
+        onExportDocumentRequested: (name) => mobileApp.requestBackupDocument(name, false, true)
+        onExportFolderRequested: mobileApp.requestBackupDocument("", true, true)
+        onRestoreFolderRequested: mobileApp.requestBackupDocument("", true, false)
+        onRestoreFileRequested: mobileApp.requestBackupDocument("", false, false)
     }
 
     DialogHost {
@@ -100,10 +102,12 @@ ApplicationWindow {
                 })
             }
         }
-        function onBackupDocumentSelected(url, exporting) {
+        function onBackupDocumentSelected(url, exporting, directory) {
             if (!backupDialog.visible)
                 return
-            if (exporting)
+            if (exporting && directory)
+                backupDialog.exportFolder = url
+            else if (exporting)
                 backupDialog.exportToDocument(url)
             else
                 backupDialog.chooseSource(url)

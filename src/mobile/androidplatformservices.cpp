@@ -356,30 +356,34 @@ bool AndroidPlatformServices::exportData(const QString &fileName, const QString 
 #endif
 }
 
-bool AndroidPlatformServices::requestBackupDocument(const QString &fileName)
+bool AndroidPlatformServices::requestBackupDocument(const QString &fileName, bool directory, bool write)
 {
 #ifdef Q_OS_ANDROID
     if (backupPickerPending_)
         return false;
-    const bool exporting = !fileName.isEmpty();
-    auto intent = newIntent(exporting ? "android.intent.action.CREATE_DOCUMENT" : "android.intent.action.OPEN_DOCUMENT");
+    const bool exporting = write || !fileName.isEmpty();
+    auto intent = newIntent(directory ? "android.intent.action.OPEN_DOCUMENT_TREE"
+                                     : exporting ? "android.intent.action.CREATE_DOCUMENT" : "android.intent.action.OPEN_DOCUMENT");
     if (!intent.isValid())
         return false;
-    const auto category = javaString(QStringLiteral("android.intent.category.OPENABLE"));
-    intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", category.object<jstring>());
-    const auto mime = javaString(exporting
+    if (!directory) {
+        const auto category = javaString(QStringLiteral("android.intent.category.OPENABLE"));
+        intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", category.object<jstring>());
+        const auto mime = javaString(exporting
         ? (fileName.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive) ? QStringLiteral("application/zip")
                                                                         : QStringLiteral("application/octet-stream"))
         : QStringLiteral("*/*"));
-    intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", mime.object<jstring>());
-    if (exporting)
-        putStringExtra(intent, "android.intent.extra.TITLE", fileName);
-    intent.callObjectMethod("addFlags", "(I)Landroid/content/Intent;", jint(exporting ? 3 : 1));
+        intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", mime.object<jstring>());
+        if (exporting)
+            putStringExtra(intent, "android.intent.extra.TITLE", fileName);
+    }
+    // Tree grants must include descendants (FLAG_GRANT_PREFIX_URI_PERMISSION).
+    intent.callObjectMethod("addFlags", "(I)Landroid/content/Intent;", jint((exporting ? 3 : 1) | (directory ? 128 : 0)));
 
     backupPickerPending_ = true;
     const QPointer<AndroidPlatformServices> guard(this);
     QtAndroidPrivate::startActivity(intent, BackupDocumentRequestCode,
-        [guard, exporting](int requestCode, int resultCode, const QJniObject &data) {
+        [guard, exporting, directory](int requestCode, int resultCode, const QJniObject &data) {
             if (!guard || requestCode != BackupDocumentRequestCode)
                 return;
             QUrl url;
@@ -388,17 +392,19 @@ bool AndroidPlatformServices::requestBackupDocument(const QString &fileName)
                 if (uri.isValid())
                     url = QUrl::fromEncoded(uri.toString().toUtf8());
             }
-            QMetaObject::invokeMethod(guard.data(), [guard, url, exporting] {
+            QMetaObject::invokeMethod(guard.data(), [guard, url, exporting, directory] {
                 if (!guard)
                     return;
                 guard->backupPickerPending_ = false;
                 if (url.isValid() && url.scheme() == QStringLiteral("content"))
-                    emit guard->backupDocumentSelected(url, exporting);
+                    emit guard->backupDocumentSelected(url, exporting, directory);
             }, Qt::QueuedConnection);
         });
     return true;
 #else
     Q_UNUSED(fileName)
+    Q_UNUSED(directory)
+    Q_UNUSED(write)
     return false;
 #endif
 }

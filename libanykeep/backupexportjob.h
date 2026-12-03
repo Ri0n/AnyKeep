@@ -23,7 +23,8 @@ public:
     static BackupExportJob *exportBackup(const QString &destination, BackupFormat format,
                                          const QString &privateParent, const QString &password,
                                          NoteManager &notes, DraftManager &drafts, FolderCatalogManager &folders,
-                                         LocalMediaStore &mediaStore, QObject *owner = nullptr);
+                                         LocalMediaStore &mediaStore, QObject *owner = nullptr,
+                                         const QString &treeName = {});
     static BackupExportJob *exportBackup(const QString &destination, BackupFormat format,
                                          const QString &privateParent, const QString &password,
                                          const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts,
@@ -50,6 +51,7 @@ private:
     void setPhase(Phase phase);
 
     QString directory_;
+    QString treeName_;
     QString privateParent_;
     QString password_;
     bool archive_ { false };
