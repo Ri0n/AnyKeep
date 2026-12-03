@@ -240,7 +240,15 @@ Dialog {
                                 model: root.controller.destinations
                                 textRole: "name"
                                 valueRole: "id"
-                                currentValue: row.destinationStorageId
+                                currentIndex: {
+                                    // currentValue is read-only on Qt 6.4.
+                                    const destinations = root.controller.destinations
+                                    for (let i = 0; i < destinations.length; ++i) {
+                                        if (destinations[i].id === row.destinationStorageId)
+                                            return i
+                                    }
+                                    return -1
+                                }
                                 onActivated: root.controller.setDestination(row.index, currentValue)
                             }
                         }
