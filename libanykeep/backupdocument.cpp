@@ -12,6 +12,8 @@
 #ifdef Q_OS_ANDROID
 #include <QCoreApplication>
 #include <QJniObject>
+#include <QtCore/qcoreapplication_platform.h>
+#include <QMimeDatabase>
 #endif
 
 #include <algorithm>
@@ -187,13 +189,20 @@ namespace {
     {
         const auto provider = resolver();
         const auto parentUri = uri(parent);
-        const auto type = QJniObject::fromString(directory ? QStringLiteral("vnd.android.document/directory")
-                                                         : QStringLiteral("application/octet-stream"));
+        if (!provider.isValid() || !parentUri.isValid())
+            return {};
+        const auto mime = directory ? QStringLiteral("vnd.android.document/directory")
+                                    : QMimeDatabase().mimeTypeForFile(name, QMimeDatabase::MatchExtension).name();
+        const auto type = QJniObject::fromString(mime);
         const auto display = QJniObject::fromString(name);
         const auto child = QJniObject::callStaticObjectMethod(Contract, "createDocument",
             "(Landroid/content/ContentResolver;Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;",
             provider.object(), parentUri.object(), type.object<jstring>(), display.object<jstring>());
-        return child.isValid() ? child.toString() : QString();
+        if (!child.isValid())
+            return {};
+        const auto id = documentId(child);
+        const auto canonical = id.isValid() ? documentUri(parentUri, id) : QJniObject();
+        return canonical.isValid() ? canonical.toString() : QString();
     }
 #endif
 
@@ -206,8 +215,10 @@ namespace {
 #ifdef Q_OS_ANDROID
         if (BackupDocument::isTreeUri(path)) {
             const auto tree = uri(path);
-            const auto id = QJniObject::callStaticObjectMethod(Contract, "getTreeDocumentId",
-                "(Landroid/net/Uri;)Ljava/lang/String;", tree.object());
+            const auto id = QUrl(path).path(QUrl::FullyEncoded).contains(QStringLiteral("/document/"))
+                ? documentId(tree)
+                : QJniObject::callStaticObjectMethod(Contract, "getTreeDocumentId",
+                    "(Landroid/net/Uri;)Ljava/lang/String;", tree.object());
             if (id.isValid()) {
                 const auto root = documentUri(tree, id);
                 if (root.isValid())
@@ -292,6 +303,10 @@ namespace {
                 || entries.size() > MaximumEntries - count)
                 return QStringLiteral("Backup tree contains invalid, duplicate or excessive entries");
             count += entries.size();
+            QList<Entry> actual;
+            if (!children(destination, actual) || !actual.isEmpty())
+                return QStringLiteral("The new backup directory is not empty");
+            QMap<QString, QString> created;
             // Publish the format marker last.
             std::stable_partition(entries.begin(), entries.end(), [](const Entry &entry) {
                 return entry.name != QStringLiteral("manifest.json") && entry.name != QStringLiteral("header.json");
@@ -303,6 +318,7 @@ namespace {
                 if (child.isEmpty() || destinations.contains(child))
                     return QStringLiteral("Could not create unique backup entry: %1").arg(entry.name);
                 destinations.insert(child);
+                created.insert(entry.name, child);
                 QString error;
                 if (entry.directory) {
                     error = transfer(entry.path, child, depth + 1);
@@ -314,10 +330,13 @@ namespace {
                 if (!error.isEmpty())
                     return error;
             }
-            QList<Entry> actual;
             QMap<QString, bool> names;
             if (!children(destination, actual) || !inventory(actual, names) || names != expected)
                 return QStringLiteral("Destination provider changed the backup directory inventory");
+            for (const auto &entry : actual) {
+                if (created.value(entry.name) != entry.path)
+                    return QStringLiteral("Destination provider changed a backup document identity");
+            }
             return {};
         }
     };

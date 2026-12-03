@@ -320,8 +320,17 @@ private slots:
             directory.filePath(QStringLiteral("new-folders")), newKey));
         QVERIFY(folders.initialize());
 
+        auto restoreSource = destination;
+        if (!archive) {
+            // Exercise the same tree transfer used by SAF with a real
+            // backup, then recover it through the normal job.
+            const auto error = BackupDocument::copyTree(destination, directory.path(), QStringLiteral("transferred"), true);
+            QVERIFY2(error.isEmpty(), qPrintable(error));
+            restoreSource = directory.filePath(QStringLiteral("transferred"));
+            QCOMPARE(BackupDocument::directoryFormat(restoreSource), format);
+        }
         const auto restore = [&](const QString &secret) {
-            return BackupRestoreJob::restoreBackup(destination, format, privatePath, secret,
+            return BackupRestoreJob::restoreBackup(restoreSource, format, privatePath, secret,
                                                    *NoteManager::instance(), newDrafts, folders, newMedia, this);
         };
         if (encrypted) {

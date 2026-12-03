@@ -40,8 +40,11 @@ BackupFormat BackupController::detectSource(const QUrl &source)
     const auto path = source.isLocalFile() ? source.toLocalFile() : source.toString(QUrl::FullyEncoded);
     if (!source.isLocalFile() && !BackupDocument::isUri(path))
         return BackupFormat::Unknown;
-    if (BackupDocument::isTreeUri(path))
-        return BackupDocument::directoryFormat(path);
+    if (BackupDocument::isTreeUri(path)) {
+        const auto format = BackupDocument::directoryFormat(path);
+        if (format != BackupFormat::Unknown)
+            return format;
+    }
     const QFileInfo info(path);
     if (source.isLocalFile() && (info.isSymLink() || !info.isReadable()))
         return BackupFormat::Unknown;
