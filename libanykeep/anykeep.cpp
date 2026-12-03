@@ -32,6 +32,7 @@
 #include "actionnotificationinterface.h"
 #include "anykeep.h"
 #include "anykeep_config.h"
+#include "backupstaging.h"
 #include "corestorageregistry.h"
 #include "defaults.h"
 #include "deintegrationinterface.h"
@@ -216,6 +217,7 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
     }
 
     initResources();
+    BackupStaging::profilePath();
 
     auto   *draftManager = DraftManager::instance();
     QString draftStoreError;

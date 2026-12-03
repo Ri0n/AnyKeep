@@ -3,6 +3,7 @@
 #include "backupexportjob.h"
 #include "backupcontroller.h"
 #include "backuprestorejob.h"
+#include "backupstaging.h"
 #include "draftmanager.h"
 #include "filedraftstore.h"
 #include "filefoldercatalogstore.h"
@@ -57,6 +58,74 @@ class PTFStorageTest : public QObject {
     }
 
 private slots:
+    void backupStagingCleansOnlyAnInactivePrivateTree()
+    {
+        QTemporaryDir profile;
+        QVERIFY(profile.isValid());
+        const auto root = QDir(QFileInfo(profile.path()).canonicalFilePath()).filePath(QStringLiteral("backup-staging"));
+        const auto orphan = QDir(root).filePath(QStringLiteral("anykeep-restore-orphan"));
+        QVERIFY(QDir().mkpath(orphan));
+        const auto write = [](const QString &path) {
+            QFile file(path);
+            return file.open(QIODevice::WriteOnly) && file.write("private data") == 12;
+        };
+        QVERIFY(write(QDir(orphan).filePath(QStringLiteral("note.md"))));
+        const auto unrelated = profile.filePath(QStringLiteral("user-backup.zip"));
+        QVERIFY(write(unrelated));
+#ifdef Q_OS_UNIX
+        QVERIFY(QFile::link(profile.path(), QDir(orphan).filePath(QStringLiteral("outside-link"))));
+#endif
+        {
+            BackupStaging staging(profile.path());
+            QCOMPARE(staging.path(), root);
+            QVERIFY(!QFileInfo::exists(orphan));
+            QVERIFY(QFileInfo::exists(unrelated));
+            const auto active = QDir(root).filePath(QStringLiteral("active.md"));
+            QVERIFY(write(active));
+            BackupStaging concurrent(profile.path());
+            QVERIFY(concurrent.path().isEmpty());
+            QVERIFY(QFileInfo::exists(active));
+        }
+        {
+            BackupStaging restarted(profile.path());
+            QCOMPARE(restarted.path(), root);
+            QVERIFY(!QFileInfo::exists(QDir(root).filePath(QStringLiteral("active.md"))));
+            QVERIFY(QFileInfo::exists(unrelated));
+        }
+#ifdef Q_OS_UNIX
+        QVERIFY(QDir(root).removeRecursively());
+        QTemporaryDir external;
+        QVERIFY(external.isValid());
+        const auto externalNote = external.filePath(QStringLiteral("note.md"));
+        QVERIFY(write(externalNote));
+        QVERIFY(QFile::link(external.path(), root));
+        BackupStaging unsafe(profile.path());
+        QVERIFY(unsafe.path().isEmpty());
+        QVERIFY(QFileInfo::exists(externalNote));
+        QVERIFY(QFile::remove(root));
+#endif
+    }
+
+    void backupControllerRejectsOutputInsidePrivateStaging()
+    {
+        QTemporaryDir profile;
+        QVERIFY(profile.isValid());
+        BackupStaging staging(profile.path());
+        QVERIFY(!staging.path().isEmpty());
+        const auto key = SecureEnvelope::generateMasterKey();
+        LocalMediaStore media(profile.filePath(QStringLiteral("media")), key);
+        DraftManager drafts(std::make_unique<FileDraftStore>(profile.filePath(QStringLiteral("drafts")), key));
+        FolderCatalogManager folders(std::make_unique<FileFolderCatalogStore>(
+            profile.filePath(QStringLiteral("folders")), key));
+        BackupController controller(*NoteManager::instance(), drafts, folders, media, staging.path());
+        QVERIFY(QDir(staging.path()).mkdir(QStringLiteral("nested")));
+        QVERIFY(!controller.startExport(QUrl::fromLocalFile(staging.path()), QStringLiteral("backup"), false, false, {}));
+        QVERIFY(!controller.startExport(QUrl::fromLocalFile(QDir(staging.path()).filePath(QStringLiteral("nested"))),
+                                        QStringLiteral("backup"), true, true, QStringLiteral("password")));
+        QVERIFY(!controller.busy());
+        QVERIFY(!controller.message().isEmpty());
+    }
+
     void portableZipRoundTripAndCancellation()
     {
         QTemporaryDir directory;

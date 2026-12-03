@@ -1,6 +1,7 @@
 #include "backupcontroller.h"
 
 #include "backupexportjob.h"
+#include "backupstaging.h"
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "localmediastore.h"
@@ -16,7 +17,7 @@ namespace AnyKeep {
 
 BackupController::BackupController(QObject *parent) :
     BackupController(*NoteManager::instance(), *DraftManager::instance(), *FolderCatalogManager::instance(),
-                     *LocalMediaStore::instance(), Utils::anykeepDataDir(), parent)
+                     *LocalMediaStore::instance(), BackupStaging::profilePath(), parent)
 {
 }
 
@@ -88,7 +89,8 @@ QString BackupController::destinationName(const QString &name, bool archive, boo
 
 bool BackupController::ensureStaging()
 {
-    if (QDir().mkpath(privateParent_))
+    const QFileInfo info(privateParent_);
+    if (!privateParent_.isEmpty() && info.isDir() && !info.isSymLink() && !info.isJunction())
         return true;
     setMessage(tr("Could not create the private backup staging parent."));
     return false;
@@ -106,6 +108,15 @@ bool BackupController::startExport(const QUrl &parent, const QString &name, bool
         || Utils::portableFileName(fileName) != fileName) {
         setMessage(tr("Choose a local destination folder and a valid backup name."));
         return false;
+    }
+    const auto privateRoot = QFileInfo(privateParent_).canonicalFilePath();
+    if (!privateParent_.isEmpty() && !privateRoot.isEmpty()) {
+        const auto relative = QDir(privateRoot).relativeFilePath(QDir(parent.toLocalFile()).canonicalPath());
+        if (!QDir::isAbsolutePath(relative) && relative != QStringLiteral("..")
+            && !relative.startsWith(QStringLiteral("../"))) {
+            setMessage(tr("Choose a destination outside the private backup staging directory."));
+            return false;
+        }
     }
     const auto target = QDir(parent.toLocalFile()).filePath(fileName);
     const QFileInfo info(target);

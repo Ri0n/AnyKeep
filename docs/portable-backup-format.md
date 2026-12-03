@@ -363,6 +363,17 @@ and explicit consent for an incomplete backup. All choices stage local drafts;
 nothing is automatically published or overwritten. Desktop uses ordinary
 local paths; Android SAF adapters are not implemented yet.
 
+## Private staging lifetime
+
+Desktop and Android initialize the same profile-owned backup-staging root at
+startup. A process-lifetime QLockFile excludes concurrent cleanup and disables
+staging if the lock or cleanup fails. Before accepting new operations, the
+owner removes the abandoned private tree and recreates it; job-local temporary
+directories still clean themselves up on normal completion. On Unix the root
+has owner-only permissions. Symbolic links or redirected roots are rejected.
+This is ordinary filesystem deletion, not guaranteed secure erasure. External
+destination directories are never scanned or deleted by this startup cleanup.
+
 ## Remaining work
 
 1. Capture provider-specific safe recovery metadata, recycle-bin history,
