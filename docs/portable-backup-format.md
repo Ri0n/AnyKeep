@@ -314,6 +314,28 @@ a single SAF document, whereas directory mode requires a destination tree.
 Only the final output may be published; intermediate plaintext directories
 and archives for encrypted exports must remain inside private staging.
 
+## Readable ZIP transport
+
+PortableBackupArchive creates standard ZIP archives (ZIP64 when required)
+of the verified PTF inventory using libarchive. Linux uses the system library, Windows uses Conan, and the Android and macOS
+builds supply a pinned static library with platform zlib. No third-party source is vendored.
+
+File contents are streamed through Qt devices, including Unicode filesystem
+paths. The manifest is the first entry; the seekable ZIP reader requires the
+central directory and validates the manifest before creating paths. Every
+subsequent entry must match the validated inventory, including its size
+and SHA-256. Duplicate names, encrypted or special entries, and unexpected
+paths are rejected. Required storage directories are reconstructed from
+the manifest. Extraction writes only regular files into private staging
+and reuses directory inspection before publication. The writer also reads
+back and verifies the completed archive before publishing it.
+
+The initial transport limits are 100,000 entries (including the manifest)
+and 64 GiB of expanded data; these are not limits of the PTF format.
+The reader uses bounded data buffers, but libarchive manages its own ZIP
+central-directory metadata. This is the readable archive transport only;
+integration with backup jobs and whole-archive encryption follow separately.
+
 ## Remaining work before exposing a user-facing backup
 
 1. Capture provider-specific safe recovery metadata, recycle-bin history,

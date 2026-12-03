@@ -407,11 +407,31 @@ jobs:
           test -f qtkeychain-sdk/lib/cmake/Qt6Keychain/Qt6KeychainConfig.cmake
           test -f qtkeychain-sdk/lib/libqt6keychain.a
 
+      - name: Build pinned macOS libarchive
+        shell: bash
+        run: |
+          sdk=$(xcrun --show-sdk-path)
+          bash .github/scripts/build-libarchive-sdk.sh \
+            -DCMAKE_OSX_SYSROOT="$sdk" \
+            -DCMAKE_MAKE_PROGRAM="$(command -v ninja)" \
+            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
+            -DICONV_INCLUDE_DIR="$sdk/usr/include" \
+            -DLIBICONV_PATH="$sdk/usr/lib/libiconv.tbd" \
+            -DCMAKE_IGNORE_PREFIX_PATH="$(brew --prefix)"
+
       - name: Configure and build
         shell: bash
         run: |
           set -euo pipefail
+          sdk=$(xcrun --show-sdk-path)
           cmake -S . -B build/package -G Ninja \
+            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
+            -DIconv_INCLUDE_DIR="$sdk/usr/include" \
+            -DIconv_LIBRARY="$sdk/usr/lib/libiconv.tbd" \
+            -DLibArchive_INCLUDE_DIR="$PWD/libarchive-sdk/include" \
+            -DLibArchive_LIBRARY="$PWD/libarchive-sdk/lib/libarchive.a" \
             -DCMAKE_BUILD_TYPE=Release \
             -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" \
             -DANYKEEP_XMPP_BACKEND=IRIS \

@@ -27,6 +27,7 @@ BuildRequires:  %{_qt5linguist}
 BuildRequires:  %{_qt5basedevel}
 #BuildRequires:  qtsingleapplication-devel # unfortunately no in suse repos
 BuildRequires:  hunspell-devel
+BuildRequires:  pkgconfig(libarchive)
 BuildRequires:  kwindowsystem-devel
 BuildRequires:  knotifications-devel
 BuildRequires:  kglobalaccel-devel

@@ -285,7 +285,13 @@ PortableBackupInspection ProtectedBackup::protectDirectory(
         return failed(QStringLiteral("Backup protection cancelled"));
     const auto header = makeHeader(salt);
     const auto container = headerIdentity(header);
-    QTemporaryDir staging(target.dir().filePath(QStringLiteral(".anykeep-protected-XXXXXX")));
+    // Resolve the destination's ancestors before creating the private tree.
+    // On macOS, for example, /var is an alias for /private/var. The strict
+    // regular-file checks must reject links inside the backup, not this alias.
+    const auto parentPath = target.dir().canonicalPath();
+    if (parentPath.isEmpty())
+        return failed(QStringLiteral("Could not resolve the protected backup destination"));
+    QTemporaryDir staging(QDir(parentPath).filePath(QStringLiteral(".anykeep-protected-XXXXXX")));
     if (!staging.isValid())
         return failed(staging.errorString());
     if (!writePrivateFile(staging.filePath(HeaderName), header))

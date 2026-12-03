@@ -285,6 +285,7 @@ jobs:
             gstreamer1.0-tools \
             libgl1-mesa-dev \
             libhunspell-dev \
+            libarchive-dev \
             libssl-dev \
             libusrsctp-dev \
             zlib1g-dev \
@@ -509,9 +510,29 @@ jobs:
           test -f qtkeychain-sdk/lib/cmake/Qt6Keychain/Qt6KeychainConfig.cmake
           test -f qtkeychain-sdk/lib/libqt6keychain.a
 
+      - name: Build pinned macOS libarchive
+        shell: bash
+        run: |
+          sdk=$(xcrun --show-sdk-path)
+          bash .github/scripts/build-libarchive-sdk.sh \
+            -DCMAKE_OSX_SYSROOT="$sdk" \
+            -DCMAKE_MAKE_PROGRAM="$(command -v ninja)" \
+            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
+            -DICONV_INCLUDE_DIR="$sdk/usr/include" \
+            -DLIBICONV_PATH="$sdk/usr/lib/libiconv.tbd" \
+            -DCMAKE_IGNORE_PREFIX_PATH="$(brew --prefix)"
+
       - name: Configure
         run: |
+          sdk=$(xcrun --show-sdk-path)
           cmake -S . -B build/macos -G Ninja \
+            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
+            -DIconv_INCLUDE_DIR="$sdk/usr/include" \
+            -DIconv_LIBRARY="$sdk/usr/lib/libiconv.tbd" \
+            -DLibArchive_INCLUDE_DIR="$PWD/libarchive-sdk/include" \
+            -DLibArchive_LIBRARY="$PWD/libarchive-sdk/lib/libarchive.a" \
             -DCMAKE_BUILD_TYPE=Release \
             -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" \
             -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
@@ -527,11 +548,11 @@ jobs:
       - name: Build
         run: cmake --build build/macos --parallel 4
 
-      - name: Verify SDK Cyrus SASL and JDNS
+      - name: Verify SDK crypto providers and portable backups
         run: |
           export QCA_PLUGIN_PATH="$PWD/qca-sdk/lib/qca3-qt6"
           export DYLD_LIBRARY_PATH="$PWD/qca-sdk/lib:$PWD/iris-sdk/lib:${DYLD_LIBRARY_PATH:-}"
-          ctest --test-dir build/macos -R '^cryptoproviders_test$' --output-on-failure --timeout 180
+          ctest --test-dir build/macos -R '^(cryptoproviders|ptfstorage)_test$' --output-on-failure --timeout 180
 
       - name: Verify bundled macOS crypto providers
         run: |
