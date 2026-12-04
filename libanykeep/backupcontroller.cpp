@@ -215,8 +215,8 @@ QString BackupController::phaseText() const
 {
     if (const auto *job = qobject_cast<BackupExportJob *>(job_)) {
         switch (job->phase()) {
-        case BackupExportJob::Collecting: return tr("Collecting notes");
-        case BackupExportJob::PreparingMedia: return tr("Preparing attachments");
+        case BackupExportJob::Collecting: return tr("Collecting notes from storages");
+        case BackupExportJob::PreparingMedia: return tr("Initializing local media storage");
         case BackupExportJob::Writing: return tr("Writing PTF backup");
         case BackupExportJob::Protecting: return tr("Encrypting backup");
         case BackupExportJob::Archiving: return tr("Creating ZIP archive");

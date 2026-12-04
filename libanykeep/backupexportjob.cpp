@@ -7,6 +7,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QLoggingCategory>
 #include <QMetaObject>
 #include <QThread>
 #include <QTemporaryDir>
@@ -15,6 +16,7 @@
 #include <utility>
 
 namespace AnyKeep {
+Q_LOGGING_CATEGORY(lcBackupExport, "anykeep.backup.export")
 
 struct BackupExportJob::WorkerState {
     enum class Gate { Open, Cancelled, Publishing };
@@ -65,6 +67,8 @@ bool BackupExportJob::configure(BackupFormat format, const QString &privateParen
         fail({ StorageError::Other, result_.error, false });
         return false;
     }
+    qCInfo(lcBackupExport) << "Starting backup export; archive:" << backupIsArchive(format)
+                            << "encrypted:" << backupIsEncrypted(format);
     archive_ = backupIsArchive(format);
     if (BackupDocument::isUri(directory_) && !archive_ && treeName_.isEmpty()) {
         result_.error = tr("A document directory requires a backup name");
@@ -150,6 +154,7 @@ void BackupExportJob::snapshotFinished()
         return;
     }
 
+    qCInfo(lcBackupExport) << "Snapshot ready; preparing media store";
     setPhase(PreparingMedia);
     if (isFinished())
         return;
@@ -173,6 +178,7 @@ void BackupExportJob::setPhase(Phase phase)
     if (phase_ == phase)
         return;
     phase_ = phase;
+    qCInfo(lcBackupExport) << "Export phase:" << phase;
     emit phaseChanged(phase);
 }
 
@@ -274,6 +280,9 @@ void BackupExportJob::writerFinished()
     result_ = std::move(workerState_->result);
     const bool cancelled = workerState_->gate.load() == WorkerState::Gate::Cancelled;
     workerState_.reset();
+    qCInfo(lcBackupExport) << "Writer finished; cancelled:" << cancelled
+                            << "success:" << bool(result_) << "complete:" << result_.complete
+                            << "notes:" << result_.notesWritten << "unavailable attachments:" << result_.unavailableMedia;
     if (cancelled) {
         result_.complete = false;
         StorageJob::cancel();
@@ -288,6 +297,7 @@ void BackupExportJob::cancel()
 {
     if (isFinished())
         return;
+    qCInfo(lcBackupExport) << "Export cancellation requested";
     if (worker_) {
         // Cancellation and publishing compete for the same gate. Once the
         // rename has been authorized, report the actual filesystem outcome;

@@ -6,11 +6,14 @@
 #include "notemanager.h"
 
 #include <QMetaObject>
+#include <QElapsedTimer>
+#include <QLoggingCategory>
 #include <QSet>
 
 #include <utility>
 
 namespace AnyKeep {
+Q_LOGGING_CATEGORY(lcBackupSnapshot, "anykeep.backup.snapshot")
 namespace {
     Note detachedSnapshot(const Note &source)
     {
@@ -71,12 +74,17 @@ BackupSnapshotJob *BackupSnapshotJob::collect(const QMap<QString, NoteStorage::P
 
 void BackupSnapshotJob::begin(const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts)
 {
+    qCInfo(lcBackupSnapshot) << "Collecting draft snapshots; providers:" << providers.size();
+    QElapsedTimer timer;
+    timer.start();
     const auto records = drafts.backupRecords();
+    qCInfo(lcBackupSnapshot) << "Draft snapshot read finished; elapsed ms:" << timer.elapsed();
     if (!records) {
         fail({ StorageError::Io, tr("Could not read the local draft snapshots: %1").arg(records.error.message), false });
         return;
     }
 
+    qCInfo(lcBackupSnapshot) << "Draft records:" << records.value.size();
     for (auto it = providers.cbegin(); it != providers.cend(); ++it) {
         PortableBackupStorage source;
         source.storageId = it.key();
@@ -141,7 +149,7 @@ void BackupSnapshotJob::nextProvider()
     if (isFinished())
         return;
     ++providerIndex_;
-    emit progressChanged(int(providerIndex_), int(providers_.size()));
+    emit progressChanged(0, 0);
     if (isFinished())
         return;
     if (providerIndex_ >= providers_.size()) {
@@ -165,8 +173,13 @@ void BackupSnapshotJob::nextProvider()
             activeJob_->cancel();
     });
 
+    qCInfo(lcBackupSnapshot) << "Listing notes; storage" << index + 1 << "of" << providers_.size();
+    QElapsedTimer timer;
+    timer.start();
     auto *job = storage->refreshNotesAsync(0, this);
-    observe(job, [this, job, storage, index] {
+    observe(job, [this, job, storage, index, timer] {
+        qCInfo(lcBackupSnapshot) << "Note list finished; storage" << index + 1
+                                 << "state:" << job->state() << "elapsed ms:" << timer.elapsed();
         auto &source = result_.storages[index];
         summaries_.clear();
         noteIndex_ = 0;
@@ -202,6 +215,8 @@ void BackupSnapshotJob::nextProvider()
             seen.insert(note.id());
             return false;
         });
+        qCInfo(lcBackupSnapshot) << "Loading note snapshots; storage" << index + 1
+                                 << "notes:" << summaries_.size();
         nextNote();
     });
 }
@@ -222,6 +237,10 @@ void BackupSnapshotJob::nextNote()
     if (isFinished())
         return;
     if (noteIndex_ >= summaries_.size()) {
+        const auto &source = result_.storages[providerIndex_];
+        qCInfo(lcBackupSnapshot) << "Storage collected:" << providerIndex_ + 1
+                                 << "notes:" << source.notes.size() << "omitted:" << source.omittedNoteIds.size()
+                                 << "complete:" << source.complete;
         summaries_.clear();
         nextProvider();
         return;
@@ -237,8 +256,17 @@ void BackupSnapshotJob::nextNote()
         QMetaObject::invokeMethod(this, [this] { nextNote(); }, Qt::QueuedConnection);
         return;
     }
+    emit progressChanged(int(noteIndex_ - 1), int(summaries_.size()));
+    if (isFinished())
+        return;
+    qCInfo(lcBackupSnapshot) << "Loading note" << noteIndex_ << "of" << summaries_.size()
+                             << "from storage" << providerIndex_ + 1 << "of" << providers_.size();
+    QElapsedTimer timer;
+    timer.start();
     auto *job = storage->loadNoteAsync(summary.id(), this);
-    observe(job, [this, job, summary] {
+    observe(job, [this, job, summary, timer] {
+        qCInfo(lcBackupSnapshot) << "Note load finished; state:" << job->state()
+                                 << "elapsed ms:" << timer.elapsed();
         if (job->state() == StorageJob::Succeeded) {
             if (summary.lastChangeUTC().isValid() && job->result().lastChangeUTC().isValid()
                 && summary.lastChangeUTC() != job->result().lastChangeUTC())
@@ -281,6 +309,7 @@ void BackupSnapshotJob::finishCollection()
                 entry.snapshot.setFolderId(assignment->tombstone ? QUuid{} : assignment->folderId);
         }
     }
+    qCInfo(lcBackupSnapshot) << "Snapshot collection finished";
     complete();
 }
 
