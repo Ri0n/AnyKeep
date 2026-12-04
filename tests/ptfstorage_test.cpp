@@ -1049,6 +1049,22 @@ private slots:
         const auto published = source.noteList().constFirst();
         QVERIFY(!published.id().isEmpty());
 
+        const auto movie = media.importData(QByteArray("recycled payload"), QStringLiteral("movie.mp4"), QStringLiteral("video/mp4"));
+        QVERIFY(movie);
+        Note recycled = source.createNote();
+        recycled.setTitle(QStringLiteral("Recycled note"));
+        recycled.setText(QStringLiteral("[Movie](%1)").arg(movie.value.uri()), Note::Markdown);
+        recycled.setMedia({ movie.value });
+        QVERIFY(source.saveNote(recycled));
+        QString recycledId;
+        for (const auto &summary : source.noteList()) {
+            if (summary.id() != published.id())
+                recycledId = summary.id();
+        }
+        QVERIFY(!recycledId.isEmpty());
+        FolderCatalog catalog;
+        QVERIFY(!catalog.recycleNote(source.systemName(), recycledId, {}));
+
         auto store = std::make_unique<FileDraftStore>(directory.filePath(QStringLiteral("drafts")), key);
         DraftRecord record;
         record.id = QUuid::createUuid();
@@ -1060,11 +1076,20 @@ private slots:
         record.media = { image.value };
         record.updatedAt = QDateTime::currentDateTimeUtc();
         QVERIFY(!store->write(record));
+        DraftRecord recycledDraft = record;
+        recycledDraft.id = QUuid::createUuid();
+        recycledDraft.remoteNoteId = recycledId;
+        recycledDraft.folderId = FolderCatalog::recycleBinId();
+        recycledDraft.title = QStringLiteral("Recycled draft");
+        recycledDraft.body = QStringLiteral("[Movie](%1)").arg(movie.value.uri());
+        recycledDraft.media = { movie.value };
+        QVERIFY(!store->write(recycledDraft));
         DraftManager drafts(std::move(store));
 
         const QMap<QString, NoteStorage::Ptr> providers { { source.systemName(), &source } };
         const auto destination = directory.filePath(QStringLiteral("backup"));
-        auto *job = BackupExportJob::exportBackup(destination, BackupFormat::PlainDirectory, {}, {}, providers, drafts, {}, media, this);
+        auto *job = BackupExportJob::exportBackup(destination, BackupFormat::PlainDirectory, {}, {}, providers, drafts,
+                                                  catalog.snapshot(), media, this);
         QSignalSpy phases(job, &BackupExportJob::phaseChanged);
         QSignalSpy activity(job, &BackupExportJob::activity);
         QSignalSpy finished(job, &StorageJob::finished);
@@ -1079,8 +1104,10 @@ private slots:
         QVERIFY(activity.size() >= 4);
         QVERIFY(activity.first().at(0).toString().contains(QStringLiteral("local drafts")));
         QVERIFY(activity.last().at(0).toString().contains(QStringLiteral("collection finished")));
-        QCOMPARE(drafts.pendingDrafts().size(), 1);
-        QCOMPARE(drafts.pendingDrafts().constFirst().state, DraftRecord::Editing);
+        QVERIFY(activity.at(activity.size() - 2).at(0).toString().contains(QStringLiteral("Excluded 2")));
+        QCOMPARE(drafts.pendingDrafts().size(), 2);
+        for (const auto &draft : drafts.pendingDrafts())
+            QCOMPARE(draft.state, DraftRecord::Editing);
 
         QFile manifest(QDir(destination).filePath(QStringLiteral("manifest.json")));
         QVERIFY(manifest.open(QIODevice::ReadOnly));
@@ -1097,6 +1124,7 @@ private slots:
             const auto bytes = file.readAll();
             QCOMPARE(item.value(QStringLiteral("size")).toString(), QString::number(bytes.size()));
             QVERIFY(!item.contains(QStringLiteral("sha256")));
+            QVERIFY(!path.endsWith(QStringLiteral("/movie.mp4")));
             if (path.endsWith(QStringLiteral("/diagram.png"))) {
                 QCOMPARE(bytes, imageBytes);
                 ++matchedImages;

@@ -5,6 +5,8 @@
 #include "portablebackup.h"
 
 #include <QMap>
+#include <QHash>
+#include <QSet>
 #include <QPointer>
 
 namespace AnyKeep {
@@ -44,8 +46,13 @@ private:
     void observe(StorageJob *job, std::function<void()> completion);
     void captureNote(const Note &note, const QString &id);
     void finishCollection();
+    bool isRecycled(const FolderCatalog &catalog, const QString &storageId, const QString &noteId, const QUuid &nativeFolder) const;
 
     BackupSnapshot result_;
+    FolderCatalog initialCatalog_;
+    QHash<QString, QSet<QString>> pendingRecycle_;
+    QHash<QString, QHash<QString, QUuid>> skippedRecycled_;
+    qsizetype excludedRecycled_ { 0 };
     QPointer<FolderCatalogManager> folderManager_;
     bool useLiveFolders_ { false };
     QList<NoteStorage::Ptr> providers_;

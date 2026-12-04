@@ -82,7 +82,7 @@ Dialog {
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: qsTr("Export notes, drafts, available attachments and folders from your configured storages.")
+                        text: qsTr("Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.")
                     }
                     Button {
                         visible: !root.documentMode || !archiveBox.checked

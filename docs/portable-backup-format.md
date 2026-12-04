@@ -35,6 +35,13 @@ trigger publication of a backup copy.
 
 The existing single-note Markdown export remains separate.
 
+Backup snapshot collection excludes the system Recycle Bin (by its stable
+folder UUID), including drafts whose intended folder is the bin and provider
+notes with a pending recycle draft. Known recycled notes are skipped before
+loading their bodies; final folder overlays are checked again before writing.
+Intentional exclusions do not make a backup incomplete. Ordinary archived
+folders remain included.
+
 ## Directory layout
 
     backup/

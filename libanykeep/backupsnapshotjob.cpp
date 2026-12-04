@@ -72,6 +72,10 @@ BackupSnapshotJob *BackupSnapshotJob::collect(const QMap<QString, NoteStorage::P
 
 void BackupSnapshotJob::begin(const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts)
 {
+    if (const auto error = initialCatalog_.replaceSnapshot(result_.folders)) {
+        fail({ StorageError::Other, error.message, false });
+        return;
+    }
     const auto records = drafts.backupRecords();
     if (!records) {
         fail({ StorageError::Io, tr("Could not read the local draft snapshots: %1").arg(records.error.message), false });
@@ -94,6 +98,14 @@ void BackupSnapshotJob::begin(const QMap<QString, NoteStorage::Ptr> &providers, 
     draftGroup.displayName = tr("Local drafts");
     draftGroup.complete = true;
     for (const auto &record : records.value) {
+        if (FolderCatalog::isRecycleBinId(record.folderId)
+            || (record.operation == DraftRecord::Delete
+                && initialCatalog_.isRecycled(record.storageId, record.remoteNoteId))) {
+            ++excludedRecycled_;
+            if (!record.remoteNoteId.isEmpty())
+                pendingRecycle_[record.storageId].insert(record.remoteNoteId);
+            continue;
+        }
         draftGroup.drafts.append({ record.id, record.storageId, record.remoteNoteId, record.operation, record.state,
                                    record.removeSourceStorageId, record.removeSourceNoteId, record.revision,
                                    record.updatedAt });
@@ -135,6 +147,17 @@ void BackupSnapshotJob::observe(StorageJob *job, std::function<void()> completio
     connect(job, &StorageJob::finished, this, dispatch);
     if (job->isFinished())
         dispatch();
+}
+
+bool BackupSnapshotJob::isRecycled(const FolderCatalog &catalog, const QString &storageId,
+                                   const QString &noteId, const QUuid &nativeFolder) const
+{
+    const auto pending = pendingRecycle_.constFind(storageId);
+    if (pending != pendingRecycle_.cend() && pending->contains(noteId))
+        return true;
+    const auto *assignment = catalog.assignment(storageId, noteId);
+    return FolderCatalog::isRecycleBinId(assignment ? (assignment->tombstone ? QUuid{} : assignment->folderId)
+                                                     : nativeFolder);
 }
 
 void BackupSnapshotJob::nextProvider()
@@ -208,6 +231,11 @@ void BackupSnapshotJob::nextProvider()
                 return true;
             }
             seen.insert(note.id());
+            if (isRecycled(initialCatalog_, source.storageId, note.id(), note.folderId())) {
+                skippedRecycled_[source.storageId].insert(note.id(), note.folderId());
+                ++excludedRecycled_;
+                return true;
+            }
             return false;
         });
         emit activity(tr("Storage %1: %2 notes to collect").arg(index + 1).arg(summaries_.size()));
@@ -295,15 +323,32 @@ void BackupSnapshotJob::finishCollection()
         return;
     }
     // Local overlays are authoritative for provider notes. Drafts retain
-    // their own folder choice, including explicit unsorted state.
+    // their own folder choice, including explicit unsorted state. A note
+    // moved to the bin during collection must not reach the writer either.
     for (auto &storage : result_.storages) {
-        for (auto &entry : storage.notes) {
+        const auto skipped = skippedRecycled_.constFind(storage.storageId);
+        if (skipped != skippedRecycled_.cend()) {
+            for (auto it = skipped->cbegin(); it != skipped->cend(); ++it) {
+                if (!isRecycled(catalog, storage.storageId, it.key(), it.value())) {
+                    // Restored during collection after we skipped its load.
+                    storage.complete = false;
+                    storage.omittedNoteIds.append(it.key());
+                }
+            }
+        }
+        storage.notes.removeIf([&](PortableBackupNote &entry) {
             if (!entry.draftId.isNull())
-                continue;
+                return false;
+            if (isRecycled(catalog, storage.storageId, entry.sourceNoteId, entry.snapshot.folderId())) {
+                ++excludedRecycled_;
+                return true;
+            }
             if (const auto *assignment = catalog.assignment(storage.storageId, entry.sourceNoteId))
                 entry.snapshot.setFolderId(assignment->tombstone ? QUuid{} : assignment->folderId);
-        }
+            return false;
+        });
     }
+    emit activity(tr("Excluded %1 recycled note and draft versions").arg(excludedRecycled_));
     emit activity(tr("Note and folder collection finished"));
     complete();
 }
