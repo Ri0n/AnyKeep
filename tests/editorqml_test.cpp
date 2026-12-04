@@ -279,6 +279,32 @@ private slots:
         QTest::touchEvent(&view, device).release(0, press);
         QTRY_COMPARE(paragraph->property("selectedText").toString(), QStringLiteral("bravo"));
 
+        // Repeated touch selection in the same delegate must recreate both
+        // document-selection handles, not just a local TextArea selection.
+        QVERIFY(QMetaObject::invokeMethod(paragraph, "positionToRectangle", Q_RETURN_ARG(QRectF, rect), Q_ARG(int, 2)));
+        const QPoint nearby = paragraph->mapToScene(rect.center()).toPoint();
+        QTest::touchEvent(&view, device).press(0, nearby);
+        QTest::touchEvent(&view, device).release(0, nearby);
+        QTRY_VERIFY(!root->property("touchSelectionActive").toBool());
+        QTRY_VERIFY(!quickVisibleItemByName(root, QStringLiteral("selectionStartHandle")));
+        QTest::touchEvent(&view, device).press(0, nearby);
+        QTRY_VERIFY(root->property("touchSelectionActive").toBool());
+        QTest::touchEvent(&view, device).release(0, nearby);
+        QTRY_COMPARE(paragraph->property("selectedText").toString(), QStringLiteral("alpha"));
+        QTRY_VERIFY(quickVisibleItemByName(root, QStringLiteral("selectionStartHandle")));
+        QTRY_VERIFY(quickVisibleItemByName(root, QStringLiteral("selectionEndHandle")));
+
+        QVERIFY(QMetaObject::invokeMethod(root, "selectCurrentLine"));
+        QTRY_COMPARE(paragraph->property("selectedText").toString(), QStringLiteral("alpha bravo charlie"));
+        QVERIFY(QMetaObject::invokeMethod(root, "selectCurrentBlock"));
+        QTRY_VERIFY(root->property("touchSelectionActive").toBool());
+        QTRY_COMPARE(paragraph->property("selectedText").toString(), QStringLiteral("alpha bravo charlie"));
+        QVERIFY(QMetaObject::invokeMethod(root, "clearDocumentSelection"));
+        QTest::touchEvent(&view, device).press(0, press);
+        QTRY_VERIFY(root->property("touchSelectionActive").toBool());
+        QTest::touchEvent(&view, device).release(0, press);
+        QTRY_COMPARE(paragraph->property("selectedText").toString(), QStringLiteral("bravo"));
+
         auto *handle = quickVisibleItemByName(root, QStringLiteral("selectionEndHandle"));
         QVERIFY(handle);
         QVERIFY(QMetaObject::invokeMethod(nested, "positionToRectangle", Q_RETURN_ARG(QRectF, rect), Q_ARG(int, 6)));

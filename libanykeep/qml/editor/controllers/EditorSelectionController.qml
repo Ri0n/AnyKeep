@@ -163,6 +163,34 @@ QtObject {
         return true
     }
 
+    function selectCurrentLine() {
+        const editor = editorView.activeEditor
+        if (!editor || !focusCoordinator.editorHasLiveDelegate(editor) || editor.inputMethodComposing)
+            return false
+        const plain = editor.currentPlainText()
+        const position = Math.min(editor.length, editor.selectionStart)
+        const start = position === 0 ? 0 : plain.lastIndexOf("\n", position - 1) + 1
+        const newline = plain.indexOf("\n", position)
+        const end = newline < 0 ? plain.length : newline
+        if (start === end)
+            return false
+        clearDocumentSelection()
+        setAddressSelection(selectionAddress(editor, start), selectionAddress(editor, end))
+        return true
+    }
+
+    function selectCurrentBlock() {
+        const editor = editorView.activeEditor
+        if (!editor || !focusCoordinator.editorHasLiveDelegate(editor) || editor.inputMethodComposing)
+            return false
+        const row = editor.blockIndex
+        if (row < 0 || row >= editorView.count)
+            return false
+        clearDocumentSelection()
+        setAddressSelection(selectionBoundary(row, -1), selectionBoundary(row, 1))
+        return true
+    }
+
     function updateTouchSelection(which, x, y) {
         if (!addressSelection)
             return

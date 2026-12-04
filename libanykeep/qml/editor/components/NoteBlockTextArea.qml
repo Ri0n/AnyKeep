@@ -1022,27 +1022,26 @@ TextArea {
         }
     }
 
-    MouseArea {
+    Item {
         anchors.fill: parent
         z: 20
         enabled: editorView.touchMode
-        acceptedButtons: Qt.LeftButton
-        onClicked: function(mouse) {
-            if (holdHandler.selectedOnHold)
-                return
-            editorView.clearDocumentSelection()
-            blockArea.forceActiveFocus()
-            blockArea.cursorPosition = blockArea.positionAt(mouse.x, mouse.y)
-            Qt.inputMethod.show()
-        }
 
+        // One recognizer owns both tap and hold. A separate MouseArea can
+        // receive a synthesized click after the hold has selected a word.
         TapHandler {
-            id: holdHandler
-            enabled: editorView.touchMode
             gesturePolicy: TapHandler.DragThreshold
             acceptedButtons: Qt.LeftButton
             property bool selectedOnHold: false
             onPressedChanged: if (pressed) selectedOnHold = false
+            onTapped: function(eventPoint, button) {
+                if (selectedOnHold)
+                    return
+                editorView.clearDocumentSelection()
+                blockArea.forceActiveFocus()
+                blockArea.cursorPosition = blockArea.positionAt(eventPoint.position.x, eventPoint.position.y)
+                Qt.inputMethod.show()
+            }
             onLongPressed: {
                 const position = point.pressPosition
                 selectedOnHold = true

@@ -564,6 +564,8 @@ ListView {
         return selectionController.replaceStructuredSelectionWithText(value, focusEditor)
     }
     function deleteStructuredSelectionImpl(backwards) { return selectionController.deleteStructuredSelectionImpl(backwards) }
+    function selectCurrentLine() { return selectionController.selectCurrentLine() }
+    function selectCurrentBlock() { return selectionController.selectCurrentBlock() }
     function selectAllDocument() { return selectionController.selectAllDocument() }
     function selectMediaBlock(blockIndex) { return mediaNavigationController.selectMediaBlock(blockIndex) }
     function clearMediaSelection() { return mediaNavigationController.clearMediaSelection() }
