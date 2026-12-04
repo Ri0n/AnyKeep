@@ -9,6 +9,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
 
 
 DEFAULT_LOCK = Path(__file__).resolve().parents[2] / "dependencies.lock.json"
@@ -62,6 +63,26 @@ def runtime_depends(lock_path: Path = DEFAULT_LOCK) -> str:
     return ", ".join(dependencies)
 
 
+def verify_runtime_depends(depends: str, lock_path: Path = DEFAULT_LOCK) -> None:
+    minima = locked_minimums(lock_path)
+    # Only unconditional dependencies qualify; an alternative or a similarly
+    # named package cannot guarantee the required provider.
+    clauses = [clause.strip() for clause in depends.split(",")]
+    for name, packages in RUNTIME_PACKAGES.items():
+        minimum = minima[name]
+        for package in packages:
+            pattern = re.compile(re.escape(package) + r"\s*\(\s*>=\s*([^\s()]+)\s*\)")
+            for clause in clauses:
+                match = pattern.fullmatch(clause)
+                if match and subprocess.run(
+                    ["dpkg", "--compare-versions", match.group(1), "ge", minimum],
+                    check=False,
+                ).returncode == 0:
+                    break
+            else:
+                raise ValueError(f"Missing lock-derived dependency: {package} >= {minimum}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lock", type=Path, default=DEFAULT_LOCK)
@@ -70,9 +91,17 @@ def main() -> None:
                        help="Emit comma-separated Debian runtime dependencies")
     group.add_argument("--minimum", choices=RUNTIME_PACKAGES,
                        help="Emit the requested minimum version")
+    group.add_argument("--check", metavar="DEPENDS",
+                       help="Validate actual Debian dependency minima")
     args = parser.parse_args()
-    print(runtime_depends(args.lock) if args.depends
-          else locked_minimums(args.lock)[args.minimum])
+    if args.check is not None:
+        try:
+            verify_runtime_depends(args.check, args.lock)
+        except ValueError as error:
+            parser.exit(1, f"Error: {error}\n")
+    else:
+        print(runtime_depends(args.lock) if args.depends
+              else locked_minimums(args.lock)[args.minimum])
 
 
 if __name__ == "__main__":
