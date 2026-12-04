@@ -1022,32 +1022,27 @@ TextArea {
         }
     }
 
-    Item {
+    MouseArea {
         anchors.fill: parent
         z: 20
         enabled: editorView.touchMode
-
-        // One recognizer owns both tap and hold. A separate MouseArea can
-        // receive a synthesized click after the hold has selected a word.
-        TapHandler {
-            gesturePolicy: TapHandler.DragThreshold
-            acceptedButtons: Qt.LeftButton
-            property bool selectedOnHold: false
-            onPressedChanged: if (pressed) selectedOnHold = false
-            onTapped: function(eventPoint, button) {
-                if (selectedOnHold)
-                    return
-                editorView.clearDocumentSelection()
-                blockArea.forceActiveFocus()
-                blockArea.cursorPosition = blockArea.positionAt(eventPoint.position.x, eventPoint.position.y)
-                Qt.inputMethod.show()
-            }
-            onLongPressed: {
-                const position = point.pressPosition
-                selectedOnHold = true
-                if (!editorView.beginTouchSelection(blockArea, position.x, position.y) && !blockArea.inputMethodComposing)
-                    editorView.openEditorContextMenu(blockArea, position.x, position.y)
-            }
+        acceptedButtons: Qt.LeftButton
+        // Own the press through release: a passive TapHandler allows the
+        // underlying TextArea to collapse the word selection on release.
+        property bool selectedOnHold: false
+        onPressed: selectedOnHold = false
+        onClicked: function(mouse) {
+            if (selectedOnHold)
+                return
+            editorView.clearDocumentSelection()
+            blockArea.forceActiveFocus()
+            blockArea.cursorPosition = blockArea.positionAt(mouse.x, mouse.y)
+            Qt.inputMethod.show()
+        }
+        onPressAndHold: function(mouse) {
+            selectedOnHold = true
+            if (!editorView.beginTouchSelection(blockArea, mouse.x, mouse.y) && !blockArea.inputMethodComposing)
+                editorView.openEditorContextMenu(blockArea, mouse.x, mouse.y)
         }
     }
 
