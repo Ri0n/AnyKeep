@@ -347,6 +347,24 @@ foreach(
   endif()
 endforeach()
 
+# Exercise the real applet model against an isolated D-Bus service without
+# requiring plasmashell or touching the user's running AnyKeep instance.
+if(UNIX AND NOT APPLE)
+  find_package(Qt6 QUIET COMPONENTS DBus Qml)
+  find_package(KF6WindowSystem QUIET)
+  find_program(ANYKEEP_DBUS_RUN_SESSION dbus-run-session)
+  if(TARGET Qt6::DBus AND TARGET Qt6::Qml AND TARGET KF6::WindowSystem AND ANYKEEP_DBUS_RUN_SESSION)
+    add_executable(plasmoidnotesmodel_test plasmoidnotesmodel_test.cpp
+      ../plugins/kdeintegration/plasmoid/plasmoid.cpp ../plugins/kdeintegration/plasmoid/plasmoid.h)
+    target_include_directories(plasmoidnotesmodel_test PRIVATE ../plugins/kdeintegration/plasmoid
+      ${CMAKE_BINARY_DIR})
+    target_link_libraries(plasmoidnotesmodel_test PRIVATE Qt6::Test Qt6::DBus Qt6::Qml Qt6::Gui KF6::WindowSystem)
+    add_test(NAME plasmoidnotesmodel_test
+      COMMAND ${ANYKEEP_DBUS_RUN_SESSION} -- $<TARGET_FILE:plasmoidnotesmodel_test>)
+    set_tests_properties(plasmoidnotesmodel_test PROPERTIES LABELS "plasmoid")
+  endif()
+endif()
+
 # Qt Creator commonly launches the selected test executable directly and does not apply CTest's ENVIRONMENT property.
 # Link an early initializer into every test executable so QTEST_MAIN chooses the offscreen platform before creating
 # QApplication. Explicit environment values still override these defaults.

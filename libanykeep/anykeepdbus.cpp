@@ -5,9 +5,12 @@
 #include "anykeepdbus.h"
 
 #include <QByteArray>
+#include <QCryptographicHash>
+#include <QDataStream>
 #include <QDBusConnection>
 #include <QDBusError>
 #include <QHash>
+#include <QIODevice>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -21,6 +24,7 @@
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "notemanager.h"
+#include "notesindex.h"
 #include "notepresentationorder.h"
 #include "notetitleresolver.h"
 #include "notewindowgeometrystore.h"
@@ -108,6 +112,7 @@ AnyKeepDBus::AnyKeepDBus(Main *anykeep, QObject *parent) : QObject(parent), m_an
     connect(manager, &NoteManager::storageAdded, this, &AnyKeepDBus::notesChanged);
     connect(manager, &NoteManager::storageRemoved, this, &AnyKeepDBus::notesChanged);
     connect(manager, &NoteManager::storageChanged, this, &AnyKeepDBus::notesChanged);
+    connect(manager->notesIndex(), &NotesIndex::storageNotesChanged, this, &AnyKeepDBus::notesChanged);
     // Plasma runs in its own process. Publish storage transport changes
     // independently of cached note-list changes, without polling.
     connect(manager, &NoteManager::storageAdded, this, &AnyKeepDBus::storageConnectivityChanged);
@@ -234,7 +239,7 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
     notes.reserve(allNotes.size() + draftRecords.size());
     for (const auto &note : allNotes) {
         const QString key = note.storageId() + QChar(0x1f) + note.id();
-        if (movedSources.contains(key))
+        if (movedSources.contains(key) || presented.contains(key))
             continue;
 
         const auto *folder = catalog ? menuFolder(note, *catalog) : nullptr;
@@ -294,9 +299,24 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
     }
 
     std::stable_sort(notes.begin(), notes.end(), [](const MenuNote &left, const MenuNote &right) {
-        return notePresentationComesBefore(left.pendingDraft, left.favorite, left.modified, left.title,
-                                           right.pendingDraft, right.favorite, right.modified, right.title);
+        if (notePresentationComesBefore(left.pendingDraft, left.favorite, left.modified, left.title,
+                                        right.pendingDraft, right.favorite, right.modified, right.title))
+            return true;
+        if (notePresentationComesBefore(right.pendingDraft, right.favorite, right.modified, right.title,
+                                        left.pendingDraft, left.favorite, left.modified, left.title))
+            return false;
+        if (left.storageId != right.storageId)
+            return left.storageId < right.storageId;
+        return left.noteId < right.noteId;
     });
+
+    // Offset pagination is only meaningful within the same ordered set of
+    // identities. Return its fingerprint so clients can reject shifted pages.
+    QByteArray identities;
+    QDataStream identityStream(&identities, QIODevice::WriteOnly);
+    for (const auto &note : std::as_const(notes))
+        identityStream << note.storageId << note.noteId;
+    const auto revision = QCryptographicHash::hash(identities, QCryptographicHash::Sha256).toHex();
 
     const qsizetype first = qMin<qsizetype>(offset, notes.size());
     const qsizetype last  = qMin<qsizetype>(first + limit, notes.size());
@@ -317,6 +337,7 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
     return QString::fromUtf8(
         QJsonDocument(QJsonObject {
                           { "notes", result },
+                          { "revision", QString::fromLatin1(revision) },
                           { "hasMore", last < notes.size() },
                           { "visibleRows", qMax(1, QSettings().value("ui.menu-notes-amount", 15).toInt()) },
                       })

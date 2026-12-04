@@ -63,7 +63,7 @@ public:
         emit inSystemTrayChanged();
     }
 
-    Q_INVOKABLE void refresh();
+    Q_SLOT void refresh();
     // Invoked by the application's D-Bus storageConnectivityChanged signal.
     Q_SLOT void      refreshConnectivity();
     Q_INVOKABLE void loadMore();
@@ -104,7 +104,9 @@ private:
     void setLoading(bool loading);
     void setLoadingMore(bool loadingMore);
     void setHasMore(bool hasMore);
-    bool parseNotesResponse(const QString &response, QList<Item> *items, bool *hasMore) const;
+    bool parseNotesResponse(const QString &response, QList<Item> *items, bool *hasMore,
+                            QString *revision, int *visibleRows) const;
+    void reconcileFirstPage(const QList<Item> &items);
     void requestPage(int offset, bool append);
     void call(const QString &method);
     void callWithActivationToken(const QString &method, const QVariantList &arguments, QWindow *activationWindow);
@@ -119,6 +121,7 @@ private:
     QTimer              *m_queryRefreshTimer = nullptr;
     QString              m_pendingCall;
     QString              m_query;
+    QString              m_pageRevision;
     bool                 m_available          = false;
     bool                 m_loading            = false;
     bool                 m_loadingMore        = false;

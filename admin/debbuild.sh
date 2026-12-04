@@ -28,11 +28,26 @@ esac
 
 cd "$project_dir"
 
-sudo apt-get install -y git-buildpackage
+sudo apt-get install -y git-buildpackage ccache
 "$project_dir/packaging/build-deb" "$profile" -- sudo apt-get build-dep -y ./
 
-"$script_dir/debrelease"
+# Match the package version to the Git-derived CMake library version without
+# leaving changes to the tracked changelog (including pre-existing local edits).
+changelog_backup=$(mktemp)
+cp -p debian/changelog "$changelog_backup"
+restore_changelog()
+{
+    cp -p "$changelog_backup" "$project_dir/debian/changelog"
+    rm -f "$changelog_backup"
+}
+trap restore_changelog EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+python3 "$project_dir/.github/scripts/sync_debian_changelog_version.py"
 
 export QT_SELECT=6
-exec "$project_dir/packaging/build-deb" "$profile" -- \
+# Do not exec: the EXIT trap must restore the original changelog.
+"$project_dir/packaging/build-deb" "$profile" -- \
   gbp buildpackage --git-ignore-branch --git-ignore-new -us -uc -j10 "$@"

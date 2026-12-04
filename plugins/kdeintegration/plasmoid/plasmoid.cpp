@@ -17,6 +17,7 @@
 #include <QLocale>
 #include <QLoggingCategory>
 #include <QSettings>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QTranslator>
@@ -27,6 +28,7 @@
 #include <KWindowSystem>
 
 #include "anykeep_config.h"
+#include "../../../libanykeep/projectionrowdiff_p.h"
 
 namespace {
 constexpr auto ServiceName   = "com.github.ri0n.AnyKeep";
@@ -167,13 +169,12 @@ void NotesModel::setQuery(const QString &query)
         return;
 
     m_query = normalizedQuery;
-    emit queryChanged();
-
     ++m_requestSerial;
     if (m_available && m_interface)
         setLoading(true);
     setLoadingMore(false);
     m_queryRefreshTimer->start();
+    emit queryChanged();
 }
 
 void NotesModel::refresh()
@@ -195,7 +196,8 @@ void NotesModel::loadMore()
     requestPage(m_items.size(), true);
 }
 
-bool NotesModel::parseNotesResponse(const QString &response, QList<Item> *items, bool *hasMore) const
+bool NotesModel::parseNotesResponse(const QString &response, QList<Item> *items, bool *hasMore,
+                                    QString *revision, int *visibleRows) const
 {
     QJsonParseError error;
     const auto      document = QJsonDocument::fromJson(response.toUtf8(), &error);
@@ -214,6 +216,7 @@ bool NotesModel::parseNotesResponse(const QString &response, QList<Item> *items,
     const auto notes = notesValue.toArray();
     items->clear();
     items->reserve(notes.size());
+    QSet<QPair<QString, QString>> identities;
     for (const auto &value : notes) {
         const auto object = value.toObject();
         Item       item {
@@ -223,15 +226,72 @@ bool NotesModel::parseNotesResponse(const QString &response, QList<Item> *items,
             object.value(QStringLiteral("modified")).toString(),
             object.value(QStringLiteral("pendingDraft")).toBool(false),
         };
-        if (!item.id.isEmpty() && !item.storageId.isEmpty())
-            items->append(std::move(item));
+        const auto key = qMakePair(item.storageId, item.id);
+        if (item.id.isEmpty() || item.storageId.isEmpty() || identities.contains(key)) {
+            qCWarning(logPlasmoid) << "Invalid or repeated note identity in page";
+            return false;
+        }
+        identities.insert(key);
+        items->append(std::move(item));
     }
     *hasMore = object.value(QStringLiteral("hasMore")).toBool(false);
-    return true;
+    *revision = object.value(QStringLiteral("revision")).toString();
+    *visibleRows = qMax(1, object.value(QStringLiteral("visibleRows")).toInt(15));
+    return !items->isEmpty() || !*hasMore;
+}
+
+void NotesModel::reconcileFirstPage(const QList<Item> &items)
+{
+    using Key = QPair<QString, QString>;
+    const auto key = [](const Item &item) -> Key { return { item.storageId, item.id }; };
+    QList<Key> current, next;
+    current.reserve(m_items.size());
+    next.reserve(items.size());
+    for (const auto &item : std::as_const(m_items))
+        current.append(key(item));
+    for (const auto &item : items)
+        next.append(key(item));
+
+    const auto previousCount = m_items.size();
+    AnyKeep::reconcileProjectionRows(
+        current, next,
+        [this](int first, int last) {
+            beginRemoveRows({}, first, last);
+            m_items.remove(first, last - first + 1);
+            endRemoveRows();
+        },
+        [this](int from, int to) {
+            beginMoveRows({}, from, from, {}, from < to ? to + 1 : to);
+            m_items.move(from, to);
+            endMoveRows();
+        },
+        [this, &items](int first, int last) {
+            beginInsertRows({}, first, last);
+            for (int row = first; row <= last; ++row)
+                m_items.insert(row, items.at(row));
+            endInsertRows();
+        });
+    for (int row = 0; row < items.size(); ++row) {
+        auto &old = m_items[row];
+        const auto &item = items.at(row);
+        QList<int> roles;
+        if (old.title != item.title)
+            roles.append(TitleRole);
+        if (old.modified != item.modified)
+            roles.append(ModifiedRole);
+        if (old.pendingDraft != item.pendingDraft)
+            roles.append(PendingDraftRole);
+        old = item;
+        if (!roles.isEmpty())
+            emit dataChanged(index(row), index(row), roles);
+    }
+    if (previousCount != m_items.size())
+        emit countChanged();
 }
 
 void NotesModel::requestPage(int offset, bool append)
 {
+    const quint64 requestSerial = ++m_requestSerial;
     if (append) {
         setLoadingMore(true);
     } else {
@@ -239,8 +299,7 @@ void NotesModel::requestPage(int offset, bool append)
         setLoadingMore(false);
     }
 
-    const quint64 requestSerial = ++m_requestSerial;
-    auto         *watcher       = new QDBusPendingCallWatcher(
+    auto *watcher = new QDBusPendingCallWatcher(
         callBackendWithoutActivation(QStringLiteral("notesJson"), { offset, m_pageSize, m_query }), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, requestSerial, append]() {
         const QDBusPendingReply<QString> reply = *watcher;
@@ -248,26 +307,49 @@ void NotesModel::requestPage(int offset, bool append)
         if (requestSerial != m_requestSerial)
             return;
 
-        if (append)
-            setLoadingMore(false);
-        else
-            setLoading(false);
-
+        // Keep pagination blocked until both the rows and hasMore have been
+        // committed. QML can synchronously ask for more on model/size changes.
+        const auto finish = [this, requestSerial, append] {
+            if (requestSerial != m_requestSerial)
+                return;
+            if (append)
+                setLoadingMore(false);
+            else
+                setLoading(false);
+        };
         if (reply.isError()) {
             qCWarning(logPlasmoid) << "Failed to fetch notes:" << reply.error().message();
             setHasMore(false);
+            finish();
             return;
         }
 
         QList<Item> items;
-        bool        hasMore = false;
-        if (!parseNotesResponse(reply.value(), &items, &hasMore)) {
+        bool hasMore = false;
+        QString revision;
+        int visibleRows = 15;
+        if (!parseNotesResponse(reply.value(), &items, &hasMore, &revision, &visibleRows)) {
             setHasMore(false);
+            finish();
             return;
         }
 
-        const int visibleRows = qMax(
-            1, QJsonDocument::fromJson(reply.value().toUtf8()).object().value(QStringLiteral("visibleRows")).toInt(15));
+        if (append) {
+            QSet<QPair<QString, QString>> existing;
+            for (const auto &item : std::as_const(m_items))
+                existing.insert(qMakePair(item.storageId, item.id));
+            bool shifted = revision != m_pageRevision;
+            for (const auto &item : std::as_const(items))
+                shifted = shifted || existing.contains(qMakePair(item.storageId, item.id));
+            if (shifted) {
+                // A page from a different ordered snapshot cannot be appended.
+                // Re-fetch from the start; this also handles overlapping pages
+                // returned by an older backend without revision support.
+                refresh();
+                return;
+            }
+        }
+
         if (m_visibleRows != visibleRows) {
             m_visibleRows = visibleRows;
             emit visibleRowsChanged();
@@ -283,13 +365,12 @@ void NotesModel::requestPage(int offset, bool append)
                 emit countChanged();
             }
         } else {
-            beginResetModel();
-            m_items = std::move(items);
-            endResetModel();
-            emit countChanged();
+            reconcileFirstPage(items);
+            m_pageRevision = revision;
         }
 
         setHasMore(hasMore);
+        finish();
     });
 }
 
@@ -373,10 +454,11 @@ void NotesModel::serviceUnregistered()
     m_starting = false;
     m_pendingCall.clear();
     m_queryRefreshTimer->stop();
+    setAvailable(false);
+    setHasMore(false);
     setLoading(false);
     setLoadingMore(false);
-    setHasMore(false);
-    setAvailable(false);
+    m_pageRevision.clear();
     delete m_interface;
     m_interface = nullptr;
     if (!m_items.isEmpty()) {
