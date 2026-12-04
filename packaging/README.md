@@ -24,11 +24,32 @@ packaging/build-deb qt6-noble -us -uc
 packaging/build-deb qt6 -us -uc
 ```
 
-To create a source-only package for a PPA:
+## Source uploads to Ubuntu PPAs
+
+The PPA uses the existing system-Iris SDK profiles:
+`sdk-ubuntu-24.04` (Noble) and `sdk-ubuntu-26.04` (Resolute).
+Configure the target archive to provide the QCA3 and Iris development packages.
+No bundled dependency downloads are enabled.
+
+From a checkout containing the packaging scripts and the desired release tag:
 
 ```sh
-packaging/build-deb qt6-noble -S -sa
+packaging/prepare-source v4.0.30 noble '1~ubuntu24.04.1' ../ppa-anykeep/noble
+packaging/prepare-source v4.0.30 resolute '1~ubuntu26.04.1' ../ppa-anykeep/resolute
 ```
+
+The helper creates unsigned quilt source packages using the exact release
+tree, writes the tag-derived version into the temporary upstream archive,
+and selects the matching Debian profile in the temporary tree. Both Ubuntu
+series share identical upstream archive bytes. No tracked file or working-tree
+changelog is changed. Sign the resulting source changes using debsign and
+upload with dput. Source preparation requires git, tar, gzip, dpkg-dev,
+debhelper and the source package build-system helpers (dh-cmake and
+dh-cmake-compat). The source builder itself resolves all Build-Depends
+from APT. Existing native binary packaging continues to use
+`packaging/build-deb`.
+
+The legacy qt6-noble QXmpp profile is not suitable for a network-isolated PPA.
 
 The selected Qt major is copied into `debian/build-profile.mk`, so it remains
 part of the generated source package and is used later by the binary package
