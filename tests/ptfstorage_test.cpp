@@ -1066,6 +1066,7 @@ private slots:
         const auto destination = directory.filePath(QStringLiteral("backup"));
         auto *job = BackupExportJob::exportBackup(destination, BackupFormat::PlainDirectory, {}, {}, providers, drafts, {}, media, this);
         QSignalSpy phases(job, &BackupExportJob::phaseChanged);
+        QSignalSpy activity(job, &BackupExportJob::activity);
         QSignalSpy finished(job, &StorageJob::finished);
         QTRY_VERIFY_WITH_TIMEOUT(job->isFinished(), 15000);
         QCOMPARE(job->state(), StorageJob::Succeeded);
@@ -1075,6 +1076,9 @@ private slots:
         QCOMPARE(job->result().unavailableMedia, 0);
         QCOMPARE(finished.size(), 1);
         QCOMPARE(phases.size(), 2);
+        QVERIFY(activity.size() >= 4);
+        QVERIFY(activity.first().at(0).toString().contains(QStringLiteral("local drafts")));
+        QVERIFY(activity.last().at(0).toString().contains(QStringLiteral("collection finished")));
         QCOMPARE(drafts.pendingDrafts().size(), 1);
         QCOMPARE(drafts.pendingDrafts().constFirst().state, DraftRecord::Editing);
 

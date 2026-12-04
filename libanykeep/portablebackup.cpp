@@ -2,8 +2,6 @@
 
 #include "ptfstorage.h"
 
-#include <QLoggingCategory>
-#include <QElapsedTimer>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -18,7 +16,6 @@
 #include <limits>
 
 namespace AnyKeep {
-Q_LOGGING_CATEGORY(lcBackupWriter, "anykeep.backup.writer")
 namespace {
     QJsonObject missingMediaEntry(const MediaReference &media)
     {
@@ -133,10 +130,6 @@ PortableBackupResult PortableBackup::exportDirectory(const QString &directory,
                 return fail(QStringLiteral("The backup contains a duplicate note snapshot"));
             exportedIdentities.insert(identity);
 
-            qCInfo(lcBackupWriter) << "Writing note" << result.notesWritten + 1 << "of" << total
-                                    << "attachments:" << source.media().size();
-            QElapsedTimer timer;
-            timer.start();
             Note saved;
             QList<MediaReference> missing;
             if (!destination.copySnapshot(source, &saved, &missing, continueWriting) || saved.id().isEmpty())
@@ -145,8 +138,6 @@ PortableBackupResult PortableBackup::exportDirectory(const QString &directory,
             for (const auto &media : missing)
                 unavailable.append(missingMediaEntry(media));
             result.unavailableMedia += int(missing.size());
-            qCInfo(lcBackupWriter) << "Note written; elapsed ms:" << timer.elapsed()
-                                    << "unavailable attachments:" << missing.size();
 
             QJsonArray tags;
             for (const auto &tag : source.tags())

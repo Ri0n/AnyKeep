@@ -39,6 +39,7 @@ public:
 signals:
     void phaseChanged(AnyKeep::BackupExportJob::Phase phase);
     void progressChanged(int completed, int total);
+    void activity(const QString &message);
 
 private:
     struct WorkerState;

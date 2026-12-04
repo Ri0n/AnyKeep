@@ -7,7 +7,6 @@
 
 #include <QDir>
 #include <QFileInfo>
-#include <QLoggingCategory>
 #include <QMetaObject>
 #include <QThread>
 #include <QTemporaryDir>
@@ -16,7 +15,6 @@
 #include <utility>
 
 namespace AnyKeep {
-Q_LOGGING_CATEGORY(lcBackupExport, "anykeep.backup.export")
 
 struct BackupExportJob::WorkerState {
     enum class Gate { Open, Cancelled, Publishing };
@@ -67,8 +65,6 @@ bool BackupExportJob::configure(BackupFormat format, const QString &privateParen
         fail({ StorageError::Other, result_.error, false });
         return false;
     }
-    qCInfo(lcBackupExport) << "Starting backup export; archive:" << backupIsArchive(format)
-                            << "encrypted:" << backupIsEncrypted(format);
     archive_ = backupIsArchive(format);
     if (BackupDocument::isUri(directory_) && !archive_ && treeName_.isEmpty()) {
         result_.error = tr("A document directory requires a backup name");
@@ -103,8 +99,15 @@ BackupExportJob *BackupExportJob::exportBackup(
     auto *job = new BackupExportJob(destination, mediaStore, owner);
     job->treeName_ = treeName;
     job->start();
-    if (job->configure(format, privateParent, password))
-        job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
+    if (job->configure(format, privateParent, password)) {
+        // Start after the caller has connected the progress and activity signals.
+        QMetaObject::invokeMethod(job, [job, &notes, &drafts, &folders] {
+            if (job->isFinished())
+                return;
+            emit job->activity(tr("Reading local drafts and folder catalog"));
+            job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
+        }, Qt::QueuedConnection);
+    }
     return job;
 }
 
@@ -115,14 +118,21 @@ BackupExportJob *BackupExportJob::exportBackup(
 {
     auto *job = new BackupExportJob(destination, mediaStore, owner);
     job->start();
-    if (job->configure(format, privateParent, password))
-        job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
+    if (job->configure(format, privateParent, password)) {
+        QMetaObject::invokeMethod(job, [job, providers, &drafts, folders] {
+            if (job->isFinished())
+                return;
+            emit job->activity(tr("Reading local drafts and folder catalog"));
+            job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
+        }, Qt::QueuedConnection);
+    }
     return job;
 }
 
 void BackupExportJob::observeSnapshot(BackupSnapshotJob *job)
 {
     snapshotJob_ = job;
+    connect(job, &BackupSnapshotJob::activity, this, &BackupExportJob::activity);
     connect(job, &BackupSnapshotJob::progressChanged, this, &BackupExportJob::progressChanged);
     connect(job, &StorageJob::finished, this, &BackupExportJob::snapshotFinished, Qt::QueuedConnection);
     if (job->isFinished())
@@ -154,7 +164,6 @@ void BackupExportJob::snapshotFinished()
         return;
     }
 
-    qCInfo(lcBackupExport) << "Snapshot ready; preparing media store";
     setPhase(PreparingMedia);
     if (isFinished())
         return;
@@ -178,7 +187,6 @@ void BackupExportJob::setPhase(Phase phase)
     if (phase_ == phase)
         return;
     phase_ = phase;
-    qCInfo(lcBackupExport) << "Export phase:" << phase;
     emit phaseChanged(phase);
 }
 
@@ -280,9 +288,6 @@ void BackupExportJob::writerFinished()
     result_ = std::move(workerState_->result);
     const bool cancelled = workerState_->gate.load() == WorkerState::Gate::Cancelled;
     workerState_.reset();
-    qCInfo(lcBackupExport) << "Writer finished; cancelled:" << cancelled
-                            << "success:" << bool(result_) << "complete:" << result_.complete
-                            << "notes:" << result_.notesWritten << "unavailable attachments:" << result_.unavailableMedia;
     if (cancelled) {
         result_.complete = false;
         StorageJob::cancel();
@@ -297,7 +302,7 @@ void BackupExportJob::cancel()
 {
     if (isFinished())
         return;
-    qCInfo(lcBackupExport) << "Export cancellation requested";
+    emit activity(tr("Cancellation requested"));
     if (worker_) {
         // Cancellation and publishing compete for the same gate. Once the
         // rename has been authorized, report the actual filesystem outcome;

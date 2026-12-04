@@ -33,7 +33,8 @@ public:
     void cancel() override;
 
 signals:
-    void progressChanged(int completedProviders, int totalProviders);
+    void progressChanged(int completed, int total);
+    void activity(const QString &message);
 
 private:
     explicit BackupSnapshotJob(QObject *parent);

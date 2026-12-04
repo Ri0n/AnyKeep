@@ -7,13 +7,11 @@
 
 #include <QMetaObject>
 #include <QElapsedTimer>
-#include <QLoggingCategory>
 #include <QSet>
 
 #include <utility>
 
 namespace AnyKeep {
-Q_LOGGING_CATEGORY(lcBackupSnapshot, "anykeep.backup.snapshot")
 namespace {
     Note detachedSnapshot(const Note &source)
     {
@@ -74,17 +72,12 @@ BackupSnapshotJob *BackupSnapshotJob::collect(const QMap<QString, NoteStorage::P
 
 void BackupSnapshotJob::begin(const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts)
 {
-    qCInfo(lcBackupSnapshot) << "Collecting draft snapshots; providers:" << providers.size();
-    QElapsedTimer timer;
-    timer.start();
     const auto records = drafts.backupRecords();
-    qCInfo(lcBackupSnapshot) << "Draft snapshot read finished; elapsed ms:" << timer.elapsed();
     if (!records) {
         fail({ StorageError::Io, tr("Could not read the local draft snapshots: %1").arg(records.error.message), false });
         return;
     }
 
-    qCInfo(lcBackupSnapshot) << "Draft records:" << records.value.size();
     for (auto it = providers.cbegin(); it != providers.cend(); ++it) {
         PortableBackupStorage source;
         source.storageId = it.key();
@@ -173,13 +166,15 @@ void BackupSnapshotJob::nextProvider()
             activeJob_->cancel();
     });
 
-    qCInfo(lcBackupSnapshot) << "Listing notes; storage" << index + 1 << "of" << providers_.size();
+    emit activity(tr("Storage %1 of %2: listing notes (%3)")
+                      .arg(index + 1).arg(providers_.size()).arg(result_.storages[index].displayName));
     QElapsedTimer timer;
     timer.start();
     auto *job = storage->refreshNotesAsync(0, this);
     observe(job, [this, job, storage, index, timer] {
-        qCInfo(lcBackupSnapshot) << "Note list finished; storage" << index + 1
-                                 << "state:" << job->state() << "elapsed ms:" << timer.elapsed();
+        emit activity(job->state() == StorageJob::Succeeded
+                          ? tr("Note list received in %1 ms").arg(timer.elapsed())
+                          : tr("Could not retrieve the complete note list (%1 ms)").arg(timer.elapsed()));
         auto &source = result_.storages[index];
         summaries_.clear();
         noteIndex_ = 0;
@@ -215,8 +210,7 @@ void BackupSnapshotJob::nextProvider()
             seen.insert(note.id());
             return false;
         });
-        qCInfo(lcBackupSnapshot) << "Loading note snapshots; storage" << index + 1
-                                 << "notes:" << summaries_.size();
+        emit activity(tr("Storage %1: %2 notes to collect").arg(index + 1).arg(summaries_.size()));
         nextNote();
     });
 }
@@ -238,9 +232,10 @@ void BackupSnapshotJob::nextNote()
         return;
     if (noteIndex_ >= summaries_.size()) {
         const auto &source = result_.storages[providerIndex_];
-        qCInfo(lcBackupSnapshot) << "Storage collected:" << providerIndex_ + 1
-                                 << "notes:" << source.notes.size() << "omitted:" << source.omittedNoteIds.size()
-                                 << "complete:" << source.complete;
+        emit progressChanged(int(summaries_.size()), int(summaries_.size()));
+        emit activity(tr("Storage %1: collected %2 notes; %3 unavailable%4")
+                          .arg(providerIndex_ + 1).arg(source.notes.size()).arg(source.omittedNoteIds.size())
+                          .arg(source.complete ? QString() : tr(" (incomplete)")));
         summaries_.clear();
         nextProvider();
         return;
@@ -259,14 +254,14 @@ void BackupSnapshotJob::nextNote()
     emit progressChanged(int(noteIndex_ - 1), int(summaries_.size()));
     if (isFinished())
         return;
-    qCInfo(lcBackupSnapshot) << "Loading note" << noteIndex_ << "of" << summaries_.size()
-                             << "from storage" << providerIndex_ + 1 << "of" << providers_.size();
+    emit activity(tr("Storage %1: loading note %2 of %3")
+                      .arg(providerIndex_ + 1).arg(noteIndex_).arg(summaries_.size()));
     QElapsedTimer timer;
     timer.start();
     auto *job = storage->loadNoteAsync(summary.id(), this);
     observe(job, [this, job, summary, timer] {
-        qCInfo(lcBackupSnapshot) << "Note load finished; state:" << job->state()
-                                 << "elapsed ms:" << timer.elapsed();
+        if (job->state() != StorageJob::Succeeded)
+            emit activity(tr("Note load failed after %1 ms; retaining available cached data").arg(timer.elapsed()));
         if (job->state() == StorageJob::Succeeded) {
             if (summary.lastChangeUTC().isValid() && job->result().lastChangeUTC().isValid()
                 && summary.lastChangeUTC() != job->result().lastChangeUTC())
@@ -309,7 +304,7 @@ void BackupSnapshotJob::finishCollection()
                 entry.snapshot.setFolderId(assignment->tombstone ? QUuid{} : assignment->folderId);
         }
     }
-    qCInfo(lcBackupSnapshot) << "Snapshot collection finished";
+    emit activity(tr("Note and folder collection finished"));
     complete();
 }
 

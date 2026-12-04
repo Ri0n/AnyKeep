@@ -3,6 +3,7 @@
 
 #include "backuprestorejob.h"
 #include <QAbstractListModel>
+#include <QStringList>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
@@ -17,6 +18,7 @@ class ANYKEEP_EXPORT BackupController final : public QAbstractListModel {
     Q_PROPERTY(bool incomplete READ incomplete NOTIFY stateChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
     Q_PROPERTY(QString phaseText READ phaseText NOTIFY stateChanged)
+    Q_PROPERTY(QString exportLog READ exportLog NOTIFY exportLogChanged)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(QVariantList destinations READ destinations NOTIFY stateChanged)
 public:
@@ -30,6 +32,7 @@ public:
     bool incomplete() const;
     QString message() const { return message_; }
     QString phaseText() const;
+    QString exportLog() const { return exportLog_.join(QLatin1Char('\n')); }
     double progress() const { return progress_; }
     QVariantList destinations() const { return destinations_; }
 
@@ -55,6 +58,7 @@ public:
 signals:
     void stateChanged();
     void messageChanged();
+    void exportLogChanged();
     void progressChanged();
 
 private:
@@ -66,6 +70,8 @@ private:
     void finish();
     void setMessage(const QString &message);
     void clearPreview();
+    void appendExportLog(const QString &message);
+    void clearExportLog();
 
     NoteManager &notes_;
     DraftManager &drafts_;
@@ -76,6 +82,7 @@ private:
     QList<BackupRestoreJob::Choice> choices_;
     QVariantList destinations_;
     QString message_;
+    QStringList exportLog_;
     double progress_ { -1 };
 };
 
