@@ -5,8 +5,8 @@
         "minimum_desktop": "6.4"
     },
     "iris": {
-        "tag": "v1.6.4",
-        "commit": "d2cd7fec756f3ee2484c002c376e73fa012fba5c",
+        "tag": "v1.6.5",
+        "commit": "c7a81b9799aacd73742a128c3159f2ea159c6833",
         "nightly_compatibility": "same-minor",
         "minimum_version": "1.6.2"
     },

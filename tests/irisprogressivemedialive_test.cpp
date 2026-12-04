@@ -16,6 +16,7 @@
 #include <QNetworkReply>
 #include <QSignalSpy>
 #include <QTimer>
+#include <QTimeZone>
 #include <QtCrypto>
 #include <QtTest>
 #include <iris/jingle-session.h>
@@ -28,6 +29,16 @@
 #endif
 
 namespace AnyKeep {
+namespace {
+template<typename Xml> bool parseWithNamespaces(QDomDocument &document, const Xml &xml)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    return bool(document.setContent(xml, QDomDocument::ParseOption::UseNamespaceProcessing));
+#else
+    return document.setContent(xml, true);
+#endif
+}
+}
 Q_LOGGING_CATEGORY(lcProgressiveLive, "anykeep.live")
 // Opt-in live regression. Uses two processes with independent local profiles;
 // the only common state is the XMPP account and an isolated test-directory key.
@@ -164,7 +175,7 @@ private slots:
             QVERIFY(!store->contains(reference));
 #ifdef IRIS_FT_DEFERRED_RECEIPTS
             QDomDocument descriptorXml;
-            QVERIFY(descriptorXml.setContent(loaded.note.media[0].fileSharingXml, true));
+            QVERIFY(parseWithNamespaces(descriptorXml, loaded.note.media[0].fileSharingXml));
             XMPP::StatelessFileSharing::FileSharing sharing(descriptorXml.documentElement());
             IrisChunkedMediaSource                  chunked;
             for (const auto &source : sharing.sources().items()) {
@@ -185,7 +196,7 @@ private slots:
             const QSet<quint64> seeded { parameters.chunkCount() / 4, parameters.chunkCount() / 4 + 1,
                                          parameters.chunkCount() / 2, parameters.chunkCount() / 2 + 1,
                                          parameters.chunkCount() - 2, parameters.chunkCount() - 1 };
-            const auto          seededTime = QDateTime::fromSecsSinceEpoch(946684800, Qt::UTC);
+            const auto          seededTime = QDateTime::fromSecsSinceEpoch(946684800, QTimeZone::utc());
             QFile               seedOriginal(video);
             QVERIFY(seedOriginal.open(QIODevice::ReadOnly));
             for (const auto index : seeded) {
@@ -234,7 +245,7 @@ private slots:
                     });
             connect(backend.client_, &XMPP::Client::xmlOutgoing, this, [&](const QString &xml) {
                 QDomDocument doc;
-                if (!doc.setContent(xml, true))
+                if (!parseWithNamespaces(doc, xml))
                     return;
                 const auto jingle = doc.documentElement().firstChildElement(QStringLiteral("jingle"));
                 const auto action = jingle.attribute(QStringLiteral("action"));

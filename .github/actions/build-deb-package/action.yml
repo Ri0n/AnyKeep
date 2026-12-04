@@ -80,17 +80,4 @@ runs:
         python3 .github/scripts/verify_deb_library_version.py "$libanykeep_deb"
         depends=$(dpkg-deb -f "$libanykeep_deb" Depends)
         echo "libanykeep3 dependencies: $depends"
-        for provider in qca iris; do
-          minimum=$(python3 packaging/debian/runtime-depends.py --minimum "$provider")
-          if [[ "$provider" == "qca" ]]; then
-            packages=(libqca3-qt6-3 libqca3-qt6-plugins)
-          else
-            packages=(libiris-qt6-1)
-          fi
-          for package in "${packages[@]}"; do
-            if [[ "$depends" != *"$package (>= $minimum)"* ]]; then
-              echo "::error::Missing lock-derived dependency: $package >= $minimum"
-              exit 1
-            fi
-          done
-        done
+        python3 packaging/debian/runtime-depends.py --check "$depends"

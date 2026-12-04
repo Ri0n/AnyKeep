@@ -115,8 +115,37 @@ class RuntimeMinimumTest(unittest.TestCase):
         self.assertIn("runtime-depends.py --depends", rules)
         self.assertIn("-Vruntime:Depends=", rules)
         action = (ROOT / ".github/actions/build-deb-package/action.yml").read_text(encoding="utf-8")
-        self.assertIn("runtime-depends.py --minimum", action)
-        self.assertIn("for provider in qca iris", action)
+        self.assertIn('runtime-depends.py --check "$depends"', action)
+
+    def test_actual_dependency_may_be_stronger_than_lock_floor(self):
+        lock = {
+            "qca": {"tag": "v3.4.1", "minimum_version": "3.0.10"},
+            "iris": {"tag": "v1.6.5", "minimum_version": "1.6.2"},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lock.json"
+            path.write_text(json.dumps(lock), encoding="utf-8")
+            base = module.runtime_depends(path)
+            module.verify_runtime_depends(base, path)
+            module.verify_runtime_depends(base.replace("1.6.2", "1.6.5"), path)
+            module.verify_runtime_depends(base.replace("1.6.2", "1.6.2-1~ubuntu24.04.1"), path)
+            module.verify_runtime_depends(base.replace("1.6.2", "1:1.0"), path)
+            for replacement in (
+                "libiris-qt6-1 (>= 1.6.1)",
+                "libiris-qt6-1 (>= 1.6.2~rc1)",
+                "libiris-qt6-1",
+                "libiris-qt6-1 (>= 1.6.5) | other",
+                "other | libiris-qt6-1 (>= 1.6.5)",
+                "other-libiris-qt6-1 (>= 1.6.5)",
+                "libiris-qt6-1 (<= 1.6.5)",
+            ):
+                with self.subTest(replacement=replacement):
+                    with self.assertRaisesRegex(ValueError, "libiris-qt6-1"):
+                        module.verify_runtime_depends(
+                            base.replace("libiris-qt6-1 (>= 1.6.2)", replacement), path)
+            with self.assertRaisesRegex(ValueError, "libqca3-qt6-plugins"):
+                module.verify_runtime_depends(
+                    base.replace("libqca3-qt6-plugins (>= 3.0.10), ", ""), path)
 
 
 if __name__ == "__main__":
