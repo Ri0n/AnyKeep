@@ -81,3 +81,9 @@ they can serve as the squash commit subject and body. When performing a squash
 merge or rewriting a commit, explicitly supply the final subject and body.
 Do not use an automatically concatenated list of intermediate commit messages,
 repeated fixup subjects, or abandoned approaches as the squash commit body.
+
+## Releases
+
+- On explicit release authorization, review the exact current master SHA, CI and locked dependencies, then create `release/<tag>` (for example `release/4.0.31`) at that SHA. Do not ask for manual tag creation when branch creation is available.
+- `.github/workflows/release-gate.yml` handles the create event or manual dispatch on master. It runs standard CI and extended Android CI before creating the immutable version tag and explicitly dispatching stable packages on it. The stable package matrix and publication remain separate from this gate; a tag alone is not proof of a completed release.
+- Never move an existing tag or retarget a release branch. Diagnose failures before retrying. If the gate already created its tag, retry the stable packages workflow on that exact tag instead of creating another tag. Verify the published assets and update-channel state before reporting success.

@@ -1,8 +1,9 @@
 name: Gate and tag AnyKeep release
 
-# Start on master and enter the desired application version. This workflow
+# Create release/<version> at reviewed master, or start manually on master. This workflow
 # alone creates the version tag after both the normal and expanded CI pass.
 on:
+  create:
   workflow_dispatch:
     inputs:
       tag:
@@ -25,6 +26,9 @@ env:
 
 jobs:
   validate:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'create' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'release/'))
     name: Validate release candidate
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -36,10 +40,13 @@ jobs:
       - name: Require master and unused application tag
         shell: bash
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" != refs/heads/master ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == create ]]; then
+            RELEASE_TAG="${RELEASE_TAG#release/}"
+            test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          elif [[ "$GITHUB_REF" != refs/heads/master ]]; then
             echo "::error::Release gate must be started from master" >&2
             exit 1
           fi
@@ -48,6 +55,7 @@ jobs:
             exit 1
           fi
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
           if git show-ref --quiet --verify "refs/tags/$RELEASE_TAG"; then
             echo "::error::Tag $RELEASE_TAG already exists" >&2
             exit 1
@@ -115,10 +123,14 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == create ]]; then
+            RELEASE_TAG="${RELEASE_TAG#release/}"
+            test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          fi
           # A newer push to master requires another verification run, rather
           # than publishing a tag on an outdated release candidate.
           current_master="$(git ls-remote origin refs/heads/master | cut -f1)"
