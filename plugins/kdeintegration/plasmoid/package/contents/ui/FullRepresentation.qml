@@ -168,6 +168,13 @@ PlasmaExtras.Representation {
             onHeightChanged: maybeLoadMore()
             onCountChanged: maybeLoadMore()
 
+            Connections {
+                target: root.notesModel
+                function onLoadingChanged() { notesView.maybeLoadMore(); }
+                function onLoadingMoreChanged() { notesView.maybeLoadMore(); }
+                function onHasMoreChanged() { notesView.maybeLoadMore(); }
+            }
+
             delegate: PlasmaComponents3.ItemDelegate {
                 id: noteDelegate
 
