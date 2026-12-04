@@ -1,0 +1,53 @@
+name: Ubuntu source packaging
+on:
+  pull_request:
+    paths:
+      - 'packaging/**'
+      - 'debian/**'
+      - '.github/workflows/ppa-source.yml'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Exact stable AnyKeep release tag
+        default: v4.0.30
+        type: string
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - series: noble
+            os: ubuntu-24.04
+          - series: resolute
+            os: ubuntu-26.04
+    # Use the target distribution's own Qt and Debian packaging tools.
+    container: ubuntu:${{ matrix.series }}
+    steps:
+      - name: Install source packaging tools
+        run: |
+          apt-get update
+          apt-get install -y git ca-certificates build-essential dpkg-dev debhelper dh-cmake dh-cmake-compat cmake python3
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Prepare and extract source package
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || 'v4.0.30' }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          packaging/prepare-source "$RELEASE_TAG" ${{ matrix.series }} 1 source-debs
+          dpkg-source -x source-debs/*.dsc extracted
+          test "$(cat extracted/anykeep.version)" = "${RELEASE_TAG#v}"
+          test -f extracted/3rdparty/qtsingleapplication/CMakeLists.txt
+          grep -q 'ANYKEEP_ALLOW_SOURCE_DEPENDENCY_FALLBACKS=OFF' extracted/debian/build-profile.mk
+          grep -q 'ANYKEEP_PLUGIN_ENABLE_xmpppubsub=ON' extracted/debian/build-profile.mk
+          test "$(cat extracted/debian/source/format)" = '3.0 (quilt)'
+          git diff --exit-code
+      - uses: actions/upload-artifact@v7
+        with:
+          name: anykeep-source-${{ matrix.series }}
+          path: source-debs/
