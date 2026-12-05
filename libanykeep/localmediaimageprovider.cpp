@@ -1,6 +1,9 @@
 #include "localmediaimageprovider.h"
 
 #include "localmediastore.h"
+#include "mediastream.h"
+#include <QImageReader>
+#include <utility>
 
 #include <QLoggingCategory>
 #include <QQmlEngine>
@@ -13,8 +16,9 @@ Q_LOGGING_CATEGORY(logLocalMediaImageProvider, "anykeep.media.imageprovider")
 
 LocalMediaImageProvider::LocalMediaImageProvider() : LocalMediaImageProvider(nullptr) {}
 
-LocalMediaImageProvider::LocalMediaImageProvider(LocalMediaStore *store) :
-    QQuickImageProvider(QQuickImageProvider::Image), store_(store ? store : LocalMediaStore::instance())
+LocalMediaImageProvider::LocalMediaImageProvider(LocalMediaStore *store, MediaSourceFactory offlineSource) :
+    QQuickImageProvider(QQuickImageProvider::Image), store_(store ? store : LocalMediaStore::instance()),
+    offlineSource_(std::move(offlineSource))
 {
 }
 
@@ -66,7 +70,15 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
     }
 
     QImage image;
-    if (!loaded) {
+    if (!loaded && offlineSource_) {
+        if (auto source = offlineSource_()) {
+            MediaStream stream(std::move(source));
+            if (stream.open(QIODevice::ReadOnly)) {
+                QImageReader reader(&stream);
+                image = reader.read();
+            }
+        }
+    } else if (!loaded) {
         qCWarning(logLocalMediaImageProvider) << "Failed to load local image" << loaded.error;
     } else if (!image.loadFromData(loaded.value)) {
         qCWarning(logLocalMediaImageProvider) << "Failed to decode local image";
@@ -78,7 +90,7 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
     return image;
 }
 
-void installLocalMediaImageProvider(QQmlEngine *engine)
+void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offlineSource)
 {
     if (!engine)
         return;
@@ -86,7 +98,7 @@ void installLocalMediaImageProvider(QQmlEngine *engine)
     QString error;
     if (!LocalMediaStore::instance()->initialize(&error))
         qCWarning(logLocalMediaImageProvider) << "Failed to initialize the local media image provider:" << error;
-    engine->addImageProvider(QStringLiteral("anykeep-media"), new LocalMediaImageProvider);
+    engine->addImageProvider(QStringLiteral("anykeep-media"), new LocalMediaImageProvider(nullptr, std::move(offlineSource)));
 }
 
 } // namespace AnyKeep
