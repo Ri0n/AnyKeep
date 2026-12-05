@@ -460,7 +460,7 @@ namespace {
 
 QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachability &marked)
 {
-    const auto scan = [&](const QString &path, bool allowMissing) {
+    const auto scan = [&](const QString &path, bool allowMissing, bool active) {
         return StorageFiles::visit(path, allowMissing, [&](const QFileInfo &entry) {
             if (entry.suffix().compare(QLatin1String("md"), Qt::CaseInsensitive) != 0)
                 return true;
@@ -471,7 +471,8 @@ QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachabil
             if (file.error() != QFileDevice::NoError)
                 return false;
             if (marked.inspecting())
-                marked.setOwner(QStringLiteral("ptf"), entry.absoluteFilePath());
+                marked.setOwner(QStringLiteral("ptf"), entry.absoluteFilePath(), {},
+                                active ? storageId : QString(), active ? entry.completeBaseName() : QString());
             marked.addAttachmentUris(body);
             QList<MediaReference> media;
             QString               error;
@@ -484,17 +485,18 @@ QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachabil
                    });
         });
     };
+    QString custom;
 #ifndef Q_OS_ANDROID
-    auto custom = QSettings().value(QStringLiteral("storage.ptf.path")).toString();
+    custom = QSettings().value(QStringLiteral("storage.ptf.path")).toString();
     if (custom.isEmpty()) {
         custom = QSettings(QStringLiteral("R-Soft"), QStringLiteral("QtNote"))
                      .value(QStringLiteral("storage.ptf.path"))
                      .toString();
     }
-    if (!custom.isEmpty() && !scan(custom, false))
+    if (!custom.isEmpty() && !scan(custom, false, true))
         return tr("The configured local notes directory or its media manifests could not be read.");
 #endif
-    if (!scan(QDir(profile).filePath(storageId), true))
+    if (!scan(QDir(profile).filePath(storageId), true, custom.isEmpty()))
         return tr("The local notes or their media manifests could not be read.");
     return {};
 }

@@ -645,24 +645,31 @@ std::shared_ptr<const LocalMediaUse> LocalMediaStore::beginManifestChange()
     return LocalMediaUse::acquire({}, {}, true);
 }
 
-void LocalMediaReachability::setOwner(const QString &owner, const QString &note, const QString &title)
+void LocalMediaReachability::setOwner(const QString &owner, const QString &note, const QString &title,
+                                      const QString &storageId, const QString &actionNoteId)
 {
     if (inspecting_) {
         owner_ = owner;
         note_ = note;
         title_ = title;
+        storageId_ = storageId;
+        actionNoteId_ = actionNoteId;
     }
 }
 
-void LocalMediaReachability::recordOwner(const QString &kind, const QString &id, const QString &name)
+void LocalMediaReachability::recordOwner(const QString &kind, const QString &id, const QString &name,
+                                         const QUuid &attachment)
 {
     if (!inspecting_)
         return;
     QVariantMap row { { QStringLiteral("kind"), kind }, { QStringLiteral("identity"), id },
                       { QStringLiteral("source"), owner_ }, { QStringLiteral("note"), note_ },
-                      { QStringLiteral("title"), title_ }, { QStringLiteral("name"), name } };
+                      { QStringLiteral("title"), title_ }, { QStringLiteral("name"), name },
+                      { QStringLiteral("storageId"), storageId_ }, { QStringLiteral("actionNoteId"), actionNoteId_ },
+                      { QStringLiteral("attachmentId"), attachment.isNull() ? QString() : attachment.toString(QUuid::WithoutBraces) } };
     // Keep all distinct owners, including a second owner of an already marked blob.
-    const auto key = QStringList { kind, id, owner_, note_, title_ }.join(QChar(0));
+    const auto key = QStringList { kind, id, owner_, note_, title_, storageId_, actionNoteId_,
+                                  attachment.toString(QUuid::WithoutBraces) }.join(QChar(0));
     if (!owners_.contains(key) || !name.isEmpty())
         owners_.insert(key, row);
 }
@@ -684,13 +691,14 @@ bool LocalMediaReachability::add(const MediaReference &reference)
             blobs_.insert(id);
             if (inspecting_)
                 recordOwner(id == reference.blobId ? QStringLiteral("blob") : QStringLiteral("poster"),
-                            QString::fromLatin1(id.toHex()), reference.originalName);
+                            QString::fromLatin1(id.toHex()), reference.originalName, reference.id);
         }
     }
     if (!reference.id.isNull()) {
         attachments_.insert(reference.id);
         if (inspecting_)
-            recordOwner(QStringLiteral("attachment"), reference.id.toString(QUuid::WithoutBraces), reference.originalName);
+            recordOwner(QStringLiteral("attachment"), reference.id.toString(QUuid::WithoutBraces), reference.originalName,
+                            reference.id);
     }
     if (!reference.remoteData.isEmpty() && !keepPartial_ && (!markRemote_ || !markRemote_(reference, *this)))
         keepPartial_ = true;
@@ -708,7 +716,7 @@ void LocalMediaReachability::addAttachmentUris(const QString &body)
         if (!id.isNull()) {
             attachments_.insert(id);
             if (inspecting_)
-                recordOwner(QStringLiteral("attachment"), id.toString(QUuid::WithoutBraces));
+                recordOwner(QStringLiteral("attachment"), id.toString(QUuid::WithoutBraces), {}, id);
         }
     }
 }

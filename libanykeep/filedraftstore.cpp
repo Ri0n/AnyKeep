@@ -1,4 +1,5 @@
 #include "filedraftstore.h"
+#include "draftmanager.h"
 #include "localmediastore.h"
 #include "secureenvelope.h"
 #include "storagefiles.h"
@@ -267,10 +268,12 @@ DraftStoreError FileDraftStore::markMedia(LocalMediaReachability &marked, bool a
             failure = record.error;
             return false;
         }
-        if (marked.inspecting())
-            marked.setOwner(QFileInfo(rootPath_).fileName().startsWith(QLatin1String("drafts-unrecoverable-"))
-                                ? QStringLiteral("recovered-draft") : QStringLiteral("draft"),
-                            record.value.id.toString(QUuid::WithoutBraces), record.value.title);
+        if (marked.inspecting()) {
+            const bool active = QFileInfo(rootPath_).fileName() == QLatin1String("drafts");
+            const auto id = record.value.id.toString(QUuid::WithoutBraces);
+            marked.setOwner(active ? QStringLiteral("draft") : QStringLiteral("recovered-draft"),
+                            id, record.value.title, active ? DraftManager::draftsStorageId() : QString(), active ? id : QString());
+        }
         marked.addAttachmentUris(record.value.body);
         for (const auto &reference : record.value.media) {
             if (!marked.add(reference))

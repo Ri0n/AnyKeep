@@ -2,6 +2,7 @@
 
 #include "irischunkedmediasource.h"
 #include "irisxmppbackend.h"
+#include "xmppstorage.h"
 #include "localmediastore.h"
 #include "mediachunkwirestream.h"
 #include "mediagarbagecollector.h"
@@ -1129,8 +1130,11 @@ QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, cons
     if (const auto error = readCapabilities(path, config, key, records); !error.isEmpty())
         return error;
     for (const auto &capability : std::as_const(records)) {
-        if (marked.inspecting())
-            marked.setOwner(QStringLiteral("jingle"), capability.noteId, capability.publicationId);
+        if (marked.inspecting()) {
+            const bool active = capability.node == config.jinglePubNodeName();
+            marked.setOwner(QStringLiteral("jingle"), capability.noteId, capability.publicationId,
+                            active ? XmppStorage::storageId : QString(), active ? capability.noteId : QString());
+        }
         if (!marked.add(capability.reference))
             return QStringLiteral("Invalid local identity in a Jingle capability");
         if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)

@@ -767,6 +767,37 @@ QString NoteEditor::undoText() const { return history_->undoText(); }
 
 QString NoteEditor::redoText() const { return history_->redoText(); }
 
+bool NoteEditor::removeAttachmentById(const QUuid &id)
+{
+    if (id.isNull() || std::none_of(media_.cbegin(), media_.cend(), [&](const auto &reference) { return reference.id == id; }))
+        return setError(tr("The attachment is no longer in the note"));
+
+    QList<int> rows;
+    for (int row = 0; row < model_->rowCount(); ++row) {
+        const auto type = model_->blockTypeAt(row);
+        if (type != NoteBlockModel::Media && type != NoteBlockModel::Attachment)
+            continue;
+        const QUrl url(model_->data(model_->index(row), NoteBlockModel::UrlRole).toString());
+        const auto parts = url.path().split(QLatin1Char('/'), Qt::SkipEmptyParts);
+        if ((url.scheme() == QLatin1String("anykeep-media") || url.scheme() == QLatin1String("qtnote-media"))
+            && !parts.isEmpty() && QUuid(parts.first()) == id)
+            rows.append(row);
+    }
+    // Do not silently delete a file still referenced by inline markup, code,
+    // or a different block. Those cases require explicit editing of the note.
+    if (rows.isEmpty() || text_.count(id.toString(QUuid::WithoutBraces), Qt::CaseInsensitive) != rows.size())
+        return setError(tr("Open the note to remove this attachment manually"));
+
+    beginHistoryTransaction(QStringLiteral("remove-attachment"));
+    for (auto it = rows.crbegin(); it != rows.crend(); ++it)
+        model_->removeBlock(*it);
+    auto media = media_;
+    media.removeIf([&](const MediaReference &reference) { return reference.id == id; });
+    setMedia(media);
+    endHistoryTransaction();
+    return true;
+}
+
 bool NoteEditor::supportsMedia() const { return note_.storage() && note_.storage()->supportsMedia(); }
 
 QString NoteEditor::mediaFileName(const QString &sourceUri) const

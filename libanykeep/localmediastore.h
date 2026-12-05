@@ -31,16 +31,20 @@ public:
     void addAttachmentUris(const QString &body);
     void addPartial(const QString &provider, const QString &immutableSourceId, bool opaque);
     bool inspecting() const { return inspecting_; }
-    void setOwner(const QString &owner, const QString &note = {}, const QString &title = {});
+    void setOwner(const QString &owner, const QString &note = {}, const QString &title = {},
+                  const QString &storageId = {}, const QString &actionNoteId = {});
 
 private:
     friend class LocalMediaStore;
-    void recordOwner(const QString &kind, const QString &id, const QString &name = {});
+    void recordOwner(const QString &kind, const QString &id, const QString &name = {},
+                     const QUuid &attachment = {});
     QVariantList ownershipRows() const;
     bool inspecting_ { false };
     QString owner_;
     QString note_;
     QString title_;
+    QString storageId_;
+    QString actionNoteId_;
     QMap<QString, QVariantMap> owners_;
     QSet<QByteArray> blobs_;
     QSet<QUuid>      attachments_;
