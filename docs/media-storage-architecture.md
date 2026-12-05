@@ -335,18 +335,29 @@ unavailable keys and unrecognized publication stores block collection. If a
 partial-download identity cannot be interpreted, the partial cache is retained.
 The store leaves external files and paths reached through symbolic links alone.
 
-The ownership inspector passes its attachment descriptor to the same
-`MediaPlayerWindow`, `MediaPlaybackSession` and image provider used by notes.
-Images and audio/video can use existing remote range resolvers even when only
-some chunks have arrived. A complete offline cache is a fallback when no live
-resolver is available. No plaintext preview file is created for these media.
-Other attachment types use the existing platform open action.
-A private snapshot maps UI tokens to media descriptors without retaining live
-leases. Save As remains a local-only independent copy: completeness is checked
-by record inventory and every exported byte is authenticated, with a final
-checksum where available. Missing or corrupt records fail without fetching or
-deleting records. The local file writer is shared with attachment actions, and
-Android exports use the SAF document picker. Neither action changes ownership.
+### Shared media list and viewer
+
+`MediaListModel` is an ordered, source-independent snapshot of media descriptors,
+opaque selection tokens, and local availability. The ownership inspector
+adapts its existing rows to this model and exposes it; it does not open,
+decode, navigate, or export media. The note editor supplies attachments in
+document order. A future media catalogue or search can supply another list
+without extending the viewer or the garbage collector.
+
+`MediaViewer` takes the model and the selected row, owns a stable snapshot for
+the window, and changes the current media without recreating the window.
+It borrows the existing `MediaPlaybackSession` and range resolver for audio/video,
+and uses `LocalMediaImageProvider` for local images. Fully available local
+sources take precedence over a live range resolver; incomplete remote media
+can use the existing streaming path. No plaintext preview file is created.
+Non-media attachments use the existing platform opener. Only the currently
+presented source needs a new lease; GC snapshots remain unretained.
+
+Save As is an independent local copy using the shared authenticated writer
+and platform file actions (desktop dialog or Android SAF). The viewer does
+not mutate notes or ownership, and the desktop note's existing move-out option
+remains separate. A snapshot's local availability is refreshed by its source;
+the export revalidates the actual data when requested.
 
 ## Filenames and export
 
