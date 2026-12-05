@@ -206,6 +206,23 @@ private slots:
         QVERIFY(root->setProperty("logVisible", true));
         auto *log = quickItemByName(root, QStringLiteral("mediaCleanupLog"));
         QVERIFY(log && log->property("readOnly").toBool());
+        auto *viewer = log->parentItem();
+        while (viewer && viewer->metaObject()->indexOfProperty("logText") < 0)
+            viewer = viewer->parentItem();
+        QVERIFY(viewer);
+        QVERIFY(viewer->setProperty("logText", QStringLiteral("one\nerror two\nthree")));
+        auto *search = quickItemByName(root, QStringLiteral("activityLogSearch"));
+        auto *filter = quickItemByName(root, QStringLiteral("activityLogFilter"));
+        QVERIFY(search && filter);
+        QVERIFY(search->setProperty("text", QStringLiteral("ERROR")));
+        QVERIFY(filter->setProperty("checked", true));
+        QTRY_COMPARE(log->property("text").toString(), QStringLiteral("error two"));
+        QVERIFY(filter->setProperty("checked", false));
+        QTRY_COMPARE(log->property("text").toString(), QStringLiteral("one\nerror two\nthree"));
+        QVERIFY(QMetaObject::invokeMethod(viewer, "clearView"));
+        QTRY_VERIFY(log->property("text").toString().isEmpty());
+        QVERIFY(viewer->setProperty("logText", QStringLiteral("one\nerror two\nthree\nfour")));
+        QTRY_COMPARE(log->property("text").toString(), QStringLiteral("four"));
     }
 
     void backupDialogKeepsArchiveAndEncryptionIndependent()

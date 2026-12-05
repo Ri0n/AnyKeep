@@ -867,8 +867,19 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             if (file.open(QIODevice::ReadOnly)) {
                 magic = file.peek(4);
                 ManagedChunkHeader header;
-                authenticated = magic == "AKMC" ? readManagedHeader(file, key, managedId, &header, &reason)
-                                                : SecureEnvelope::verify(file, key, legacyManagedContext(managedId), &reason);
+                if (magic == "AKMC") {
+                    authenticated = readManagedHeader(file, key, managedId, &header, &reason);
+                } else if (file.size() <= 1024 * 1024) {
+                    // Small legacy containers can use the ordinary authenticated
+                    // reader; avoid a separate streaming path for them.
+                    const auto opened = openLegacyManagedBlob(file, key, managedId);
+                    authenticated = bool(opened);
+                    reason = opened.error;
+                    if (!authenticated)
+                        reason += message(" (ordinary legacy reader)");
+                } else {
+                    authenticated = SecureEnvelope::verify(file, key, legacyManagedContext(managedId), &reason);
+                }
             } else {
                 reason = file.errorString();
             }
