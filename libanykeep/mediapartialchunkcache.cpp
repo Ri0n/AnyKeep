@@ -3,6 +3,7 @@
 #include "secureenvelope.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
@@ -90,12 +91,17 @@ QStringList MediaPartialChunkCache::storedChunkNames() const
 
 bool MediaPartialChunkCache::hasAllChunks(quint64 count) const
 {
+    if (!isValid())
+        return false;
     quint64 present = 0;
-    for (const auto &name : storedChunkNames()) {
-        if (isChunkName(name) && name.toULongLong() < count)
-            ++present;
+    QDirIterator entries(directory_, QDir::Files | QDir::NoSymLinks);
+    while (entries.hasNext()) {
+        entries.next();
+        const auto name = entries.fileName();
+        if (isChunkName(name) && name.toULongLong() < count && ++present == count)
+            return true;
     }
-    return present == count;
+    return count == 0;
 }
 
 QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Verify verify, QString *error) const
