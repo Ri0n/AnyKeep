@@ -1,6 +1,7 @@
 #include "desktopeditorplatformbackend.h"
 
 #include "localmediastore.h"
+#include "mediagarbagecollector.h"
 #include "mediarangeservice.h"
 #include "noteblockmodel.h"
 #include "noteeditor.h"
@@ -663,6 +664,18 @@ void DesktopEditorPlatformBackend::saveAttachmentAs(const QString &url)
     }
     rememberAttachmentPath(*reference, fileName);
     emit attachmentStorageChanged(url);
+}
+
+void DesktopEditorPlatformBackend::saveOwnerMedia(const QString &token)
+{
+    auto *collector = MediaGarbageCollector::instance();
+    const auto name = collector->ownerMediaName(token);
+    if (name.isEmpty())
+        return;
+    const auto initialPath = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(name);
+    const auto path = QFileDialog::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
+    if (!path.isEmpty())
+        collector->saveOwnerMedia(token, QUrl::fromLocalFile(path));
 }
 
 bool DesktopEditorPlatformBackend::findAttachment(const QString &url, MediaReference *reference) const
