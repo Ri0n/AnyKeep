@@ -1298,6 +1298,36 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Copy</source>
         <translation>复制</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Open note</source>
+        <translation>打开笔记</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove attachment</source>
+        <translation>移除附件</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Delete note and attachments</source>
+        <translation>删除笔记及附件</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation>永久删除此笔记及其所有附件？</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation>从笔记中移除此附件？共享文件会保留，直到没有笔记使用它们。</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Actions</source>
+        <translation>操作</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
@@ -1463,6 +1493,32 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <location filename="../libanykeep/localmediastore.cpp"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>The attachment is no longer in the note</source>
+        <translation>附件已不在笔记中</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation>请打开笔记以手动移除此附件</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesWorkspaceController</name>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>Close the current note before changing another note's attachments</source>
+        <translation>修改其他笔记的附件之前，请关闭当前笔记</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation>附件已不在笔记中。请刷新媒体所有者列表。</translation>
     </message>
 </context>
 </TS>

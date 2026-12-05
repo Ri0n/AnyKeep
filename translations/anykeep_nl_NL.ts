@@ -1078,6 +1078,36 @@ Notities worden automatisch opgeslagen in een speciale opslagmap zodat je ze noo
         <source>Copy</source>
         <translation>Kopiëren</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Open note</source>
+        <translation>Notitie openen</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove attachment</source>
+        <translation>Bijlage verwijderen</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Delete note and attachments</source>
+        <translation>Notitie en bijlagen verwijderen</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation>Deze notitie en alle bijlagen definitief verwijderen?</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation>Deze bijlage uit de notitie verwijderen? Gedeelde bestanden worden bewaard zolang andere notities ze gebruiken.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Actions</source>
+        <translation>Acties</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
@@ -1243,6 +1273,32 @@ Notities worden automatisch opgeslagen in een speciale opslagmap zodat je ze noo
         <location filename="../libanykeep/localmediastore.cpp"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>The attachment is no longer in the note</source>
+        <translation>De bijlage staat niet meer in de notitie</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation>Open de notitie om deze bijlage handmatig te verwijderen</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesWorkspaceController</name>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>Close the current note before changing another note's attachments</source>
+        <translation>Sluit de huidige notitie voordat u bijlagen van een andere notitie wijzigt</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation>De bijlage staat niet meer in de notitie. Vernieuw de lijst met media-eigenaren.</translation>
     </message>
 </context>
 </TS>

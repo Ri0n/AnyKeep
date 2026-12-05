@@ -1363,6 +1363,36 @@ Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt
         <source>Copy</source>
         <translation>Sao chép</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Open note</source>
+        <translation>Mở ghi chú</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove attachment</source>
+        <translation>Xóa tệp đính kèm</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Delete note and attachments</source>
+        <translation>Xóa ghi chú và tệp đính kèm</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation>Xóa vĩnh viễn ghi chú này và tất cả tệp đính kèm?</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation>Xóa tệp đính kèm này khỏi ghi chú? Tệp dùng chung được giữ lại cho đến khi không còn ghi chú nào sử dụng.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Actions</source>
+        <translation>Thao tác</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
@@ -1528,6 +1558,32 @@ Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt
         <location filename="../libanykeep/localmediastore.cpp"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>The attachment is no longer in the note</source>
+        <translation>Tệp đính kèm không còn trong ghi chú</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation>Mở ghi chú để xóa tệp đính kèm này theo cách thủ công</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesWorkspaceController</name>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>Close the current note before changing another note's attachments</source>
+        <translation>Đóng ghi chú hiện tại trước khi sửa tệp đính kèm của ghi chú khác</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation>Tệp đính kèm không còn trong ghi chú. Làm mới danh sách chủ sở hữu tệp đa phương tiện.</translation>
     </message>
 </context>
 </TS>
