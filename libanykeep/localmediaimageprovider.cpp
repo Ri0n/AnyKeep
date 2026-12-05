@@ -49,41 +49,41 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
             }
         }
     } else {
-    LocalMediaDataResult loaded;
-    bool                 valid = false;
-    if (id.startsWith(QLatin1String("reference/"))) {
-        const QUrl      url(QStringLiteral("image://anykeep-media/") + id);
-        const QUrlQuery query(url);
-        MediaReference  reference;
-        reference.id           = QUuid(url.path().mid(QStringLiteral("/reference/").size()));
-        reference.portableName = QStringLiteral("image");
-        bool sizeOk            = false;
-        reference.size         = query.queryItemValue(QStringLiteral("size")).toLongLong(&sizeOk);
-        const auto blob        = query.queryItemValue(QStringLiteral("blob")).toLatin1();
-        const auto checksum    = query.queryItemValue(QStringLiteral("checksum")).toLatin1();
-        valid                  = !reference.id.isNull() && sizeOk && reference.size >= 0
-            && (blob.isEmpty() || decodeDigest(blob, &reference.blobId))
-            && (checksum.isEmpty() || decodeDigest(checksum, &reference.checksum));
-        if (valid)
-            loaded = store_->data(reference);
-    } else {
-        QByteArray blobId;
-        valid = decodeDigest(id.toLatin1(), &blobId);
-        if (valid)
-            loaded = store_->data(blobId);
-    }
-    if (!valid) {
-        qCWarning(logLocalMediaImageProvider) << "Rejected malformed local image blob id";
-        if (size)
-            *size = {};
-        return {};
-    }
+        LocalMediaDataResult loaded;
+        bool                 valid = false;
+        if (id.startsWith(QLatin1String("reference/"))) {
+            const QUrl      url(QStringLiteral("image://anykeep-media/") + id);
+            const QUrlQuery query(url);
+            MediaReference  reference;
+            reference.id           = QUuid(url.path().mid(QStringLiteral("/reference/").size()));
+            reference.portableName = QStringLiteral("image");
+            bool sizeOk            = false;
+            reference.size         = query.queryItemValue(QStringLiteral("size")).toLongLong(&sizeOk);
+            const auto blob        = query.queryItemValue(QStringLiteral("blob")).toLatin1();
+            const auto checksum    = query.queryItemValue(QStringLiteral("checksum")).toLatin1();
+            valid                  = !reference.id.isNull() && sizeOk && reference.size >= 0
+                && (blob.isEmpty() || decodeDigest(blob, &reference.blobId))
+                && (checksum.isEmpty() || decodeDigest(checksum, &reference.checksum));
+            if (valid)
+                loaded = store_->data(reference);
+        } else {
+            QByteArray blobId;
+            valid = decodeDigest(id.toLatin1(), &blobId);
+            if (valid)
+                loaded = store_->data(blobId);
+        }
+        if (!valid) {
+            qCWarning(logLocalMediaImageProvider) << "Rejected malformed local image blob id";
+            if (size)
+                *size = {};
+            return {};
+        }
 
-    if (!loaded) {
-        qCWarning(logLocalMediaImageProvider) << "Failed to load local image" << loaded.error;
-    } else if (!image.loadFromData(loaded.value)) {
-        qCWarning(logLocalMediaImageProvider) << "Failed to decode local image";
-    }
+        if (!loaded) {
+            qCWarning(logLocalMediaImageProvider) << "Failed to load local image" << loaded.error;
+        } else if (!image.loadFromData(loaded.value)) {
+            qCWarning(logLocalMediaImageProvider) << "Failed to decode local image";
+        }
     }
     if (size)
         *size = image.size();
