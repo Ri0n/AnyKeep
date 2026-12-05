@@ -10,6 +10,7 @@ Item {
     readonly property bool logVisible: panel === "log"
     readonly property bool ownersVisible: panel === "owners"
     property var workspace: typeof mediaOwnerWorkspace !== "undefined" ? mediaOwnerWorkspace : null
+    property var fileActions: typeof mediaOwnerFileActions !== "undefined" ? mediaOwnerFileActions : null
     signal openOwnerNoteRequested(string storageId, string noteId)
     onOpenOwnerNoteRequested: (storageId, noteId) => {
         if (typeof mediaOwnerDesktopHost !== "undefined")
@@ -137,6 +138,18 @@ Item {
                 visible: text.length > 0
                 wrapMode: Text.WrapAnywhere
             }
+            ProgressBar {
+                Layout.fillWidth: true
+                visible: root.ownersVisible && !!root.cleanup && root.cleanup.mediaActionBusy
+                indeterminate: true
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: root.ownersVisible && !!root.cleanup && root.cleanup.mediaActionError.length > 0
+                text: root.cleanup ? root.cleanup.mediaActionError : ""
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+            }
             RowLayout {
                 visible: root.ownersVisible
                 Layout.fillWidth: true
@@ -179,6 +192,9 @@ Item {
                 readonly property bool canModify: canOpen && !!modelData.attachmentId
                     && !!root.cleanup && !root.cleanup.busy
 
+                readonly property bool canAccessFile: !!root.cleanup && !root.cleanup.busy
+                    && !root.cleanup.mediaActionBusy && !!modelData.mediaToken && modelData.localAvailable === true
+
                 function confirmRemoval(wholeNote) {
                     confirmOwnerAction.owner = modelData
                     confirmOwnerAction.deleteWholeNote = wholeNote
@@ -192,6 +208,19 @@ Item {
                         enabled: ownerRow.canOpen
                         onTriggered: root.openOwnerNoteRequested(ownerRow.modelData.storageId, ownerRow.modelData.actionNoteId)
                     }
+                    MenuItem {
+                        objectName: "viewOwnedMedia"
+                        text: qsTr("View file")
+                        enabled: ownerRow.canAccessFile
+                        onTriggered: root.cleanup.openOwnerMedia(ownerRow.modelData.mediaToken)
+                    }
+                    MenuItem {
+                        objectName: "saveOwnedMedia"
+                        text: qsTr("Save As…")
+                        enabled: ownerRow.canAccessFile && !!root.fileActions
+                        onTriggered: root.fileActions.saveOwnerMedia(ownerRow.modelData.mediaToken)
+                    }
+                    MenuSeparator {}
                     MenuItem {
                         text: qsTr("Remove attachment")
                         enabled: ownerRow.canModify
