@@ -24,7 +24,10 @@ Item {
         property bool deleteWholeNote: false
         title: deleteWholeNote ? qsTr("Delete note and attachments") : qsTr("Remove attachment")
         standardButtons: Dialog.Yes | Dialog.Cancel
+        contentHeight: confirmationLabel.implicitHeight
         contentItem: Label {
+            id: confirmationLabel
+            width: confirmOwnerAction.availableWidth
             text: confirmOwnerAction.deleteWholeNote
                   ? qsTr("Permanently delete this note and all its attachments?")
                   : qsTr("Remove this attachment from the note? Shared files are kept until no notes use them.")
@@ -89,17 +92,17 @@ Item {
                 wrapMode: Text.WordWrap
                 text: qsTr("Unused local media is checked automatically. Files younger than 24 hours are retained.")
             }
-            GridLayout {
+            Flow {
+                id: actions
                 Layout.fillWidth: true
-                columnSpacing: 6
-                rowSpacing: 6
-                columns: width >= cleanButton.implicitWidth + logButton.implicitWidth
-                                  + ownersButton.implicitWidth + 2 * columnSpacing ? 3 : 1
+                spacing: 6
+                readonly property bool singleRow: root.width - 24 >= cleanButton.implicitWidth
+                    + logButton.implicitWidth + ownersButton.implicitWidth + 2 * spacing
 
                 Button {
                     id: cleanButton
                     objectName: "cleanMediaButton"
-                    Layout.fillWidth: true
+                    width: actions.singleRow ? implicitWidth : actions.width
                     text: qsTr("Clean up unused media")
                     enabled: root.cleanup !== null && !root.cleanup.busy
                     onClicked: root.cleanup.clean()
@@ -107,7 +110,7 @@ Item {
                 Button {
                     id: logButton
                     objectName: "viewMediaCleanupLog"
-                    Layout.fillWidth: true
+                    width: actions.singleRow ? implicitWidth : actions.width
                     text: root.logVisible ? qsTr("Hide cleanup log") : qsTr("View cleanup log")
                     enabled: root.cleanup !== null
                     onClicked: {
@@ -119,7 +122,7 @@ Item {
                 Button {
                     id: ownersButton
                     objectName: "viewMediaOwners"
-                    Layout.fillWidth: true
+                    width: actions.singleRow ? implicitWidth : actions.width
                     text: root.ownersVisible ? qsTr("Hide media owners") : qsTr("View media owners")
                     enabled: root.cleanup !== null
                     onClicked: {
