@@ -167,7 +167,8 @@ Window {
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, Math.max(0, parent.width - 32))
                 padding: 8
-                text: viewer.errorString || (playback ? playback.errorString : (poster.status === Image.Error ? qsTr("Image unavailable") : ""))
+                text: viewer.errorString || (viewer.fileActions ? viewer.fileActions.mediaExportError : "")
+                    || (playback ? playback.errorString : (poster.status === Image.Error ? qsTr("Image unavailable") : ""))
                 visible: text.length > 0
                 wrapMode: Text.Wrap
                 color: colors.text
@@ -208,7 +209,7 @@ Window {
                 onClicked: viewer.select(viewer.currentIndex + 1)
             }
             Button {
-                text: qsTr("Save As…")
+                text: viewer.fileActions && viewer.fileActions.mediaExportBusy ? qsTr("Saving…") : qsTr("Save As…")
                 visible: !!viewer.fileActions
                 enabled: visible && !viewer.fileActions.mediaExportBusy
                     && viewer.model.fileInfo(viewer.currentToken).localAvailable
