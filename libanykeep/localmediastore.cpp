@@ -680,6 +680,7 @@ void LocalMediaStore::retain(MediaReference &reference)
     ids.posterBlobId = reference.posterBlobId;
     ids.originalName = reference.originalName;
     ids.portableName = reference.portableName;
+    ids.mediaType    = reference.mediaType;
     ids.remoteData   = reference.remoteData;
     ids.size         = reference.size;
     ids.checksum     = reference.checksum;
@@ -916,7 +917,16 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                 marked.blobs_.insert(source.blobId);
                 if (marked.inspecting()) {
                     marked.setOwner(QStringLiteral("locator"), attachmentId.toString(QUuid::WithoutBraces));
-                    marked.recordOwner(QStringLiteral("blob"), QString::fromLatin1(source.blobId.toHex()));
+                    MediaReference reference;
+                    reference.id = attachmentId;
+                    reference.blobId = source.blobId;
+                    reference.size = source.size;
+                    reference.checksum = source.checksum;
+                    reference.originalName = QFileInfo(source.fileName).fileName();
+                    reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
+                    reference.mediaType = QMimeDatabase().mimeTypeForFile(reference.portableName, QMimeDatabase::MatchExtension).name();
+                    marked.recordOwner(QStringLiteral("blob"), QString::fromLatin1(source.blobId.toHex()),
+                                       reference.originalName, attachmentId, &reference);
                 }
             }
 
