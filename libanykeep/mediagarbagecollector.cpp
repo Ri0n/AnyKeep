@@ -375,6 +375,8 @@ MediaSourceFactory MediaGarbageCollector::ownerMediaSourceFactory(const QString 
 
 void MediaGarbageCollector::openOwnerMedia(const QString &token, const QUrl &componentUrl)
 {
+    if (busy() || mediaActionBusy_)
+        return;
     const auto reference = ownerMediaReference(token);
     if (!MediaPlaybackController::openReferenceWindow(reference, ownerMediaName(token), componentUrl, {},
             ownerMediaSourceFactory(token))) {
