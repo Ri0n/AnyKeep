@@ -37,6 +37,7 @@ set(anykeep_mobile_shared_qml
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/DialogHost.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/BackupDialog.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/MediaStorageSettings.qml"
+    "${CMAKE_SOURCE_DIR}/libanykeep/qml/ActivityLogView.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/NoteBlockEditor.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/NoteEditorPane.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/FolderPickerMenu.qml"

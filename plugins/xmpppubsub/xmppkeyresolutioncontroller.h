@@ -1,6 +1,7 @@
 #ifndef XMPPKEYRESOLUTIONCONTROLLER_H
 #define XMPPKEYRESOLUTIONCONTROLLER_H
 
+#include "activitylog.h"
 #include "xmppdto.h"
 
 #include <QAbstractItemModel>
@@ -93,7 +94,7 @@ public:
     QString     summary() const { return summary_; }
     QString     resultText() const { return resultText_; }
     QString     syncSummary() const { return syncSummary_; }
-    QStringList syncEvents() const { return syncEvents_; }
+    QStringList syncEvents() const { return syncEvents_.entries(); }
     int         syncCompleted() const { return syncCompleted_; }
     int         syncTotal() const { return syncTotal_; }
     bool        busy() const { return busy_; }
@@ -181,7 +182,7 @@ private:
     QString                   summary_;
     QString                   resultText_;
     QString                   syncSummary_;
-    QStringList               syncEvents_;
+    ActivityLog               syncEvents_ { 40 };
     int                       syncCompleted_ { -1 };
     int                       syncTotal_ { -1 };
     quint64                   progressGeneration_ { 0 };

@@ -11,6 +11,7 @@
 #include <QSettings>
 #include <QtTest>
 
+#include "activitylog.h"
 #include "backupcontroller.h"
 #include "mediagarbagecollector.h"
 #include "mediachunkscheduler.h"
@@ -174,6 +175,17 @@ private slots:
 
     void mediaStorageSettingsExposesCleanupAndLog()
     {
+        ActivityLog history(2);
+        QVERIFY(history.append(QStringLiteral("first"), QStringLiteral("2026-12-05 12:00:00.001")));
+        QVERIFY(history.append(QStringLiteral("second")));
+        QVERIFY(!history.append({}));
+        QVERIFY(history.append(QStringLiteral("third"), QStringLiteral("2026-12-05 12:00:00.003")));
+        QCOMPARE(history.entries().size(), 2);
+        QVERIFY(!history.text().contains(QStringLiteral("first")));
+        QVERIFY(history.text().endsWith(QStringLiteral("[2026-12-05 12:00:00.003] third")));
+        QVERIFY(history.clear());
+        QVERIFY(!history.clear());
+
         MediaChunkScheduler scheduler;
         scheduler.setBandwidthLimitBytesPerSecond(123456);
         QQuickWidget quick;

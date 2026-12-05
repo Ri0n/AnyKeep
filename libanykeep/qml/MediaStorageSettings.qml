@@ -75,21 +75,12 @@ Item {
             enabled: root.cleanup !== null
             onClicked: root.logVisible = !root.logVisible
         }
-        ScrollView {
+        ActivityLogView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.logVisible
-            clip: true
-            contentWidth: availableWidth
-            TextArea {
-                objectName: "mediaCleanupLog"
-                readOnly: true
-                selectByMouse: true
-                textFormat: TextEdit.PlainText
-                wrapMode: TextEdit.WrapAnywhere
-                text: root.cleanup ? root.cleanup.activityLog : ""
-                onTextChanged: if (!selectedText.length) cursorPosition = length
-            }
+            textObjectName: "mediaCleanupLog"
+            logText: root.cleanup ? root.cleanup.activityLog : ""
         }
         Item { Layout.fillHeight: true; visible: !root.logVisible }
     }

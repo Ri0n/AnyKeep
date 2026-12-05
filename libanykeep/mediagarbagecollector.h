@@ -1,12 +1,12 @@
 #ifndef ANYKEEP_MEDIAGARBAGECOLLECTOR_H
 #define ANYKEEP_MEDIAGARBAGECOLLECTOR_H
 
+#include "activitylog.h"
 #include "localmediastore.h"
 
 #include <QHash>
 #include <QObject>
 #include <QTimer>
-#include <QStringList>
 
 class QThread;
 
@@ -39,7 +39,7 @@ public:
     Q_INVOKABLE void clean();
     bool             busy() const { return busy_; }
     QString          status() const { return status_; }
-    QString          activityLog() const { return activityLog_.join(QLatin1Char('\n')); }
+    QString          activityLog() const { return activityLog_.text(); }
 
 signals:
     void changed();
@@ -61,7 +61,7 @@ private:
     int                             retries_ { 0 };
     qint64                          reclaimed_ { 0 };
     QString                         status_;
-    QStringList                     activityLog_;
+    ActivityLog                     activityLog_;
 };
 
 } // namespace AnyKeep

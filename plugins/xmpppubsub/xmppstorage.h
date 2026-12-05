@@ -1,6 +1,7 @@
 #ifndef XMPPSTORAGE_H
 #define XMPPSTORAGE_H
 
+#include "activitylog.h"
 #include "notestorage.h"
 #include "xmppdto.h"
 
@@ -170,7 +171,7 @@ private:
     /// One network index refresh shared by simultaneous model/UI callers.
     std::shared_ptr<RefreshAttempt> refreshAttempt_;
     QString                         syncSummary_;
-    QStringList                     syncEvents_;
+    ActivityLog                     syncEvents_ { 40 };
     bool                            syncBusy_ { false };
     /// Whether cache_ is a complete representation of the current remote index.
     bool cacheValid_ { false };

@@ -13,7 +13,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QTime>
 
 namespace AnyKeep {
 
@@ -420,23 +419,14 @@ void BackupController::setMessage(const QString &message)
 
 void BackupController::appendExportLog(const QString &message)
 {
-    if (message.isEmpty())
-        return;
-    // Keep the latest activity available after the job finishes, without
-    // retaining an unbounded history for large storages.
-    constexpr qsizetype maxEntries = 500;
-    if (exportLog_.size() >= maxEntries)
-        exportLog_.removeFirst();
-    exportLog_.append(QStringLiteral("[%1] %2").arg(QTime::currentTime().toString(QStringLiteral("HH:mm:ss")), message));
-    emit exportLogChanged();
+    if (exportLog_.append(message))
+        emit exportLogChanged();
 }
 
 void BackupController::clearExportLog()
 {
-    if (exportLog_.isEmpty())
-        return;
-    exportLog_.clear();
-    emit exportLogChanged();
+    if (exportLog_.clear())
+        emit exportLogChanged();
 }
 
 void BackupController::clearMessage() { setMessage({}); }

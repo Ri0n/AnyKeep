@@ -10,7 +10,6 @@
 
 #include <QCoreApplication>
 #include <QDir>
-#include <QDateTime>
 #include <QMetaObject>
 #include <QLocale>
 #include <QLoggingCategory>
@@ -133,10 +132,8 @@ void MediaGarbageCollector::clean()
     if (busy_)
         return;
     timer_.stop();
-    if (!retries_) {
-        activityLog_.clear();
+    if (!retries_ && activityLog_.clear())
         emit activityLogChanged();
-    }
     busy_   = true;
     status_ = tr("Checking local media…");
     appendActivity(tr("Starting media cleanup."));
@@ -167,7 +164,7 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
     auto result = std::make_shared<LocalMediaCollectionResult>();
     worker_     = QThread::create([this, result, profile, key = std::move(key), providers = std::move(providers)] {
         const auto activity = [this](const QString &message) {
-            const auto timestamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"));
+            const auto timestamp = ActivityLog::timestamp();
             QMetaObject::invokeMethod(this, [this, message, timestamp] { appendActivity(message, timestamp); },
                                       Qt::QueuedConnection);
         };
@@ -231,13 +228,8 @@ void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
 
 void MediaGarbageCollector::appendActivity(const QString &message, const QString &timestamp)
 {
-    constexpr qsizetype maxEntries = 500;
-    if (activityLog_.size() >= maxEntries)
-        activityLog_.removeFirst();
-    activityLog_.append(QStringLiteral("[%1] %2").arg(
-        timestamp.isEmpty() ? QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"))
-                            : timestamp, message));
-    emit activityLogChanged();
+    if (activityLog_.append(message, timestamp))
+        emit activityLogChanged();
 }
 
 } // namespace AnyKeep

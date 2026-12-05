@@ -203,6 +203,7 @@ set(anykeep_CORE_SRCS
     notewindowgeometrystore.cpp
     windowgeometryutils.cpp)
 set(anykeep_CORE_HDRS
+    activitylog.h
     audioattachmentrecorder.h
     mediaplaybackcontroller.h
     mediaplaybacksession.h
