@@ -5867,12 +5867,19 @@ private:
         QVERIFY2(!markdown.contains(QStringLiteral("example\nplain](")), qPrintable(markdown));
     }
 
-    void enterAfterTypedTagPromotesTagLineAndFocusesFollowingText()
+    void enterAfterTypedTagPromotesTagLineAndFocusesFollowingText(bool complete = false)
     {
         Note note(new NoteData(nullptr));
         note.setTitle(QStringLiteral("Title"));
         note.setText(QStringLiteral("placeholder"), Note::Markdown);
-        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        auto store = std::make_unique<MemoryDraftStore>();
+        if (complete) {
+            DraftRecord known;
+            known.id = QUuid::createUuid();
+            known.tags = { QStringLiteral("work"), QStringLiteral("weekend") };
+            QVERIFY(!store->write(known));
+        }
+        DraftManager          drafts(std::move(store));
         NoteEditor            editor(note, drafts);
         DesktopNoteEditorHost host(&editor);
 
@@ -5886,8 +5893,19 @@ private:
         body->forceActiveFocus(Qt::MouseFocusReason);
         QTRY_VERIFY(body->hasActiveFocus());
         QVERIFY(QMetaObject::invokeMethod(body, "select", Q_ARG(int, 0), Q_ARG(int, body->property("length").toInt())));
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("#work"));
-
+        QTest::keyClicks(host.quickWidget(), complete ? QStringLiteral("*wo") : QStringLiteral("#work"));
+        if (complete) {
+            auto *popup = root->findChild<QObject *>(QStringLiteral("tagCompletionPopup"));
+            QVERIFY(popup);
+            QTRY_VERIFY(popup->property("opened").toBool());
+            QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+            QTest::keyClick(host.quickWidget(), Qt::Key_Return);
+            QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::TagLine));
+            QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::TagsRole).toStringList(),
+                     QStringList({ QStringLiteral("work") }));
+            QTRY_VERIFY(!popup->property("opened").toBool());
+            return;
+        }
         QTest::keyClick(host.quickWidget(), Qt::Key_Return);
 
         QTRY_COMPARE(editor.model()->rowCount(), 3);
@@ -7664,6 +7682,7 @@ private slots:
     void regressionEnterAfterTypedTagPromotesTagLineAndFocusesFollowingText()
     {
         enterAfterTypedTagPromotesTagLineAndFocusesFollowingText();
+        enterAfterTypedTagPromotesTagLineAndFocusesFollowingText(true);
     }
 
     void regressionPlainTextDropKeepsLiteralNewlines() { plainTextDropKeepsLiteralNewlines(); }

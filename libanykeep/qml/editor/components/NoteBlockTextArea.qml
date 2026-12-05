@@ -619,7 +619,9 @@ TextArea {
             editorMouseArea.refreshPlainLinkHover(event.modifiers)
             plainLinkHoverCanvas.requestPaint()
         }
-        if (event.matches(StandardKey.Find)) {
+        if (editorView.handleTagCompletionKey(blockArea, event)) {
+            event.accepted = true
+        } else if (event.matches(StandardKey.Find)) {
             editorView.findRequested()
             event.accepted = true
         } else if (event.matches(StandardKey.Undo) && editorView.editorBackend.undo()) {
