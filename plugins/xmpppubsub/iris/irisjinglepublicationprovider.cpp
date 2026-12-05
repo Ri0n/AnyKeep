@@ -7,6 +7,7 @@
 #include "fileremotecachestore.h"
 #include "mediachunkwirestream.h"
 #include "mediagarbagecollector.h"
+#include "mediapartialchunkcache.h"
 #include "secureenvelope.h"
 #include "securekeystore.h"
 #include "storage/private.h"
@@ -1107,9 +1108,41 @@ namespace {
                 = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
             if (!descriptor)
                 return false;
-            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(descriptor.value.parameters), true);
+            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(descriptor.value.parameters), true, &reference);
         }
         return true;
+    }
+    std::unique_ptr<MediaSource> cachedMediaSource(const MediaReference &reference)
+    {
+        const auto sharing = parseIrisFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
+        if (!sharing || reference.size <= 0)
+            return {};
+        for (const auto &source : sharing->sources().items()) {
+            if (source.type() != XMPP::StatelessFileSharing::Source::Type::Other)
+                continue;
+            const auto descriptor = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
+            if (!descriptor)
+                continue;
+            const auto parameters = descriptor.value.parameters;
+            auto cache = LocalMediaStore::instance()->opaqueMediaCache(
+                QStringLiteral("xmpp"), irisMediaChunkIdentity(parameters));
+            auto reader = createCompleteCachedMediaSource(cache, reference.size, parameters.chunkSize,
+                [cache, parameters](quint64 index, QString *error) {
+                    const auto expected = MediaChunkWire::wireChunkSize(parameters, index);
+                    if (!expected)
+                        return QByteArray();
+                    MediaChunkWireResult decoded;
+                    const auto wire = cache->read(index, qint64(*expected),
+                        [&](quint64, const QByteArray &bytes) {
+                            decoded = MediaChunkWire::decryptChunk(parameters, index, bytes);
+                            return bool(decoded);
+                        }, error);
+                    return wire.isEmpty() ? QByteArray() : decoded.value;
+                });
+            if (reader)
+                return reader;
+        }
+        return {};
     }
 } // namespace
 
@@ -1120,6 +1153,7 @@ void IrisJinglePublicationProvider::registerMediaRoots()
         [](QObject *context, const QString &profile, std::function<void(MediaGarbageCollector::Provider)> ready) {
             MediaGarbageCollector::Provider provider;
             provider.markRemote = markRemoteMedia;
+            provider.cachedMedia = cachedMediaSource;
 
             const QSettings settings;
             XmppConfig      config;
@@ -1168,7 +1202,7 @@ QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, cons
         if (!marked.add(capability.reference))
             return QStringLiteral("Invalid local identity in a Jingle capability");
         if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
-            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked), true);
+            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked), true, &capability.reference);
     }
     return {};
 }
