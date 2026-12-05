@@ -240,7 +240,7 @@ Rectangle {
                 ToolTip.text: Accessible.name
                 onClicked: {
                     transport.focusMediaBlock()
-                    mediaBlock.openVideoWindow()
+                    mediaBlock.openMediaWindow()
                 }
             }
 
