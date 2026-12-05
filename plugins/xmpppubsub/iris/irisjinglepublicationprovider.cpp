@@ -4,6 +4,7 @@
 #include "irisxmppbackend.h"
 #include "xmppstorage.h"
 #include "localmediastore.h"
+#include "fileremotecachestore.h"
 #include "mediachunkwirestream.h"
 #include "mediagarbagecollector.h"
 #include "secureenvelope.h"
@@ -1103,6 +1104,10 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                 ready(std::move(provider));
                 return;
             }
+            config.nodeName = XmppStoragePrivate::configuredNodeName(settings);
+            provider.storageId = XmppStorage::storageId;
+            provider.activeCachePath = FileRemoteCacheStore::profileCachePath(
+                profile, QStringLiteral("xmpppubsub"), XmppStoragePrivate::cacheScope(config));
             provider.manifestPath
                 = XmppStoragePrivate::omemoStatePath(profile, config.jid) + QStringLiteral(".iris.jinglepub");
             if (!QFileInfo::exists(provider.manifestPath)) {

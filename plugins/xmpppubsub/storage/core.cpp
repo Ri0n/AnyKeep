@@ -579,10 +579,7 @@ XmppConfig XmppStorage::readConfig() const
 
     const QString defaultResource = QStringLiteral("private-notes-") + config.originId.left(8);
     config.resource = settings.value(QStringLiteral("storage.xmpppubsub.resource"), defaultResource).toString();
-    const auto storedNodeName = settings.value(QStringLiteral("storage.xmpppubsub.node")).toString().trimmed();
-    config.nodeName           = storedNodeName.isEmpty() || storedNodeName == QStringLiteral("urn:xmpp:private-notes:0")
-        ? XmppConfig {}.nodeName
-        : storedNodeName;
+    config.nodeName           = configuredNodeName(settings);
     config.timeoutMs          = settings.value(QStringLiteral("storage.xmpppubsub.timeoutMs"), 15000).toInt();
     if (!config.jid.isEmpty()) {
         const auto key = SecureKeyStore::read(storageKeyName(config.jid));

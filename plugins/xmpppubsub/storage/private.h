@@ -45,6 +45,18 @@ inline QString configuredJid(const QSettings &settings)
         .section(QLatin1Char('/'), 0, 0);
 }
 
+inline QString configuredNodeName(const QSettings &settings)
+{
+    const auto node = settings.value(QStringLiteral("storage.xmpppubsub.node")).toString().trimmed();
+    return node.isEmpty() || node == QLatin1String("urn:xmpp:private-notes:0") ? XmppConfig {}.nodeName : node;
+}
+
+inline QString cacheScope(const XmppConfig &config)
+{
+    const auto nodeHash = QCryptographicHash::hash(config.nodeName.toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
+    return config.instanceId + QLatin1Char(':') + QString::fromLatin1(nodeHash);
+}
+
 inline QString omemoStatePath(const QString &profile, const QString &jid)
 {
     const auto hash = QCryptographicHash::hash(jid.toUtf8(), QCryptographicHash::Sha256).toHex().left(16);

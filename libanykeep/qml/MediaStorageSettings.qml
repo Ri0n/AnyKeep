@@ -180,7 +180,7 @@ Item {
             delegate: Pane {
                 id: ownerRow
                 required property var modelData
-                readonly property bool canOpen: root.workspace && !root.workspace.busy
+                readonly property bool canOpen: !!root.workspace && !root.workspace.busy
                     && !!modelData.storageId && !!modelData.actionNoteId
                 readonly property bool canModify: canOpen && !!modelData.attachmentId
 

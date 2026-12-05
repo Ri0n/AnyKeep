@@ -389,9 +389,7 @@ bool XmppStorage::openPersistentCache(const XmppConfig &config)
         persistentCache_.reset();
         return false;
     }
-    const auto nodeHash
-        = QCryptographicHash::hash(config.nodeName.toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
-    const auto cacheScope = config.instanceId + QLatin1Char(':') + QString::fromLatin1(nodeHash);
+    const auto cacheScope = XmppStoragePrivate::cacheScope(config);
     if (!persistentCache_ || persistentCacheInstanceId_ != cacheScope) {
         persistentCache_.reset();
         QString keyError;

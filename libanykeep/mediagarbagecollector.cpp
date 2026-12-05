@@ -31,7 +31,14 @@ namespace {
         const QDir root(profile);
         if (const auto error = FileDraftStore(root.filePath(QStringLiteral("drafts")), key).markMedia(marked))
             return error.message;
-        if (const auto error = FileRemoteCacheStore::markProfileMedia(profile, key, marked))
+        QHash<QString, QString> activeCaches;
+        if (marked.inspecting()) {
+            for (const auto &provider : providers) {
+                if (!provider.activeCachePath.isEmpty() && !provider.storageId.isEmpty())
+                    activeCaches.insert(provider.activeCachePath, provider.storageId);
+            }
+        }
+        if (const auto error = FileRemoteCacheStore::markProfileMedia(profile, key, marked, activeCaches))
             return error.message;
         if (const auto error = PTFStorage::markProfileMedia(profile, marked); !error.isEmpty())
             return error;

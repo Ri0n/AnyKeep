@@ -187,7 +187,8 @@ QString FileRemoteCacheStore::profileCachePath(const QString &profile, const QSt
 }
 
 RemoteCacheError FileRemoteCacheStore::markProfileMedia(const QString &profile, const QByteArray &key,
-                                                        LocalMediaReachability &marked)
+                                                        LocalMediaReachability &marked,
+                                                        const QHash<QString, QString> &activeCaches)
 {
     RemoteCacheError failure;
     const bool       scanned = StorageFiles::visit(
@@ -208,9 +209,11 @@ RemoteCacheError FileRemoteCacheStore::markProfileMedia(const QString &profile, 
                     return false;
                 }
                 for (const auto &record : records.value) {
-                    if (marked.inspecting())
+                    if (marked.inspecting()) {
+                        const auto storage = activeCaches.value(entry.absoluteFilePath());
                         marked.setOwner(QStringLiteral("cache:") + provider.fileName() + QLatin1Char('/') + scope,
-                                        record.id, record.title);
+                                        record.id, record.title, storage, storage.isEmpty() ? QString() : record.id);
+                    }
                     marked.addAttachmentUris(record.body);
                     for (const auto &reference : record.media) {
                         if (!marked.add(reference))

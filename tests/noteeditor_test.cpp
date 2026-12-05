@@ -281,6 +281,8 @@ private slots:
         QByteArray blobId;
         {
             NoteEditor editor(plainNote(), drafts);
+            editor.setMarkdown(true);
+            editor.resetHistory();
             {
                 const auto imported = store.importData("undo payload", QStringLiteral("attachment.bin"), {});
                 QVERIFY(imported);

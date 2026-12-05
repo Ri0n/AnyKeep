@@ -28,6 +28,8 @@ public:
         QString                        manifestPath;
         LocalMediaStore::MarkManifests markManifest;
         MarkRemoteMedia                markRemote;
+        QString                        activeCachePath;
+        QString                        storageId;
     };
     using PrepareProvider
         = std::function<void(QObject *context, const QString &profile, std::function<void(Provider)> ready)>;

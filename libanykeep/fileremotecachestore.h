@@ -2,6 +2,7 @@
 #define FILEREMOTECACHESTORE_H
 
 #include "remotecachestore.h"
+#include <QHash>
 
 #include <QByteArray>
 
@@ -19,7 +20,8 @@ public:
     RemoteCacheError                            remove(const QString &id) override;
     static QString profileCachePath(const QString &profile, const QString &provider, const QString &instanceId);
     static RemoteCacheError markProfileMedia(const QString &profile, const QByteArray &key,
-                                             LocalMediaReachability &marked);
+                                             LocalMediaReachability &marked,
+                                             const QHash<QString, QString> &activeCaches = {});
 
 private:
     RemoteCacheResult<QList<RemoteCacheRecord>> readRecords(bool allowMissing) const;
