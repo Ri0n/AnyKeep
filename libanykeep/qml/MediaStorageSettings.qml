@@ -192,6 +192,9 @@ Item {
                 readonly property bool canModify: canOpen && !!modelData.attachmentId
                     && !!root.cleanup && !root.cleanup.busy && modelData.kind !== "partial"
 
+                readonly property bool canViewFile: !!root.cleanup && !root.cleanup.busy
+                    && !root.cleanup.mediaActionBusy && !!modelData.mediaToken && modelData.viewAvailable === true
+                    && (modelData.inlineMedia === true || !!root.fileActions)
                 readonly property bool canAccessFile: !!root.cleanup && !root.cleanup.busy
                     && !root.cleanup.mediaActionBusy && !!modelData.mediaToken && modelData.localAvailable === true
 
@@ -211,8 +214,14 @@ Item {
                     MenuItem {
                         objectName: "viewOwnedMedia"
                         text: qsTr("View file")
-                        enabled: ownerRow.canAccessFile
-                        onTriggered: root.cleanup.openOwnerMedia(ownerRow.modelData.mediaToken)
+                        enabled: ownerRow.canViewFile
+                        onTriggered: {
+                            if (ownerRow.modelData.inlineMedia)
+                                root.cleanup.openOwnerMedia(ownerRow.modelData.mediaToken,
+                                    Qt.resolvedUrl("editor/blocks/MediaPlayerWindow.qml"))
+                            else
+                                root.fileActions.openOwnerAttachment(ownerRow.modelData.mediaToken)
+                        }
                     }
                     MenuItem {
                         objectName: "saveOwnedMedia"
