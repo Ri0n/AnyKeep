@@ -330,8 +330,12 @@ void FolderCatalogTest::retainsAssignmentTombstones()
 
     QVERIFY(!catalog.assignNote(QStringLiteral("tomboy"), QStringLiteral("note-1"), inbox.value));
     QCOMPARE(catalog.folderForNote(QStringLiteral("tomboy"), QStringLiteral("note-1")), inbox.value);
+    const auto bin = FolderCatalog::recycleBinId();
+    QVERIFY(catalog.isRecycled(QStringLiteral("tomboy"), QStringLiteral("unassigned"), bin));
+    QVERIFY(!catalog.isRecycled(QStringLiteral("tomboy"), QStringLiteral("note-1"), bin));
     QVERIFY(!catalog.clearNoteAssignment(QStringLiteral("tomboy"), QStringLiteral("note-1")));
     QVERIFY(catalog.folderForNote(QStringLiteral("tomboy"), QStringLiteral("note-1")).isNull());
+    QVERIFY(!catalog.isRecycled(QStringLiteral("tomboy"), QStringLiteral("note-1"), bin));
     const auto *assignment = catalog.assignment(QStringLiteral("tomboy"), QStringLiteral("note-1"));
     QVERIFY(assignment);
     QVERIFY(assignment->tombstone);

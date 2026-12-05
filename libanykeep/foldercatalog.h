@@ -138,11 +138,14 @@ public:
     QStringList                 pathForFolder(const QUuid &id) const;
     const NoteFolderAssignment *assignment(const QString &storageId, const QString &noteId) const;
     QUuid                       folderForNote(const QString &storageId, const QString &noteId) const;
+    // A local assignment (including a tombstone) takes precedence over the provider's folder.
+    QUuid folderForNote(const QString &storageId, const QString &noteId, const QUuid &nativeFolder) const;
     const ProviderPathHint     *pathHint(const QString &storageId, const QStringList &path) const;
 
     static QUuid recycleBinId();
     static bool  isRecycleBinId(const QUuid &id);
     bool         isRecycled(const QString &storageId, const QString &noteId) const;
+    bool isRecycled(const QString &storageId, const QString &noteId, const QUuid &nativeFolder) const;
     /** True when this folder or one of its ancestors is archived. */
     bool isInArchivedBranch(const QUuid &id) const;
     /**

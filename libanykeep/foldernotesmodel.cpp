@@ -574,11 +574,9 @@ QUuid FolderNotesModel::effectiveFolderId(const Note &note) const
 {
     if (!catalogManager_ || note.storageId().isEmpty() || note.id().isEmpty())
         return {};
-    const auto &catalog    = catalogManager_->catalog();
-    const auto *assignment = catalog.assignment(note.storageId(), note.id());
-    if (assignment)
-        return !assignment->tombstone && catalog.folder(assignment->folderId) ? assignment->folderId : QUuid {};
-    return catalog.folder(note.folderId()) ? note.folderId() : QUuid {};
+    const auto &catalog = catalogManager_->catalog();
+    const auto folderId = catalog.folderForNote(note.storageId(), note.id(), note.folderId());
+    return catalog.folder(folderId) ? folderId : QUuid {};
 }
 
 void FolderNotesModel::appendFolder(QList<Row> *rows, const QUuid &folderId, int depth,

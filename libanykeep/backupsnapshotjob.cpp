@@ -99,11 +99,8 @@ void BackupSnapshotJob::begin(const QMap<QString, NoteStorage::Ptr> &providers, 
     draftGroup.complete = true;
     for (const auto &record : records.value) {
         if (FolderCatalog::isRecycleBinId(record.folderId)
-            || (record.operation == DraftRecord::Delete
-                && initialCatalog_.isRecycled(record.storageId, record.remoteNoteId))) {
+            || initialCatalog_.isRecycled(record.storageId, record.remoteNoteId)) {
             ++excludedRecycled_;
-            if (!record.remoteNoteId.isEmpty())
-                pendingRecycle_[record.storageId].insert(record.remoteNoteId);
             continue;
         }
         draftGroup.drafts.append({ record.id, record.storageId, record.remoteNoteId, record.operation, record.state,
@@ -147,17 +144,6 @@ void BackupSnapshotJob::observe(StorageJob *job, std::function<void()> completio
     connect(job, &StorageJob::finished, this, dispatch);
     if (job->isFinished())
         dispatch();
-}
-
-bool BackupSnapshotJob::isRecycled(const FolderCatalog &catalog, const QString &storageId,
-                                   const QString &noteId, const QUuid &nativeFolder) const
-{
-    const auto pending = pendingRecycle_.constFind(storageId);
-    if (pending != pendingRecycle_.cend() && pending->contains(noteId))
-        return true;
-    const auto *assignment = catalog.assignment(storageId, noteId);
-    return FolderCatalog::isRecycleBinId(assignment ? (assignment->tombstone ? QUuid{} : assignment->folderId)
-                                                     : nativeFolder);
 }
 
 void BackupSnapshotJob::nextProvider()
@@ -231,7 +217,7 @@ void BackupSnapshotJob::nextProvider()
                 return true;
             }
             seen.insert(note.id());
-            if (isRecycled(initialCatalog_, source.storageId, note.id(), note.folderId())) {
+            if (initialCatalog_.isRecycled(source.storageId, note.id(), note.folderId())) {
                 skippedRecycled_[source.storageId].insert(note.id(), note.folderId());
                 ++excludedRecycled_;
                 return true;
@@ -329,7 +315,7 @@ void BackupSnapshotJob::finishCollection()
         const auto skipped = skippedRecycled_.constFind(storage.storageId);
         if (skipped != skippedRecycled_.cend()) {
             for (auto it = skipped->cbegin(); it != skipped->cend(); ++it) {
-                if (!isRecycled(catalog, storage.storageId, it.key(), it.value())) {
+                if (!catalog.isRecycled(storage.storageId, it.key(), it.value())) {
                     // Restored during collection after we skipped its load.
                     storage.complete = false;
                     storage.omittedNoteIds.append(it.key());
@@ -338,13 +324,13 @@ void BackupSnapshotJob::finishCollection()
         }
         excludedRecycled_ += storage.notes.removeIf([&](const PortableBackupNote &entry) {
             return entry.draftId.isNull()
-                && isRecycled(catalog, storage.storageId, entry.sourceNoteId, entry.snapshot.folderId());
+                && catalog.isRecycled(storage.storageId, entry.sourceNoteId, entry.snapshot.folderId());
         });
         for (auto &entry : storage.notes) {
             if (!entry.draftId.isNull())
                 continue;
-            if (const auto *assignment = catalog.assignment(storage.storageId, entry.sourceNoteId))
-                entry.snapshot.setFolderId(assignment->tombstone ? QUuid{} : assignment->folderId);
+            entry.snapshot.setFolderId(catalog.folderForNote(storage.storageId, entry.sourceNoteId,
+                                                             entry.snapshot.folderId()));
         }
     }
     emit activity(tr("Excluded %1 recycled note and draft versions").arg(excludedRecycled_));
