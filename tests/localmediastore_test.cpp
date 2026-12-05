@@ -408,15 +408,24 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
         if (!marked.add(alias))
             return QStringLiteral("Invalid attachment");
         marked.setOwner(QStringLiteral("test-cache"), QStringLiteral("note-2"));
-        marked.addAttachmentUris(alias.uri());
+        if (!marked.add(alias))
+            return QStringLiteral("Invalid attachment");
         return QString();
     }, LocalMediaStore::GarbageGracePeriod, {}, {}, [&](QVariantList rows) { owners = std::move(rows); });
     QVERIFY2(inspected.error.isEmpty(), qPrintable(inspected.error));
     QVERIFY(!inspected.interrupted);
     QCOMPARE(inspected.reclaimedBytes, 0);
-    QVERIFY(std::any_of(inspected.ownerMedia.cbegin(), inspected.ownerMedia.cend(), [&](const auto &reference) {
-        return reference.id == alias.id;
-    }));
+    QCOMPARE(std::count_if(inspected.ownerMedia.cbegin(), inspected.ownerMedia.cend(), [&](const auto &reference) {
+        return reference == alias;
+    }), 1);
+    QSet<QString> tokens;
+    for (const auto &row : owners) {
+        const auto value = row.toMap();
+        if (value.value(QStringLiteral("identity")).toString() == alias.id.toString(QUuid::WithoutBraces))
+            tokens.insert(value.value(QStringLiteral("mediaToken")).toString());
+    }
+    QCOMPARE(tokens.size(), 1);
+    QVERIFY(!tokens.cbegin()->isEmpty());
     QVERIFY(store.containsManagedBlob(blobId));
     QVERIFY(store.containsManagedBlob(orphanId));
     QCOMPARE(std::count_if(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
