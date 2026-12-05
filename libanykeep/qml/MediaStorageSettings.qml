@@ -11,6 +11,7 @@ Item {
     readonly property bool ownersVisible: panel === "owners"
     property var workspace: typeof mediaOwnerWorkspace !== "undefined" ? mediaOwnerWorkspace : null
     property var fileActions: typeof mediaOwnerFileActions !== "undefined" ? mediaOwnerFileActions : null
+    readonly property var mediaModel: cleanup ? cleanup.mediaModel : null
     signal openOwnerNoteRequested(string storageId, string noteId)
     onOpenOwnerNoteRequested: (storageId, noteId) => {
         if (typeof mediaOwnerDesktopHost !== "undefined")
@@ -153,13 +154,13 @@ Item {
             }
             ProgressBar {
                 Layout.fillWidth: true
-                visible: root.ownersVisible && !!root.cleanup && root.cleanup.mediaActionBusy
+                visible: root.ownersVisible && !!root.fileActions && root.fileActions.mediaExportBusy
                 indeterminate: true
             }
             Label {
                 Layout.fillWidth: true
-                visible: root.ownersVisible && !!root.cleanup && text.length > 0
-                text: root.cleanup ? root.cleanup.mediaActionError : ""
+                visible: root.ownersVisible && !!root.fileActions && text.length > 0
+                text: root.fileActions ? root.fileActions.mediaExportError : ""
                 textFormat: Text.PlainText
                 wrapMode: Text.WordWrap
             }
@@ -205,11 +206,12 @@ Item {
                 readonly property bool canModify: canOpen && !!modelData.attachmentId
                     && !!root.cleanup && !root.cleanup.busy && modelData.kind !== "partial"
 
+                readonly property var fileInfo: root.mediaModel && modelData.mediaToken
+                    ? root.mediaModel.fileInfo(modelData.mediaToken) : ({})
                 readonly property bool canViewFile: !!root.cleanup && !root.cleanup.busy
-                    && !root.cleanup.mediaActionBusy && !!modelData.mediaToken && modelData.viewAvailable === true
-                    && (modelData.inlineMedia === true || !!root.fileActions)
+                    && !!root.fileActions && !root.fileActions.mediaExportBusy && fileInfo.viewAvailable === true
                 readonly property bool canAccessFile: !!root.cleanup && !root.cleanup.busy
-                    && !root.cleanup.mediaActionBusy && !!modelData.mediaToken && modelData.localAvailable === true
+                    && !!root.fileActions && !root.fileActions.mediaExportBusy && fileInfo.localAvailable === true
 
                 function confirmRemoval(wholeNote) {
                     confirmOwnerAction.owner = modelData
@@ -228,19 +230,14 @@ Item {
                         objectName: "viewOwnedMedia"
                         text: qsTr("View file")
                         enabled: ownerRow.canViewFile
-                        onTriggered: {
-                            if (ownerRow.modelData.inlineMedia)
-                                root.cleanup.openOwnerMedia(ownerRow.modelData.mediaToken,
-                                    Qt.resolvedUrl("editor/blocks/MediaPlayerWindow.qml"))
-                            else
-                                root.fileActions.openOwnerAttachment(ownerRow.modelData.mediaToken)
-                        }
+                        onTriggered: root.fileActions.openMedia(root.mediaModel, ownerRow.modelData.mediaToken,
+                            Qt.resolvedUrl("editor/blocks/MediaPlayerWindow.qml"))
                     }
                     MenuItem {
                         objectName: "saveOwnedMedia"
                         text: qsTr("Save As…")
                         enabled: ownerRow.canAccessFile && !!root.fileActions
-                        onTriggered: root.fileActions.saveOwnerMedia(ownerRow.modelData.mediaToken)
+                        onTriggered: root.fileActions.saveMediaAs(root.mediaModel, ownerRow.modelData.mediaToken)
                     }
                     MenuSeparator {}
                     MenuItem {
