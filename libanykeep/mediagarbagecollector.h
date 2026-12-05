@@ -44,7 +44,7 @@ public:
     Q_INVOKABLE void inspectOwnership();
     QVariantList ownership() const { return ownership_; }
     QString ownershipStatus() const { return ownershipStatus_; }
-    bool             busy() const { return busy_; }
+    bool             busy() const { return mode_ != Mode::Idle; }
     QString          status() const { return status_; }
     QString          activityLog() const { return activityLog_.text(); }
 
@@ -56,7 +56,8 @@ signals:
 private:
     explicit MediaGarbageCollector(QObject *parent);
     void observeStorage(NoteStorage *storage);
-    void begin(bool inspection);
+    enum class Mode { Idle, Clean, Inspect };
+    void begin(Mode mode);
     void prepare(QByteArray key, QList<PrepareProvider> pending, QList<Provider> providers);
     void finish(const LocalMediaCollectionResult &result);
     void finishInspection(const LocalMediaCollectionResult &result, QVariantList rows);
@@ -66,13 +67,12 @@ private:
     QTimer                          timer_;
     QThread                        *worker_ { nullptr };
     bool                            started_ { false };
-    bool                            busy_ { false };
+    Mode                            mode_ { Mode::Idle };
     bool                            pending_ { false };
     int                             retries_ { 0 };
     qint64                          reclaimed_ { 0 };
     QString                         status_;
     ActivityLog                     activityLog_;
-    bool                            inspecting_ { false };
     QVariantList                    ownership_;
     QString                         ownershipStatus_;
 };
