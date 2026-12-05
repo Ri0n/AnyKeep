@@ -1361,6 +1361,11 @@ Le note verranno automaticamente salvate in uno speciale archivio, quindi non do
         <source>Unknown remote media source</source>
         <translation>Sorgente multimediale remota sconosciuta</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>Copia</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>

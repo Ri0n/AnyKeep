@@ -1279,6 +1279,11 @@ Noter vil automatisk blive gemt i et specielt lager, så det behøver du ikke be
         <source>Unknown remote media source</source>
         <translation>Ukendt fjernmediekilde</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>Kopiér</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
