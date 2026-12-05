@@ -33,6 +33,8 @@ public:
 
     bool isValid() const;
     QByteArray read(quint64 index, qint64 expectedBytes, Verify verify = {}, QString *error = nullptr) const;
+    // Independent offline readers must not unlink a record concurrently replaced by the storage worker.
+    QByteArray readOnly(quint64 index, qint64 expectedBytes, Verify verify = {}, QString *error = nullptr) const;
     bool write(quint64 index, const QByteArray &bytes, qint64 expectedBytes,
                Verify verify = {}, QString *error = nullptr) const;
 
@@ -51,6 +53,7 @@ private:
     static bool isChunkName(const QString &name);
     QString path(quint64 index) const;
     bool requestValid(quint64 index, qint64 expectedBytes) const;
+    QByteArray readImpl(quint64 index, qint64 expectedBytes, Verify verify, QString *error, bool discardCorrupt) const;
     void track(quint64 index, qint64 size, bool available) const;
 
     Format format_;
