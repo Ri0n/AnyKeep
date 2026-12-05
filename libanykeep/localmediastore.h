@@ -4,6 +4,7 @@
 #include "mediareference.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QList>
 #include <QMutex>
 #include <QSet>
@@ -86,6 +87,7 @@ struct ANYKEEP_EXPORT LocalMediaExternalSourceResult {
 };
 
 class ANYKEEP_EXPORT LocalMediaStore {
+    Q_DECLARE_TR_FUNCTIONS(LocalMediaStore)
 public:
     explicit LocalMediaStore(const QString &rootPath = {}, const QByteArray &masterKey = {});
     static LocalMediaStore *instance();

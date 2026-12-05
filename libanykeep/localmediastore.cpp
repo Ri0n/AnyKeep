@@ -712,10 +712,9 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                                                            std::chrono::seconds grace, MarkRemoteMedia markRemote,
                                                            std::function<void(const QString &)> activity) const
 {
-    const auto message = [](const char *text) { return QCoreApplication::translate("LocalMediaStore", text); };
     const auto report = [&](const QString &text) { if (activity) activity(text); };
     if (!markManifests || (rootPath_.isEmpty() && !profileLock()))
-        return { 0, message("Exclusive access to the media profile is unavailable.") };
+        return { 0, tr("Exclusive access to the media profile is unavailable.") };
     QByteArray key;
     {
         const QMutexLocker lock(&masterKeyMutex_);
@@ -724,7 +723,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     if (key.isEmpty() && rootPath_.isEmpty())
         key = LocalDataKeyStore::cachedMasterKey();
     if (key.size() != SecureEnvelope::MasterKeySize)
-        return { 0, message("The local media key is unavailable.") };
+        return { 0, tr("The local media key is unavailable.") };
 
     const QFileInfo rootInfo(rootPath());
     if (!rootInfo.exists() && !rootInfo.isSymLink())
@@ -732,7 +731,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     const QDir root(rootInfo.absoluteFilePath());
     const auto physicalRoot = rootInfo.canonicalFilePath();
     if (rootInfo.isSymLink() || !rootInfo.isDir() || physicalRoot.isEmpty())
-        return { 0, message("The media directory is unavailable or unsafe.") };
+        return { 0, tr("The media directory is unavailable or unsafe.") };
 
     LocalMediaReachability marked;
     marked.markRemote_         = std::move(markRemote);
@@ -753,13 +752,13 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     }
     for (const auto &reference : std::as_const(activeReferences)) {
         if (!marked.add(reference))
-            return { 0, message("An active attachment has invalid media metadata.") };
+            return { 0, tr("An active attachment has invalid media metadata.") };
     }
     const auto snapshotChanged = [&] {
         const QMutexLocker lock(&live.mutex);
         return live.generation != generation || QThread::currentThread()->isInterruptionRequested();
     };
-    report(message("Reading note, draft and provider ownership manifests."));
+    report(tr("Reading note, draft and provider ownership manifests."));
     const auto error = markManifests(marked);
     if (snapshotChanged())
         return { 0, {}, true };
@@ -775,7 +774,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             if (!entry.fileName().endsWith(QLatin1String(".source")))
                 return true;
             const auto failLocator = [&](const QString &reason) {
-                locatorError = message("Could not read external media locator %1: %2")
+                locatorError = tr("Could not read external media locator %1: %2")
                                    .arg(root.relativeFilePath(entry.absoluteFilePath()), reason);
                 return false;
             };
@@ -784,11 +783,11 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             const auto  blobId       = byAttachment ? QByteArray() : QByteArray::fromHex(name.toLatin1());
             if (byAttachment ? attachmentId.isNull() || attachmentId.toString(QUuid::WithoutBraces) != name
                              : !isLowerHex(name, 64))
-                return failLocator(message("Invalid locator identity."));
+                return failLocator(tr("Invalid locator identity."));
             const auto expectedPath = byAttachment ? externalSourcePath(attachmentId) : contentSourcePath(blobId);
             if (entry.absoluteFilePath() != QFileInfo(expectedPath).absoluteFilePath() || !entry.isFile()
                 || entry.isSymLink())
-                return failLocator(message("Unexpected locator path or file type."));
+                return failLocator(tr("Unexpected locator path or file type."));
             QFile file(entry.absoluteFilePath());
             if (!file.open(QIODevice::ReadOnly))
                 return failLocator(file.errorString());
@@ -801,7 +800,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                 return failLocator(opened.error.message);
             LocalMediaExternalSource source;
             if (!deserializeExternalSource(opened.value, &source, blobId))
-                return failLocator(message("Invalid authenticated locator metadata."));
+                return failLocator(tr("Invalid authenticated locator metadata."));
             if (byAttachment && marked.attachments_.contains(attachmentId) && !source.blobId.isEmpty())
                 marked.blobs_.insert(source.blobId);
 
@@ -820,15 +819,15 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     };
     const auto external     = root.filePath(QStringLiteral("external"));
     const auto byAttachment = QDir(external).filePath(QStringLiteral("by-id"));
-    report(message("Reading authenticated external media locators."));
+    report(tr("Reading authenticated external media locators."));
     const bool locatorsRead = readLocators(external, false) && readLocators(byAttachment, true);
     if (snapshotChanged())
         return { 0, {}, true };
     if (!locatorsRead)
-        return { 0, locatorError.isEmpty() ? message("An external media locator directory could not be scanned.")
+        return { 0, locatorError.isEmpty() ? tr("An external media locator directory could not be scanned.")
                                           : locatorError };
 
-    report(message("Checking unused media: %1 live blobs, %2 attachment identities.")
+    report(tr("Checking unused media: %1 live blobs, %2 attachment identities.")
                .arg(marked.blobs_.size()).arg(marked.attachments_.size()));
     LocalMediaCollectionResult result;
     QElapsedTimer progressClock;
@@ -843,7 +842,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         const auto path = entry.absoluteFilePath();
         ++checked;
         if (progressClock.elapsed() >= 1000) {
-            report(message("Checked %1 unused entries; reclaimed %2 bytes.").arg(checked).arg(result.reclaimedBytes));
+            report(tr("Checked %1 unused entries; reclaimed %2 bytes.").arg(checked).arg(result.reclaimedBytes));
             progressClock.restart();
         }
         if (!entry.isFile() || entry.isSymLink() || protectedPaths.contains(path)
@@ -876,7 +875,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                     authenticated = bool(opened);
                     reason = opened.error;
                     if (!authenticated)
-                        reason += message(" (ordinary legacy reader)");
+                        reason += tr(" (ordinary legacy reader)");
                 } else {
                     authenticated = SecureEnvelope::verify(file, key, legacyManagedContext(managedId), &reason);
                 }
@@ -889,7 +888,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                     return false;
                 }
                 ++failedBlobs;
-                const auto detail = message("Blob %1 (%2 bytes, magic %3): %4")
+                const auto detail = tr("Blob %1 (%2 bytes, magic %3): %4")
                                         .arg(QString::fromLatin1(managedId.toHex())).arg(entry.size())
                                         .arg(QString::fromLatin1(magic.toHex()), reason);
                 if (firstBlobError.isEmpty())
@@ -921,7 +920,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         if (QFile::remove(path))
             result.reclaimedBytes += entry.size();
         else
-            result.error = message("Some unused media files could not be removed.");
+            result.error = tr("Some unused media files could not be removed.");
         return true;
     };
 
@@ -965,12 +964,12 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     if (QThread::currentThread()->isInterruptionRequested())
         result.interrupted = true;
     if (!swept && !result.interrupted && result.error.isEmpty())
-        result.error = message("Some media directories could not be scanned.");
-    report(message("Checked %1 unused entries; reclaimed %2 bytes.").arg(checked).arg(result.reclaimedBytes));
+        result.error = tr("Some media directories could not be scanned.");
+    report(tr("Checked %1 unused entries; reclaimed %2 bytes.").arg(checked).arg(result.reclaimedBytes));
     if (failedBlobs) {
         if (!result.error.isEmpty())
             result.error += QLatin1Char(' ');
-        result.error += message("Could not authenticate %1 unused media blobs. %2")
+        result.error += tr("Could not authenticate %1 unused media blobs. %2")
                             .arg(failedBlobs).arg(firstBlobError);
     }
     return result;
