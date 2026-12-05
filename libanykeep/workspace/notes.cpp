@@ -237,9 +237,14 @@ bool NotesWorkspaceController::changeMediaOwner(const QString &storageId, const 
     return openNote(storageId, noteId, [this, storageId, noteId, attachment, kind, identity, deleteWholeNote,
                                         alreadyOpen](bool opened) {
         if (opened && currentEditor_) {
+            const bool sameNote = storageId == DraftManager::draftsStorageId()
+                ? currentEditor_->draftId() == QUuid(noteId)
+                : currentEditor_->storageId() == storageId
+                    && (currentEditor_->noteId() == noteId || currentEditor_->draftId() == QUuid(noteId));
             const auto note = currentEditor_->note();
             const auto media = currentEditor_->media();
-            const bool matches = note.text().contains(attachment.toString(QUuid::WithoutBraces), Qt::CaseInsensitive)
+            const bool matches = sameNote
+                && note.text().contains(attachment.toString(QUuid::WithoutBraces), Qt::CaseInsensitive)
                 && std::any_of(media.cbegin(), media.cend(), [&](const MediaReference &reference) {
                     if (reference.id != attachment)
                         return false;
@@ -251,8 +256,12 @@ bool NotesWorkspaceController::changeMediaOwner(const QString &storageId, const 
                 setError(tr("The attachment is no longer in the note. Refresh the media owners list."));
             } else if (deleteWholeNote) {
                 deleteNote(storageId, noteId);
-            } else if (!currentEditor_->removeAttachmentById(attachment) || !currentEditor_->save()) {
+            } else if (!currentEditor_->removeAttachmentById(attachment)) {
                 setError(currentEditor_->errorString());
+            } else if (!currentEditor_->save()) {
+                setError(currentEditor_->errorString());
+                endOperation();
+                return;
             }
             if (!alreadyOpen && currentEditor_) {
                 const auto error = errorString_;

@@ -306,6 +306,14 @@ private slots:
             QVERIFY(store.containsManagedBlob(blobId));
             QVERIFY(editor.redo());
             QCOMPARE(editor.media().constFirst().blobId, blobId);
+            const auto attachmentId = editor.media().constFirst().id;
+            QVERIFY(!editor.removeAttachmentById(QUuid::createUuid()));
+            QVERIFY(editor.removeAttachmentById(attachmentId));
+            QVERIFY(editor.media().isEmpty());
+            QVERIFY(!editor.model()->contents().contains(attachmentId.toString(QUuid::WithoutBraces)));
+            QVERIFY(editor.undo());
+            QCOMPARE(editor.media().constFirst().blobId, blobId);
+            QCOMPARE(editor.media().constFirst().id, attachmentId);
             editor.copyDocumentToClipboard();
             QVERIFY(clipboard->mimeData());
             QVERIFY(clipboard->mimeData()->hasFormat(QString::fromLatin1(NoteTransferController::FragmentMimeType)));

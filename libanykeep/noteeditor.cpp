@@ -791,6 +791,8 @@ bool NoteEditor::removeAttachmentById(const QUuid &id)
     beginHistoryTransaction(QStringLiteral("remove-attachment"));
     for (auto it = rows.crbegin(); it != rows.crend(); ++it)
         model_->removeBlock(*it);
+    if (model_->rowCount() == 0)
+        model_->appendTextBlock();
     auto media = media_;
     media.removeIf([&](const MediaReference &reference) { return reference.id == id; });
     setMedia(media);

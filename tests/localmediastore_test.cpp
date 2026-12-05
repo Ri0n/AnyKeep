@@ -386,7 +386,8 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QVERIFY(ageFile(managedPath(root, orphanId)));
     QVariantList owners;
     const auto inspected = store.collectGarbage([&](LocalMediaReachability &marked) {
-        marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"));
+        marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"), {},
+                        QStringLiteral("test-storage"), QStringLiteral("note-1"));
         marked.addAttachmentUris(alias.uri());
         marked.setOwner(QStringLiteral("test-cache"), QStringLiteral("note-2"));
         marked.addAttachmentUris(alias.uri());
@@ -403,7 +404,10 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QVERIFY(std::any_of(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
         const auto value = row.toMap();
         return value.value(QStringLiteral("source")).toString() == QStringLiteral("test-draft")
-            && value.value(QStringLiteral("note")).toString() == QStringLiteral("note-1");
+            && value.value(QStringLiteral("note")).toString() == QStringLiteral("note-1")
+            && value.value(QStringLiteral("storageId")).toString() == QStringLiteral("test-storage")
+            && value.value(QStringLiteral("actionNoteId")).toString() == QStringLiteral("note-1")
+            && value.value(QStringLiteral("attachmentId")).toString() == alias.id.toString(QUuid::WithoutBraces);
     }));
     QVERIFY(std::any_of(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
         const auto value = row.toMap();

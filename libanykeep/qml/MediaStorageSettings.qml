@@ -256,11 +256,11 @@ Item {
                     }
                     ToolButton {
                         Layout.alignment: Qt.AlignTop
-                        icon.name: "application-menu"
-                        text: qsTr("Actions")
-                        display: AbstractButton.IconOnly
+                        text: "⋮"
+                        Accessible.name: qsTr("Actions")
+                        display: AbstractButton.TextOnly
                         ToolTip.visible: hovered
-                        ToolTip.text: text
+                        ToolTip.text: Accessible.name
                         onClicked: ownerMenu.popup()
                     }
                 }
