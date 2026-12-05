@@ -1112,6 +1112,27 @@ namespace {
         }
         return true;
     }
+    std::unique_ptr<MediaSource> cachedChunkSource(const MediaChunkWireParameters &parameters)
+    {
+        if (!parameters.isValid() || parameters.plainSize > quint64(std::numeric_limits<qint64>::max()))
+            return {};
+        auto cache = LocalMediaStore::instance()->opaqueMediaCache(
+            QStringLiteral("xmpp"), irisMediaChunkIdentity(parameters));
+        return createCompleteCachedMediaSource(cache, qint64(parameters.plainSize), parameters.chunkSize,
+            [cache, parameters](quint64 index, QString *error) {
+                const auto expected = MediaChunkWire::wireChunkSize(parameters, index);
+                if (!expected)
+                    return QByteArray();
+                MediaChunkWireResult decoded;
+                const auto wire = cache->readOnly(index, qint64(*expected),
+                    [&](quint64, const QByteArray &bytes) {
+                        decoded = MediaChunkWire::decryptChunk(parameters, index, bytes);
+                        return bool(decoded);
+                    }, error);
+                return wire.isEmpty() ? QByteArray() : decoded.value;
+            });
+    }
+
     std::unique_ptr<MediaSource> cachedMediaSource(const MediaReference &reference)
     {
         const auto sharing = parseIrisFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
@@ -1121,26 +1142,10 @@ namespace {
             if (source.type() != XMPP::StatelessFileSharing::Source::Type::Other)
                 continue;
             const auto descriptor = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
-            if (!descriptor)
-                continue;
-            const auto parameters = descriptor.value.parameters;
-            auto cache = LocalMediaStore::instance()->opaqueMediaCache(
-                QStringLiteral("xmpp"), irisMediaChunkIdentity(parameters));
-            auto reader = createCompleteCachedMediaSource(cache, reference.size, parameters.chunkSize,
-                [cache, parameters](quint64 index, QString *error) {
-                    const auto expected = MediaChunkWire::wireChunkSize(parameters, index);
-                    if (!expected)
-                        return QByteArray();
-                    MediaChunkWireResult decoded;
-                    const auto wire = cache->readOnly(index, qint64(*expected),
-                        [&](quint64, const QByteArray &bytes) {
-                            decoded = MediaChunkWire::decryptChunk(parameters, index, bytes);
-                            return bool(decoded);
-                        }, error);
-                    return wire.isEmpty() ? QByteArray() : decoded.value;
-                });
-            if (reader)
-                return reader;
+            if (descriptor) {
+                if (auto reader = cachedChunkSource(descriptor.value.parameters))
+                    return reader;
+            }
         }
         return {};
     }
@@ -1177,24 +1182,46 @@ void IrisJinglePublicationProvider::registerMediaRoots()
             SecureKeyStore::readAsync(context, keyName,
                                       [provider = std::move(provider), config = std::move(config),
                                        ready = std::move(ready)](CryptoResult<QByteArray> key) mutable {
-                                          provider.markManifest
-                                              = [path = provider.manifestPath, config,
-                                                 key  = std::move(key.value)](LocalMediaReachability &marked) {
-                                                    return markStoredMedia(path, config, key, marked);
-                                                };
+                                          // Some replicas are owned only by the publication journal.
+                                          // Keep its authenticated chunk parameters in the private inspection snapshot.
+                                          auto parameters = std::make_shared<QMultiHash<QByteArray, MediaChunkWireParameters>>();
+                                          provider.markManifest = [path = provider.manifestPath, config,
+                                                                   key = std::move(key.value), parameters](LocalMediaReachability &marked) {
+                                              return markStoredMedia(path, config, key, marked,
+                                                  [parameters](const IrisJingleCapability &capability) {
+                                                      if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
+                                                          parameters->insert(capability.reference.id.toRfc4122()
+                                                              + capability.reference.checksum, capability.chunked);
+                                                  });
+                                          };
+                                          provider.cachedMedia = [parameters](const MediaReference &reference) {
+                                              if (auto reader = cachedMediaSource(reference))
+                                                  return reader;
+                                              const auto candidates = parameters->values(reference.id.toRfc4122() + reference.checksum);
+                                              for (const auto &candidate : candidates) {
+                                                  if (candidate.plainSize == quint64(reference.size)) {
+                                                      if (auto reader = cachedChunkSource(candidate))
+                                                          return reader;
+                                                  }
+                                              }
+                                              return std::unique_ptr<MediaSource>();
+                                          };
                                           ready(std::move(provider));
                                       });
         });
 }
 
 QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, const XmppConfig &config,
-                                                       const QByteArray &key, LocalMediaReachability &marked)
+                                                       const QByteArray &key, LocalMediaReachability &marked,
+                                                       const std::function<void(const IrisJingleCapability &)> &inspect)
 {
     QHash<QString, IrisJingleCapability> records;
     if (const auto error = readCapabilities(path, config, key, records); !error.isEmpty())
         return error;
     for (const auto &capability : std::as_const(records)) {
         if (marked.inspecting()) {
+            if (inspect)
+                inspect(capability);
             const bool active = capability.node == config.jinglePubNodeName();
             marked.setOwner(QStringLiteral("jingle"), capability.noteId, capability.publicationId,
                             active ? XmppStorage::storageId : QString(), active ? capability.noteId : QString());
