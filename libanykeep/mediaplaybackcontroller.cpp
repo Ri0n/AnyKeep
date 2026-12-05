@@ -163,6 +163,16 @@ void MediaPlaybackController::detachVideoOutput(QObject *output)
         impl_->session->detachVideoOutput(output);
 }
 
+bool MediaPlaybackController::canOpenWindow(const QString &uri) const
+{
+    if (!impl_->editor)
+        return false;
+    const auto media = impl_->editor->media();
+    return std::any_of(media.cbegin(), media.cend(), [&](const auto &reference) {
+        return reference.uri() == uri && MediaListModel::previewable(reference);
+    });
+}
+
 bool MediaPlaybackController::openWindow(const QString &uri, const QString &title, const QString &previewUrl,
                                          const QUrl &componentUrl, QObject *fileActions)
 {
