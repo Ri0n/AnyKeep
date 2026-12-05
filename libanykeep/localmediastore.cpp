@@ -986,14 +986,6 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                 ManagedChunkHeader header;
                 if (magic == "AKMC") {
                     authenticated = readManagedHeader(file, key, managedId, &header, &reason);
-                } else if (file.size() <= 1024 * 1024) {
-                    // Small legacy containers can use the ordinary authenticated
-                    // reader; avoid a separate streaming path for them.
-                    const auto opened = openLegacyManagedBlob(file, key, managedId);
-                    authenticated = bool(opened);
-                    reason = opened.error;
-                    if (!authenticated)
-                        reason += tr(" (ordinary legacy reader)");
                 } else {
                     authenticated = SecureEnvelope::verify(file, key, legacyManagedContext(managedId), &reason);
                 }
