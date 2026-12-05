@@ -68,6 +68,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="178"/>
         <source>Stored in %1</source>
+        <extracomment>Storage is the note repository or provider, not necessarily a local disk.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -101,6 +102,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="34"/>
         <source>Storage Priority</source>
+        <extracomment>Order of note storage providers; higher priority is preferred.</extracomment>
         <translation></translation>
     </message>
     <message>
@@ -144,6 +146,18 @@ and to other contributors whose names have been lost or not yet added.
         <source>Amount of notes to show in the tray menu</source>
         <translation></translation>
     </message>
+    <message>
+        <source>Updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatically check for updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>OptionsPlugins</name>
@@ -155,6 +169,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/optionsplugins.ui" line="22"/>
         <source>Legend:</source>
+        <extracomment>Legend explaining the three plugin loading states.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -170,6 +185,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/optionsplugins.ui" line="55"/>
         <source>Auto</source>
+        <extracomment>Automatic plugin loading policy, not automatic updates.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -203,6 +219,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/spellchecker/hunspellengine.cpp" line="178"/>
         <source>Ignore %1 dictionary as C locale</source>
+        <extracomment>C locale is the technical POSIX locale name.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -216,6 +233,11 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegration.cpp" line="214"/>
         <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the notification to %1.</source>
+        <extracomment>%1 is an action phrase describing what clicking the notification does.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -517,6 +539,27 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Failed to load note</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>AnyKeep update ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AnyKeep %1 has been downloaded and prepared. Click to update and restart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update is ready, but the note manager could not checkpoint the current note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update is ready, but an open note could not be checkpointed.</source>
+        <extracomment>Checkpoint means saving a recoverable copy of unsaved edits.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::NoteDialog</name>
@@ -534,16 +577,6 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <location filename="../libanykeep/notedialog.cpp" line="344"/>
         <source>[No Title]</source>
         <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>AnyKeep::NoteManagerDlg</name>
-    <message numerus="yes">
-        <source>%n notes</source>
-        <translation type="obsolete">
-            <numerusform>%n note</numerusform>
-            <numerusform>%n notes</numerusform>
-        </translation>
     </message>
 </context>
 <context>
@@ -592,6 +625,7 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="141"/>
         <source>Pin</source>
+        <extracomment>Pin the note as a sticky desktop note or keep its window on top.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1014,11 +1048,13 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>Hide media owners</source>
+        <extracomment>Owners are notes, drafts, or internal references that keep a media file in use; not filesystem user accounts.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>View media owners</source>
+        <extracomment>Owners are notes, drafts, or internal references that keep a media file in use; not filesystem user accounts.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1029,6 +1065,7 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>Live media reference</source>
+        <extracomment>A currently used in-memory reference that prevents media garbage collection.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1049,16 +1086,19 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>Jingle publication</source>
+        <extracomment>A Jingle file publication keeps the associated local media available for transfer.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>External attachment locator</source>
+        <extracomment>A stored descriptor locating an attachment outside the encrypted media store.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>Protected external file</source>
+        <extracomment>External file protected from automatic media cleanup, not necessarily encrypted.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1101,6 +1141,16 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Actions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Save As…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
@@ -1132,6 +1182,7 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Pass reclaimed %1.</source>
+        <extracomment>%1 is a formatted amount of disk space reclaimed by one garbage collection pass.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1162,6 +1213,7 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Snapshot: %1 — %2 ownership entries.</source>
+        <extracomment>%1 identifies the inspected snapshot; %2 is the number of media ownership records.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1245,11 +1297,13 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/localmediastore.cpp"/>
         <source> (ordinary legacy reader)</source>
+        <extracomment>Diagnostic suffix for the reader of a legacy media file format; retain leading space.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp"/>
         <source>Blob %1 (%2 bytes, magic %3): %4</source>
+        <extracomment>Magic refers to a binary file signature.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1291,6 +1345,735 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/workspace/notes.cpp"/>
         <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The source storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n selected note(s) could not be queued for moving</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::YandexSettingsController</name>
+    <message>
+        <source>API key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create the key in Yandex AI Studio and paste its secret value here. Keep it private.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste API key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use deferred recognition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses the lower-cost deferred-general model. Results can take much longer; keep AnyKeep running until the transcript arrives.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normalize numbers and dates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Converts spoken numbers, dates, and times to their written numeric form.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Literary text formatting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lets SpeechKit add punctuation and rewrite the transcript into a more literary form.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yandex bills every accepted asynchronous recognition session for at least 15 seconds. For longer mono audio, the duration is rounded up to whole seconds. The estimate shown here does not replace the Yandex Cloud billing report.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter an API key first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>API key is accepted by Yandex SpeechKit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::YandexPlugin</name>
+    <message>
+        <source>&lt;b&gt;Tracked audio sessions:&lt;/b&gt; %1&lt;br/&gt;&lt;b&gt;Actual audio:&lt;/b&gt; %2&lt;br/&gt;&lt;b&gt;Estimated billable audio:&lt;/b&gt; %3&lt;br/&gt;&lt;b&gt;Uploaded:&lt;/b&gt; %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 KiB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 MiB</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::YandexApi</name>
+    <message>
+        <source>The Yandex API key is invalid or has expired. Create a new key in Yandex AI Studio.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yandex Cloud denied access to the project. Check that the billing account is active and that the API key has SpeechKit access.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Yandex API key is not allowed to use SpeechKit. Check the key permissions and the Yandex Cloud billing status.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yandex SpeechKit request failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>YandexSettings</name>
+    <message>
+        <source>Open Yandex AI Studio, sign in, and click “Create API key” in the top-right corner. Copy the secret key before closing the dialog.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get API key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Manual setup: &lt;a href=&quot;https://aistudio.yandex.ru/platform&quot;&gt;aistudio.yandex.ru/platform&lt;/a&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Applied after restarting AnyKeep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotesManagerPageImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="300"/>
+        <source>Recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="315"/>
+        <source>By storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="330"/>
+        <source>Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AnyKeep %1 is ready. The update is already downloaded and prepared.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update and restart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 notes selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More actions for selected notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to storage…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archive…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete permanently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete selected notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to Recycle Bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New note in this storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select all notes in this storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select all matching notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Raise storage priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Storage settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add tag…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toggle favorites</source>
+        <extracomment>Toggle the favorite flag for the selected notes, not open the favorites list.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archive in folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsorted</source>
+        <extracomment>Notes that do not belong to a folder.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create archived folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No destinations available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Current storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preparing selected notes for moving…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="190"/>
+        <source>AnyKeep %1 is available in Microsoft Store.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="202"/>
+        <source>Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="270"/>
+        <source>Search notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="292"/>
+        <source>New note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="315"/>
+        <source>Undo deleting “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="318"/>
+        <source>Undo delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="336"/>
+        <source>Search in text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="355"/>
+        <source>Notes view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="425"/>
+        <source>Close search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="577"/>
+        <source>No notes yet. Create the first note with the + button.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="651"/>
+        <source>Loading note…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="651"/>
+        <source>Select a note to edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="674"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="681"/>
+        <source>Open in separate window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="687"/>
+        <source>Send notes to storage…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="688"/>
+        <source>Send to storage…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="694"/>
+        <source>Move notes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="694"/>
+        <source>Move…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="712"/>
+        <source>Restore notes from Recycle Bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="713"/>
+        <source>Restore from Recycle Bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="719"/>
+        <source>Delete notes permanently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="723"/>
+        <source>Move notes to Recycle Bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="760"/>
+        <source>Delete note permanently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="771"/>
+        <source>Permanently delete the selected recycled notes? The other selected notes will be moved to the Recycle Bin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="773"/>
+        <source>Permanently delete “%1”? This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="775"/>
+        <source>Permanently delete %1 notes? This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="781"/>
+        <source>Don&apos;t ask again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="810"/>
+        <source>Move notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="810"/>
+        <source>Move note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="819"/>
+        <source>Move %1 selected notes to:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="820"/>
+        <source>Move “%1” to:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="844"/>
+        <source>Send notes to storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="845"/>
+        <source>Send note to storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="854"/>
+        <source>Copy %1 selected notes to:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="855"/>
+        <source>Copy “%1” to:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::UpdateController</name>
+    <message>
+        <source>Updates are managed by Microsoft Store</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic updates are unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up to date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking for updates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading AnyKeep %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preparing AnyKeep %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AnyKeep %1 is ready to install</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restarting into AnyKeep %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No prepared update is available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The prepared update does not contain AnyKeepUpdater.exe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start the AnyKeep updater</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic updates are available only on Windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update manifest URL is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not check for updates: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update manifest is not valid JSON: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update manifest schema is not supported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This update requires a newer AnyKeep installer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update manifest contains an invalid version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Windows update package description is incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update package URL is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the update download file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the downloaded update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the update: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not finalize the downloaded update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the downloaded update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded update has an unexpected size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not verify the downloaded update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded update failed its SHA-256 check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the temporary update directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Windows PowerShell is required to unpack the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start Windows PowerShell to unpack the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not unpack the downloaded update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update package does not contain the required executables</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not replace an incomplete prepared update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the versions directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not finalize the prepared update directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save the prepared update state</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FoldersPage</name>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="295"/>
+        <source>Could not create folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="425"/>
+        <source>New folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="442"/>
+        <source>Collapse all folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="483"/>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="573"/>
+        <source>No notes or folders yet. Create a folder or a note to get started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="583"/>
+        <source>Folders are unavailable until the encrypted folder catalog is recovered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="601"/>
+        <source>Create folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="619"/>
+        <source>Folder name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="627"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="636"/>
+        <source>Add to favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="644"/>
+        <source>Hide from menu (Archive)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="651"/>
+        <source>Archived folders stay available in the folder tree.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="674"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="680"/>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="706"/>
+        <source>New subfolder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="711"/>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="715"/>
+        <source>Expand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="715"/>
+        <source>Collapse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="721"/>
+        <source>Remove from favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="727"/>
+        <source>Show in menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="727"/>
+        <source>Hide from menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="734"/>
+        <source>Move to Recycle Bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="751"/>
+        <source>Empty Recycle Bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="775"/>
+        <source>Permanently delete all notes in the Recycle Bin? This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnimatedSettingsList</name>
+    <message>
+        <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="274"/>
+        <source>Configure %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="293"/>
+        <source>Plugin load policy for %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
