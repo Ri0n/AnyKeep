@@ -176,7 +176,8 @@ Item {
                 required property var modelData
                 readonly property bool canOpen: !!root.workspace && !root.workspace.busy
                     && !!modelData.storageId && !!modelData.actionNoteId
-                readonly property bool canModify: canOpen && !!modelData.attachmentId && !root.cleanup.busy
+                readonly property bool canModify: canOpen && !!modelData.attachmentId
+                    && !!root.cleanup && !root.cleanup.busy
 
                 function confirmRemoval(wholeNote) {
                     confirmOwnerAction.owner = modelData
