@@ -645,6 +645,35 @@ std::shared_ptr<const LocalMediaUse> LocalMediaStore::beginManifestChange()
     return LocalMediaUse::acquire({}, {}, true);
 }
 
+void LocalMediaReachability::setOwner(const QString &owner, const QString &note, const QString &title)
+{
+    if (inspecting_) {
+        owner_ = owner;
+        note_ = note;
+        title_ = title;
+    }
+}
+
+void LocalMediaReachability::recordOwner(const QString &kind, const QString &id, const QString &name)
+{
+    if (!inspecting_)
+        return;
+    QVariantMap row { { QStringLiteral("kind"), kind }, { QStringLiteral("identity"), id },
+                      { QStringLiteral("source"), owner_ }, { QStringLiteral("note"), note_ },
+                      { QStringLiteral("title"), title_ }, { QStringLiteral("name"), name } };
+    // Keep all distinct owners, including a second owner of an already marked blob.
+    const auto key = QStringList { kind, id, owner_, note_, title_, name }.join(QChar(0));
+    owners_.insert(key, row);
+}
+
+QVariantList LocalMediaReachability::ownershipRows() const
+{
+    QVariantList rows;
+    for (const auto &row : owners_)
+        rows.append(row);
+    return rows;
+}
+
 bool LocalMediaReachability::add(const MediaReference &reference)
 {
     for (const auto &id : { reference.blobId, reference.posterBlobId }) {
@@ -652,10 +681,16 @@ bool LocalMediaReachability::add(const MediaReference &reference)
             if (id.size() != 32)
                 return false;
             blobs_.insert(id);
+            if (inspecting_)
+                recordOwner(id == reference.blobId ? QStringLiteral("blob") : QStringLiteral("poster"),
+                            QString::fromLatin1(id.toHex()), reference.originalName);
         }
     }
-    if (!reference.id.isNull())
+    if (!reference.id.isNull()) {
         attachments_.insert(reference.id);
+        if (inspecting_)
+            recordOwner(QStringLiteral("attachment"), reference.id.toString(QUuid::WithoutBraces), reference.originalName);
+    }
     if (!reference.remoteData.isEmpty() && !keepPartial_ && (!markRemote_ || !markRemote_(reference, *this)))
         keepPartial_ = true;
     return true;
@@ -669,14 +704,20 @@ void LocalMediaReachability::addAttachmentUris(const QString &body)
     auto matches = uri.globalMatch(body);
     while (matches.hasNext()) {
         const QUuid id(matches.next().capturedView(1));
-        if (!id.isNull())
+        if (!id.isNull()) {
             attachments_.insert(id);
+            if (inspecting_)
+                recordOwner(QStringLiteral("attachment"), id.toString(QUuid::WithoutBraces));
+        }
     }
 }
 
 void LocalMediaReachability::addPartial(const QString &provider, const QString &immutableSourceId, bool opaque)
 {
-    partials_.insert(partialId(provider, immutableSourceId, opaque));
+    const auto id = partialId(provider, immutableSourceId, opaque);
+    partials_.insert(id);
+    if (inspecting_)
+        recordOwner(QStringLiteral("partial"), QString::fromLatin1(id.toHex()));
 }
 
 QString LocalMediaStore::rootPath() const
@@ -710,7 +751,8 @@ QString LocalMediaStore::contentSourcePath(const QByteArray &blobId) const
 
 LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &markManifests,
                                                            std::chrono::seconds grace, MarkRemoteMedia markRemote,
-                                                           std::function<void(const QString &)> activity) const
+                                                           std::function<void(const QString &)> activity,
+                                                           std::function<void(QVariantList)> inspect) const
 {
     const auto report = [&](const QString &text) { if (activity) activity(text); };
     if (!markManifests || (rootPath_.isEmpty() && !profileLock()))
@@ -734,6 +776,8 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         return { 0, tr("The media directory is unavailable or unsafe.") };
 
     LocalMediaReachability marked;
+    marked.inspecting_ = bool(inspect);
+    marked.setOwner(QStringLiteral("live"));
     marked.markRemote_         = std::move(markRemote);
     auto                 &live = LocalMediaUse::state();
     quint64               generation;
@@ -744,9 +788,11 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             return { 0, {}, true };
         generation = live.generation;
         for (const auto *use : std::as_const(live.uses)) {
-            if (!use->partial.isEmpty())
+            if (!use->partial.isEmpty()) {
                 marked.partials_.insert(use->partial);
-            else
+                if (marked.inspecting())
+                    marked.recordOwner(QStringLiteral("partial"), QString::fromLatin1(use->partial.toHex()));
+            } else
                 activeReferences.append(use->reference);
         }
     }
@@ -801,8 +847,13 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             LocalMediaExternalSource source;
             if (!deserializeExternalSource(opened.value, &source, blobId))
                 return failLocator(tr("Invalid authenticated locator metadata."));
-            if (byAttachment && marked.attachments_.contains(attachmentId) && !source.blobId.isEmpty())
+            if (byAttachment && marked.attachments_.contains(attachmentId) && !source.blobId.isEmpty()) {
                 marked.blobs_.insert(source.blobId);
+                if (marked.inspecting()) {
+                    marked.setOwner(QStringLiteral("locator"), attachmentId.toString(QUuid::WithoutBraces));
+                    marked.recordOwner(QStringLiteral("blob"), QString::fromLatin1(source.blobId.toHex()));
+                }
+            }
 
             // Even an orphan locator may protect a user file saved inside the
             // private media directory. Retain the locator in that unusual case.
@@ -813,6 +864,10 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                 || path.startsWith(root.absolutePath() + QLatin1Char('/'))) {
                 protectedPaths.insert(path);
                 protectedPaths.insert(entry.absoluteFilePath());
+                if (marked.inspecting()) {
+                    marked.setOwner(QStringLiteral("external"));
+                    marked.recordOwner(QStringLiteral("path"), root.relativeFilePath(path));
+                }
             }
             return true;
         });
@@ -826,6 +881,15 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     if (!locatorsRead)
         return { 0, locatorError.isEmpty() ? tr("An external media locator directory could not be scanned.")
                                           : locatorError };
+
+    if (inspect) {
+        if (marked.keepPartial_) {
+            marked.setOwner(QStringLiteral("remote"));
+            marked.recordOwner(QStringLiteral("partial-all"), {});
+        }
+        inspect(marked.ownershipRows());
+        return {};
+    }
 
     report(tr("Checking unused media: %1 live blobs, %2 attachment identities.")
                .arg(marked.blobs_.size()).arg(marked.attachments_.size()));

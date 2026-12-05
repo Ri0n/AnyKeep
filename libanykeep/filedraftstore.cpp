@@ -267,6 +267,10 @@ DraftStoreError FileDraftStore::markMedia(LocalMediaReachability &marked, bool a
             failure = record.error;
             return false;
         }
+        if (marked.inspecting())
+            marked.setOwner(QFileInfo(rootPath_).fileName().startsWith(QLatin1String("drafts-unrecoverable-"))
+                                ? QStringLiteral("recovered-draft") : QStringLiteral("draft"),
+                            record.value.id.toString(QUuid::WithoutBraces), record.value.title);
         marked.addAttachmentUris(record.value.body);
         for (const auto &reference : record.value.media) {
             if (!marked.add(reference))

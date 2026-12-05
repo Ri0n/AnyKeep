@@ -470,6 +470,8 @@ QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachabil
             const auto body = QString::fromUtf8(file.readAll());
             if (file.error() != QFileDevice::NoError)
                 return false;
+            if (marked.inspecting())
+                marked.setOwner(QStringLiteral("ptf"), entry.absoluteFilePath());
             marked.addAttachmentUris(body);
             QList<MediaReference> media;
             QString               error;

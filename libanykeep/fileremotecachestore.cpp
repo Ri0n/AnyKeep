@@ -208,6 +208,9 @@ RemoteCacheError FileRemoteCacheStore::markProfileMedia(const QString &profile, 
                     return false;
                 }
                 for (const auto &record : records.value) {
+                    if (marked.inspecting())
+                        marked.setOwner(QStringLiteral("cache:" ) + provider.fileName() + QLatin1Char('/') + scope,
+                                        record.id, record.title);
                     marked.addAttachmentUris(record.body);
                     for (const auto &reference : record.media) {
                         if (!marked.add(reference))

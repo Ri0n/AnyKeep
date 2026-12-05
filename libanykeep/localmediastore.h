@@ -8,6 +8,8 @@
 #include <QList>
 #include <QMutex>
 #include <QSet>
+#include <QMap>
+#include <QVariantList>
 #include <QString>
 #include <chrono>
 #include <functional>
@@ -28,9 +30,18 @@ public:
     bool add(const MediaReference &reference);
     void addAttachmentUris(const QString &body);
     void addPartial(const QString &provider, const QString &immutableSourceId, bool opaque);
+    bool inspecting() const { return inspecting_; }
+    void setOwner(const QString &owner, const QString &note = {}, const QString &title = {});
 
 private:
     friend class LocalMediaStore;
+    void recordOwner(const QString &kind, const QString &id, const QString &name = {});
+    QVariantList ownershipRows() const;
+    bool inspecting_ { false };
+    QString owner_;
+    QString note_;
+    QString title_;
+    QMap<QString, QVariantMap> owners_;
     QSet<QByteArray> blobs_;
     QSet<QUuid>      attachments_;
     QSet<QByteArray> partials_;
@@ -110,7 +121,8 @@ public:
     LocalMediaCollectionResult collectGarbage(const MarkManifests &markManifests,
                                               std::chrono::seconds grace      = GarbageGracePeriod,
                                               MarkRemoteMedia      markRemote = {},
-                                              std::function<void(const QString &)> activity = {}) const;
+                                              std::function<void(const QString &)> activity = {},
+                                              std::function<void(QVariantList)> inspect = {}) const;
 
     // Resolve the keychain-backed encryption key on the application thread.
     // Image providers may call data() from a worker thread, so the first

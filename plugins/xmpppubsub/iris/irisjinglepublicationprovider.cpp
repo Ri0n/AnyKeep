@@ -1082,6 +1082,8 @@ QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, cons
     if (const auto error = readCapabilities(path, config, key, records); !error.isEmpty())
         return error;
     for (const auto &capability : std::as_const(records)) {
+        if (marked.inspecting())
+            marked.setOwner(QStringLiteral("jingle"), capability.noteId, capability.publicationId);
         if (!marked.add(capability.reference))
             return QStringLiteral("Invalid local identity in a Jingle capability");
         if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
