@@ -195,16 +195,4 @@ bool MediaPlaybackController::openWindow(const QString &uri, const QString &titl
     return MediaViewer::open(model, model.indexOf(uri), componentUrl, fileActions, QUrl(previewUrl));
 }
 
-bool MediaPlaybackController::openReferenceWindow(const MediaReference &reference, const QString &title,
-                                                   const QUrl &componentUrl, const QUrl &previewUrl,
-                                                   MediaSourceFactory offlineSource)
-{
-    MediaListModel model;
-    MediaListModel::Factories factories;
-    if (offlineSource)
-        factories.append([offlineSource = std::move(offlineSource)](const MediaReference &) { return offlineSource(); });
-    model.replace({{reference.uri(), reference, bool(MediaListModel::localSource(reference, factories)), title}},
-                  std::move(factories));
-    return MediaViewer::open(model, 0, componentUrl, nullptr, previewUrl);
-}
 } // namespace AnyKeep
