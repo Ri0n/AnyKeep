@@ -1027,28 +1027,22 @@ TextArea {
         z: 20
         enabled: editorView.touchMode
         acceptedButtons: Qt.LeftButton
+        // Own the press through release: a passive TapHandler allows the
+        // underlying TextArea to collapse the word selection on release.
+        property bool selectedOnHold: false
+        onPressed: selectedOnHold = false
         onClicked: function(mouse) {
-            if (holdHandler.selectedOnHold)
+            if (selectedOnHold)
                 return
             editorView.clearDocumentSelection()
             blockArea.forceActiveFocus()
             blockArea.cursorPosition = blockArea.positionAt(mouse.x, mouse.y)
             Qt.inputMethod.show()
         }
-
-        TapHandler {
-            id: holdHandler
-            enabled: editorView.touchMode
-            gesturePolicy: TapHandler.DragThreshold
-            acceptedButtons: Qt.LeftButton
-            property bool selectedOnHold: false
-            onPressedChanged: if (pressed) selectedOnHold = false
-            onLongPressed: {
-                const position = point.pressPosition
-                selectedOnHold = true
-                if (!editorView.beginTouchSelection(blockArea, position.x, position.y) && !blockArea.inputMethodComposing)
-                    editorView.openEditorContextMenu(blockArea, position.x, position.y)
-            }
+        onPressAndHold: function(mouse) {
+            selectedOnHold = true
+            if (!editorView.beginTouchSelection(blockArea, mouse.x, mouse.y) && !blockArea.inputMethodComposing)
+                editorView.openEditorContextMenu(blockArea, mouse.x, mouse.y)
         }
     }
 

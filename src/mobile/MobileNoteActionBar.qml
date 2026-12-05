@@ -233,6 +233,16 @@ ToolBar {
                     onTriggered: root.blockEditor.pasteClipboard()
                 }
                 MenuItem { text: qsTr("Select all"); onTriggered: root.blockEditor.selectAllDocument() }
+                MenuItem {
+                    text: qsTr("Select line")
+                    enabled: Boolean(root.blockEditor.activeEditor)
+                    onTriggered: root.blockEditor.selectCurrentLine()
+                }
+                MenuItem {
+                    text: qsTr("Select block")
+                    enabled: Boolean(root.blockEditor.activeEditor)
+                    onTriggered: root.blockEditor.selectCurrentBlock()
+                }
                 MenuItem { text: qsTr("Clear selection"); onTriggered: root.blockEditor.clearDocumentSelection() }
             }
         }
