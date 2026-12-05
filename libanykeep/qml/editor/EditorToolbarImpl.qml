@@ -760,6 +760,7 @@ ToolBar {
                 }
                 Menu {
                     enabled: root.pinActionsVisible
+                    //: Pin the note to the desktop or keep its window above other windows.
                     title: qsTr("Pin")
                     MenuItem {
                         text: qsTr("Pin to desktop")

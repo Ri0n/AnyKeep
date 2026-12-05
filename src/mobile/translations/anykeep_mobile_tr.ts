@@ -307,6 +307,16 @@
         <source>Clear selection</source>
         <translation>Seçimi temizle</translation>
     </message>
+    <message>
+        <location filename="../MobileNoteActionBar.qml"/>
+        <source>Select line</source>
+        <translation>Satırı seç</translation>
+    </message>
+    <message>
+        <location filename="../MobileNoteActionBar.qml"/>
+        <source>Select block</source>
+        <translation>Bloğu seç</translation>
+    </message>
 </context>
 <context>
     <name>SettingsHubPage</name>
@@ -344,6 +354,16 @@
         <location filename="../SettingsHubPage.qml"/>
         <source>Media storage</source>
         <translation>Medya deposu</translation>
+    </message>
+    <message>
+        <location filename="../SettingsHubPage.qml"/>
+        <source>‹</source>
+        <translation>‹</translation>
+    </message>
+    <message>
+        <location filename="../SettingsHubPage.qml"/>
+        <source>Backup and restore</source>
+        <translation>Yedekleme ve geri yükleme</translation>
     </message>
 </context>
 <context>
@@ -397,6 +417,11 @@
         <location filename="../AppSettingsPage.qml" line="75"/>
         <source>Editor font size: %1</source>
         <translation>Düzenleyici yazı tipi boyutu: %1</translation>
+    </message>
+    <message>
+        <location filename="../AppSettingsPage.qml"/>
+        <source>‹</source>
+        <translation>‹</translation>
     </message>
 </context>
 <context>

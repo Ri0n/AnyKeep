@@ -2077,4 +2077,1748 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>MediaPlayerWindow</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Image unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Previous file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Next file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Saving…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Save As…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Close player</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BackupDialog</name>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup and restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose destination folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Encrypt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Encrypt the entire ZIP archive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create a standard ZIP file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create an encrypted PTF directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create a readable PTF directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Output: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Confirm password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Keep this password safe. It is required to restore the backup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose a backup file or directory. Its format is detected automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose directory…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Recovery creates local drafts for your review. It does not overwrite or publish existing notes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose what to recover. All notes are initially skipped; recovered notes remain drafts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Recover all as drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Untitled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Skip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Keep draft</source>
+        <extracomment>Retain the existing local draft instead of replacing it with backup data.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Import folder structure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>I accept that this backup is incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup activity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Recover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>New backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Inspect backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditorToolbarImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Keyboard shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Editing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Find in note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Select all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Copy / Cut / Paste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Inline formatting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Italic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Underline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Strikethrough</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Inline code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Paragraphs and blocks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Normal paragraph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 1…6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Lists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Numbered list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Bullet list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Task list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Indent / outdent list item</source>
+        <extracomment>Increase or decrease nesting level of a structured list item.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Code blocks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Indent / outdent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>H%1</source>
+        <extracomment>Compact toolbar label for heading level %1.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>P</source>
+        <extracomment>Compact toolbar label for a normal paragraph.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>‹</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Stop audio recording</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Hold to record audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Record audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Hold to dictate text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Voice input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Microphone mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Speech to text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Audio recording</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Switch to plain text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Switch to Markdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source> ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Paragraph style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Block quote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>B</source>
+        <extracomment>Compact toolbar label for bold text.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>I</source>
+        <extracomment>Compact toolbar label for italic text.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>S</source>
+        <extracomment>Compact toolbar label for strikethrough text.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Edit link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Move to folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Remove from favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Add to favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Delete note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>⋮</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>More actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Undo %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Redo %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Copy note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Check spelling in note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Code block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Formatting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Pin to desktop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Keep on top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Add to Home screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaBlock</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Media title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Alt text</source>
+        <extracomment>Alternative text associated with an image, not a visible title.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Waiting for the source device…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Synchronizing image…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Image unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Reset media size and alignment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Media transcript</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Move out of encrypted storage…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Copy into encrypted storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Save To…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Show in Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>View file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Reset Size and Alignment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Show transcript</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Transcribe audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Transcribe again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Remove Media</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AttachmentBlock</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 KB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 GB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Attached file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Open attached file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Save attached file to…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Show attached file in folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Remove attached file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Save To…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Show in Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Remove Attached File</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RulesPage</name>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Title matches pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Has tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Text contains</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Storage is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Assign folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Save to storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Require encryption (planned)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Could not save the rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Could not create the rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Could not remove the rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Add rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>The rule store is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Enable %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>No rules yet. Add one to route notes automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Select a rule, or add a new one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Rule name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Match</source>
+        <extracomment>Whether all conditions or any condition must match.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>All conditions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Any condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Stop after this rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Conditions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Not</source>
+        <extracomment>Boolean negation of a rule condition, not a note.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Remove condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Add condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Remove action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Encryption enforcement will be added with the encryption policy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Add action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Save rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Revert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Remove rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteBlockEditorImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml"/>
+        <source>Move selected list items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml"/>
+        <source>Move selected blocks</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditorPaneImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml"/>
+        <source>Could not save note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml"/>
+        <source>Could not insert recognized text into the note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransportControls</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Loading media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Pause media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Play media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Show transcript</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Transcribe audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Exit full screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Full screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Exit full screen video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Show video full screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Open video in a separate window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Media actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaVideoSurface</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Seeking video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Loading video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Exit full screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Exit full screen video</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditorContextMenu</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert row above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert row below</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Delete row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert column left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert column right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Delete column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Delete table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Add to dictionary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Spell Check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Edit Custom Dictionary…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Undo %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Redo %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Copy Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Copy Markdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Paste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Select All</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CustomDictionaryDialog</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml"/>
+        <source>Custom Dictionary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml"/>
+        <source>One word per line</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkEditorPopup</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
+        <source>Paste or type a link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteFindBar</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Find in note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Previous match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Next match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Close find</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TagLineEditor</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml"/>
+        <source>#tag</source>
+        <extracomment>Placeholder for a hashtag; keep the leading #.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>XmppSettings</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Advanced settings ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Advanced settings ▸</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Storage encryption key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Create key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Sync via OMEMO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>OMEMO devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>The client label is published by the OMEMO client; AnyKeep normally uses its XMPP resource. OMEMO does not publish a reliable last-used time or guarantee that the label equals the resource.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Refresh devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Trust selected device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Remove selected device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Repair OMEMO device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>PubSub maintenance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Scan for obsolete pre-XML or malformed private-note items. Records using an unknown future version or a different encryption key are reported but never deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Scan obsolete items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Delete %1 obsolete items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Index metadata and note contents are end-to-end encrypted with independent derived keys. The recovery key grants access to the complete XMPP storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>TLS is mandatory. Host and port should normally remain automatic.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>The published bundle for this OMEMO device is incomplete. Repairing it creates a new OMEMO device ID and identity key, resets OMEMO sessions and trust decisions, and requires the new device to be trusted again on your other clients. The private-notes storage key is not changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Remove OMEMO device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Remove the selected OMEMO device from the account and delete its published bundle? Do this only for an old or lost client. This does not delete notes or rotate the private-notes storage key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Delete obsolete PubSub items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Delete %1 obsolete or malformed encrypted items from the XMPP PubSub nodes? The records are fetched and checked again immediately before deletion. Unsupported future formats and records protected by another key are left untouched.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>XmppKeyResolutionHost</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Set up encrypted XMPP notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep found incompatible storage keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Verify your AnyKeep devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Choose the key to keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Review new storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Review synchronization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Synchronization result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Choose whether to use existing encrypted notes or start with a new key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Notes or another AnyKeep device use a different encryption key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Select devices you recognize. Their fingerprints are used only to establish encrypted OMEMO sessions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep grouped existing notes and online devices by their storage-key fingerprint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep will start with a new empty storage without changing the old encrypted notes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep will verify accessible notes and re-encrypt only records using another key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Set up XMPP notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Sync XMPP notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>%1 / %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Is this your first AnyKeep device? Start with a new key. If you already used AnyKeep with this XMPP account, you can recover your existing notes instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>This recovery flow locates other AnyKeep devices, collects their keys, and safely moves accessible notes to one key you choose.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Use existing notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Find a key from another device where AnyKeep is already set up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Start with a new key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Use a new empty storage on this device. Existing encrypted notes, if any, cannot be read without their original key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No existing notes are deleted or overwritten while you choose. You can cancel and return to setup later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>%1 — OMEMO ID %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No previously published OMEMO device identities found. This list is separate from online XMPP resources; bring an existing AnyKeep device online.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>%1 — online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Waiting for another AnyKeep device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Open AnyKeep on a device that already has your notes. When a new XMPP resource appears online, AnyKeep will request the key automatically. A resource that stays online will not receive repeated requests. You can also leave setup without changing the key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Check again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Disable XMPP storage and continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Close setup without changing XMPP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>When you request the storage key, check another AnyKeep device logged into the same XMPP account. Approve the device-trust prompt there to allow key synchronization.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>OMEMO identities may be offline. Online status is shown only for XMPP resources advertising AnyKeep key synchronization; XMPP does not reliably map a resource to an OMEMO device ID.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Available from: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Notes: %1 — %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No storage key was found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No notes are published in XMPP yet, so it is safe to create a new key for this account.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Start AnyKeep on a device that still has access to your notes, then try again. If you saved a recovery key, return to XMPP settings and import it on this device. If the old key is permanently lost, you can start with an empty storage instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Create a new storage key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>I no longer have the old key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Usually you should keep the key that owns the most notes. A key marked unavailable cannot be selected; bring one of its devices online or import its recovery key first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Remove OMEMO device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Remove %1 (OMEMO ID %2) from this XMPP account and delete its published bundle? Do this only for an old or lost client. Notes and the storage key are not deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Create a new XMPP storage key?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>A new key will be created for this device. Any existing encrypted XMPP notes will remain untouched but cannot be read with the new key. If you already have AnyKeep notes on another device, choose &apos;Use existing notes&apos; instead. You can recover the old notes later if you still have their original key. Save your new recovery key after setup. Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>XmppKeySyncTrustHost</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Trust an own AnyKeep device?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Another device on your XMPP account wants to synchronize the AnyKeep storage key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>OMEMO fingerprint:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Only approve this request if you recognize the device or can compare this fingerprint on both devices.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Reject</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Trust and send key</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>XmppSyncProgress</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Synchronization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Hide log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Show log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>%1 / %2 notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Elapsed: %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SpellcheckSettings</name>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Using the system language preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Using a custom language selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Use system languages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Selected by the operating system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Working…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>No dictionaries are available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FolderPickerMenuImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Archive in folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Move to folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Unsorted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Create archived folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

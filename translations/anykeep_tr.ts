@@ -78,7 +78,7 @@ ve adları kaybolmuş veya henüz eklenmemiş diğer katkıda bulunanlara.
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="178"/>
         <source>Stored in %1</source>
         <extracomment>Storage is the note repository or provider, not necessarily a local disk.</extracomment>
-        <translation>Depolama: %1</translation>
+        <translation>Depo: %1</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="207"/>
@@ -112,7 +112,7 @@ ve adları kaybolmuş veya henüz eklenmemiş diğer katkıda bulunanlara.
         <location filename="../libanykeep/optionsdlg.ui" line="34"/>
         <source>Storage Priority</source>
         <extracomment>Order of note storage providers; higher priority is preferred.</extracomment>
-        <translation>Depolama önceliği</translation>
+        <translation>Depo önceliği</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="59"/>
@@ -1668,13 +1668,13 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>Hide media owners</source>
         <extracomment>Owners are notes, drafts, or internal references that keep a media file in use; not filesystem user accounts.</extracomment>
-        <translation>Medya dosyalarının sahiplerini gizle</translation>
+        <translation>Medya kullanım kayıtlarını gizle</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>View media owners</source>
         <extracomment>Owners are notes, drafts, or internal references that keep a media file in use; not filesystem user accounts.</extracomment>
-        <translation>Medya dosyalarının sahiplerini göster</translation>
+        <translation>Medya kullanım kayıtlarını göster</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
@@ -1822,7 +1822,7 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
-        <translation>Medya dosyalarının sahipleri inceleniyor…</translation>
+        <translation>Medya kullanım kayıtları inceleniyor…</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
@@ -1843,7 +1843,7 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
-        <translation>Sahiplik incelemesi tamamlanamadı. Ayrıntılar için temizlik günlüğüne bakın.</translation>
+        <translation>Medya kullanım kayıtları incelenemedi. Ayrıntılar için temizlik günlüğüne bakın.</translation>
     </message>
 </context>
 <context>
@@ -2088,6 +2088,1750 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
         <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="293"/>
         <source>Plugin load policy for %1</source>
         <translation>%1 için eklenti yükleme ilkesi</translation>
+    </message>
+</context>
+<context>
+    <name>MediaPlayerWindow</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Image unavailable</source>
+        <translation>Görüntü kullanılamıyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Previous file</source>
+        <translation>Önceki dosya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Next file</source>
+        <translation>Sonraki dosya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Saving…</source>
+        <translation>Kaydediliyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Save As…</source>
+        <translation>Farklı kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Pause</source>
+        <translation>Duraklat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Play</source>
+        <translation>Oynat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
+        <source>Close player</source>
+        <translation>Oynatıcıyı kapat</translation>
+    </message>
+</context>
+<context>
+    <name>BackupDialog</name>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup and restore</source>
+        <translation>Yedekleme ve geri yükleme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Export</source>
+        <translation>Dışa aktar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Restore</source>
+        <translation>Geri yükle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.</source>
+        <translation>Yapılandırılmış depolarınızdaki notları, taslakları, erişilebilir ekleri ve klasörleri dışa aktarın. Çöp kutusundaki notlar dahil edilmez.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose destination folder…</source>
+        <translation>Hedef klasörü seç…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup name</source>
+        <translation>Yedek adı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Encrypt</source>
+        <translation>Şifrele</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Archive</source>
+        <translation>Arşivle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Encrypt the entire ZIP archive.</source>
+        <translation>ZIP arşivinin tamamını şifrele.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create a standard ZIP file.</source>
+        <translation>Standart bir ZIP dosyası oluştur.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create an encrypted PTF directory.</source>
+        <translation>Şifreli bir PTF dizini oluştur.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create a readable PTF directory.</source>
+        <translation>Okunabilir bir PTF dizini oluştur.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Output: %1</source>
+        <translation>Çıktı: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup password</source>
+        <translation>Yedek parolası</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Confirm password</source>
+        <translation>Parolayı doğrula</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Keep this password safe. It is required to restore the backup.</source>
+        <translation>Bu parolayı güvenli bir yerde saklayın. Yedeği geri yüklemek için gereklidir.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose a backup file or directory. Its format is detected automatically.</source>
+        <translation>Bir yedek dosyası veya dizini seçin. Biçimi otomatik olarak algılanır.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose file…</source>
+        <translation>Dosya seç…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose directory…</source>
+        <translation>Dizin seç…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Recovery creates local drafts for your review. It does not overwrite or publish existing notes.</source>
+        <translation>Kurtarma, gözden geçirmeniz için yerel taslaklar oluşturur. Mevcut notların üzerine yazmaz veya onları yayımlamaz.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Choose what to recover. All notes are initially skipped; recovered notes remain drafts.</source>
+        <translation>Kurtarılacak öğeleri seçin. Başlangıçta tüm notlar atlanır; kurtarılan notlar taslak olarak kalır.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Recover all as drafts</source>
+        <translation>Tümünü taslak olarak kurtar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Untitled</source>
+        <translation>Başlıksız</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Skip</source>
+        <translation>Atla</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Keep draft</source>
+        <extracomment>Retain the existing local draft instead of replacing it with backup data.</extracomment>
+        <translation>Taslağı koru</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Create copy</source>
+        <translation>Kopya oluştur</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Import folder structure</source>
+        <translation>Klasör yapısını içe aktar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>I accept that this backup is incomplete</source>
+        <translation>Bu yedeğin eksik olduğunu kabul ediyorum</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Backup activity</source>
+        <translation>Yedekleme günlüğü</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Recover</source>
+        <translation>Kurtar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>New backup</source>
+        <translation>Yeni yedek</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml"/>
+        <source>Inspect backup</source>
+        <translation>Yedeği incele</translation>
+    </message>
+</context>
+<context>
+    <name>EditorToolbarImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Keyboard shortcuts</source>
+        <translation>Klavye kısayolları</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Editing</source>
+        <translation>Düzenleme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Undo</source>
+        <translation>Geri al</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Redo</source>
+        <translation>Yinele</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Find in note</source>
+        <translation>Notta bul</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Select all</source>
+        <translation>Tümünü seç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Copy / Cut / Paste</source>
+        <translation>Kopyala / Kes / Yapıştır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Inline formatting</source>
+        <translation>Satır içi biçimlendirme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Bold</source>
+        <translation>Kalın</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Italic</source>
+        <translation>İtalik</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Underline</source>
+        <translation>Altı çizili</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Strikethrough</source>
+        <translation>Üstü çizili</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Inline code</source>
+        <translation>Satır içi kod</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Link</source>
+        <translation>Bağlantı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Paragraphs and blocks</source>
+        <translation>Paragraflar ve bloklar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Normal paragraph</source>
+        <translation>Normal paragraf</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 1…6</source>
+        <translation>Başlık 1…6</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Lists</source>
+        <translation>Listeler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Numbered list</source>
+        <translation>Numaralı liste</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Bullet list</source>
+        <translation>Madde işaretli liste</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Task list</source>
+        <translation>Görev listesi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Indent / outdent list item</source>
+        <extracomment>Increase or decrease nesting level of a structured list item.</extracomment>
+        <translation>Liste öğesinin girintisini artır / azalt</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Code blocks</source>
+        <translation>Kod blokları</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Indent / outdent</source>
+        <translation>Girintiyi artır / azalt</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>H%1</source>
+        <extracomment>Compact toolbar label for heading level %1.</extracomment>
+        <translation>B%1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>P</source>
+        <extracomment>Compact toolbar label for a normal paragraph.</extracomment>
+        <translation>P</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>‹</source>
+        <translation>‹</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Back</source>
+        <translation>Geri</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Stop audio recording</source>
+        <translation>Ses kaydını durdur</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Hold to record audio</source>
+        <translation>Ses kaydetmek için basılı tutun</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Record audio</source>
+        <translation>Ses kaydet</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Hold to dictate text</source>
+        <translation>Metin dikte etmek için basılı tutun</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Voice input</source>
+        <translation>Sesli giriş</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Microphone mode</source>
+        <translation>Mikrofon modu</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Speech to text</source>
+        <translation>Konuşmayı metne dönüştür</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Audio recording</source>
+        <translation>Ses kaydı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Switch to plain text</source>
+        <translation>Düz metne geç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Switch to Markdown</source>
+        <translation>Markdown&apos;a geç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert list</source>
+        <translation>Liste ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert table</source>
+        <translation>Tablo ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert media</source>
+        <translation>Medya ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source> ▾</source>
+        <translation> ▾</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Paragraph style</source>
+        <translation>Paragraf biçimi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 1</source>
+        <translation>Başlık 1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 2</source>
+        <translation>Başlık 2</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 3</source>
+        <translation>Başlık 3</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Heading 4</source>
+        <translation>Başlık 4</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Block quote</source>
+        <translation>Alıntı bloğu</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>B</source>
+        <extracomment>Compact toolbar label for bold text.</extracomment>
+        <translation>K</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>I</source>
+        <extracomment>Compact toolbar label for italic text.</extracomment>
+        <translation>İ</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>S</source>
+        <extracomment>Compact toolbar label for strikethrough text.</extracomment>
+        <translation>Ü</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Code</source>
+        <translation>Kod</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Edit link</source>
+        <translation>Bağlantıyı düzenle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Move to folder</source>
+        <translation>Klasöre taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Remove from favorites</source>
+        <translation>Favorilerden kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Add to favorites</source>
+        <translation>Favorilere ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Delete note</source>
+        <translation>Notu sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>⋮</source>
+        <translation>⋮</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>More actions</source>
+        <translation>Diğer işlemler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Undo %1</source>
+        <translation>Geri al: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Redo %1</source>
+        <translation>Yinele: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Copy note</source>
+        <translation>Notu kopyala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Check spelling in note</source>
+        <translation>Notun yazımını denetle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Insert</source>
+        <translation>Ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Code block</source>
+        <translation>Kod bloğu</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Table</source>
+        <translation>Tablo</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Media</source>
+        <translation>Medya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Formatting</source>
+        <translation>Biçimlendirme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Print</source>
+        <translation>Yazdır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Export</source>
+        <translation>Dışa aktar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Pin</source>
+        <translation>Sabitle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Pin to desktop</source>
+        <translation>Masaüstüne sabitle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Keep on top</source>
+        <translation>Her zaman üstte tut</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Delete</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Share</source>
+        <translation>Paylaş</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <source>Add to Home screen</source>
+        <translation>Ana ekrana ekle</translation>
+    </message>
+</context>
+<context>
+    <name>MediaBlock</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Media title</source>
+        <translation>Medya başlığı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Alt text</source>
+        <extracomment>Alternative text associated with an image, not a visible title.</extracomment>
+        <translation>Alternatif metin</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Waiting for the source device…</source>
+        <translation>Kaynak cihaz bekleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Synchronizing image…</source>
+        <translation>Görüntü eşitleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Image unavailable</source>
+        <translation>Görüntü kullanılamıyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align left</source>
+        <translation>Sola hizala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align right</source>
+        <translation>Sağa hizala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align center</source>
+        <translation>Ortala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Reset media size and alignment</source>
+        <translation>Medya boyutunu ve hizalamasını sıfırla</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Media transcript</source>
+        <translation>Medya metin dökümü</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Move out of encrypted storage…</source>
+        <translation>Şifreli depodan dışarı taşı…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Copy into encrypted storage</source>
+        <translation>Şifreli depoya kopyala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Save To…</source>
+        <translation>Şuraya kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Show in Folder</source>
+        <translation>Klasörde göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>View file</source>
+        <translation>Dosyayı görüntüle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align Left</source>
+        <translation>Sola hizala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align Center</source>
+        <translation>Ortala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Align Right</source>
+        <translation>Sağa hizala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Reset Size and Alignment</source>
+        <translation>Boyutu ve hizalamayı sıfırla</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Show transcript</source>
+        <translation>Metin dökümünü göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Transcribe audio</source>
+        <translation>Sesi metne dönüştür</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Transcribe again</source>
+        <translation>Yeniden metne dönüştür</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <source>Remove Media</source>
+        <translation>Medyayı kaldır</translation>
+    </message>
+</context>
+<context>
+    <name>AttachmentBlock</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>File</source>
+        <translation>Dosya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Attached file</source>
+        <translation>Ekli dosya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Open attached file</source>
+        <translation>Ekli dosyayı aç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Save attached file to…</source>
+        <translation>Ekli dosyayı şuraya kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Show attached file in folder</source>
+        <translation>Ekli dosyayı klasörde göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Remove attached file</source>
+        <translation>Ekli dosyayı kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Open</source>
+        <translation>Aç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Save To…</source>
+        <translation>Şuraya kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Show in Folder</source>
+        <translation>Klasörde göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
+        <source>Remove Attached File</source>
+        <translation>Ekli dosyayı kaldır</translation>
+    </message>
+</context>
+<context>
+    <name>RulesPage</name>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Title matches pattern</source>
+        <translation>Başlık kalıpla eşleşiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Has tag</source>
+        <translation>Etiket içeriyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Text contains</source>
+        <translation>Metin içeriyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Storage is</source>
+        <translation>Depo şu ise</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Assign folder</source>
+        <translation>Klasör ata</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Save to storage</source>
+        <translation>Depoya kaydet</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Require encryption (planned)</source>
+        <translation>Şifrelemeyi zorunlu kıl (planlanıyor)</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Could not save the rule</source>
+        <translation>Kural kaydedilemedi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Could not create the rule</source>
+        <translation>Kural oluşturulamadı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Could not remove the rule</source>
+        <translation>Kural kaldırılamadı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Rules</source>
+        <translation>Kurallar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Add rule</source>
+        <translation>Kural ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>The rule store is unavailable</source>
+        <translation>Kural deposuna erişilemiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Enable %1</source>
+        <translation>%1 etkinleştir</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>No rules yet. Add one to route notes automatically.</source>
+        <translation>Henüz kural yok. Notları otomatik yönlendirmek için bir kural ekleyin.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Select a rule, or add a new one.</source>
+        <translation>Bir kural seçin veya yeni bir kural ekleyin.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Name</source>
+        <translation>Ad</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Rule name</source>
+        <translation>Kural adı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Match</source>
+        <extracomment>Whether all conditions or any condition must match.</extracomment>
+        <translation>Eşleşme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>All conditions</source>
+        <translation>Tüm koşullar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Any condition</source>
+        <translation>Herhangi bir koşul</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Stop after this rule</source>
+        <translation>Bu kuraldan sonra dur</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Conditions</source>
+        <translation>Koşullar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Value</source>
+        <translation>Değer</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Not</source>
+        <extracomment>Boolean negation of a rule condition, not a note.</extracomment>
+        <translation>Değil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Remove condition</source>
+        <translation>Koşulu kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Add condition</source>
+        <translation>Koşul ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Actions</source>
+        <translation>İşlemler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Remove action</source>
+        <translation>İşlemi kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Encryption enforcement will be added with the encryption policy.</source>
+        <translation>Şifreleme zorunluluğu, şifreleme ilkesiyle birlikte eklenecek.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Add action</source>
+        <translation>İşlem ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Save rule</source>
+        <translation>Kuralı kaydet</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Revert</source>
+        <translation>Değişiklikleri geri al</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <source>Remove rule</source>
+        <translation>Kuralı kaldır</translation>
+    </message>
+</context>
+<context>
+    <name>NoteBlockEditorImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml"/>
+        <source>Move selected list items</source>
+        <translation>Seçili liste öğelerini taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml"/>
+        <source>Move selected blocks</source>
+        <translation>Seçili blokları taşı</translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditorPaneImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml"/>
+        <source>Could not save note.</source>
+        <translation>Not kaydedilemedi.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml"/>
+        <source>Could not insert recognized text into the note.</source>
+        <translation>Tanınan metin nota eklenemedi.</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransportControls</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Loading media</source>
+        <translation>Medya yükleniyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Pause media</source>
+        <translation>Medyayı duraklat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Play media</source>
+        <translation>Medyayı oynat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Show transcript</source>
+        <translation>Metin dökümünü göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Transcribe audio</source>
+        <translation>Sesi metne dönüştür</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Exit full screen</source>
+        <translation>Tam ekrandan çık</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Full screen</source>
+        <translation>Tam ekran</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Exit full screen video</source>
+        <translation>Video tam ekranından çık</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Show video full screen</source>
+        <translation>Videoyu tam ekranda göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Open video in a separate window</source>
+        <translation>Videoyu ayrı pencerede aç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <source>Media actions</source>
+        <translation>Medya işlemleri</translation>
+    </message>
+</context>
+<context>
+    <name>MediaVideoSurface</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Seeking video</source>
+        <translation>Video sarılıyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Loading video</source>
+        <translation>Video yükleniyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Exit full screen</source>
+        <translation>Tam ekrandan çık</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <source>Exit full screen video</source>
+        <translation>Video tam ekranından çık</translation>
+    </message>
+</context>
+<context>
+    <name>EditorContextMenu</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert row above</source>
+        <translation>Üste satır ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert row below</source>
+        <translation>Alta satır ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Delete row</source>
+        <translation>Satırı sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert column left</source>
+        <translation>Sola sütun ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Insert column right</source>
+        <translation>Sağa sütun ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Delete column</source>
+        <translation>Sütunu sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Delete table</source>
+        <translation>Tabloyu sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Add to dictionary</source>
+        <translation>Sözlüğe ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Spell Check</source>
+        <translation>Yazım denetimi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Edit Custom Dictionary…</source>
+        <translation>Özel sözlüğü düzenle…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Undo %1</source>
+        <translation>Geri al: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Undo</source>
+        <translation>Geri al</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Redo %1</source>
+        <translation>Yinele: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Redo</source>
+        <translation>Yinele</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Copy Link</source>
+        <translation>Bağlantıyı kopyala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Cut</source>
+        <translation>Kes</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Copy</source>
+        <translation>Kopyala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Copy Markdown</source>
+        <translation>Markdown olarak kopyala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Paste</source>
+        <translation>Yapıştır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <source>Select All</source>
+        <translation>Tümünü seç</translation>
+    </message>
+</context>
+<context>
+    <name>CustomDictionaryDialog</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml"/>
+        <source>Custom Dictionary</source>
+        <translation>Özel sözlük</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml"/>
+        <source>One word per line</source>
+        <translation>Her satıra bir sözcük</translation>
+    </message>
+</context>
+<context>
+    <name>LinkEditorPopup</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
+        <source>Paste or type a link</source>
+        <translation>Bağlantı yapıştırın veya yazın</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
+        <source>Apply</source>
+        <translation>Uygula</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
+        <source>Remove</source>
+        <translation>Kaldır</translation>
+    </message>
+</context>
+<context>
+    <name>NoteFindBar</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Find in note</source>
+        <translation>Notta bul</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Previous match</source>
+        <translation>Önceki eşleşme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Next match</source>
+        <translation>Sonraki eşleşme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <source>Close find</source>
+        <translation>Aramayı kapat</translation>
+    </message>
+</context>
+<context>
+    <name>TagLineEditor</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml"/>
+        <source>#tag</source>
+        <extracomment>Placeholder for a hashtag; keep the leading #.</extracomment>
+        <translation>#etiket</translation>
+    </message>
+</context>
+<context>
+    <name>XmppSettings</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Advanced settings ▾</source>
+        <translation>Gelişmiş ayarlar ▾</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Advanced settings ▸</source>
+        <translation>Gelişmiş ayarlar ▸</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Storage encryption key</source>
+        <translation>Depo şifreleme anahtarı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Create key</source>
+        <translation>Anahtar oluştur</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Import</source>
+        <translation>İçe aktar</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Export</source>
+        <translation>Dışa aktar</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Sync via OMEMO</source>
+        <translation>OMEMO ile eşitle</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>OMEMO devices</source>
+        <translation>OMEMO cihazları</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>The client label is published by the OMEMO client; AnyKeep normally uses its XMPP resource. OMEMO does not publish a reliable last-used time or guarantee that the label equals the resource.</source>
+        <translation>İstemci etiketi OMEMO istemcisi tarafından yayımlanır; AnyKeep normalde kendi XMPP kaynağını kullanır. OMEMO güvenilir bir son kullanım zamanı yayımlamaz ve etiketin kaynakla aynı olduğunu garanti etmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Refresh devices</source>
+        <translation>Cihazları yenile</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Trust selected device</source>
+        <translation>Seçili cihaza güven</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Remove selected device</source>
+        <translation>Seçili cihazı kaldır</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Repair OMEMO device</source>
+        <translation>OMEMO cihazını onar</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>PubSub maintenance</source>
+        <translation>PubSub bakımı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Scan for obsolete pre-XML or malformed private-note items. Records using an unknown future version or a different encryption key are reported but never deleted.</source>
+        <translation>XML öncesi eski veya bozuk özel not öğelerini tara. Bilinmeyen bir gelecek sürümü ya da farklı bir şifreleme anahtarı kullanan kayıtlar bildirilir ancak asla silinmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Scan obsolete items</source>
+        <translation>Eski öğeleri tara</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Delete %1 obsolete items</source>
+        <translation>%1 eski öğeyi sil</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Index metadata and note contents are end-to-end encrypted with independent derived keys. The recovery key grants access to the complete XMPP storage.</source>
+        <translation>Dizin üst verileri ve not içerikleri, birbirinden bağımsız türetilmiş anahtarlarla uçtan uca şifrelenir. Kurtarma anahtarı XMPP deposunun tamamına erişim sağlar.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>TLS is mandatory. Host and port should normally remain automatic.</source>
+        <translation>TLS zorunludur. Sunucu adresi ve bağlantı noktası normalde otomatik olarak bırakılmalıdır.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>The published bundle for this OMEMO device is incomplete. Repairing it creates a new OMEMO device ID and identity key, resets OMEMO sessions and trust decisions, and requires the new device to be trusted again on your other clients. The private-notes storage key is not changed.</source>
+        <translation>Bu OMEMO cihazının yayımlanmış anahtar paketi eksik. Onarma işlemi yeni bir OMEMO cihaz kimliği ve kimlik anahtarı oluşturur, OMEMO oturumlarını ve güven kararlarını sıfırlar. Diğer istemcilerinizde yeni cihaza yeniden güvenmeniz gerekir. Özel not deposunun anahtarı değişmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Remove OMEMO device</source>
+        <translation>OMEMO cihazını kaldır</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Remove the selected OMEMO device from the account and delete its published bundle? Do this only for an old or lost client. This does not delete notes or rotate the private-notes storage key.</source>
+        <translation>Seçili OMEMO cihazı hesaptan kaldırılsın ve yayımlanmış anahtar paketi silinsin mi? Bunu yalnızca eski veya kayıp istemciler için yapın. Bu işlem notları silmez ve özel not deposunun anahtarını değiştirmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Delete obsolete PubSub items</source>
+        <translation>Eski PubSub öğelerini sil</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
+        <source>Delete %1 obsolete or malformed encrypted items from the XMPP PubSub nodes? The records are fetched and checked again immediately before deletion. Unsupported future formats and records protected by another key are left untouched.</source>
+        <translation>XMPP PubSub düğümlerindeki %1 eski veya bozuk şifreli öğe silinsin mi? Kayıtlar silinmeden hemen önce yeniden alınır ve denetlenir. Desteklenmeyen gelecek biçimlerine ve başka bir anahtarla korunan kayıtlara dokunulmaz.</translation>
+    </message>
+</context>
+<context>
+    <name>XmppKeyResolutionHost</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Set up encrypted XMPP notes</source>
+        <translation>Şifreli XMPP notlarını kur</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep found incompatible storage keys</source>
+        <translation>AnyKeep uyumsuz depo anahtarları buldu</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Verify your AnyKeep devices</source>
+        <translation>AnyKeep cihazlarınızı doğrulayın</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Choose the key to keep</source>
+        <translation>Korunacak anahtarı seçin</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Review new storage</source>
+        <translation>Yeni depoyu gözden geçirin</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Review synchronization</source>
+        <translation>Eşitlemeyi gözden geçirin</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Synchronization result</source>
+        <translation>Eşitleme sonucu</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Choose whether to use existing encrypted notes or start with a new key.</source>
+        <translation>Mevcut şifreli notları mı kullanacağınızı, yeni bir anahtarla mı başlayacağınızı seçin.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Notes or another AnyKeep device use a different encryption key.</source>
+        <translation>Notlar veya başka bir AnyKeep cihazı farklı bir şifreleme anahtarı kullanıyor.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Select devices you recognize. Their fingerprints are used only to establish encrypted OMEMO sessions.</source>
+        <translation>Tanıdığınız cihazları seçin. Parmak izleri yalnızca şifreli OMEMO oturumları kurmak için kullanılır.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep grouped existing notes and online devices by their storage-key fingerprint.</source>
+        <translation>AnyKeep mevcut notları ve çevrimiçi cihazları depo anahtarlarının parmak izine göre gruplandırdı.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep will start with a new empty storage without changing the old encrypted notes.</source>
+        <translation>AnyKeep eski şifreli notları değiştirmeden yeni, boş bir depoyla başlayacak.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>AnyKeep will verify accessible notes and re-encrypt only records using another key.</source>
+        <translation>AnyKeep erişilebilir notları doğrulayacak ve yalnızca başka bir anahtar kullanan kayıtları yeniden şifreleyecek.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Set up XMPP notes</source>
+        <translation>XMPP notlarını kur</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Sync XMPP notes</source>
+        <translation>XMPP notlarını eşitle</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Is this your first AnyKeep device? Start with a new key. If you already used AnyKeep with this XMPP account, you can recover your existing notes instead.</source>
+        <translation>Bu ilk AnyKeep cihazınız mı? Yeni bir anahtarla başlayın. Bu XMPP hesabıyla daha önce AnyKeep kullandıysanız mevcut notlarınızı kurtarabilirsiniz.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>This recovery flow locates other AnyKeep devices, collects their keys, and safely moves accessible notes to one key you choose.</source>
+        <translation>Bu kurtarma işlemi diğer AnyKeep cihazlarını bulur, anahtarlarını toplar ve erişilebilir notları seçtiğiniz tek bir anahtara güvenli biçimde geçirir.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Use existing notes</source>
+        <translation>Mevcut notları kullan</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Find a key from another device where AnyKeep is already set up.</source>
+        <translation>AnyKeep&apos;in daha önce kurulduğu başka bir cihazdan anahtar bulun.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Start with a new key</source>
+        <translation>Yeni anahtarla başla</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Use a new empty storage on this device. Existing encrypted notes, if any, cannot be read without their original key.</source>
+        <translation>Bu cihazda yeni, boş bir depo kullanın. Varsa mevcut şifreli notlar özgün anahtarları olmadan okunamaz.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No existing notes are deleted or overwritten while you choose. You can cancel and return to setup later.</source>
+        <translation>Seçim yaparken mevcut notlar silinmez veya üzerlerine yazılmaz. İptal edip kuruluma daha sonra dönebilirsiniz.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>%1 — OMEMO ID %2</source>
+        <translation>%1 — OMEMO kimliği %2</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Remove</source>
+        <translation>Kaldır</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No previously published OMEMO device identities found. This list is separate from online XMPP resources; bring an existing AnyKeep device online.</source>
+        <translation>Daha önce yayımlanmış OMEMO cihaz kimliği bulunamadı. Bu liste çevrimiçi XMPP kaynaklarından ayrıdır; mevcut bir AnyKeep cihazını çevrimiçi duruma getirin.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>%1 — online</source>
+        <translation>%1 — çevrimiçi</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Waiting for another AnyKeep device</source>
+        <translation>Başka bir AnyKeep cihazı bekleniyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Open AnyKeep on a device that already has your notes. When a new XMPP resource appears online, AnyKeep will request the key automatically. A resource that stays online will not receive repeated requests. You can also leave setup without changing the key.</source>
+        <translation>Notlarınızın zaten bulunduğu bir cihazda AnyKeep&apos;i açın. Yeni bir XMPP kaynağı çevrimiçi olduğunda AnyKeep otomatik olarak anahtarı isteyecek. Çevrimiçi kalmaya devam eden bir kaynağa yinelenen istekler gönderilmez. Anahtarı değiştirmeden kurulumdan da çıkabilirsiniz.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Check again</source>
+        <translation>Yeniden denetle</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Disable XMPP storage and continue</source>
+        <translation>XMPP deposunu devre dışı bırak ve devam et</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Close setup without changing XMPP</source>
+        <translation>XMPP&apos;yi değiştirmeden kurulumu kapat</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>When you request the storage key, check another AnyKeep device logged into the same XMPP account. Approve the device-trust prompt there to allow key synchronization.</source>
+        <translation>Depo anahtarını istediğinizde aynı XMPP hesabında oturum açmış başka bir AnyKeep cihazını denetleyin. Anahtar eşitlemesine izin vermek için oradaki cihaz güveni isteğini onaylayın.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>OMEMO identities may be offline. Online status is shown only for XMPP resources advertising AnyKeep key synchronization; XMPP does not reliably map a resource to an OMEMO device ID.</source>
+        <translation>OMEMO kimlikleri çevrimdışı olabilir. Çevrimiçi durumu yalnızca AnyKeep anahtar eşitleme desteğini duyuran XMPP kaynakları için gösterilir; XMPP bir kaynağı OMEMO cihaz kimliğiyle güvenilir biçimde eşleştirmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Available from: %1</source>
+        <translation>Şuradan erişilebilir: %1</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Notes: %1 — %2</source>
+        <translation>Notlar: %1 — %2</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No storage key was found</source>
+        <translation>Depo anahtarı bulunamadı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>No notes are published in XMPP yet, so it is safe to create a new key for this account.</source>
+        <translation>XMPP&apos;de henüz not yayımlanmadığı için bu hesapta yeni bir anahtar oluşturmak güvenlidir.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Start AnyKeep on a device that still has access to your notes, then try again. If you saved a recovery key, return to XMPP settings and import it on this device. If the old key is permanently lost, you can start with an empty storage instead.</source>
+        <translation>Notlarınıza hâlâ erişebilen bir cihazda AnyKeep&apos;i başlatıp yeniden deneyin. Kurtarma anahtarınızı kaydettiyseniz XMPP ayarlarına dönüp bu cihaza içe aktarın. Eski anahtar kalıcı olarak kaybolduysa boş bir depoyla başlayabilirsiniz.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Try again</source>
+        <translation>Yeniden dene</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Create a new storage key</source>
+        <translation>Yeni depo anahtarı oluştur</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>I no longer have the old key</source>
+        <translation>Eski anahtar artık bende yok</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Usually you should keep the key that owns the most notes. A key marked unavailable cannot be selected; bring one of its devices online or import its recovery key first.</source>
+        <translation>Genellikle en fazla notu koruyan anahtarı tutmalısınız. Erişilemez olarak işaretlenen bir anahtar seçilemez; önce bu anahtarı kullanan cihazlardan birini çevrimiçi duruma getirin veya kurtarma anahtarını içe aktarın.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Back</source>
+        <translation>Geri</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Remove OMEMO device</source>
+        <translation>OMEMO cihazını kaldır</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Remove %1 (OMEMO ID %2) from this XMPP account and delete its published bundle? Do this only for an old or lost client. Notes and the storage key are not deleted.</source>
+        <translation>%1 (OMEMO kimliği %2) bu XMPP hesabından kaldırılsın ve yayımlanmış anahtar paketi silinsin mi? Bunu yalnızca eski veya kayıp istemciler için yapın. Notlar ve depo anahtarı silinmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>Create a new XMPP storage key?</source>
+        <translation>Yeni bir XMPP depo anahtarı oluşturulsun mu?</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <source>A new key will be created for this device. Any existing encrypted XMPP notes will remain untouched but cannot be read with the new key. If you already have AnyKeep notes on another device, choose &apos;Use existing notes&apos; instead. You can recover the old notes later if you still have their original key. Save your new recovery key after setup. Continue?</source>
+        <translation>Bu cihaz için yeni bir anahtar oluşturulacak. Mevcut şifreli XMPP notlarına dokunulmayacak ancak yeni anahtarla okunamayacaklar. Başka bir cihazda AnyKeep notlarınız varsa bunun yerine “Mevcut notları kullan” seçeneğini seçin. Özgün anahtar hâlâ elinizdeyse eski notları daha sonra kurtarabilirsiniz. Kurulumdan sonra yeni kurtarma anahtarınızı kaydedin. Devam edilsin mi?</translation>
+    </message>
+</context>
+<context>
+    <name>XmppKeySyncTrustHost</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Trust an own AnyKeep device?</source>
+        <translation>Kendi AnyKeep cihazınıza güvenilsin mi?</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Another device on your XMPP account wants to synchronize the AnyKeep storage key.</source>
+        <translation>XMPP hesabınızdaki başka bir cihaz AnyKeep depo anahtarını eşitlemek istiyor.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>OMEMO fingerprint:</source>
+        <translation>OMEMO parmak izi:</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Only approve this request if you recognize the device or can compare this fingerprint on both devices.</source>
+        <translation>Bu isteği yalnızca cihazı tanıyorsanız veya bu parmak izini iki cihazda karşılaştırabiliyorsanız onaylayın.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Reject</source>
+        <translation>Reddet</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <source>Trust and send key</source>
+        <translation>Güven ve anahtarı gönder</translation>
+    </message>
+</context>
+<context>
+    <name>XmppSyncProgress</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Synchronization</source>
+        <translation>Eşitleme</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Hide log</source>
+        <translation>Günlüğü gizle</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Show log</source>
+        <translation>Günlüğü göster</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>%1 / %2 notes</source>
+        <translation>%1 / %2 not</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <source>Elapsed: %1 s</source>
+        <translation>Geçen süre: %1 sn</translation>
+    </message>
+</context>
+<context>
+    <name>SpellcheckSettings</name>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Using the system language preferences</source>
+        <translation>Sistemin dil tercihleri kullanılıyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Using a custom language selection</source>
+        <translation>Özel dil seçimi kullanılıyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Use system languages</source>
+        <translation>Sistem dillerini kullan</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Selected by the operating system</source>
+        <translation>İşletim sistemi tarafından seçildi</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>Working…</source>
+        <translation>İşleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
+        <source>No dictionaries are available.</source>
+        <translation>Kullanılabilir sözlük yok.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderPickerMenuImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Archive in folder</source>
+        <translation>Klasörde arşivle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Move to folder</source>
+        <translation>Klasöre taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Unsorted</source>
+        <translation>Klasörsüz</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
+        <source>Create archived folder…</source>
+        <translation>Arşivlenmiş klasör oluştur…</translation>
     </message>
 </context>
 </TS>
