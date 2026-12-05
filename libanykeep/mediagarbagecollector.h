@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QObject>
 #include <QTimer>
+#include <QStringList>
 
 class QThread;
 
@@ -18,6 +19,7 @@ class ANYKEEP_EXPORT MediaGarbageCollector final : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
+    Q_PROPERTY(QString activityLog READ activityLog NOTIFY activityLogChanged)
 
 public:
     struct Provider {
@@ -37,15 +39,18 @@ public:
     Q_INVOKABLE void clean();
     bool             busy() const { return busy_; }
     QString          status() const { return status_; }
+    QString          activityLog() const { return activityLog_.join(QLatin1Char('\n')); }
 
 signals:
     void changed();
+    void activityLogChanged();
 
 private:
     explicit MediaGarbageCollector(QObject *parent);
     void observeStorage(NoteStorage *storage);
     void prepare(QByteArray key, QList<PrepareProvider> pending, QList<Provider> providers);
     void finish(const LocalMediaCollectionResult &result);
+    void appendActivity(const QString &message, const QString &timestamp = {});
 
     QHash<QString, PrepareProvider> providers_;
     QTimer                          timer_;
@@ -56,6 +61,7 @@ private:
     int                             retries_ { 0 };
     qint64                          reclaimed_ { 0 };
     QString                         status_;
+    QStringList                     activityLog_;
 };
 
 } // namespace AnyKeep

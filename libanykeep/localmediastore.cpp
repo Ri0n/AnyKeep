@@ -12,6 +12,7 @@
 #include <QDataStream>
 #include <QDateTime>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -708,9 +709,11 @@ QString LocalMediaStore::contentSourcePath(const QByteArray &blobId) const
 }
 
 LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &markManifests,
-                                                           std::chrono::seconds grace, MarkRemoteMedia markRemote) const
+                                                           std::chrono::seconds grace, MarkRemoteMedia markRemote,
+                                                           std::function<void(const QString &)> activity) const
 {
     const auto message = [](const char *text) { return QCoreApplication::translate("LocalMediaStore", text); };
+    const auto report = [&](const QString &text) { if (activity) activity(text); };
     if (!markManifests || (rootPath_.isEmpty() && !profileLock()))
         return { 0, message("Exclusive access to the media profile is unavailable.") };
     QByteArray key;
@@ -756,6 +759,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         const QMutexLocker lock(&live.mutex);
         return live.generation != generation || QThread::currentThread()->isInterruptionRequested();
     };
+    report(message("Reading note, draft and provider ownership manifests."));
     const auto error = markManifests(marked);
     if (snapshotChanged())
         return { 0, {}, true };
@@ -816,6 +820,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     };
     const auto external     = root.filePath(QStringLiteral("external"));
     const auto byAttachment = QDir(external).filePath(QStringLiteral("by-id"));
+    report(message("Reading authenticated external media locators."));
     const bool locatorsRead = readLocators(external, false) && readLocators(byAttachment, true);
     if (snapshotChanged())
         return { 0, {}, true };
@@ -823,7 +828,12 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         return { 0, locatorError.isEmpty() ? message("An external media locator directory could not be scanned.")
                                           : locatorError };
 
+    report(message("Checking unused media: %1 live blobs, %2 attachment identities.")
+               .arg(marked.blobs_.size()).arg(marked.attachments_.size()));
     LocalMediaCollectionResult result;
+    QElapsedTimer progressClock;
+    progressClock.start();
+    qsizetype checked = 0;
     qsizetype failedBlobs = 0;
     QString firstBlobError;
     const auto                 now          = QDateTime::currentDateTimeUtc();
@@ -831,6 +841,11 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     const auto                 cutoff       = now.addSecs(-graceSeconds);
     const auto                 remove       = [&](const QFileInfo &entry, const QByteArray &managedId = {}) {
         const auto path = entry.absoluteFilePath();
+        ++checked;
+        if (progressClock.elapsed() >= 1000) {
+            report(message("Checked %1 unused entries; reclaimed %2 bytes.").arg(checked).arg(result.reclaimedBytes));
+            progressClock.restart();
+        }
         if (!entry.isFile() || entry.isSymLink() || protectedPaths.contains(path)
             || protectedPaths.contains(physicalRoot + QLatin1Char('/') + root.relativeFilePath(path))
             || !entry.lastModified().isValid())
@@ -868,6 +883,8 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                                         .arg(QString::fromLatin1(magic.toHex()), reason);
                 if (firstBlobError.isEmpty())
                     firstBlobError = detail;
+                if (failedBlobs <= 100)
+                    report(detail);
                 if (failedBlobs <= 10)
                     qWarning().noquote() << "Media cleanup:" << detail;
                 return true;
@@ -938,6 +955,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         result.interrupted = true;
     if (!swept && !result.interrupted && result.error.isEmpty())
         result.error = message("Some media directories could not be scanned.");
+    report(message("Checked %1 unused entries; reclaimed %2 bytes.").arg(checked).arg(result.reclaimedBytes));
     if (failedBlobs) {
         if (!result.error.isEmpty())
             result.error += QLatin1Char(' ');

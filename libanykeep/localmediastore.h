@@ -107,7 +107,8 @@ public:
     // existing local ownership data and report incomplete reads as errors.
     LocalMediaCollectionResult collectGarbage(const MarkManifests &markManifests,
                                               std::chrono::seconds grace      = GarbageGracePeriod,
-                                              MarkRemoteMedia      markRemote = {}) const;
+                                              MarkRemoteMedia      markRemote = {},
+                                              std::function<void(const QString &)> activity = {}) const;
 
     // Resolve the keychain-backed encryption key on the application thread.
     // Image providers may call data() from a worker thread, so the first

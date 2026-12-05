@@ -10,6 +10,8 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QDateTime>
+#include <QMetaObject>
 #include <QLocale>
 #include <QLoggingCategory>
 
@@ -131,14 +133,20 @@ void MediaGarbageCollector::clean()
     if (busy_)
         return;
     timer_.stop();
+    if (!retries_) {
+        activityLog_.clear();
+        emit activityLogChanged();
+    }
     busy_   = true;
     status_ = tr("Checking local media…");
+    appendActivity(tr("Starting media cleanup."));
     emit changed();
     auto key = LocalDataKeyStore::cachedMasterKey();
     if (key.isEmpty()) {
         finish({ 0, tr("The local media key is unavailable.") });
         return;
     }
+    appendActivity(tr("Preparing local provider manifests."));
     prepare(std::move(key), providers_.values(), {});
 }
 
@@ -157,7 +165,12 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
     }
 
     auto result = std::make_shared<LocalMediaCollectionResult>();
-    worker_     = QThread::create([result, profile, key = std::move(key), providers = std::move(providers)] {
+    worker_     = QThread::create([this, result, profile, key = std::move(key), providers = std::move(providers)] {
+        const auto activity = [this](const QString &message) {
+            const auto timestamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"));
+            QMetaObject::invokeMethod(this, [this, message, timestamp] { appendActivity(message, timestamp); },
+                                      Qt::QueuedConnection);
+        };
         *result = LocalMediaStore::instance()->collectGarbage(
             [&](LocalMediaReachability &marked) { return markProfile(profile, key, providers, marked); },
             LocalMediaStore::GarbageGracePeriod,
@@ -165,7 +178,7 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
                 return std::any_of(providers.cbegin(), providers.cend(), [&](const Provider &provider) {
                     return provider.markRemote && provider.markRemote(reference, marked);
                 });
-            });
+            }, activity);
     });
     worker_->setParent(this);
     connect(
@@ -182,11 +195,17 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
 void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
 {
     reclaimed_ += result.reclaimedBytes;
+    appendActivity(tr("Pass reclaimed %1.").arg(QLocale().formattedDataSize(result.reclaimedBytes)));
+    if (!result.error.isEmpty())
+        appendActivity(result.error);
+    if (result.interrupted)
+        appendActivity(tr("Local media changed during cleanup."));
     busy_ = false;
     if (result.interrupted && retries_ < MaximumRetries) {
         ++retries_;
         timer_.start(RetryDelayMs);
         status_ = tr("Local media changed. Cleanup will retry.");
+        appendActivity(status_);
         emit changed();
         return;
     }
@@ -196,6 +215,7 @@ void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
         status_ += QLatin1Char(' ') + tr("Cleanup was incomplete. %1").arg(result.error);
     else if (result.interrupted)
         status_ += QLatin1Char(' ') + tr("Local media changed during cleanup.");
+    appendActivity(status_);
     qCInfo(logMediaCollection) << "Reclaimed media bytes:" << reclaimed_ << "interrupted:" << result.interrupted
                                << "error:" << result.error;
     reclaimed_ = 0;
@@ -207,6 +227,17 @@ void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
     else if (result.error.isEmpty() && result.nextEligibleMs >= 0)
         timer_.start(int(qBound(qint64(RetryDelayMs), result.nextEligibleMs, qint64(std::numeric_limits<int>::max()))));
     emit changed();
+}
+
+void MediaGarbageCollector::appendActivity(const QString &message, const QString &timestamp)
+{
+    constexpr qsizetype maxEntries = 500;
+    if (activityLog_.size() >= maxEntries)
+        activityLog_.removeFirst();
+    activityLog_.append(QStringLiteral("[%1] %2").arg(
+        timestamp.isEmpty() ? QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"))
+                            : timestamp, message));
+    emit activityLogChanged();
 }
 
 } // namespace AnyKeep
