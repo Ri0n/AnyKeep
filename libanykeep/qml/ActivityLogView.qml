@@ -77,32 +77,47 @@ ColumnLayout {
         }
     }
 
-    Flickable {
-        id: viewport
-        objectName: "activityLogViewport"
+    Item {
+        id: logFrame
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.preferredHeight: 120
-        property real previousContentHeight: 0
-        clip: true
-        flickableDirection: Flickable.VerticalFlick
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
 
-        TextArea.flickable: TextArea {
-            id: logArea
-            text: root.displayedText
-            readOnly: true
-            selectByMouse: true
-            textFormat: TextEdit.PlainText
-            wrapMode: TextEdit.Wrap
-        }
+        Flickable {
+            id: viewport
+            objectName: "activityLogViewport"
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: logScrollBar.left
+            property real previousContentHeight: 0
+            clip: true
+            flickableDirection: Flickable.VerticalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {
+                id: logScrollBar
+                objectName: "activityLogScrollBar"
+                parent: logFrame
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+            }
 
-        onContentHeightChanged: {
-            const wasAtEnd = contentY + height >= originY + previousContentHeight - 2
-            previousContentHeight = contentHeight
-            if (wasAtEnd && !logArea.selectedText.length)
-                contentY = Math.max(originY, originY + contentHeight - height)
+            TextArea.flickable: TextArea {
+                id: logArea
+                text: root.displayedText
+                readOnly: true
+                selectByMouse: true
+                textFormat: TextEdit.PlainText
+                wrapMode: TextEdit.Wrap
+            }
+
+            onContentHeightChanged: {
+                const wasAtEnd = contentY + height >= originY + previousContentHeight - 2
+                previousContentHeight = contentHeight
+                if (wasAtEnd && !logArea.selectedText.length)
+                    contentY = Math.max(originY, originY + contentHeight - height)
+            }
         }
     }
 }

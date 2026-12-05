@@ -130,6 +130,8 @@ Item {
             }
         }
         ListView {
+            id: ownersList
+            objectName: "mediaOwnersList"
             visible: root.ownersVisible
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -140,7 +142,7 @@ Item {
             spacing: 4
             delegate: Pane {
                 required property var modelData
-                width: ListView.view.width
+                width: Math.max(0, ownersList.width - ownersScrollBar.width)
                 padding: 6
                 readonly property string sourceLabel: {
                     const source = modelData.source
@@ -185,7 +187,7 @@ Item {
                     }
                 }
             }
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: ScrollBar { id: ownersScrollBar; objectName: "mediaOwnersScrollBar" }
         }
         ActivityLogView {
             Layout.fillWidth: true

@@ -225,6 +225,10 @@ private slots:
         QVERIFY(viewer);
         auto *viewport = quickItemByName(root, QStringLiteral("activityLogViewport"));
         QVERIFY(viewport);
+        auto *scrollBar = quickItemByName(root, QStringLiteral("activityLogScrollBar"));
+        QVERIFY(scrollBar);
+        QTRY_VERIFY(viewport->width() > 0);
+        QCOMPARE(viewport->width() + scrollBar->width(), viewport->parentItem()->width());
         QVERIFY(viewer->setProperty("logText", QString(3000, QLatin1Char('x'))));
         QTRY_VERIFY(viewport->height() > 100);
         const auto oldViewportWidth = viewport->width();
