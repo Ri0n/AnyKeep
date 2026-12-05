@@ -18,6 +18,7 @@ class FolderCatalogManager;
 class LocalMediaStore;
 class LocalMediaReachability;
 class MediaPartialChunkCache;
+class MediaSource;
 
 class NextcloudStorage final : public NoteStorage {
     Q_OBJECT
@@ -29,6 +30,7 @@ public:
     ~NextcloudStorage() override;
     void shutdown() override;
     static bool markPartialMedia(const MediaReference &reference, LocalMediaReachability &marked);
+    static std::unique_ptr<MediaSource> cachedMediaSource(const MediaReference &reference);
 
     bool            init() override;
     StorageInitJob *initAsync(QObject *owner = nullptr) override;
