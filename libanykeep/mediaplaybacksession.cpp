@@ -25,7 +25,10 @@ namespace AnyKeep {
 
 class MediaPlaybackSession::Impl {
 public:
-    Impl(MediaPlaybackSession *q, const MediaReference &value) : owner(q), reference(value) {}
+    Impl(MediaPlaybackSession *q, const MediaReference &value) : owner(q), reference(value)
+    {
+        LocalMediaStore::retain(reference);
+    }
 
 #if defined(ANYKEEP_MULTIMEDIA_AVAILABLE) && QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
     bool ensurePlayer()
@@ -228,7 +231,8 @@ public:
                 return true;
             }
         }
-        stream = std::make_unique<MediaStream>(reference);
+        auto source = !LocalMediaStore::instance()->contains(reference) && offlineSource ? offlineSource() : nullptr;
+        stream = source ? std::make_unique<MediaStream>(std::move(source)) : std::make_unique<MediaStream>(reference);
         if (!stream->open(QIODevice::ReadOnly)) {
             error = stream->errorString();
             stream.reset();
@@ -346,6 +350,7 @@ public:
 
     MediaPlaybackSession        *owner;
     MediaReference               reference;
+    MediaSourceFactory           offlineSource;
     QList<QPointer<QObject>>     outputs;
     QString                      sourceUri;
     QUrl                         remoteUrl;
@@ -388,7 +393,8 @@ MediaPlaybackSession::MediaPlaybackSession(const MediaReference &reference) :
 }
 MediaPlaybackSession::~MediaPlaybackSession() = default;
 
-MediaPlaybackSession *MediaPlaybackSession::acquire(const MediaReference &reference, QObject *borrower)
+MediaPlaybackSession *MediaPlaybackSession::acquire(const MediaReference &reference, QObject *borrower,
+                                                    MediaSourceFactory offlineSource)
 {
     if (!borrower || !reference.isValid())
         return nullptr;
@@ -398,6 +404,8 @@ MediaPlaybackSession *MediaPlaybackSession::acquire(const MediaReference &refere
         session = new MediaPlaybackSession(reference);
         sessions().insert(key, session);
     }
+    if (offlineSource)
+        session->impl_->offlineSource = std::move(offlineSource);
     if (!session->borrowers_.contains(borrower)) {
         session->borrowers_.insert(borrower);
         QObject::connect(borrower, &QObject::destroyed, session, [session, borrower] { session->release(borrower); });
