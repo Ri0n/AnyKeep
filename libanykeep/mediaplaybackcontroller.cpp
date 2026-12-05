@@ -220,7 +220,7 @@ bool MediaPlaybackController::openReferenceWindow(const MediaReference &referenc
 
     QUrl preview = previewUrl;
     if (image && preview.isEmpty()) {
-        if (!LocalMediaStore::instance()->contains(reference))
+        if (!LocalMediaStore::instance()->contains(reference) && (!offlineSource || !offlineSource()))
             host->remoteImageUrl = MediaRangeService::urlFor(reference);
         preview = host->remoteImageUrl.isEmpty() ? QUrl(LocalMediaImageProvider::imageUrl(reference))
                                                 : host->remoteImageUrl;
