@@ -38,6 +38,7 @@ class ANYKEEP_EXPORT EditorPlatformBackend : public QObject {
     Q_PROPERTY(bool canInsertMedia READ canInsertMedia NOTIFY canInsertMediaChanged)
     Q_PROPERTY(bool canInsertAttachments READ canInsertAttachments NOTIFY canInsertAttachmentsChanged)
     Q_PROPERTY(QVariantList codeLanguages READ codeLanguages CONSTANT)
+    Q_PROPERTY(QObject *galleryFileActions READ galleryFileActions CONSTANT)
     Q_PROPERTY(bool mediaExportBusy READ mediaExportBusy NOTIFY mediaExportChanged)
     Q_PROPERTY(QString mediaExportError READ mediaExportError NOTIFY mediaExportChanged)
     Q_PROPERTY(QFont editorFont READ editorFont WRITE setEditorFont NOTIFY editorFontChanged)
@@ -78,6 +79,7 @@ public:
                                                   int row = -1);
     Q_INVOKABLE virtual bool insertAttachment(int row = -1);
     Q_INVOKABLE virtual bool startImageDrag(int row);
+    virtual QObject *galleryFileActions() { return this; }
     Q_INVOKABLE void openMedia(QObject *model, const QString &token, const QUrl &componentUrl);
     Q_INVOKABLE virtual void saveMediaAs(QObject *model, const QString &token);
     bool mediaExportBusy() const { return mediaExportBusy_; }
