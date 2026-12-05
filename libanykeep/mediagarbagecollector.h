@@ -3,12 +3,11 @@
 
 #include "activitylog.h"
 #include "localmediastore.h"
-#include "mediasource.h"
+#include "medialistmodel.h"
 
 #include <QHash>
 #include <QObject>
 #include <QTimer>
-#include <QUrl>
 
 class QThread;
 
@@ -24,11 +23,10 @@ class ANYKEEP_EXPORT MediaGarbageCollector final : public QObject {
     Q_PROPERTY(QString activityLog READ activityLog NOTIFY activityLogChanged)
     Q_PROPERTY(QVariantList ownership READ ownership NOTIFY ownershipChanged)
     Q_PROPERTY(QString ownershipStatus READ ownershipStatus NOTIFY ownershipChanged)
-    Q_PROPERTY(bool mediaActionBusy READ mediaActionBusy NOTIFY mediaActionChanged)
-    Q_PROPERTY(QString mediaActionError READ mediaActionError NOTIFY mediaActionChanged)
+    Q_PROPERTY(MediaListModel *mediaModel READ mediaModel CONSTANT)
 
 public:
-    using CachedMediaFactory = std::function<std::unique_ptr<MediaSource>(const MediaReference &)>;
+    using CachedMediaFactory = MediaListModel::CachedMediaFactory;
     struct Provider {
         QString                        manifestPath;
         LocalMediaStore::MarkManifests markManifest;
@@ -48,14 +46,7 @@ public:
     void             schedule();
     Q_INVOKABLE void clean();
     Q_INVOKABLE void inspectOwnership();
-    Q_INVOKABLE void openOwnerMedia(const QString &token, const QUrl &componentUrl);
-    MediaReference ownerMediaReference(const QString &token) const;
-    MediaSourceFactory ownerMediaSourceFactory(const QString &token) const;
-    void saveOwnerMedia(const QString &token, const QUrl &destination);
-    QString ownerMediaName(const QString &token) const;
-    QString ownerMediaType(const QString &token) const;
-    bool mediaActionBusy() const { return mediaActionBusy_; }
-    QString mediaActionError() const { return mediaActionError_; }
+    MediaListModel *mediaModel() { return &mediaModel_; }
     QVariantList ownership() const { return ownership_; }
     QString ownershipStatus() const { return ownershipStatus_; }
     bool             busy() const { return mode_ != Mode::Idle; }
@@ -66,7 +57,6 @@ signals:
     void changed();
     void activityLogChanged();
     void ownershipChanged();
-    void mediaActionChanged();
 
 private:
     explicit MediaGarbageCollector(QObject *parent);
@@ -77,7 +67,6 @@ private:
     void finish(const LocalMediaCollectionResult &result);
     void finishInspection(const LocalMediaCollectionResult &result, QVariantList rows);
     void appendActivity(const QString &message, const QString &timestamp = {});
-    void finishMediaAction(const QString &error);
 
     QHash<QString, PrepareProvider> providers_;
     QTimer                          timer_;
@@ -91,10 +80,7 @@ private:
     ActivityLog                     activityLog_;
     QVariantList                    ownership_;
     QString                         ownershipStatus_;
-    QHash<QString, MediaReference> ownerMedia_;
-    QList<CachedMediaFactory> cachedMediaFactories_;
-    bool mediaActionBusy_ { false };
-    QString mediaActionError_;
+    MediaListModel mediaModel_ { this };
 };
 
 } // namespace AnyKeep
