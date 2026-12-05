@@ -2,6 +2,7 @@
 #include "editortestsupport.h"
 #include "mediaplaybackcontroller.h"
 #include "mediaplaybacksession.h"
+#include "mediaviewer.h"
 #include "mediarangeservice.h"
 #include "noteeditor.h"
 #include <QQmlComponent>
@@ -189,24 +190,10 @@ private slots:
         QVERIFY(window->close());
         QTRY_VERIFY(session.isNull());
 
-        // No editor or local blob: the same window can consume remote ranges
-        // directly from the attachment descriptor, including audio.
+        // The gallery consumes an independent ordered snapshot. Switch
+        // between remote audio and an image without recreating the window.
         reference.mediaType = QStringLiteral("audio/wav");
-        const auto component = QUrl(QStringLiteral("qrc:/qml/editor/blocks/MediaPlayerWindow.qml"));
-        session = MediaPlaybackSession::acquire(reference, &probe);
-        QVERIFY(MediaPlaybackController::openReferenceWindow(reference, QStringLiteral("Independent audio"), component));
-        QTRY_COMPARE_WITH_TIMEOUT(session->duration(), qint64(8000), 10000);
-        QCOMPARE(session->leaseCount(), 2);
-        session->release(&probe);
-        window = nullptr;
-        for (auto *candidate : QGuiApplication::allWindows()) {
-            if (candidate->objectName() == QLatin1String("detachedMediaWindow") && candidate->isVisible())
-                window = qobject_cast<QQuickWindow *>(candidate);
-        }
-        QVERIFY(window && window->property("audio").toBool());
-        QVERIFY(window->close());
-        QTRY_VERIFY(session.isNull());
-
+        const auto audio = reference;
         QImage image(8, 8, QImage::Format_RGB32);
         image.fill(Qt::red);
         QByteArray png;
@@ -221,16 +208,36 @@ private slots:
             [&png](MediaReference, qint64 offset, qint64 length, MediaRangeService::Completion done) {
                 done(png.mid(offset, length), {});
             });
-        QVERIFY(MediaPlaybackController::openReferenceWindow(reference, QStringLiteral("Independent image"), component));
+        MediaListModel model;
+        model.replace({{QStringLiteral("audio"), audio, false}, {QStringLiteral("image"), reference, false}});
+        QCOMPARE(model.indexOf(QStringLiteral("image")), 1);
+        session = MediaPlaybackSession::acquire(audio, &probe);
+        QVERIFY(MediaViewer::open(model, 0, QUrl(QStringLiteral("qrc:/qml/editor/blocks/MediaPlayerWindow.qml"))));
+        QTRY_COMPARE_WITH_TIMEOUT(session->duration(), qint64(8000), 10000);
+        QCOMPARE(session->leaseCount(), 2);
+        session->release(&probe);
         window = nullptr;
         for (auto *candidate : QGuiApplication::allWindows()) {
             if (candidate->objectName() == QLatin1String("detachedMediaWindow") && candidate->isVisible())
                 window = qobject_cast<QQuickWindow *>(candidate);
         }
-        QVERIFY(window && window->property("image").toBool());
+        QVERIFY(window && window->property("audio").toBool());
+        auto *viewer = qobject_cast<MediaViewer *>(window->property("viewer").value<QObject *>());
+        QVERIFY(viewer);
+        QCOMPARE(viewer->model()->count(), 2);
+        // Refreshing the source does not change the opened gallery snapshot.
+        model.replace({});
+        QVERIFY(viewer->select(1));
+        QTRY_VERIFY(session.isNull());
+        QVERIFY(window->isVisible());
+        QVERIFY(window->property("image").toBool());
         auto *preview = window->findChild<QObject *>(QStringLiteral("detachedMediaPreview"));
         QVERIFY(preview);
         QTRY_COMPARE(preview->property("status").toInt(), 1); // Image.Ready
+        QVERIFY(viewer->select(0));
+        QVERIFY(window->property("audio").toBool());
+        QVERIFY(!viewer->select(-1));
+        QVERIFY(!viewer->select(2));
         QVERIFY(window->close());
     }
 
