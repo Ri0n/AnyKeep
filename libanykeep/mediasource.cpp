@@ -7,6 +7,7 @@
 #include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 
 #include <cstring>
 #include <utility>
@@ -379,6 +380,36 @@ std::unique_ptr<MediaSource> createCompleteCachedMediaSource(std::shared_ptr<Med
         || !cache->hasAllChunks(quint64((size - 1) / chunkSize + 1)))
         return {};
     return std::make_unique<CompleteCachedMediaSource>(std::move(cache), size, chunkSize, std::move(reader));
+}
+
+QString exportMediaSource(MediaSource &source, const MediaReference &reference, const QString &path)
+{
+    QString error;
+    if (!source.open(&error))
+        return error.isEmpty() ? QStringLiteral("Could not open local media") : error;
+    if (source.size() != reference.size)
+        return QStringLiteral("Local media size does not match its reference");
+
+    QSaveFile file(path);
+    file.setDirectWriteFallback(false);
+    if (!file.open(QIODevice::WriteOnly))
+        return file.errorString();
+    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    QCryptographicHash digest(QCryptographicHash::Sha256);
+    QByteArray buffer(1024 * 1024, Qt::Uninitialized);
+    for (qint64 position = 0; position < source.size();) {
+        const auto requested = qMin<qint64>(buffer.size(), source.size() - position);
+        const auto count = source.read(position, buffer.data(), requested, &error);
+        if (count <= 0 || count > requested)
+            return error.isEmpty() ? QStringLiteral("Local media is incomplete") : error;
+        if (file.write(buffer.constData(), count) != count)
+            return file.errorString();
+        digest.addData(QByteArrayView(buffer.constData(), count));
+        position += count;
+    }
+    if (!reference.checksum.isEmpty() && digest.result() != reference.checksum)
+        return QStringLiteral("Local media failed its integrity check");
+    return file.commit() ? QString() : file.errorString();
 }
 
 } // namespace AnyKeep
