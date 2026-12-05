@@ -852,8 +852,24 @@ bool NextcloudStorage::markPartialMedia(const MediaReference &reference, LocalMe
     const auto account = data.value(QStringLiteral("nextcloud.instance")).toString();
     if (account.isEmpty() || data.value(QStringLiteral("nextcloud.etag")).toString().isEmpty())
         return false;
-    marked.addPartial(QStringLiteral("nextcloud"), mediaCacheIdentity(reference, account), false);
+    marked.addPartial(QStringLiteral("nextcloud"), mediaCacheIdentity(reference, account), false, &reference);
     return true;
+}
+
+std::unique_ptr<MediaSource> NextcloudStorage::cachedMediaSource(const MediaReference &reference)
+{
+    const auto &data = reference.remoteData;
+    const auto account = data.value(QStringLiteral("nextcloud.instance")).toString();
+    if (!data.value(QStringLiteral("nextcloud.remoteOnly")).toBool() || account.isEmpty()
+        || data.value(QStringLiteral("nextcloud.etag")).toString().isEmpty()
+        || data.value(QStringLiteral("nextcloud.path")).toString().isEmpty() || reference.size <= 0)
+        return {};
+    auto cache = LocalMediaStore::instance()->partialMediaCache(
+        QStringLiteral("nextcloud"), mediaCacheIdentity(reference, account), reference.size);
+    return createCompleteCachedMediaSource(cache, reference.size, LocalMediaStore::ManagedChunkSize,
+        [cache](quint64 index, QString *error) {
+            return cache->read(index, cache->expectedPlainSize(index), {}, error);
+        });
 }
 
 NextcloudConfig NextcloudStorage::readConfig() const
