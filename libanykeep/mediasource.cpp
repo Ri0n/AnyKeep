@@ -21,6 +21,11 @@ namespace {
     qint64 readChunks(qint64 offset, char *data, qint64 remaining, qint64 chunkSize,
                       const QByteArray &chunk, Load load, QString *error)
     {
+        if (remaining > 0 && chunkSize <= 0) {
+            if (error)
+                *error = QStringLiteral("Invalid media chunk size");
+            return -1;
+        }
         qint64 written = 0;
         while (remaining > 0) {
             const auto index = offset / chunkSize;
