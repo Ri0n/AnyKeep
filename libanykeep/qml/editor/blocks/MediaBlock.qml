@@ -180,7 +180,7 @@ FocusScope {
 
     function openMediaWindow() {
         if (playback && typeof playback.openWindow === "function")
-            playback.openWindow(block.url, block.alt, String(block.previewUrl), Qt.resolvedUrl("MediaPlayerWindow.qml"), platform)
+            playback.openWindow(block.url, block.alt, String(block.previewUrl), Qt.resolvedUrl("MediaPlayerWindow.qml"), platform ? (platform.galleryFileActions || platform) : null)
     }
 
     function setTitle(value) {
