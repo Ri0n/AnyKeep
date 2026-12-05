@@ -3158,7 +3158,7 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
         auto      *jingleManager = backend->client_->jingleManager();
         auto      *manager       = jingleManager ? jingleManager->publicationManager() : nullptr;
         auto      *task          = manager ? manager->retractSession(publicationId, true) : nullptr;
-        const auto completed = [state, next, publicationId](XmppStatusResult status) mutable {
+        const auto completed = [state, next, publicationId](XmppStatusResult status) {
             auto *backend = state->backend;
             if (state->generation != backend->generation_ || !backend->jinglePublicationProvider_) {
                 state->callback(backend->cancelledResult());
