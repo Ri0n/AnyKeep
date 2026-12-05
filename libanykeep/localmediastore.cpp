@@ -704,7 +704,7 @@ void LocalMediaReachability::setOwner(const QString &owner, const QString &note,
 }
 
 void LocalMediaReachability::recordOwner(const QString &kind, const QString &id, const QString &name,
-                                         const QUuid &attachment)
+                                         const QUuid &attachment, const MediaReference *reference)
 {
     if (!inspecting_)
         return;
@@ -716,7 +716,13 @@ void LocalMediaReachability::recordOwner(const QString &kind, const QString &id,
     // Keep all distinct owners, including a second owner of an already marked blob.
     const auto key = QStringList { kind, id, owner_, note_, title_, storageId_, actionNoteId_,
                                   attachment.toString(QUuid::WithoutBraces) }.join(QChar(0));
-    if (!owners_.contains(key) || !name.isEmpty())
+    if (reference && reference->isValid()) {
+        const auto token = owners_.value(key).value(QStringLiteral("mediaToken")).toString();
+        const auto mediaToken = token.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : token;
+        row.insert(QStringLiteral("mediaToken"), mediaToken);
+        ownerMedia_.insert(mediaToken, *reference);
+    }
+    if (!owners_.contains(key) || !name.isEmpty() || reference)
         owners_.insert(key, row);
 }
 
@@ -737,14 +743,15 @@ bool LocalMediaReachability::add(const MediaReference &reference)
             blobs_.insert(id);
             if (inspecting_)
                 recordOwner(id == reference.blobId ? QStringLiteral("blob") : QStringLiteral("poster"),
-                            QString::fromLatin1(id.toHex()), reference.originalName, reference.id);
+                            QString::fromLatin1(id.toHex()), reference.originalName, reference.id,
+                            id == reference.blobId ? &reference : nullptr);
         }
     }
     if (!reference.id.isNull()) {
         attachments_.insert(reference.id);
         if (inspecting_)
             recordOwner(QStringLiteral("attachment"), reference.id.toString(QUuid::WithoutBraces), reference.originalName,
-                            reference.id);
+                            reference.id, &reference);
     }
     if (!reference.remoteData.isEmpty() && !keepPartial_ && (!markRemote_ || !markRemote_(reference, *this)))
         keepPartial_ = true;
@@ -767,12 +774,14 @@ void LocalMediaReachability::addAttachmentUris(const QString &body)
     }
 }
 
-void LocalMediaReachability::addPartial(const QString &provider, const QString &immutableSourceId, bool opaque)
+void LocalMediaReachability::addPartial(const QString &provider, const QString &immutableSourceId, bool opaque,
+                                        const MediaReference *reference)
 {
     const auto id = partialId(provider, immutableSourceId, opaque);
     partials_.insert(id);
     if (inspecting_)
-        recordOwner(QStringLiteral("partial"), QString::fromLatin1(id.toHex()));
+        recordOwner(QStringLiteral("partial"), QString::fromLatin1(id.toHex()),
+                    reference ? reference->originalName : QString(), reference ? reference->id : QUuid(), reference);
 }
 
 QString LocalMediaStore::rootPath() const
@@ -943,7 +952,15 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             marked.recordOwner(QStringLiteral("partial-all"), {});
         }
         inspect(marked.ownershipRows());
-        return { 0, {}, snapshotChanged() };
+        LocalMediaCollectionResult result { 0, {}, snapshotChanged() };
+        if (!result.interrupted) {
+            // The inspector is a snapshot, not a live owner. Do not pin media
+            // until an explicit open/export operation obtains its own lease.
+            for (auto &reference : marked.ownerMedia_)
+                reference.localUse_.reset();
+            result.ownerMedia = std::move(marked.ownerMedia_);
+        }
+        return result;
     }
 
     report(tr("Checking unused media: %1 live blobs, %2 attachment identities.")
