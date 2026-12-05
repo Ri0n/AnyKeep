@@ -10,6 +10,8 @@
 #include <QQuickWindow>
 
 #include <QDataStream>
+#include <QBuffer>
+#include <QImage>
 #include <QtTest>
 #if defined(ANYKEEP_MULTIMEDIA_AVAILABLE) && QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
 #include <QVideoFrame>
@@ -186,6 +188,50 @@ private slots:
         QVERIFY(session->playing());
         QVERIFY(window->close());
         QTRY_VERIFY(session.isNull());
+
+        // No editor or local blob: the same window can consume remote ranges
+        // directly from the attachment descriptor, including audio.
+        reference.mediaType = QStringLiteral("audio/wav");
+        const auto component = QUrl(QStringLiteral("qrc:/qml/editor/blocks/MediaPlayerWindow.qml"));
+        session = MediaPlaybackSession::acquire(reference, &probe);
+        QVERIFY(MediaPlaybackController::openReferenceWindow(reference, QStringLiteral("Independent audio"), component));
+        QTRY_COMPARE_WITH_TIMEOUT(session->duration(), qint64(8000), 10000);
+        QCOMPARE(session->leaseCount(), 2);
+        session->release(&probe);
+        window = nullptr;
+        for (auto *candidate : QGuiApplication::allWindows()) {
+            if (candidate->objectName() == QLatin1String("detachedMediaWindow") && candidate->isVisible())
+                window = qobject_cast<QQuickWindow *>(candidate);
+        }
+        QVERIFY(window && window->property("audio").toBool());
+        QVERIFY(window->close());
+        QTRY_VERIFY(session.isNull());
+
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QByteArray png;
+        QBuffer buffer(&png);
+        QVERIFY(buffer.open(QIODevice::WriteOnly));
+        QVERIFY(image.save(&buffer, "PNG"));
+        reference.id = QUuid::createUuid();
+        reference.portableName = QStringLiteral("independent.png");
+        reference.mediaType = QStringLiteral("image/png");
+        reference.size = png.size();
+        MediaRangeService::registerResolver(&provider, [reference](const auto &item) { return item.id == reference.id; },
+            [&png](MediaReference, qint64 offset, qint64 length, MediaRangeService::Completion done) {
+                done(png.mid(offset, length), {});
+            });
+        QVERIFY(MediaPlaybackController::openReferenceWindow(reference, QStringLiteral("Independent image"), component));
+        window = nullptr;
+        for (auto *candidate : QGuiApplication::allWindows()) {
+            if (candidate->objectName() == QLatin1String("detachedMediaWindow") && candidate->isVisible())
+                window = qobject_cast<QQuickWindow *>(candidate);
+        }
+        QVERIFY(window && window->property("image").toBool());
+        auto *preview = window->findChild<QObject *>(QStringLiteral("detachedMediaPreview"));
+        QVERIFY(preview);
+        QTRY_COMPARE(preview->property("status").toInt(), 1); // Image.Ready
+        QVERIFY(window->close());
     }
 
     void sessionBorrowersShareAndReturnTheirOwnLeases()
