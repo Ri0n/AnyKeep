@@ -4,6 +4,9 @@
 
 #include "defaults.h"
 #include "localmediastore.h"
+#include "backupdocument.h"
+#include "medialistmodel.h"
+#include "mediaviewer.h"
 #include "noteblockmodel.h"
 #include "noteeditor.h"
 #include "notefragmentmediatransfer.h"
@@ -17,6 +20,10 @@
 #include <QDebug>
 #include <QEvent>
 #include <QFileInfo>
+#include <QDir>
+#include <QTemporaryDir>
+#include <QThreadPool>
+#include <QRunnable>
 #include <QGuiApplication>
 #include <QHash>
 #include <QImage>
@@ -910,6 +917,103 @@ void EditorPlatformBackend::installBuiltInExtensions()
     titleExtension_ = std::make_shared<FirstLineHighlighter>();
     extensions_.append({ titleExtension_, int(NoteHighlighter::Title) });
     reloadVisualSettings();
+}
+
+void EditorPlatformBackend::openMedia(QObject *modelObject, const QString &token, const QUrl &componentUrl)
+{
+    auto *model = qobject_cast<MediaListModel *>(modelObject);
+    if (!model)
+        return;
+    const int row = model->indexOf(token);
+    const auto item = model->entry(row);
+    if (!item.reference.isValid())
+        return;
+    if (MediaListModel::previewable(item.reference)) {
+        if (!MediaViewer::open(*model, row, componentUrl, galleryFileActions()))
+            emit operationFailed(tr("The media viewer is unavailable."));
+    } else {
+        openAttachmentReference(item.reference, model->sourceFactory(row));
+    }
+}
+
+void EditorPlatformBackend::openAttachmentReference(const MediaReference &, MediaSourceFactory)
+{
+    emit operationFailed(tr("Opening attachments is unavailable."));
+}
+
+void EditorPlatformBackend::saveMediaAs(QObject *, const QString &)
+{
+    emit operationFailed(tr("Saving attachments is unavailable."));
+}
+
+void EditorPlatformBackend::finishMediaExport(const QString &error)
+{
+    mediaExportBusy_ = false;
+    mediaExportError_ = error;
+    emit mediaExportChanged();
+    if (!error.isEmpty())
+        emit operationFailed(error);
+}
+
+void EditorPlatformBackend::exportMediaCopy(MediaReference reference, MediaSourceFactory factory, const QUrl &destination)
+{
+    if (mediaExportBusy_)
+        return;
+    if (!reference.isValid() || !factory || (!destination.isLocalFile() && !BackupDocument::isUri(destination.toString()))) {
+        finishMediaExport(tr("The media or export destination is no longer available."));
+        return;
+    }
+    if (destination.isLocalFile()) {
+        const auto mediaRoot = QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("media"));
+        const QFileInfo target(destination.toLocalFile());
+        const auto inside = [](const QString &root, const QString &path) {
+            if (root.isEmpty() || path.isEmpty())
+                return false;
+#ifdef Q_OS_WIN
+            constexpr auto sensitivity = Qt::CaseInsensitive;
+#else
+            constexpr auto sensitivity = Qt::CaseSensitive;
+#endif
+            return path.compare(root, sensitivity) == 0 || path.startsWith(root + QLatin1Char('/'), sensitivity);
+        };
+        const auto canonicalRoot = QFileInfo(mediaRoot).canonicalFilePath();
+        if (inside(QDir::cleanPath(mediaRoot), target.absoluteFilePath())
+            || inside(canonicalRoot, target.dir().canonicalPath())
+            || inside(canonicalRoot, target.canonicalFilePath())) {
+            finishMediaExport(tr("Choose a destination outside the private media store."));
+            return;
+        }
+    }
+    LocalMediaStore::retain(reference);
+    mediaExportBusy_ = true;
+    mediaExportError_.clear();
+    emit mediaExportChanged();
+    const QPointer<EditorPlatformBackend> receiver(this);
+    QThreadPool::globalInstance()->start(QRunnable::create([receiver, reference, destination, factory = std::move(factory)] {
+        QString error;
+        if (auto source = factory()) {
+            if (destination.isLocalFile()) {
+                error = exportMediaSource(*source, reference, destination.toLocalFile());
+            } else {
+                QTemporaryDir staging;
+                if (!staging.isValid())
+                    error = QStringLiteral("Could not create private export staging");
+                else {
+                    const auto path = QDir(staging.path()).filePath(QStringLiteral("attachment"));
+                    error = exportMediaSource(*source, reference, path);
+                    if (error.isEmpty())
+                        error = BackupDocument::copy(path, destination.toString(QUrl::FullyEncoded), true, {}, reference.size);
+                }
+            }
+        } else {
+            error = QStringLiteral("The media is not fully available locally");
+        }
+        if (receiver)
+            QMetaObject::invokeMethod(receiver.data(), [receiver, error] {
+                if (receiver)
+                    receiver->finishMediaExport(error);
+            }, Qt::QueuedConnection);
+    }));
 }
 
 } // namespace AnyKeep

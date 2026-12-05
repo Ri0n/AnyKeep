@@ -25,6 +25,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QFileInfo>
 #include <QFontDialog>
 #include <QLabel>
+#include <QMessageBox>
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickWidget>
@@ -36,6 +37,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include "anykeep.h"
 #include "anykeep_config.h"
 #include "defaults.h"
+#include "desktopeditorplatformbackend.h"
 #include "filestorage.h"
 #include "mediagarbagecollector.h"
 #include "mediachunkscheduler.h"
@@ -71,6 +73,12 @@ OptionsDlg::OptionsDlg(Main *anykeep) : QDialog(0), ui(new Ui::OptionsDlg), anyk
     auto *mediaWorkspace = new NotesWorkspaceController(mediaPage);
     mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerWorkspace"), mediaWorkspace);
     mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerDesktopHost"), anykeep);
+    auto *mediaFileActions = new DesktopEditorPlatformBackend(mediaPage);
+    mediaFileActions->setDialogParent(this);
+    connect(mediaFileActions, &EditorPlatformBackend::operationFailed, this, [this](const QString &message) {
+        QMessageBox::warning(this, tr("Media storage"), message);
+    });
+    mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerFileActions"), mediaFileActions);
     mediaPage->setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
     ui->tabGeneral->addTab(mediaPage, tr("Media storage"));
     if (mediaPage->status() != QQuickWidget::Ready) {

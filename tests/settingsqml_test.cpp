@@ -214,7 +214,7 @@ private slots:
         QTRY_VERIFY(cleanButton->y() < logButton->y());
         QTRY_VERIFY(logButton->y() < ownersButton->y());
         const auto closedHeight = root->implicitHeight();
-        QVERIFY(root->setProperty("logVisible", true));
+        QVERIFY(root->setProperty("panel", QStringLiteral("log")));
         QTRY_VERIFY(root->implicitHeight() > closedHeight);
         quick.resize(900, 550);
         auto *log = quickItemByName(root, QStringLiteral("mediaCleanupLog"));
@@ -228,7 +228,7 @@ private slots:
         auto *scrollBar = quickItemByName(root, QStringLiteral("activityLogScrollBar"));
         QVERIFY(scrollBar);
         QTRY_VERIFY(viewport->width() > 0);
-        QTRY_COMPARE(viewport->width() + scrollBar->width(), viewport->parentItem()->width());
+        QCOMPARE(viewport->width() + scrollBar->width(), viewport->parentItem()->width());
         QVERIFY(viewer->setProperty("logText", QString(3000, QLatin1Char('x'))));
         QTRY_VERIFY(viewport->height() > 100);
         const auto oldViewportWidth = viewport->width();

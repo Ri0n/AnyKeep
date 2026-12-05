@@ -74,7 +74,7 @@ Item {
         function requestTranscription() {}
         function openMediaContextMenu() {}
         function openVideoFullScreen() {}
-        function openVideoWindow() {}
+        function openMediaWindow() {}
     }
     Media.MediaTransportControls {
         objectName: "mediaLayoutUnderTest"

@@ -4,6 +4,7 @@
 #include "anykeep_export.h"
 
 #include "mediareference.h"
+#include "mediasource.h"
 #include <QObject>
 #include <QSet>
 #include <memory>
@@ -23,7 +24,8 @@ class ANYKEEP_EXPORT MediaPlaybackSession final : public QObject {
     Q_PROPERTY(QString errorString READ errorString NOTIFY stateChanged)
 
 public:
-    static MediaPlaybackSession *acquire(const MediaReference &reference, QObject *borrower);
+    static MediaPlaybackSession *acquire(const MediaReference &reference, QObject *borrower,
+                                         MediaSourceFactory offlineSource = {});
     void                         release(QObject *borrower);
     int                          leaseCount() const { return borrowers_.size(); }
     bool                         matches(const MediaReference &reference) const;

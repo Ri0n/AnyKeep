@@ -16,6 +16,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QLockFile>
 #include <QMessageAuthenticationCode>
 #include <QMimeDatabase>
@@ -42,15 +43,22 @@ public:
                 {
                     auto              &live = state();
                     const QMutexLocker lock(&live.mutex);
-                    if (live.uses.remove(use))
+                    if (live.uses.remove(use)) {
                         live.writers -= use->writing;
+                        use->changeRoots(live, false);
+                    }
                 }
                 delete use;
             });
         auto              &live = state();
         const QMutexLocker lock(&live.mutex);
         live.uses.insert(lease.get());
-        ++live.generation;
+        // A root already held at the start of a pass is marked by that pass.
+        // Repeated reads of it do not invalidate the snapshot. Remote
+        // descriptors and manifest writes remain conservative fences.
+        const bool newRoot = lease->changeRoots(live, true);
+        if (newRoot || writing || !lease->reference.remoteData.isEmpty())
+            ++live.generation;
         live.writers += writing;
         return lease;
     }
@@ -60,6 +68,8 @@ public:
         quint64                     generation { 0 };
         qsizetype                   writers { 0 };
         QSet<const LocalMediaUse *> uses;
+        QHash<QUuid, qsizetype> attachments;
+        QHash<QByteArray, qsizetype> blobs, partials;
     };
 
     static State &state()
@@ -69,10 +79,41 @@ public:
         return *live;
     }
 
+    static bool sameRoots(const MediaReference &a, const MediaReference &b)
+    {
+        return a.id == b.id && a.blobId == b.blobId && a.posterBlobId == b.posterBlobId
+            && a.remoteData == b.remoteData
+            && (a.remoteData.isEmpty() || (a.size == b.size && a.checksum == b.checksum));
+    }
+
     const MediaReference reference;
     const QByteArray     partial;
 
 private:
+    bool changeRoots(State &live, bool acquire) const
+    {
+        bool added = false;
+        const auto change = [&](auto &counts, const auto &key) {
+            if (acquire) {
+                if (++counts[key] == 1)
+                    added = true;
+            } else {
+                auto it = counts.find(key);
+                if (--it.value() == 0)
+                    counts.erase(it);
+            }
+        };
+        if (!reference.id.isNull())
+            change(live.attachments, reference.id);
+        if (!reference.blobId.isEmpty())
+            change(live.blobs, reference.blobId);
+        if (!reference.posterBlobId.isEmpty())
+            change(live.blobs, reference.posterBlobId);
+        if (!partial.isEmpty())
+            change(live.partials, partial);
+        return added;
+    }
+
     LocalMediaUse(MediaReference reference, QByteArray partial, bool writing) :
         reference(std::move(reference)), partial(std::move(partial)), writing(writing)
     {
@@ -633,10 +674,18 @@ void LocalMediaStore::retain(MediaReference &reference)
 {
     if (reference.id.isNull() && reference.blobId.isEmpty() && reference.posterBlobId.isEmpty())
         return;
-    if (reference.localUse_ && reference.localUse_->reference == reference)
+    if (reference.localUse_ && LocalMediaUse::sameRoots(reference.localUse_->reference, reference))
         return;
-    auto ids = reference;
-    ids.localUse_.reset();
+    MediaReference ids;
+    ids.id           = reference.id;
+    ids.blobId       = reference.blobId;
+    ids.posterBlobId = reference.posterBlobId;
+    ids.originalName = reference.originalName;
+    ids.portableName = reference.portableName;
+    ids.mediaType    = reference.mediaType;
+    ids.remoteData   = reference.remoteData;
+    ids.size         = reference.size;
+    ids.checksum     = reference.checksum;
     reference.localUse_ = LocalMediaUse::acquire(std::move(ids));
 }
 
@@ -658,7 +707,7 @@ void LocalMediaReachability::setOwner(const QString &owner, const QString &note,
 }
 
 void LocalMediaReachability::recordOwner(const QString &kind, const QString &id, const QString &name,
-                                         const QUuid &attachment)
+                                         const QUuid &attachment, const MediaReference *reference)
 {
     if (!inspecting_)
         return;
@@ -670,7 +719,29 @@ void LocalMediaReachability::recordOwner(const QString &kind, const QString &id,
     // Keep all distinct owners, including a second owner of an already marked blob.
     const auto key = QStringList { kind, id, owner_, note_, title_, storageId_, actionNoteId_,
                                   attachment.toString(QUuid::WithoutBraces) }.join(QChar(0));
-    if (!owners_.contains(key) || !name.isEmpty())
+    if (reference && reference->isValid()) {
+        QString token;
+        // A shared attachment can have many ownership rows. Keep one
+        // descriptor per exact revision, not one per blob/locator/owner row.
+        const auto candidates = mediaTokens_.values(reference->id);
+        for (const auto &candidate : candidates) {
+            if (ownerMedia_.value(candidate) == *reference) {
+                token = candidate;
+                break;
+            }
+        }
+        if (token.isEmpty()) {
+            token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            mediaTokens_.insert(reference->id, token);
+            ownerMedia_.insert(token, *reference);
+        }
+        row.insert(QStringLiteral("mediaToken"), token);
+    } else if (const auto old = owners_.constFind(key); old != owners_.cend()) {
+        // A bare URI observation must not discard an authenticated descriptor.
+        if (old->contains(QStringLiteral("mediaToken")))
+            row.insert(QStringLiteral("mediaToken"), old->value(QStringLiteral("mediaToken")));
+    }
+    if (!owners_.contains(key) || !name.isEmpty() || reference)
         owners_.insert(key, row);
 }
 
@@ -691,16 +762,18 @@ bool LocalMediaReachability::add(const MediaReference &reference)
             blobs_.insert(id);
             if (inspecting_)
                 recordOwner(id == reference.blobId ? QStringLiteral("blob") : QStringLiteral("poster"),
-                            QString::fromLatin1(id.toHex()), reference.originalName, reference.id);
+                            QString::fromLatin1(id.toHex()), reference.originalName, reference.id,
+                            id == reference.blobId ? &reference : nullptr);
         }
     }
     if (!reference.id.isNull()) {
         attachments_.insert(reference.id);
         if (inspecting_)
             recordOwner(QStringLiteral("attachment"), reference.id.toString(QUuid::WithoutBraces), reference.originalName,
-                            reference.id);
+                            reference.id, &reference);
     }
-    if (!reference.remoteData.isEmpty() && !keepPartial_ && (!markRemote_ || !markRemote_(reference, *this)))
+    if (!reference.remoteData.isEmpty() && (!keepPartial_ || inspecting_)
+        && (!markRemote_ || !markRemote_(reference, *this)))
         keepPartial_ = true;
     return true;
 }
@@ -721,12 +794,14 @@ void LocalMediaReachability::addAttachmentUris(const QString &body)
     }
 }
 
-void LocalMediaReachability::addPartial(const QString &provider, const QString &immutableSourceId, bool opaque)
+void LocalMediaReachability::addPartial(const QString &provider, const QString &immutableSourceId, bool opaque,
+                                        const MediaReference *reference)
 {
     const auto id = partialId(provider, immutableSourceId, opaque);
     partials_.insert(id);
     if (inspecting_)
-        recordOwner(QStringLiteral("partial"), QString::fromLatin1(id.toHex()));
+        recordOwner(QStringLiteral("partial"), QString::fromLatin1(id.toHex()),
+                    reference ? reference->originalName : QString(), reference ? reference->id : QUuid(), reference);
 }
 
 QString LocalMediaStore::rootPath() const
@@ -860,7 +935,16 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                 marked.blobs_.insert(source.blobId);
                 if (marked.inspecting()) {
                     marked.setOwner(QStringLiteral("locator"), attachmentId.toString(QUuid::WithoutBraces));
-                    marked.recordOwner(QStringLiteral("blob"), QString::fromLatin1(source.blobId.toHex()));
+                    MediaReference reference;
+                    reference.id = attachmentId;
+                    reference.blobId = source.blobId;
+                    reference.size = source.size;
+                    reference.checksum = source.checksum;
+                    reference.originalName = QFileInfo(source.fileName).fileName();
+                    reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
+                    reference.mediaType = QMimeDatabase().mimeTypeForFile(reference.portableName, QMimeDatabase::MatchExtension).name();
+                    marked.recordOwner(QStringLiteral("blob"), QString::fromLatin1(source.blobId.toHex()),
+                                       reference.originalName, attachmentId, &reference);
                 }
             }
 
@@ -897,7 +981,15 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             marked.recordOwner(QStringLiteral("partial-all"), {});
         }
         inspect(marked.ownershipRows());
-        return {};
+        LocalMediaCollectionResult result { 0, {}, snapshotChanged() };
+        if (!result.interrupted) {
+            // The inspector is a snapshot, not a live owner. Do not pin media
+            // until an explicit open/export operation obtains its own lease.
+            for (auto &reference : marked.ownerMedia_)
+                reference.localUse_.reset();
+            result.ownerMedia = std::move(marked.ownerMedia_);
+        }
+        return result;
     }
 
     report(tr("Checking unused media: %1 live blobs, %2 attachment identities.")
@@ -941,14 +1033,6 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                 ManagedChunkHeader header;
                 if (magic == "AKMC") {
                     authenticated = readManagedHeader(file, key, managedId, &header, &reason);
-                } else if (file.size() <= 1024 * 1024) {
-                    // Small legacy containers can use the ordinary authenticated
-                    // reader; avoid a separate streaming path for them.
-                    const auto opened = openLegacyManagedBlob(file, key, managedId);
-                    authenticated = bool(opened);
-                    reason = opened.error;
-                    if (!authenticated)
-                        reason += tr(" (ordinary legacy reader)");
                 } else {
                     authenticated = SecureEnvelope::verify(file, key, legacyManagedContext(managedId), &reason);
                 }
@@ -1162,10 +1246,11 @@ std::shared_ptr<MediaPartialChunkCache> LocalMediaStore::partialMediaCache(const
     const auto key = masterKey(error);
     if (key.size() != SecureEnvelope::MasterKeySize)
         return {};
+    auto lease = LocalMediaUse::acquire({}, id);
     auto cache
         = std::make_shared<MediaPartialChunkCache>(MediaPartialChunkCache::Format::LocallySealed, directory,
                                                    QString::fromLatin1(sourceHash), plainSize, ManagedChunkSize, key);
-    cache->localUse_ = LocalMediaUse::acquire({}, id);
+    cache->localUse_ = std::move(lease);
     return cache->isValid() ? cache : std::shared_ptr<MediaPartialChunkCache> {};
 }
 
@@ -1183,8 +1268,9 @@ LocalMediaStore::opaqueMediaCache(const QString &provider, const QString &immuta
     const auto    digest    = id.toHex();
     const QString directory = rootPath() + QStringLiteral("/partial/") + QString::fromLatin1(digest.left(2))
         + QLatin1Char('/') + QString::fromLatin1(digest);
+    auto lease = LocalMediaUse::acquire({}, id);
     auto cache = std::make_shared<MediaPartialChunkCache>(MediaPartialChunkCache::Format::VerifiedOpaque, directory);
-    cache->localUse_ = LocalMediaUse::acquire({}, id);
+    cache->localUse_ = std::move(lease);
     if (!cache->isValid() && error)
         *error = QStringLiteral("Cannot initialize opaque partial-media cache");
     else if (error)

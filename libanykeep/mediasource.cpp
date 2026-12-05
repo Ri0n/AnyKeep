@@ -2,16 +2,51 @@
 
 #include "localmediastore.h"
 #include "mediareference.h"
+#include "mediapartialchunkcache.h"
 
 #include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 
 #include <cstring>
 #include <utility>
 
 namespace AnyKeep {
 namespace {
+
+    // All authenticated random-access sources use the same chunk geometry.
+    // Providers own authentication; this helper only copies verified bytes.
+    template<typename Load>
+    qint64 readChunks(qint64 offset, char *data, qint64 remaining, qint64 chunkSize,
+                      const QByteArray &chunk, Load load, QString *error)
+    {
+        if (remaining > 0 && chunkSize <= 0) {
+            if (error)
+                *error = QStringLiteral("Invalid media chunk size");
+            return -1;
+        }
+        qint64 written = 0;
+        while (remaining > 0) {
+            const auto index = offset / chunkSize;
+            if (!load(index))
+                return -1;
+            const auto within = offset % chunkSize;
+            const auto count = qMin(remaining, qint64(chunk.size()) - within);
+            if (count <= 0) {
+                if (error)
+                    *error = QStringLiteral("Authenticated media chunk is invalid");
+                return -1;
+            }
+            std::memcpy(data + written, chunk.constData() + within, size_t(count));
+            offset += count;
+            written += count;
+            remaining -= count;
+        }
+        if (error)
+            error->clear();
+        return written;
+    }
 
     class LocalManagedMediaSource final : public MediaSource {
     public:
@@ -99,27 +134,8 @@ namespace {
                 return remaining;
             }
 
-            qint64 written = 0;
-            while (remaining > 0) {
-                const qint64 chunkIndex = offset / LocalMediaStore::ManagedChunkSize;
-                if (!ensureChunk(chunkIndex, error))
-                    return -1;
-                const qint64 chunkStart  = chunkIndex * LocalMediaStore::ManagedChunkSize;
-                const qint64 chunkOffset = offset - chunkStart;
-                const qint64 count       = qMin<qint64>(remaining, verifiedChunk_.size() - chunkOffset);
-                if (count <= 0) {
-                    if (error)
-                        *error = QStringLiteral("Managed media source chunk is invalid");
-                    return -1;
-                }
-                std::memcpy(data + written, verifiedChunk_.constData() + chunkOffset, static_cast<size_t>(count));
-                offset += count;
-                written += count;
-                remaining -= count;
-            }
-            if (error)
-                error->clear();
-            return written;
+            return readChunks(offset, data, remaining, LocalMediaStore::ManagedChunkSize, verifiedChunk_,
+                              [&](qint64 index) { return ensureChunk(index, error); }, error);
         }
 
     private:
@@ -216,28 +232,8 @@ namespace {
                     *error = QStringLiteral("Invalid media source read");
                 return -1;
             }
-            qint64 remaining = qMin(maxSize, size() - offset);
-            qint64 written   = 0;
-            while (remaining > 0) {
-                const qint64 chunkIndex = offset / qint64(source_.chunkSize);
-                if (!ensureChunk(chunkIndex, error))
-                    return -1;
-                const qint64 chunkStart  = chunkIndex * qint64(source_.chunkSize);
-                const qint64 chunkOffset = offset - chunkStart;
-                const qint64 count       = qMin<qint64>(remaining, verifiedChunk_.size() - chunkOffset);
-                if (count <= 0) {
-                    if (error)
-                        *error = QStringLiteral("External media source chunk is invalid");
-                    return -1;
-                }
-                std::memcpy(data + written, verifiedChunk_.constData() + chunkOffset, static_cast<size_t>(count));
-                offset += count;
-                written += count;
-                remaining -= count;
-            }
-            if (error)
-                error->clear();
-            return written;
+            return readChunks(offset, data, qMin(maxSize, size() - offset), source_.chunkSize, verifiedChunk_,
+                              [&](qint64 index) { return ensureChunk(index, error); }, error);
         }
 
     private:
@@ -314,6 +310,97 @@ std::unique_ptr<MediaSource> createLocalMediaSource(const MediaReference &refere
     // revision/integrity errors are reported by the source that owns them rather
     // than falling through to a bogus content-addressed managed lookup.
     return std::make_unique<ExternalFileMediaSource>(std::move(held), resolvedStore);
+}
+
+namespace {
+    class CompleteCachedMediaSource final : public MediaSource {
+    public:
+        CompleteCachedMediaSource(std::shared_ptr<MediaPartialChunkCache> cache, qint64 size,
+                                  qint64 chunkSize, CachedMediaChunkReader reader) :
+            cache_(std::move(cache)), size_(size), chunkSize_(chunkSize), reader_(std::move(reader)) {}
+
+        bool open(QString *error) override
+        {
+            close();
+            if (!cache_->hasAllChunks(quint64((size_ - 1) / chunkSize_ + 1))) {
+                if (error)
+                    *error = QStringLiteral("The local media cache is incomplete");
+                return false;
+            }
+            return true;
+        }
+
+        void close() override { index_ = -1; bytes_.clear(); }
+        qint64 size() const override { return size_; }
+        qint64 read(qint64 offset, char *data, qint64 maxSize, QString *error) override
+        {
+            if (offset < 0 || offset > size_ || maxSize < 0 || (!data && maxSize)) {
+                if (error)
+                    *error = QStringLiteral("Invalid cached media read");
+                return -1;
+            }
+            return readChunks(offset, data, qMin(maxSize, size_ - offset), chunkSize_, bytes_,
+                [&](qint64 index) {
+                    if (index_ == index)
+                        return true;
+                    auto bytes = reader_(quint64(index), error);
+                    if (bytes.size() != qMin(chunkSize_, size_ - index * chunkSize_)) {
+                        if (error && error->isEmpty())
+                            *error = QStringLiteral("Missing or invalid cached media chunk");
+                        return false;
+                    }
+                    bytes_ = std::move(bytes);
+                    index_ = index;
+                    return true;
+                }, error);
+        }
+    private:
+        std::shared_ptr<MediaPartialChunkCache> cache_;
+        qint64 size_, chunkSize_, index_ = -1;
+        CachedMediaChunkReader reader_;
+        QByteArray bytes_;
+    };
+}
+
+std::unique_ptr<MediaSource> createCompleteCachedMediaSource(std::shared_ptr<MediaPartialChunkCache> cache,
+                                                            qint64 size, qint64 chunkSize,
+                                                            CachedMediaChunkReader reader)
+{
+    if (!cache || size <= 0 || chunkSize <= 0 || !reader
+        || !cache->hasAllChunks(quint64((size - 1) / chunkSize + 1)))
+        return {};
+    return std::make_unique<CompleteCachedMediaSource>(std::move(cache), size, chunkSize, std::move(reader));
+}
+
+QString exportMediaSource(MediaSource &source, const MediaReference &reference, const QString &path)
+{
+    QString error;
+    if (!source.open(&error))
+        return error.isEmpty() ? QStringLiteral("Could not open local media") : error;
+    if (source.size() != reference.size)
+        return QStringLiteral("Local media size does not match its reference");
+
+    QSaveFile file(path);
+    file.setDirectWriteFallback(false);
+    if (!file.open(QIODevice::WriteOnly))
+        return file.errorString();
+    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    QCryptographicHash digest(QCryptographicHash::Sha256);
+    QByteArray buffer(1024 * 1024, Qt::Uninitialized);
+    for (qint64 position = 0; position < source.size();) {
+        const auto requested = qMin<qint64>(buffer.size(), source.size() - position);
+        const auto count = source.read(position, buffer.data(), requested, &error);
+        if (count <= 0 || count > requested)
+            return error.isEmpty() ? QStringLiteral("Local media is incomplete") : error;
+        if (file.write(buffer.constData(), count) != count)
+            return file.errorString();
+        if (!reference.checksum.isEmpty())
+            digest.addData(QByteArrayView(buffer.constData(), count));
+        position += count;
+    }
+    if (!reference.checksum.isEmpty() && digest.result() != reference.checksum)
+        return QStringLiteral("Local media failed its integrity check");
+    return file.commit() ? QString() : file.errorString();
 }
 
 } // namespace AnyKeep
