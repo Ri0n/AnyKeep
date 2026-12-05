@@ -718,10 +718,26 @@ void LocalMediaReachability::recordOwner(const QString &kind, const QString &id,
     const auto key = QStringList { kind, id, owner_, note_, title_, storageId_, actionNoteId_,
                                   attachment.toString(QUuid::WithoutBraces) }.join(QChar(0));
     if (reference && reference->isValid()) {
-        const auto token = owners_.value(key).value(QStringLiteral("mediaToken")).toString();
-        const auto mediaToken = token.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : token;
-        row.insert(QStringLiteral("mediaToken"), mediaToken);
-        ownerMedia_.insert(mediaToken, *reference);
+        QString token;
+        // A shared attachment can have many ownership rows. Keep one
+        // descriptor per exact revision, not one per blob/locator/owner row.
+        const auto candidates = mediaTokens_.values(reference->id);
+        for (const auto &candidate : candidates) {
+            if (ownerMedia_.value(candidate) == *reference) {
+                token = candidate;
+                break;
+            }
+        }
+        if (token.isEmpty()) {
+            token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            mediaTokens_.insert(reference->id, token);
+            ownerMedia_.insert(token, *reference);
+        }
+        row.insert(QStringLiteral("mediaToken"), token);
+    } else if (const auto old = owners_.constFind(key); old != owners_.cend()) {
+        // A bare URI observation must not discard an authenticated descriptor.
+        if (old->contains(QStringLiteral("mediaToken")))
+            row.insert(QStringLiteral("mediaToken"), old->value(QStringLiteral("mediaToken")));
     }
     if (!owners_.contains(key) || !name.isEmpty() || reference)
         owners_.insert(key, row);
