@@ -4,6 +4,7 @@
 #include "filedraftstore.h"
 #include "fileremotecachestore.h"
 #include "localdatakeystore.h"
+#include "mediaplaybackcontroller.h"
 #include "notemanager.h"
 #include "ptfstorage.h"
 #include "storagefiles.h"
@@ -11,7 +12,6 @@
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
-#include <QDesktopServices>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
@@ -275,8 +275,14 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
             for (auto &value : *rows) {
                 auto row = value.toMap();
                 const auto it = result->ownerMedia.constFind(row.value(QStringLiteral("mediaToken")).toString());
-                row.insert(QStringLiteral("localAvailable"), it != result->ownerMedia.cend()
-                    && bool(localSource(*it, cachedFactories)));
+                const bool valid = it != result->ownerMedia.cend();
+                const bool local = valid && bool(localSource(*it, cachedFactories));
+                const bool inlineMedia = valid && (it->mediaType.startsWith(QLatin1String("image/"))
+                    || it->mediaType.startsWith(QLatin1String("audio/"))
+                    || it->mediaType.startsWith(QLatin1String("video/")));
+                row.insert(QStringLiteral("localAvailable"), local);
+                row.insert(QStringLiteral("inlineMedia"), inlineMedia);
+                row.insert(QStringLiteral("viewAvailable"), local || (inlineMedia && !it->remoteData.isEmpty()));
                 value = row;
             }
         }
@@ -380,31 +386,27 @@ void MediaGarbageCollector::finishMediaAction(const QString &error)
     emit mediaActionChanged();
 }
 
-void MediaGarbageCollector::openOwnerMedia(const QString &token)
+MediaReference MediaGarbageCollector::ownerMediaReference(const QString &token) const
 {
-    if (mediaActionBusy_)
-        return;
-    const auto name = ownerMediaName(token);
-    if (name.isEmpty()) {
-        finishMediaAction(tr("Refresh the media owners list before opening the file."));
-        return;
+    auto reference = ownerMedia_.value(token);
+    if (reference.isValid())
+        LocalMediaStore::retain(reference);
+    return reference;
+}
+
+void MediaGarbageCollector::openOwnerMedia(const QString &token, const QUrl &componentUrl)
+{
+    auto reference = ownerMediaReference(token);
+    const auto factories = cachedMediaFactories_;
+    if (!MediaPlaybackController::openReferenceWindow(reference, ownerMediaName(token), componentUrl, {},
+            [reference, factories] { return localSource(reference, factories); })) {
+        finishMediaAction(tr("The media viewer is unavailable."));
+    } else {
+        finishMediaAction({});
     }
-    if (!openedMedia_)
-        openedMedia_ = std::make_unique<QTemporaryDir>();
-    const QDir directory(QDir(openedMedia_->path()).filePath(QUuid::createUuid().toString(QUuid::WithoutBraces)));
-    if (!openedMedia_->isValid() || !QDir().mkpath(directory.absolutePath())) {
-        finishMediaAction(tr("Could not create a private directory for the attached file."));
-        return;
-    }
-    copyOwnerMedia(token, QUrl::fromLocalFile(directory.filePath(name)), true);
 }
 
 void MediaGarbageCollector::saveOwnerMedia(const QString &token, const QUrl &destination)
-{
-    copyOwnerMedia(token, destination, false);
-}
-
-void MediaGarbageCollector::copyOwnerMedia(const QString &token, const QUrl &destination, bool openAfter)
 {
     if (mediaActionBusy_)
         return;
@@ -441,7 +443,7 @@ void MediaGarbageCollector::copyOwnerMedia(const QString &token, const QUrl &des
     emit mediaActionChanged();
     const auto factories = cachedMediaFactories_;
     const QPointer<MediaGarbageCollector> guard(this);
-    QThreadPool::globalInstance()->start(QRunnable::create([guard, reference, destination, factories, openAfter] {
+    QThreadPool::globalInstance()->start(QRunnable::create([guard, reference, destination, factories] {
         QString error;
         if (auto source = localSource(reference, factories)) {
             if (destination.isLocalFile()) {
@@ -462,15 +464,9 @@ void MediaGarbageCollector::copyOwnerMedia(const QString &token, const QUrl &des
         }
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard.data(), [guard, destination, openAfter, error] {
-            if (!guard)
-                return;
-            QString result = error;
-            if (result.isEmpty() && openAfter && !QDesktopServices::openUrl(destination))
-                result = guard->tr("No application could open the attached file.");
-            if (!result.isEmpty() && openAfter)
-                QFile::remove(destination.toLocalFile());
-            guard->finishMediaAction(result);
+        QMetaObject::invokeMethod(guard.data(), [guard, error] {
+            if (guard)
+                guard->finishMediaAction(error);
         }, Qt::QueuedConnection);
     }));
 }
