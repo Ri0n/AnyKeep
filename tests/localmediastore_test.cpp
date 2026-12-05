@@ -489,6 +489,21 @@ void LocalMediaStoreTest::garbageCollectionRejectsIncompleteOrChangedRoots()
         const auto writer = LocalMediaStore::beginManifestChange();
         QVERIFY(store.collectGarbage(noManifests).interrupted);
     }
+    // Reading a blob already held by a live note must not restart GC.
+    const auto orphan = store.importData("orphan", name, {}).value.blobId;
+    QVERIFY(!orphan.isEmpty() && ageFile(managedPath(root, orphan)));
+    LocalMediaRangeResult read;
+    const auto repeatedRead = store.collectGarbage([&](LocalMediaReachability &) {
+        read = store.readManagedRange(blobId, 0, 6);
+        return QString();
+    });
+    QCOMPARE(read.value, QByteArray("staged"));
+    QVERIFY2(repeatedRead.error.isEmpty(), qPrintable(repeatedRead.error));
+    QVERIFY(!repeatedRead.interrupted);
+    QVERIFY(repeatedRead.reclaimedBytes > 0);
+    QVERIFY(!store.containsManagedBlob(orphan));
+    QVERIFY(store.containsManagedBlob(blobId));
+
     QVERIFY(!drafts.remove(draft.id));
     draft.media.clear();
     reused               = {};
