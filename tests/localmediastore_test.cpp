@@ -351,7 +351,7 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     auto       sealed   = store.partialMediaCache(provider, source, 4);
     QVERIFY(sealed);
     const auto reader = [cache = sealed.get()](quint64 index, QString *error) {
-        return cache->read(index, cache->expectedPlainSize(index), {}, error);
+        return cache->readOnly(index, cache->expectedPlainSize(index), {}, error);
     };
     QVERIFY(!createCompleteCachedMediaSource(sealed, 4, LocalMediaStore::ManagedChunkSize, reader));
     QVERIFY(sealed->write(0, QByteArrayLiteral("http"), 4));
