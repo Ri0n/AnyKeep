@@ -9,6 +9,7 @@
 #include <QMutex>
 #include <QSet>
 #include <QMap>
+#include <QHash>
 #include <QVariantList>
 #include <QString>
 #include <chrono>
@@ -29,7 +30,8 @@ public:
     // False indicates an invalid identity in an otherwise readable manifest.
     bool add(const MediaReference &reference);
     void addAttachmentUris(const QString &body);
-    void addPartial(const QString &provider, const QString &immutableSourceId, bool opaque);
+    void addPartial(const QString &provider, const QString &immutableSourceId, bool opaque,
+                    const MediaReference *reference = nullptr);
     bool inspecting() const { return inspecting_; }
     void setOwner(const QString &owner, const QString &note = {}, const QString &title = {},
                   const QString &storageId = {}, const QString &actionNoteId = {});
@@ -37,7 +39,7 @@ public:
 private:
     friend class LocalMediaStore;
     void recordOwner(const QString &kind, const QString &id, const QString &name = {},
-                     const QUuid &attachment = {});
+                     const QUuid &attachment = {}, const MediaReference *reference = nullptr);
     QVariantList ownershipRows() const;
     bool inspecting_ { false };
     QString owner_;
@@ -46,6 +48,7 @@ private:
     QString storageId_;
     QString actionNoteId_;
     QMap<QString, QVariantMap> owners_;
+    QHash<QString, MediaReference> ownerMedia_;
     QSet<QByteArray> blobs_;
     QSet<QUuid>      attachments_;
     QSet<QByteArray> partials_;
@@ -58,6 +61,7 @@ struct ANYKEEP_EXPORT LocalMediaCollectionResult {
     QString error;
     bool    interrupted { false };
     qint64  nextEligibleMs { -1 };
+    QHash<QString, MediaReference> ownerMedia;
 };
 
 struct ANYKEEP_EXPORT LocalMediaResult {
