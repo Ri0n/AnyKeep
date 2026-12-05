@@ -62,6 +62,13 @@ QString MediaPartialChunkCache::path(quint64 index) const
     return directory_ + QLatin1Char('/') + QString::number(index);
 }
 
+bool MediaPartialChunkCache::isChunkName(const QString &name)
+{
+    bool       ok    = false;
+    const auto index = name.toULongLong(&ok);
+    return ok && name == QString::number(index);
+}
+
 void MediaPartialChunkCache::track(quint64 index, qint64 size, bool available) const
 {
     if (format_ != Format::LocallySealed)
@@ -186,10 +193,9 @@ qint64 MediaPartialChunkCache::restoreVerifiedBytes() const
     verified_.clear();
     verifiedBytes_ = 0;
     for (const QString &name : storedChunkNames()) {
-        bool ok = false;
-        const quint64 index = name.toULongLong(&ok);
-        if (!ok || QString::number(index) != name)
+        if (!isChunkName(name))
             continue;
+        const quint64 index    = name.toULongLong();
         const qint64 expected = expectedPlainSize(index);
         if (expected > 0)
             read(index, expected);

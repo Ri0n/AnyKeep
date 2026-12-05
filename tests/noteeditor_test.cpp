@@ -1,13 +1,17 @@
 #include <QtTest>
 
 #include <QClipboard>
+#include <QDirIterator>
+#include <QFile>
 #include <QGuiApplication>
 #include <QMimeData>
+#include <QScopeGuard>
 #include <QTextBlock>
 #include <QTextDocument>
 
 #include "draftmanager.h"
 #include "draftstore.h"
+#include "localmediastore.h"
 #include "noteblockmodel.h"
 #include "notedata.h"
 #include "noteeditor.h"
@@ -15,6 +19,7 @@
 #include "noterule.h"
 #include "notestorage.h"
 #include "notetransfercontroller.h"
+#include "secureenvelope.h"
 #include "spellcheckprovider.h"
 #include "videothumbnailgenerator.h"
 
@@ -262,6 +267,54 @@ private slots:
         QCOMPARE(editor.media(), QList<MediaReference> { video });
         QVERIFY(editor.redo());
         QCOMPARE(editor.media(), QList<MediaReference> { video });
+    }
+
+    void garbageCollectionKeepsMediaHeldByRedoAndClipboard()
+    {
+        QTemporaryDir profile;
+        QVERIFY(profile.isValid());
+        LocalMediaStore store(profile.path(), SecureEnvelope::generateMasterKey());
+        DraftManager    drafts(std::make_unique<MemoryDraftStore>());
+        const auto collect   = [&] { return store.collectGarbage([](LocalMediaReachability &) { return QString(); }); };
+        auto      *clipboard = QGuiApplication::clipboard();
+        const auto clearClipboard = qScopeGuard([clipboard] { clipboard->clear(); });
+        QByteArray blobId;
+        {
+            NoteEditor editor(plainNote(), drafts);
+            {
+                const auto imported = store.importData("undo payload", QStringLiteral("attachment.bin"), {});
+                QVERIFY(imported);
+                blobId = imported.value.blobId;
+                editor.beginHistoryTransaction(QStringLiteral("insert-attachment"));
+                editor.setMedia({ imported.value });
+                editor.model()->insertAttachment(editor.model()->rowCount(), imported.value.uri(),
+                                                 imported.value.originalName, imported.value.mediaType,
+                                                 imported.value.size);
+                editor.endHistoryTransaction();
+            }
+            QDirIterator files(profile.path(), QStringList { QStringLiteral("*.blob") }, QDir::Files,
+                               QDirIterator::Subdirectories);
+            QVERIFY(files.hasNext());
+            QFile blob(files.next());
+            QVERIFY(blob.open(QIODevice::ReadWrite));
+            QVERIFY(blob.setFileTime(QDateTime::currentDateTimeUtc().addDays(-2), QFileDevice::FileModificationTime));
+            blob.close();
+
+            QVERIFY(editor.undo());
+            QVERIFY(editor.media().isEmpty());
+            QCOMPARE(collect().reclaimedBytes, 0);
+            QVERIFY(store.containsManagedBlob(blobId));
+            QVERIFY(editor.redo());
+            QCOMPARE(editor.media().constFirst().blobId, blobId);
+            editor.copyDocumentToClipboard();
+            QVERIFY(clipboard->mimeData());
+            QVERIFY(clipboard->mimeData()->hasFormat(QString::fromLatin1(NoteTransferController::FragmentMimeType)));
+        }
+        QCOMPARE(collect().reclaimedBytes, 0);
+        QVERIFY(store.containsManagedBlob(blobId));
+        clipboard->clear();
+        QVERIFY(collect().reclaimedBytes > 0);
+        QVERIFY(!store.containsManagedBlob(blobId));
     }
 
     void spellCheckSkipsInlineCode()

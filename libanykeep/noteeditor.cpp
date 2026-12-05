@@ -667,12 +667,15 @@ void NoteEditor::setMedia(const QList<MediaReference> &media)
 {
     if (media_ == media)
         return;
-    media_ = media;
-    for (const auto &reference : media_)
+    auto retained = media;
+    for (auto &reference : retained)
+        LocalMediaStore::retain(reference);
+    media_ = retained;
+    note_.setMedia(retained);
+    for (const auto &reference : retained)
         history_->updateMediaMetadata(reference);
-    note_.setMedia(media);
     updateMediaPreviewUrls();
-    emit mediaChanged(media);
+    emit mediaChanged(retained);
 }
 
 void NoteEditor::setFolderId(const QUuid &folderId)

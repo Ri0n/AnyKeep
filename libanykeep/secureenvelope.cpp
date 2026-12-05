@@ -4,6 +4,8 @@
 
 #include <QCryptographicHash>
 #include <QDataStream>
+#include <QIODevice>
+#include <QThread>
 #include <QtPlugin>
 
 #ifdef QCA_STATIC
@@ -293,6 +295,68 @@ CryptoResult<QByteArray> SecureEnvelope::open(const QByteArray &envelope, const 
     if (framed.status() != QDataStream::Ok || embeddedContext != associatedData(context))
         return { {}, error(CryptoError::AuthenticationFailed, QStringLiteral("Encryption context mismatch")) };
     return { plainText, {} };
+}
+
+bool SecureEnvelope::verify(QIODevice &device, const QByteArray &masterKey, const AeadContext &context)
+{
+    if (masterKey.size() != MasterKeySize || !isAvailable() || device.isSequential())
+        return false;
+    QDataStream in(&device);
+    in.setVersion(QDataStream::Qt_5_10);
+    const auto readFixed = [&](int size) {
+        quint32 stored = 0;
+        in >> stored;
+        if (stored != quint32(size))
+            return QByteArray();
+        QByteArray bytes(size, Qt::Uninitialized);
+        return in.readRawData(bytes.data(), size) == size ? bytes : QByteArray();
+    };
+    quint32 magic = 0, cipherSize = 0;
+    quint16 version = 0;
+    in >> magic >> version;
+    if (magic != EnvelopeMagic || version != EnvelopeVersion)
+        return false;
+    const auto nonce = readFixed(NonceSize);
+    const auto tag   = readFixed(TagSize);
+    in >> cipherSize;
+    if (in.status() != QDataStream::Ok || nonce.isEmpty() || tag.isEmpty()
+        || cipherSize != device.size() - device.pos())
+        return false;
+
+    QByteArray  prefix;
+    QDataStream frame(&prefix, QIODevice::WriteOnly);
+    frame.setVersion(QDataStream::Qt_5_10);
+    frame << associatedData(context);
+    const auto payloadSize = qint64(cipherSize) - prefix.size() - qint64(sizeof(quint32));
+    if (payloadSize < 0)
+        return false;
+    frame << quint32(payloadSize);
+    auto nullPayloadPrefix = prefix;
+    if (payloadSize == 0)
+        nullPayloadPrefix.replace(prefix.size() - 4, 4, QByteArray(4, '\xff'));
+
+    const auto  key = deriveKey(masterKey, context.domain);
+    QCA::Cipher cipher(QStringLiteral("aes256"), QCA::Cipher::GCM, QCA::Cipher::NoPadding, QCA::Decode,
+                       QCA::SymmetricKey(key), QCA::InitializationVector(nonce), QCA::AuthTag(tag));
+    QByteArray  decodedPrefix;
+    const auto  capturePrefix = [&](const QCA::MemoryRegion &decoded) {
+        const auto needed = prefix.size() - decodedPrefix.size();
+        if (needed > 0)
+            decodedPrefix.append(decoded.toByteArray().first(qMin<qsizetype>(decoded.size(), needed)));
+    };
+    for (qint64 remaining = cipherSize; remaining > 0;) {
+        if (QThread::currentThread()->isInterruptionRequested())
+            return false;
+        const auto chunk = device.read(qMin(remaining, qint64(1024 * 1024)));
+        if (chunk.isEmpty())
+            return false;
+        capturePrefix(cipher.update(QCA::SecureArray(chunk)));
+        if (!cipher.ok())
+            return false;
+        remaining -= chunk.size();
+    }
+    capturePrefix(cipher.final());
+    return cipher.ok() && (decodedPrefix == prefix || decodedPrefix == nullPayloadPrefix);
 }
 
 } // namespace AnyKeep

@@ -12,6 +12,7 @@
     "regular"
   ],
   "extra": {
-    "defaultLoadPolicy": "disabled"
+    "defaultLoadPolicy": "disabled",
+    "offlineMediaRoots": true
   }
 }

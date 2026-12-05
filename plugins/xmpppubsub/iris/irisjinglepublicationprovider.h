@@ -16,6 +16,8 @@ Q_DECLARE_LOGGING_CATEGORY(lcIrisJingleMedia)
 
 namespace AnyKeep {
 
+class LocalMediaReachability;
+
 class IrisXmppBackend;
 struct IrisChunkedMediaSource;
 
@@ -63,6 +65,9 @@ public:
                                   QObject *parent = nullptr);
 
     QString                        errorString() const { return error_; }
+    static void                    registerMediaRoots();
+    static QString                 markStoredMedia(const QString &path, const XmppConfig &config, const QByteArray &key,
+                                                   LocalMediaReachability &marked);
     PrepareResult                  prepare(IrisJingleCapability capability);
     void                           ensurePublishedAsync(IrisJingleCapability capability);
     QList<XMPP::Jingle::JinglePub> matchingPublications(const QByteArray &cipherHash, quint64 wireSize) const;

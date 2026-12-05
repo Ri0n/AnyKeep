@@ -294,25 +294,40 @@ modify the local blob.
 
 ## Garbage collection
 
-Persistent reference counters are deliberately avoided because a crash between a
-manifest update and a counter update could make them incorrect. Collection uses a
-mark-and-sweep pass:
+Collection marks existing owners and sweeps unreferenced objects in
+`LocalMediaStore`. The live sets use separate identities for managed blobs and
+posters, attachment locators, and immutable partial downloads. An attachment
+locator can resolve a UUID-only reference to a managed blob. Both the locator
+and its resolved blob stay live in that case.
 
-```mermaid
-flowchart TD
-    START["Start collection"] --> D["Read all draft manifests"]
-    D --> C["Read every remote-cache instance manifest"]
-    C --> O["Include open editor sessions and pending commits"]
-    O --> LIVE["Build set of live blob IDs"]
-    LIVE --> SCAN["Scan LocalMediaStore"]
-    SCAN --> AGE{"Unreferenced and older<br/>than grace period?"}
-    AGE -->|No| KEEP["Keep blob"]
-    AGE -->|Yes| DELETE["Delete blob"]
-```
+The worker reads encrypted drafts in every state, preserved draft stores, and
+every on-disk remote-cache instance. Trash remains a root until the provider
+durably removes the note. PTF owns complete attachments in its plaintext
+sidecars. The collector validates those manifests and retains their attachment
+identities, so an unused encrypted copy can be rebuilt from the sidecar.
+Tomboy has no managed attachment store. Nextcloud owns its published payloads
+on the server and its locally sealed partial downloads are marked from the
+WebDAV revision metadata. Iris/XMPP also marks its durable Jingle publications,
+including inactive nodes and any verified replica recorded by those
+publications. The installed provider can read these roots with synchronization
+disabled. Collection makes no note or attachment requests to either server.
 
-The grace period protects interrupted imports, publication rerouting, rollback, and
-older cache snapshots. Collection must skip manifests it cannot authenticate or
-read; unreadable ownership information must never be interpreted as an empty set.
+Copies of live references retain a process-local lease through editors,
+undo/redo, clipboard, playback, imports, publication, transfers and
+backup/restore jobs. Portable backups and restore staging contain their own
+media payloads. The application holds an exclusive profile lock. New leases and
+manifest transactions invalidate a concurrent pass before its next unlink.
+The store holds the fence for one unlink at a time. Each pass has its own
+temporary mark set and the app keeps no reference counts on disk.
+
+Startup, permanent deletion and **Clean up unused media** in General settings
+all use the same policy. Only unreferenced files older than 24 hours qualify.
+The worker retries when ownership changes and checks again when recent orphans
+age out of the grace period. The reported size sums only successfully removed
+files. Managed blobs are authenticated before removal. Unreadable manifests,
+unavailable keys and unrecognized publication stores block collection. If a
+partial-download identity cannot be interpreted, the partial cache is retained.
+The store leaves external files and paths reached through symbolic links alone.
 
 ## Filenames and export
 

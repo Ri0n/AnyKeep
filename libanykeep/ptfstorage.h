@@ -32,6 +32,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 namespace AnyKeep {
 
 class LocalMediaStore;
+class LocalMediaReachability;
 
 class ANYKEEP_EXPORT PTFStorage : public FileStorage {
     Q_OBJECT
@@ -86,6 +87,7 @@ public:
     QString             findStorageDir() const override;
 
     static QString storageId;
+    static QString markProfileMedia(const QString &profile, LocalMediaReachability &marked);
 
 private:
     bool loadNoteImpl(Note &note, QString *snapshotError);

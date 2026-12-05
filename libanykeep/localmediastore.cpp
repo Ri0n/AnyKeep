@@ -3,6 +3,7 @@
 #include "localdatakeystore.h"
 #include "mediapartialchunkcache.h"
 #include "secureenvelope.h"
+#include "storagefiles.h"
 #include "utils.h"
 
 #include <QBuffer>
@@ -13,10 +14,12 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLockFile>
 #include <QMessageAuthenticationCode>
 #include <QMimeDatabase>
 #include <QMutexLocker>
 #include <QPointer>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QThread>
 #include <QtCrypto>
@@ -26,6 +29,55 @@
 #include <utility>
 
 namespace AnyKeep {
+
+class LocalMediaUse {
+public:
+    static std::shared_ptr<const LocalMediaUse> acquire(MediaReference reference, QByteArray partial = {},
+                                                        bool writing = false)
+    {
+        auto lease = std::shared_ptr<const LocalMediaUse>(
+            new LocalMediaUse(std::move(reference), std::move(partial), writing), [](const LocalMediaUse *use) {
+                {
+                    auto              &live = state();
+                    const QMutexLocker lock(&live.mutex);
+                    if (live.uses.remove(use))
+                        live.writers -= use->writing;
+                }
+                delete use;
+            });
+        auto              &live = state();
+        const QMutexLocker lock(&live.mutex);
+        live.uses.insert(lease.get());
+        ++live.generation;
+        live.writers += writing;
+        return lease;
+    }
+
+    struct State {
+        QMutex                      mutex;
+        quint64                     generation { 0 };
+        qsizetype                   writers { 0 };
+        QSet<const LocalMediaUse *> uses;
+    };
+
+    static State &state()
+    {
+        // Clipboard data and detached workers can release a lease during exit.
+        static auto *live = new State;
+        return *live;
+    }
+
+    const MediaReference reference;
+    const QByteArray     partial;
+
+private:
+    LocalMediaUse(MediaReference reference, QByteArray partial, bool writing) :
+        reference(std::move(reference)), partial(std::move(partial)), writing(writing)
+    {
+    }
+    const bool           writing;
+};
+
 namespace {
     // Consumer schema passed to SecureEnvelope::associatedData(); see AeadContext::schema.
     constexpr quint32 AeadContextSchema          = 1;
@@ -35,6 +87,47 @@ namespace {
     constexpr quint32 ManagedChunkMagic          = 0x414b4d43; // AKMC
     constexpr quint16 ManagedChunkFormat         = 1;
     constexpr quint32 MaxEnvelopeOverhead        = 128 * 1024;
+
+    std::unique_ptr<QLockFile> &profileLock()
+    {
+        static std::unique_ptr<QLockFile> lock;
+        return lock;
+    }
+
+    QByteArray partialId(const QString &provider, const QString &source, bool opaque)
+    {
+        const QString prefix = opaque ? QStringLiteral("opaque-wire-v1\n") : QString();
+        return QCryptographicHash::hash((prefix + provider + QLatin1Char('\n') + source).toUtf8(),
+                                        QCryptographicHash::Sha256);
+    }
+
+    bool isLowerHex(QStringView name, qsizetype size)
+    {
+        return name.size() == size && std::all_of(name.begin(), name.end(), [](QChar ch) {
+                   return (ch >= u'0' && ch <= u'9') || (ch >= u'a' && ch <= u'f');
+               });
+    }
+
+    // QSaveFile can leave a named temporary file behind after process death.
+    QString committedName(const QString &name)
+    {
+        if (name.endsWith(QLatin1String(".source")))
+            return name;
+        static const QRegularExpression suffix(QStringLiteral("\\.[a-zA-Z0-9]{6}$"));
+        const auto                      match = suffix.match(name);
+        return match.hasMatch() ? name.left(match.capturedStart()) : name;
+    }
+
+    template <typename Visitor> bool visitShards(const QString &root, int depth, const Visitor &visit)
+    {
+        return StorageFiles::visit(root, true, [&](const QFileInfo &entry) {
+            if (depth == 0)
+                return visit(entry);
+            if (!isLowerHex(entry.fileName(), 2))
+                return true;
+            return visitShards(entry.absoluteFilePath(), depth - 1, visit);
+        });
+    }
 
     struct ManagedChunkHeader {
         quint32 chunkSize { 0 };
@@ -512,10 +605,80 @@ LocalMediaStore *LocalMediaStore::instance()
     return &store;
 }
 
+bool LocalMediaStore::lockProfile()
+{
+    if (profileLock())
+        return true;
+    const QDir profile(Utils::anykeepDataDir());
+    if (!QDir().mkpath(profile.absolutePath()))
+        return false;
+    auto lock = std::make_unique<QLockFile>(profile.filePath(QStringLiteral("profile.lock")));
+    lock->setStaleLockTime(0);
+    if (!lock->tryLock())
+        return false;
+    profileLock() = std::move(lock);
+    return true;
+}
+
+void LocalMediaStore::retain(MediaReference &reference)
+{
+    if (reference.id.isNull() && reference.blobId.isEmpty() && reference.posterBlobId.isEmpty())
+        return;
+    if (reference.localUse_ && reference.localUse_->reference == reference)
+        return;
+    auto ids = reference;
+    ids.localUse_.reset();
+    reference.localUse_ = LocalMediaUse::acquire(std::move(ids));
+}
+
+std::shared_ptr<const LocalMediaUse> LocalMediaStore::beginManifestChange()
+{
+    return LocalMediaUse::acquire({}, {}, true);
+}
+
+bool LocalMediaReachability::add(const MediaReference &reference)
+{
+    for (const auto &id : { reference.blobId, reference.posterBlobId }) {
+        if (!id.isEmpty()) {
+            if (id.size() != 32)
+                return false;
+            blobs_.insert(id);
+        }
+    }
+    if (!reference.id.isNull())
+        attachments_.insert(reference.id);
+    if (!reference.remoteData.isEmpty() && !keepPartial_ && (!markRemote_ || !markRemote_(reference, *this)))
+        keepPartial_ = true;
+    return true;
+}
+
+void LocalMediaReachability::addAttachmentUris(const QString &body)
+{
+    static const QRegularExpression uri(
+        QStringLiteral("(?:anykeep|qtnote)-media:/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/"),
+        QRegularExpression::CaseInsensitiveOption);
+    auto matches = uri.globalMatch(body);
+    while (matches.hasNext()) {
+        const QUuid id(matches.next().capturedView(1));
+        if (!id.isNull())
+            attachments_.insert(id);
+    }
+}
+
+void LocalMediaReachability::addPartial(const QString &provider, const QString &immutableSourceId, bool opaque)
+{
+    partials_.insert(partialId(provider, immutableSourceId, opaque));
+}
+
+QString LocalMediaStore::rootPath() const
+{
+    return rootPath_.isEmpty() ? Utils::anykeepDataDir() + QStringLiteral("/media") : rootPath_;
+}
+
 QString LocalMediaStore::blobPath(const QByteArray &blobId) const
 {
     const auto hex  = blobId.toHex();
-    const auto root = rootPath_.isEmpty() ? Utils::anykeepDataDir() + QStringLiteral("/media") : rootPath_;
+    const auto root = rootPath();
     return root + QLatin1Char('/') + QString::fromLatin1(hex.left(2)) + QLatin1Char('/')
         + QString::fromLatin1(hex.mid(2, 2)) + QLatin1Char('/') + QString::fromLatin1(hex) + QStringLiteral(".blob");
 }
@@ -523,7 +686,7 @@ QString LocalMediaStore::blobPath(const QByteArray &blobId) const
 QString LocalMediaStore::externalSourcePath(const QUuid &attachmentId) const
 {
     const auto id   = attachmentId.toString(QUuid::WithoutBraces);
-    const auto root = rootPath_.isEmpty() ? Utils::anykeepDataDir() + QStringLiteral("/media") : rootPath_;
+    const auto root = rootPath();
     return root + QStringLiteral("/external/by-id/") + id.left(2) + QLatin1Char('/') + id.mid(2, 2) + QLatin1Char('/')
         + id + QStringLiteral(".source");
 }
@@ -531,9 +694,214 @@ QString LocalMediaStore::externalSourcePath(const QUuid &attachmentId) const
 QString LocalMediaStore::contentSourcePath(const QByteArray &blobId) const
 {
     const auto hex  = blobId.toHex();
-    const auto root = rootPath_.isEmpty() ? Utils::anykeepDataDir() + QStringLiteral("/media") : rootPath_;
+    const auto root = rootPath();
     return root + QStringLiteral("/external/") + QString::fromLatin1(hex.left(2)) + QLatin1Char('/')
         + QString::fromLatin1(hex.mid(2, 2)) + QLatin1Char('/') + QString::fromLatin1(hex) + QStringLiteral(".source");
+}
+
+LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &markManifests,
+                                                           std::chrono::seconds grace, MarkRemoteMedia markRemote) const
+{
+    const auto message = [](const char *text) { return QCoreApplication::translate("LocalMediaStore", text); };
+    if (!markManifests || (rootPath_.isEmpty() && !profileLock()))
+        return { 0, message("Exclusive access to the media profile is unavailable.") };
+    QByteArray key;
+    {
+        const QMutexLocker lock(&masterKeyMutex_);
+        key = masterKey_;
+    }
+    if (key.isEmpty() && rootPath_.isEmpty())
+        key = LocalDataKeyStore::cachedMasterKey();
+    if (key.size() != SecureEnvelope::MasterKeySize)
+        return { 0, message("The local media key is unavailable.") };
+
+    const QFileInfo rootInfo(rootPath());
+    if (!rootInfo.exists() && !rootInfo.isSymLink())
+        return {};
+    const QDir root(rootInfo.absoluteFilePath());
+    const auto physicalRoot = rootInfo.canonicalFilePath();
+    if (rootInfo.isSymLink() || !rootInfo.isDir() || physicalRoot.isEmpty())
+        return { 0, message("The media directory is unavailable or unsafe.") };
+
+    LocalMediaReachability marked;
+    marked.markRemote_         = std::move(markRemote);
+    auto                 &live = LocalMediaUse::state();
+    quint64               generation;
+    QList<MediaReference> activeReferences;
+    {
+        const QMutexLocker lock(&live.mutex);
+        if (live.writers)
+            return { 0, {}, true };
+        generation = live.generation;
+        for (const auto *use : std::as_const(live.uses)) {
+            if (!use->partial.isEmpty())
+                marked.partials_.insert(use->partial);
+            else
+                activeReferences.append(use->reference);
+        }
+    }
+    for (const auto &reference : std::as_const(activeReferences)) {
+        if (!marked.add(reference))
+            return { 0, message("An active attachment has invalid media metadata.") };
+    }
+    const auto snapshotChanged = [&] {
+        const QMutexLocker lock(&live.mutex);
+        return live.generation != generation || QThread::currentThread()->isInterruptionRequested();
+    };
+    const auto error = markManifests(marked);
+    if (snapshotChanged())
+        return { 0, {}, true };
+    if (!error.isEmpty())
+        return { 0, error };
+
+    // A locator is also ownership information. In particular an old reference
+    // can have only an attachment UUID, with its blob ID stored in the locator.
+    QSet<QString> protectedPaths;
+    const auto    readLocators = [&](const QString &directory, bool byAttachment) {
+        return visitShards(directory, 2, [&](const QFileInfo &entry) {
+            if (!entry.fileName().endsWith(QLatin1String(".source")))
+                return true;
+            const auto  name         = entry.completeBaseName();
+            const QUuid attachmentId = byAttachment ? QUuid(name) : QUuid();
+            const auto  blobId       = byAttachment ? QByteArray() : QByteArray::fromHex(name.toLatin1());
+            if (byAttachment ? attachmentId.isNull() || attachmentId.toString(QUuid::WithoutBraces) != name
+                             : !isLowerHex(name, 64))
+                return false;
+            const auto expectedPath = byAttachment ? externalSourcePath(attachmentId) : contentSourcePath(blobId);
+            if (entry.absoluteFilePath() != QFileInfo(expectedPath).absoluteFilePath() || !entry.isFile()
+                || entry.isSymLink())
+                return false;
+            QFile file(entry.absoluteFilePath());
+            if (!file.open(QIODevice::ReadOnly))
+                return false;
+            const auto sealed  = file.readAll();
+            const auto context = byAttachment ? externalSourceContext(attachmentId) : contentSourceContext(blobId);
+            const auto opened  = SecureEnvelope::open(sealed, key, context);
+            LocalMediaExternalSource source;
+            if (!opened || file.error() != QFileDevice::NoError || !deserializeExternalSource(opened.value, &source)
+                || (!byAttachment && !source.blobId.isEmpty() && source.blobId != blobId))
+                return false;
+            if (byAttachment && marked.attachments_.contains(attachmentId) && !source.blobId.isEmpty())
+                marked.blobs_.insert(source.blobId);
+
+            // Even an orphan locator may protect a user file saved inside the
+            // private media directory. Retain the locator in that unusual case.
+            // Writers store the canonical filename when they create a
+            // locator. Checking it here does not probe external volumes.
+            const auto path = QDir::cleanPath(QFileInfo(source.fileName).absoluteFilePath());
+            if (path.startsWith(physicalRoot + QLatin1Char('/'))
+                || path.startsWith(root.absolutePath() + QLatin1Char('/'))) {
+                protectedPaths.insert(path);
+                protectedPaths.insert(entry.absoluteFilePath());
+            }
+            return true;
+        });
+    };
+    const auto external     = root.filePath(QStringLiteral("external"));
+    const auto byAttachment = QDir(external).filePath(QStringLiteral("by-id"));
+    const bool locatorsRead = readLocators(external, false) && readLocators(byAttachment, true);
+    if (snapshotChanged())
+        return { 0, {}, true };
+    if (!locatorsRead)
+        return { 0, message("An external media locator could not be read or authenticated.") };
+
+    LocalMediaCollectionResult result;
+    const auto                 now          = QDateTime::currentDateTimeUtc();
+    const auto                 graceSeconds = qMax<qint64>(0, grace.count());
+    const auto                 cutoff       = now.addSecs(-graceSeconds);
+    const auto                 remove       = [&](const QFileInfo &entry, const QByteArray &managedId = {}) {
+        const auto path = entry.absoluteFilePath();
+        if (!entry.isFile() || entry.isSymLink() || protectedPaths.contains(path)
+            || protectedPaths.contains(physicalRoot + QLatin1Char('/') + root.relativeFilePath(path))
+            || !entry.lastModified().isValid())
+            return true;
+        if (entry.lastModified() >= cutoff) {
+            const auto wait = now.msecsTo(entry.lastModified().addSecs(graceSeconds)) + 1;
+            if (result.nextEligibleMs < 0 || wait < result.nextEligibleMs)
+                result.nextEligibleMs = wait;
+            return true;
+        }
+        if (!managedId.isEmpty()) {
+            // Verify owned containers before deleting them. A recreated key
+            // or unrelated file with a matching name must never authorize
+            // deletion. Modern containers only need their small header.
+            QFile              file(path);
+            ManagedChunkHeader header;
+            const bool         opened        = file.open(QIODevice::ReadOnly);
+            const bool         authenticated = opened
+                && (file.peek(4) == "AKMC" ? readManagedHeader(file, key, managedId, &header, nullptr)
+                                           : SecureEnvelope::verify(file, key, legacyManagedContext(managedId)));
+            if (!authenticated) {
+                result.error = message("Some old media blobs could not be authenticated for cleanup.");
+                return true;
+            }
+        }
+
+        const QFileInfo current(path);
+        if (current.isSymLink() || !current.isFile() || current.lastModified() != entry.lastModified()
+            || current.size() != entry.size()
+            || current.dir().canonicalPath()
+                != QDir::cleanPath(physicalRoot + QLatin1Char('/') + root.relativeFilePath(current.absolutePath())))
+            return true;
+        std::error_code error;
+        if (std::filesystem::hard_link_count(StorageFiles::nativePath(path), error) != 1 || error)
+            return true;
+        // Hold the fence for a single unlink. New leases and manifest writers
+        // can continue immediately, and invalidate the rest of this pass.
+        const QMutexLocker lock(&live.mutex);
+        if (live.generation != generation || QThread::currentThread()->isInterruptionRequested()) {
+            result.interrupted = true;
+            return false;
+        }
+        if (QFile::remove(path))
+            result.reclaimedBytes += entry.size();
+        else
+            result.error = message("Some unused media files could not be removed.");
+        return true;
+    };
+
+    const auto sweepBlobs = [&](const QString &directory, const QString &extension, bool locator) {
+        return visitShards(directory, 2, [&](const QFileInfo &entry) {
+            const auto committed = committedName(entry.fileName());
+            if (!committed.endsWith(extension))
+                return true;
+            const auto name = QStringView(committed).chopped(extension.size());
+            if (!isLowerHex(name, 64))
+                return true;
+            const auto id   = QByteArray::fromHex(name.toLatin1());
+            const auto path = locator ? contentSourcePath(id) : blobPath(id);
+            return entry.dir().filePath(committed) != QFileInfo(path).absoluteFilePath() || marked.blobs_.contains(id)
+                || remove(entry, !locator && committed == entry.fileName() ? id : QByteArray());
+        });
+    };
+    const bool swept = sweepBlobs(root.absolutePath(), QStringLiteral(".blob"), false)
+        && sweepBlobs(external, QStringLiteral(".source"), true)
+        && visitShards(byAttachment, 2,
+                       [&](const QFileInfo &entry) {
+                           const auto committed = committedName(entry.fileName());
+                           if (!committed.endsWith(QLatin1String(".source")))
+                               return true;
+                           const QUuid id(QStringView(committed).chopped(7));
+                           return id.isNull() || marked.attachments_.contains(id)
+                               || entry.dir().filePath(committed)
+                               != QFileInfo(externalSourcePath(id)).absoluteFilePath()
+                               || remove(entry);
+                       })
+        && (marked.keepPartial_
+            || visitShards(root.filePath(QStringLiteral("partial")), 1, [&](const QFileInfo &entry) {
+                   const auto name = entry.fileName();
+                   if (!isLowerHex(name, 64) || entry.dir().dirName() != name.left(2)
+                       || marked.partials_.contains(QByteArray::fromHex(name.toLatin1())))
+                       return true;
+                   return StorageFiles::visit(entry.absoluteFilePath(), true, [&](const QFileInfo &chunk) {
+                       return !MediaPartialChunkCache::isChunkName(committedName(chunk.fileName())) || remove(chunk);
+                   });
+               }));
+    if (QThread::currentThread()->isInterruptionRequested())
+        result.interrupted = true;
+    if (!swept && !result.interrupted && result.error.isEmpty())
+        result.error = message("Some media directories could not be scanned.");
+    return result;
 }
 
 bool LocalMediaStore::initialize(QString *error) const
@@ -643,11 +1011,9 @@ std::shared_ptr<MediaPartialChunkCache> LocalMediaStore::partialMediaCache(const
     }
     // Do not use source paths or ETags as directory names. The digest also
     // binds the cache to the remote revision, without exposing note names.
-    const auto    sourceHash = QCryptographicHash::hash((provider + QLatin1Char('\n') + immutableSourceId).toUtf8(),
-                                                        QCryptographicHash::Sha256)
-                                   .toHex();
-    const auto    root       = rootPath_.isEmpty() ? Utils::anykeepDataDir() + QStringLiteral("/media") : rootPath_;
-    const QString directory  = root + QStringLiteral("/partial/") + QString::fromLatin1(sourceHash.left(2))
+    const auto    id         = partialId(provider, immutableSourceId, false);
+    const auto    sourceHash = id.toHex();
+    const QString directory  = rootPath() + QStringLiteral("/partial/") + QString::fromLatin1(sourceHash.left(2))
         + QLatin1Char('/') + QString::fromLatin1(sourceHash);
     const auto key = masterKey(error);
     if (key.size() != SecureEnvelope::MasterKeySize)
@@ -655,6 +1021,7 @@ std::shared_ptr<MediaPartialChunkCache> LocalMediaStore::partialMediaCache(const
     auto cache
         = std::make_shared<MediaPartialChunkCache>(MediaPartialChunkCache::Format::LocallySealed, directory,
                                                    QString::fromLatin1(sourceHash), plainSize, ManagedChunkSize, key);
+    cache->localUse_ = LocalMediaUse::acquire({}, id);
     return cache->isValid() ? cache : std::shared_ptr<MediaPartialChunkCache> {};
 }
 
@@ -668,15 +1035,12 @@ LocalMediaStore::opaqueMediaCache(const QString &provider, const QString &immuta
     }
     // Domain-separate already authenticated remote wire records from locally
     // sealed plaintext records, even if a provider reuses the same source ID.
-    const auto digest
-        = QCryptographicHash::hash(
-              (QStringLiteral("opaque-wire-v1\n") + provider + QLatin1Char('\n') + immutableSourceId).toUtf8(),
-              QCryptographicHash::Sha256)
-              .toHex();
-    const auto    root      = rootPath_.isEmpty() ? Utils::anykeepDataDir() + QStringLiteral("/media") : rootPath_;
-    const QString directory = root + QStringLiteral("/partial/") + QString::fromLatin1(digest.left(2))
+    const auto    id        = partialId(provider, immutableSourceId, true);
+    const auto    digest    = id.toHex();
+    const QString directory = rootPath() + QStringLiteral("/partial/") + QString::fromLatin1(digest.left(2))
         + QLatin1Char('/') + QString::fromLatin1(digest);
     auto cache = std::make_shared<MediaPartialChunkCache>(MediaPartialChunkCache::Format::VerifiedOpaque, directory);
+    cache->localUse_ = LocalMediaUse::acquire({}, id);
     if (!cache->isValid() && error)
         *error = QStringLiteral("Cannot initialize opaque partial-media cache");
     else if (error)
@@ -711,6 +1075,15 @@ LocalMediaResult LocalMediaStore::importFile(const QString &fileName, const QUui
         return { {}, QStringLiteral("The selected media source changed while it was being imported") };
     }
 
+    MediaReference reference;
+    reference.id           = attachmentId.isNull() ? QUuid::createUuid() : attachmentId;
+    reference.blobId       = fingerprint.blobId;
+    reference.originalName = before.fileName();
+    reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
+    reference.mediaType    = mediaType;
+    reference.size         = fingerprint.size;
+    reference.checksum     = fingerprint.checksum;
+    retain(reference);
     const QString path = blobPath(fingerprint.blobId);
     if (!QFileInfo::exists(path)) {
         if (!file.seek(0))
@@ -730,19 +1103,12 @@ LocalMediaResult LocalMediaStore::importFile(const QString &fileName, const QUui
             return { {}, output.errorString() };
     }
 
-    MediaReference reference;
-    reference.id           = attachmentId.isNull() ? QUuid::createUuid() : attachmentId;
-    reference.blobId       = fingerprint.blobId;
-    reference.originalName = before.fileName();
-    reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
-    reference.mediaType    = mediaType;
-    reference.size         = fingerprint.size;
-    reference.checksum     = fingerprint.checksum;
     return { reference, {} };
 }
 
 LocalMediaResult LocalMediaStore::referenceFile(const QString &fileName, const QUuid &attachmentId)
 {
+    const auto      change = beginManifestChange();
     const QFileInfo file(fileName);
     if (!file.isFile())
         return { {}, QStringLiteral("The selected media source is not a regular file") };
@@ -753,6 +1119,7 @@ LocalMediaResult LocalMediaStore::referenceFile(const QString &fileName, const Q
     reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
     reference.mediaType    = mediaTypeForFile(file.absoluteFilePath());
     reference.size         = file.size();
+    retain(reference);
 
     LocalMediaExternalSource source;
     source.fileName = file.canonicalFilePath().isEmpty() ? file.absoluteFilePath() : file.canonicalFilePath();
@@ -766,6 +1133,8 @@ LocalMediaResult LocalMediaStore::referenceFile(const QString &fileName, const Q
 
 LocalMediaResult LocalMediaStore::fingerprintExternalFile(const MediaReference &reference)
 {
+    auto held = reference;
+    retain(held);
     if (const auto managed = managedReference(reference); managed)
         return managed;
     if (!reference.isValid())
@@ -795,6 +1164,7 @@ LocalMediaResult LocalMediaStore::fingerprintExternalFile(const MediaReference &
         enriched.size     = current.size;
         enriched.blobId   = current.blobId;
         enriched.checksum = current.checksum;
+        retain(enriched);
         return enriched;
     };
     if (sameRevision && source.hasFingerprint())
@@ -827,10 +1197,11 @@ LocalMediaResult LocalMediaStore::fingerprintExternalFile(const MediaReference &
     source.checksum                = fingerprint.checksum;
     source.chunkSize               = quint32(ExternalChunkSize);
     source.chunkHashes             = std::move(fingerprint.chunkHashes);
+    const auto enriched            = enrichedReference(source);
     if (const QString sourceError = writeExternalSource(reference.id, source); !sourceError.isEmpty())
         return { {}, sourceError };
 
-    return { enrichedReference(source), {} };
+    return { enriched, {} };
 }
 
 LocalMediaResult LocalMediaStore::importData(const QByteArray &plain, const QString &originalName,
@@ -843,6 +1214,15 @@ LocalMediaResult LocalMediaStore::importData(const QByteArray &plain, const QStr
     const auto idKey    = SecureEnvelope::deriveKey(key, KeyDomain::LocalMedia);
     const auto blobId   = QMessageAuthenticationCode::hash(plain, idKey, QCryptographicHash::Sha256);
     const auto checksum = QCryptographicHash::hash(plain, QCryptographicHash::Sha256);
+    MediaReference reference;
+    reference.id           = attachmentId.isNull() ? QUuid::createUuid() : attachmentId;
+    reference.blobId       = blobId;
+    reference.originalName = QFileInfo(originalName).fileName();
+    reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
+    reference.mediaType    = mediaType;
+    reference.size         = plain.size();
+    reference.checksum     = checksum;
+    retain(reference);
     const auto path     = blobPath(blobId);
     if (!QFileInfo::exists(path)) {
         if (!QDir().mkpath(QFileInfo(path).absolutePath()))
@@ -863,14 +1243,6 @@ LocalMediaResult LocalMediaStore::importData(const QByteArray &plain, const QStr
             return { {}, output.errorString() };
     }
 
-    MediaReference reference;
-    reference.id           = attachmentId.isNull() ? QUuid::createUuid() : attachmentId;
-    reference.blobId       = blobId;
-    reference.originalName = QFileInfo(originalName).fileName();
-    reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
-    reference.mediaType    = mediaType;
-    reference.size         = plain.size();
-    reference.checksum     = checksum;
     return { reference, {} };
 }
 
@@ -896,6 +1268,7 @@ namespace {
 
 QString LocalMediaStore::writeExternalSource(const QUuid &attachmentId, const LocalMediaExternalSource &source) const
 {
+    const auto change = beginManifestChange();
     if (attachmentId.isNull())
         return QStringLiteral("Invalid external media attachment id");
     QString    keyError;
@@ -907,6 +1280,7 @@ QString LocalMediaStore::writeExternalSource(const QUuid &attachmentId, const Lo
 
 QString LocalMediaStore::writeContentSource(const QByteArray &blobId, const LocalMediaExternalSource &source) const
 {
+    const auto change = beginManifestChange();
     if (blobId.isEmpty())
         return QStringLiteral("Invalid media content id");
     QString    keyError;
@@ -918,6 +1292,8 @@ QString LocalMediaStore::writeContentSource(const QByteArray &blobId, const Loca
 
 LocalMediaResult LocalMediaStore::copyIntoStore(const MediaReference &reference)
 {
+    auto held = reference;
+    retain(held);
     if (const auto managed = managedReference(reference); managed)
         return managed;
     const auto source = externalSource(reference);
@@ -961,6 +1337,7 @@ LocalMediaResult LocalMediaStore::copyIntoStore(const MediaReference &reference)
     enriched.blobId   = copied.value.blobId;
     enriched.checksum = copied.value.checksum;
     enriched.size     = copied.value.size;
+    retain(enriched);
     return { enriched, {} };
 }
 
@@ -968,8 +1345,10 @@ LocalMediaResult LocalMediaStore::managedReference(const MediaReference &referen
 {
     if (!reference.isValid())
         return { {}, QStringLiteral("Invalid media reference") };
+    auto enriched = reference;
+    retain(enriched);
     if (!reference.blobId.isEmpty() && containsManagedBlob(reference.blobId))
-        return { reference, {} };
+        return { enriched, {} };
     if (!hasExternalSource(reference))
         return { {}, QStringLiteral("The media is not in encrypted storage") };
     const auto source = loadExternalSource(reference);
@@ -978,14 +1357,15 @@ LocalMediaResult LocalMediaStore::managedReference(const MediaReference &referen
         || (!reference.blobId.isEmpty() && reference.blobId != source.value.blobId)
         || (!reference.checksum.isEmpty() && reference.checksum != source.value.checksum))
         return { {}, QStringLiteral("The media is not in encrypted storage") };
-    auto enriched     = reference;
     enriched.blobId   = source.value.blobId;
     enriched.checksum = source.value.checksum;
+    retain(enriched);
     return { enriched, {} };
 }
 
 LocalMediaResult LocalMediaStore::moveToFile(const MediaReference &unresolved, const QString &fileName)
 {
+    const auto change  = beginManifestChange();
     const auto managed = managedReference(unresolved);
     if (!managed)
         return { {}, QStringLiteral("The media is not in encrypted storage") };
@@ -1001,7 +1381,7 @@ LocalMediaResult LocalMediaStore::moveToFile(const MediaReference &unresolved, c
         return { {}, output.errorString() };
     qint64 totalSize = -1;
     for (qint64 offset = 0; totalSize < 0 || offset < totalSize;) {
-        const auto range = readManagedRange(reference.blobId, offset, ManagedChunkSize);
+        const auto range = readManagedRange(reference, offset, ManagedChunkSize);
         if (!range)
             return { {}, range.error };
         totalSize = range.totalSize;
@@ -1091,6 +1471,8 @@ LocalMediaExternalSourceResult LocalMediaStore::externalSource(const MediaRefere
 {
     if (!reference.isValid() || reference.size < 0)
         return { {}, QStringLiteral("Invalid media reference") };
+    auto held = reference;
+    retain(held);
     auto source = loadExternalSource(reference);
     if (!source)
         return source;
@@ -1125,9 +1507,24 @@ bool LocalMediaStore::isChunkedManagedBlob(const QByteArray &blobId) const
 
 LocalMediaRangeResult LocalMediaStore::readManagedRange(const QByteArray &blobId, qint64 offset, qint64 maxSize) const
 {
+    MediaReference reference;
+    reference.blobId = blobId;
+    return readManagedRange(reference, offset, maxSize);
+}
+
+LocalMediaRangeResult LocalMediaStore::readManagedRange(const MediaReference &reference, qint64 offset,
+                                                        qint64 maxSize) const
+{
+    auto held = reference;
+    retain(held);
+    return readManagedRangeImpl(reference.blobId, offset, maxSize);
+}
+
+LocalMediaRangeResult LocalMediaStore::readManagedRangeImpl(const QByteArray &blobId, qint64 offset,
+                                                            qint64 maxSize) const
+{
     if (blobId.isEmpty() || offset < 0 || maxSize < 0)
         return { {}, -1, QStringLiteral("Invalid managed media range") };
-
     QString    keyError;
     const auto key = masterKey(&keyError);
     if (key.isEmpty())
@@ -1197,6 +1594,8 @@ bool LocalMediaStore::hasExternalSource(const MediaReference &reference) const
 
 LocalMediaDataResult LocalMediaStore::data(const MediaReference &reference) const
 {
+    auto held = reference;
+    retain(held);
     if (const auto managed = managedReference(reference); managed)
         return data(managed.value.blobId);
 
@@ -1240,15 +1639,18 @@ LocalMediaDataResult LocalMediaStore::data(const MediaReference &reference) cons
 
 LocalMediaDataResult LocalMediaStore::data(const QByteArray &blobId) const
 {
+    MediaReference held;
+    held.blobId = blobId;
+    retain(held);
     QFile managed(blobPath(blobId));
     if (managed.exists()) {
         if (isChunkedManagedBlob(blobId)) {
-            const auto probe = readManagedRange(blobId, 0, 0);
+            const auto probe = readManagedRangeImpl(blobId, 0, 0);
             if (!probe)
                 return { {}, probe.error };
             if (probe.totalSize > qint64(std::numeric_limits<qsizetype>::max()))
                 return { {}, QStringLiteral("The local media source is too large to materialize in memory") };
-            const auto all = readManagedRange(blobId, 0, probe.totalSize);
+            const auto all = readManagedRangeImpl(blobId, 0, probe.totalSize);
             return all ? LocalMediaDataResult { all.value, {} } : LocalMediaDataResult { {}, all.error };
         }
 

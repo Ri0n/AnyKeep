@@ -30,7 +30,7 @@ namespace {
 
             chunked_ = store_->isChunkedManagedBlob(reference_.blobId);
             if (chunked_) {
-                const auto probe = store_->readManagedRange(reference_.blobId, 0, 0);
+                const auto probe = store_->readManagedRange(reference_, 0, 0);
                 if (!probe) {
                     if (error)
                         *error = probe.error;
@@ -140,7 +140,7 @@ namespace {
                 return false;
             }
             const qint64 expected = qMin(LocalMediaStore::ManagedChunkSize, size_ - chunkStart);
-            const auto   loaded   = store_->readManagedRange(reference_.blobId, chunkStart, expected);
+            const auto   loaded   = store_->readManagedRange(reference_, chunkStart, expected);
             if (!loaded) {
                 if (error)
                     *error = loaded.error;
@@ -302,8 +302,10 @@ namespace {
 std::unique_ptr<MediaSource> createLocalMediaSource(const MediaReference &reference, LocalMediaStore *store)
 {
     auto *resolvedStore = store ? store : LocalMediaStore::instance();
+    auto  held          = reference;
+    LocalMediaStore::retain(held);
     if (resolvedStore) {
-        if (const auto managed = resolvedStore->managedReference(reference); managed)
+        if (const auto managed = resolvedStore->managedReference(held); managed)
             return std::make_unique<LocalManagedMediaSource>(managed.value, resolvedStore);
     }
 
@@ -311,7 +313,7 @@ std::unique_ptr<MediaSource> createLocalMediaSource(const MediaReference &refere
     // blob. When no managed blob exists, preserve the external-source path so
     // revision/integrity errors are reported by the source that owns them rather
     // than falling through to a bogus content-addressed managed lookup.
-    return std::make_unique<ExternalFileMediaSource>(reference, resolvedStore);
+    return std::make_unique<ExternalFileMediaSource>(std::move(held), resolvedStore);
 }
 
 } // namespace AnyKeep

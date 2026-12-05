@@ -385,26 +385,32 @@ void XmppStorage::publishNextFolderPathUpdate()
 
 bool XmppStorage::openPersistentCache(const XmppConfig &config)
 {
-    if (config.instanceId.isEmpty())
+    if (config.instanceId.isEmpty()) {
+        persistentCache_.reset();
         return false;
+    }
     const auto nodeHash
         = QCryptographicHash::hash(config.nodeName.toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
     const auto cacheScope = config.instanceId + QLatin1Char(':') + QString::fromLatin1(nodeHash);
     if (!persistentCache_ || persistentCacheInstanceId_ != cacheScope) {
+        persistentCache_.reset();
         QString keyError;
         auto    localKey = LocalDataKeyStore::loadOrCreateMasterKey(&keyError);
         if (localKey.isEmpty()) {
             reportError(tr("The local note cache could not be opened: %1").arg(keyError));
             return false;
         }
-        const auto path = Utils::anykeepDataDir() + QStringLiteral("/remote-cache/xmpppubsub/") + config.instanceId
-            + QLatin1Char('-') + QString::fromLatin1(nodeHash) + QStringLiteral(".cache");
+        const auto path
+            = FileRemoteCacheStore::profileCachePath(Utils::anykeepDataDir(), QStringLiteral("xmpppubsub"), cacheScope);
         persistentCache_           = std::make_unique<FileRemoteCacheStore>(path, cacheScope, std::move(localKey));
         persistentCacheInstanceId_ = cacheScope;
     }
 
     const auto records = persistentCache_->records();
     if (!records) {
+        // Preserve an unreadable offline manifest. Refreshing from the
+        // server cannot reconstruct all of its local media ownership.
+        persistentCache_.reset();
         reportError(tr("The local note cache could not be read: %1").arg(records.error.message));
         return false;
     }

@@ -7,7 +7,7 @@ project(
 
 if(NOT DEFINED ANYKEEP_ABI_VERSION)
   set(ANYKEEP_ABI_VERSION
-      3
+      4
       CACHE STRING "libanykeep ABI version")
 endif()
 
@@ -103,6 +103,7 @@ set(anykeep_CORE_SRCS
     mediasource.cpp
     mediastream.cpp
     mediapartialchunkcache.cpp
+    mediagarbagecollector.cpp
     mediachunkscheduler.cpp
     mediachunkwire.cpp
     mediachunkwirestream.cpp
@@ -212,6 +213,7 @@ set(anykeep_CORE_HDRS
     mediasource.h
     mediastream.h
     mediapartialchunkcache.h
+    mediagarbagecollector.h
     mediachunkscheduler.h
     mediachunkwire.h
     mediachunkwirestream.h

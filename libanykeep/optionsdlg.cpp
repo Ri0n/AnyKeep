@@ -36,6 +36,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include "anykeep_config.h"
 #include "defaults.h"
 #include "filestorage.h"
+#include "mediagarbagecollector.h"
 #include "notemanager.h"
 #include "optionsdlg.h"
 #include "optionsplugins.h"
@@ -56,6 +57,15 @@ namespace AnyKeep {
 OptionsDlg::OptionsDlg(Main *anykeep) : QDialog(0), ui(new Ui::OptionsDlg), anykeep(anykeep)
 {
     ui->setupUi(this);
+    auto *cleanup = MediaGarbageCollector::instance();
+    connect(ui->pbCleanMedia, &QPushButton::clicked, cleanup, &MediaGarbageCollector::clean);
+    const auto updateCleanup = [this, cleanup] {
+        ui->pbCleanMedia->setEnabled(!cleanup->busy());
+        ui->lblMediaCleanup->setText(cleanup->status());
+        ui->lblMediaCleanup->setVisible(!cleanup->status().isEmpty());
+    };
+    connect(cleanup, &MediaGarbageCollector::changed, this, updateCleanup);
+    updateCleanup();
 
 #if defined(Q_OS_LINUX) || defined(Q_OS_WIN) || defined(Q_OS_MACOS) || defined(Q_OS_MAC)
     ui->ckAutostart->setChecked(Utils::isAutostartEnabled());

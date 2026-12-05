@@ -1,0 +1,212 @@
+#include "mediagarbagecollector.h"
+
+#include "filedraftstore.h"
+#include "fileremotecachestore.h"
+#include "localdatakeystore.h"
+#include "notemanager.h"
+#include "ptfstorage.h"
+#include "storagefiles.h"
+#include "utils.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QLocale>
+#include <QLoggingCategory>
+
+#include <algorithm>
+#include <limits>
+#include <utility>
+
+namespace AnyKeep {
+namespace {
+    Q_LOGGING_CATEGORY(logMediaCollection, "anykeep.media.gc")
+    constexpr int RetryDelayMs         = 2000;
+    constexpr int DeferredRetryDelayMs = 60000;
+    constexpr int MaximumRetries       = 3;
+
+    QString markProfile(const QString &profile, const QByteArray &key,
+                        const QList<MediaGarbageCollector::Provider> &providers, LocalMediaReachability &marked)
+    {
+        const QDir root(profile);
+        if (const auto error = FileDraftStore(root.filePath(QStringLiteral("drafts")), key).markMedia(marked))
+            return error.message;
+        if (const auto error = FileRemoteCacheStore::markProfileMedia(profile, key, marked))
+            return error.message;
+        if (const auto error = PTFStorage::markProfileMedia(profile, marked); !error.isEmpty())
+            return error;
+
+        QString       error;
+        QSet<QString> visited;
+        const bool    complete = StorageFiles::visit(profile, false, [&](const QFileInfo &entry) {
+            const auto name = entry.fileName();
+            if (name.startsWith(QLatin1String("drafts-unrecoverable-"))) {
+                error = FileDraftStore(entry.absoluteFilePath(), key).markMedia(marked, false).message;
+                return error.isEmpty();
+            }
+            if (name == QLatin1String("lost-key-backup") || name == QLatin1String(".omemo-key-reset")) {
+                // A key reset may have been interrupted with ownership records
+                // still staged. Leave those records and the media intact.
+                return StorageFiles::visit(entry.absoluteFilePath(), false, [](const QFileInfo &) { return false; });
+            }
+            // Older installations keep these provider manifests at profile level.
+            // A disabled or missing reader must not turn them into an empty set.
+            if (!name.endsWith(QLatin1String(".jinglepub"), Qt::CaseInsensitive))
+                return true;
+            for (const auto &provider : providers) {
+                if (provider.manifestPath == entry.absoluteFilePath() && provider.markManifest && entry.isFile()
+                    && !entry.isSymLink()) {
+                    visited.insert(provider.manifestPath);
+                    error = provider.markManifest(marked);
+                    return error.isEmpty();
+                }
+            }
+            return false;
+        });
+        const bool    missing  = std::any_of(providers.cbegin(), providers.cend(), [&](const auto &provider) {
+            return provider.markManifest && !visited.contains(provider.manifestPath);
+        });
+        if ((!complete || missing) && error.isEmpty())
+            error = MediaGarbageCollector::tr("A local publication or recovery manifest could not be read.");
+        return error;
+    }
+} // namespace
+
+MediaGarbageCollector::MediaGarbageCollector(QObject *parent) : QObject(parent)
+{
+    timer_.setSingleShot(true);
+    connect(&timer_, &QTimer::timeout, this, &MediaGarbageCollector::clean);
+}
+
+MediaGarbageCollector::~MediaGarbageCollector()
+{
+    if (worker_) {
+        worker_->requestInterruption();
+        worker_->wait();
+    }
+}
+
+MediaGarbageCollector *MediaGarbageCollector::instance()
+{
+    static auto *collector = new MediaGarbageCollector(QCoreApplication::instance());
+    return collector;
+}
+
+void MediaGarbageCollector::registerProvider(const QString &id, PrepareProvider prepare)
+{
+    providers_.insert(id, std::move(prepare));
+}
+
+void MediaGarbageCollector::start()
+{
+    if (started_)
+        return;
+    started_    = true;
+    auto *notes = NoteManager::instance();
+    for (const auto &storage : notes->storages(true))
+        observeStorage(storage.data());
+    connect(notes, &NoteManager::storageAdded, this, [this](const auto &storage) { observeStorage(storage.data()); });
+    schedule();
+}
+
+void MediaGarbageCollector::observeStorage(NoteStorage *storage)
+{
+    if (storage)
+        connect(storage, &NoteStorage::noteRemoved, this, &MediaGarbageCollector::schedule);
+}
+
+void MediaGarbageCollector::schedule()
+{
+    if (!started_)
+        return;
+    if (busy_) {
+        pending_ = true;
+        return;
+    }
+    if (!timer_.isActive() || timer_.remainingTime() > RetryDelayMs)
+        timer_.start(RetryDelayMs);
+}
+
+void MediaGarbageCollector::clean()
+{
+    if (busy_)
+        return;
+    timer_.stop();
+    busy_   = true;
+    status_ = tr("Checking local media…");
+    emit changed();
+    auto key = LocalDataKeyStore::cachedMasterKey();
+    if (key.isEmpty()) {
+        finish({ 0, tr("The local media key is unavailable.") });
+        return;
+    }
+    prepare(std::move(key), providers_.values(), {});
+}
+
+void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pending, QList<Provider> providers)
+{
+    const auto profile = Utils::anykeepDataDir();
+    if (!pending.isEmpty()) {
+        const auto prepareNext = pending.takeLast();
+        prepareNext(this, profile,
+                    [this, key = std::move(key), pending = std::move(pending),
+                     providers = std::move(providers)](Provider provider) mutable {
+                        providers.append(std::move(provider));
+                        prepare(std::move(key), std::move(pending), std::move(providers));
+                    });
+        return;
+    }
+
+    auto result = std::make_shared<LocalMediaCollectionResult>();
+    worker_     = QThread::create([result, profile, key = std::move(key), providers = std::move(providers)] {
+        *result = LocalMediaStore::instance()->collectGarbage(
+            [&](LocalMediaReachability &marked) { return markProfile(profile, key, providers, marked); },
+            LocalMediaStore::GarbageGracePeriod,
+            [&](const MediaReference &reference, LocalMediaReachability &marked) {
+                return std::any_of(providers.cbegin(), providers.cend(), [&](const Provider &provider) {
+                    return provider.markRemote && provider.markRemote(reference, marked);
+                });
+            });
+    });
+    worker_->setParent(this);
+    connect(
+        worker_, &QThread::finished, this,
+        [this, result] {
+            worker_->wait();
+            delete std::exchange(worker_, nullptr);
+            finish(*result);
+        },
+        Qt::QueuedConnection);
+    worker_->start();
+}
+
+void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
+{
+    reclaimed_ += result.reclaimedBytes;
+    busy_ = false;
+    if (result.interrupted && retries_ < MaximumRetries) {
+        ++retries_;
+        timer_.start(RetryDelayMs);
+        status_ = tr("Local media changed. Cleanup will retry.");
+        emit changed();
+        return;
+    }
+
+    status_ = tr("Freed %1.").arg(QLocale().formattedDataSize(reclaimed_));
+    if (!result.error.isEmpty())
+        status_ += QLatin1Char(' ') + tr("Cleanup was incomplete. %1").arg(result.error);
+    else if (result.interrupted)
+        status_ += QLatin1Char(' ') + tr("Local media changed during cleanup.");
+    qCInfo(logMediaCollection) << "Reclaimed media bytes:" << reclaimed_ << "interrupted:" << result.interrupted
+                               << "error:" << result.error;
+    reclaimed_ = 0;
+    retries_   = 0;
+    if (std::exchange(pending_, false))
+        schedule();
+    else if (result.interrupted)
+        timer_.start(DeferredRetryDelayMs);
+    else if (result.error.isEmpty() && result.nextEligibleMs >= 0)
+        timer_.start(int(qBound(qint64(RetryDelayMs), result.nextEligibleMs, qint64(std::numeric_limits<int>::max()))));
+    emit changed();
+}
+
+} // namespace AnyKeep

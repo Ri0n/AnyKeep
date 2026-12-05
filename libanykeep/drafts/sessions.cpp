@@ -3,11 +3,12 @@
 #include "private.h"
 
 #include "conflictresolver.h"
+#include "mediagarbagecollector.h"
 #include "notedata.h"
-#include "notetagline.h"
 #include "noteeditor.h"
 #include "notemanager.h"
 #include "notestorage.h"
+#include "notetagline.h"
 
 #include <QDateTime>
 #include <QDebug>
@@ -637,6 +638,8 @@ DraftStoreError DraftManager::discard(const QUuid &draftId)
         return { DraftStoreError::Locked, lastError_ };
     cancelPublication(draftId);
     auto result = store_->remove(draftId);
+    if (!result)
+        MediaGarbageCollector::instance()->schedule();
     if (result.code == DraftStoreError::NotFound)
         result = {};
     if (!result)
@@ -778,6 +781,7 @@ DraftStoreError DraftManager::queueDraftDeletion(const QUuid &draftId)
     if (removeError)
         return removeError;
 
+    MediaGarbageCollector::instance()->schedule();
     emit draftsChanged();
     QTimer::singleShot(0, this, &DraftManager::publishPending);
     return {};

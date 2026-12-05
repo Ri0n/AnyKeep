@@ -1,5 +1,7 @@
 #include "filedraftstore.h"
+#include "localmediastore.h"
 #include "secureenvelope.h"
+#include "storagefiles.h"
 
 #include <QDataStream>
 #include <QDir>
@@ -65,11 +67,11 @@ namespace {
     DraftStoreResult<DraftRecord> deserialize(const QByteArray &bytes)
     {
         DraftRecord record;
-        quint32     magic;
-        quint16     version;
-        quint8      state;
-        quint8      format;
-        quint8      operation;
+        quint32     magic     = 0;
+        quint16     version   = 0;
+        quint8      state     = 0;
+        quint8      format    = 0;
+        quint8      operation = 0;
         QDataStream in(bytes);
         in.setVersion(QDataStream::Qt_5_10);
         in >> magic >> version;
@@ -91,7 +93,7 @@ namespace {
             record.revision = 1;
         if (!readMedia(in, record.media, version))
             return { {}, error(DraftStoreError::Corrupt, QStringLiteral("Invalid draft media manifest")) };
-        if (in.status() != QDataStream::Ok || record.id.isNull() || state > DraftRecord::Deleting
+        if (in.status() != QDataStream::Ok || !in.atEnd() || record.id.isNull() || state > DraftRecord::Deleting
             || format > Note::Html || operation > DraftRecord::Delete) {
             return { {}, error(DraftStoreError::Corrupt, QStringLiteral("Invalid draft payload")) };
         }
@@ -165,6 +167,7 @@ DraftStoreError FileDraftStore::write(const DraftRecord &source)
 {
     if (source.id.isNull())
         return error(DraftStoreError::InvalidArgument, QStringLiteral("Draft id is empty"));
+    const auto change = LocalMediaStore::beginManifestChange();
     auto record = source;
     if (!record.updatedAt.isValid())
         record.updatedAt = QDateTime::currentDateTimeUtc();
@@ -186,10 +189,23 @@ DraftStoreResult<DraftRecord> FileDraftStore::load(const QUuid &id) const
     const auto path = findPath(id);
     if (path.isEmpty())
         return { {}, error(DraftStoreError::NotFound, QStringLiteral("Draft was not found")) };
+    auto record = readRecord(path, id);
+    if (record) {
+        for (auto &reference : record.value.media)
+            LocalMediaStore::retain(reference);
+    }
+    return record;
+}
+
+DraftStoreResult<DraftRecord> FileDraftStore::readRecord(const QString &path, const QUuid &id) const
+{
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return { {}, error(DraftStoreError::Io, file.errorString()) };
-    auto plainText = decrypt(id, file.readAll());
+    const auto sealed = file.readAll();
+    if (file.error() != QFileDevice::NoError)
+        return { {}, error(DraftStoreError::Io, file.errorString()) };
+    auto plainText = decrypt(id, sealed);
     if (!plainText)
         return { {}, plainText.error };
     auto record = deserialize(plainText.value);
@@ -228,12 +244,39 @@ DraftStoreError FileDraftStore::transition(const QUuid &id, DraftRecord::State s
 
 DraftStoreError FileDraftStore::remove(const QUuid &id)
 {
+    const auto change = LocalMediaStore::beginManifestChange();
     const auto path = findPath(id);
     if (path.isEmpty())
         return error(DraftStoreError::NotFound, QStringLiteral("Draft was not found"));
     if (!QFile::remove(path))
         return error(DraftStoreError::Io, QStringLiteral("Failed to remove draft"));
     return {};
+}
+
+DraftStoreError FileDraftStore::markMedia(LocalMediaReachability &marked, bool allowMissing) const
+{
+    DraftStoreError failure;
+    const bool      scanned = StorageFiles::visit(rootPath_, allowMissing, [&](const QFileInfo &entry) {
+        if (!entry.fileName().endsWith(QLatin1String(".draft"), Qt::CaseInsensitive))
+            return true;
+        const QUuid id(entry.completeBaseName());
+        if (id.isNull() || !entry.isFile() || entry.isSymLink())
+            return false;
+        const auto record = readRecord(entry.absoluteFilePath(), id);
+        if (!record) {
+            failure = record.error;
+            return false;
+        }
+        marked.addAttachmentUris(record.value.body);
+        for (const auto &reference : record.value.media) {
+            if (!marked.add(reference))
+                return false;
+        }
+        return true;
+    });
+    if (scanned)
+        return {};
+    return failure ? failure : error(DraftStoreError::Corrupt, QStringLiteral("Could not scan draft media manifests"));
 }
 
 } // namespace AnyKeep

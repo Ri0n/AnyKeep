@@ -1,6 +1,7 @@
 #include "iris/irischunkedmediasource.h"
 #include "iris/irisjinglepublicationprovider.h"
 #include "iris/irisxmppbackend.h"
+#include "localmediastore.h"
 #include "mediapartialchunkcache.h"
 #include "secureenvelope.h"
 
@@ -11,7 +12,9 @@
 #include <iris/xmpp_status.h>
 
 #include <QCryptographicHash>
+#include <QDirIterator>
 #include <QDomDocument>
+#include <QFile>
 #include <QTemporaryDir>
 #include <QXmlStreamReader>
 #include <QtTest>
@@ -126,9 +129,84 @@ private slots:
     void discoversChunkedReplicas_data();
     void discoversChunkedReplicas();
     void cachedReplicaServesExactAuthenticatedWireRanges();
+    void garbageCollectionKeepsDurableCapabilitiesForInactiveNodes();
     void rejectsChangedServerDescriptor_data();
     void rejectsChangedServerDescriptor();
 };
+
+void IrisJinglePublicationProviderTest::garbageCollectionKeepsDurableCapabilitiesForInactiveNodes()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto      mediaRoot = directory.filePath(QStringLiteral("media"));
+    const auto      key       = SecureEnvelope::generateMasterKey();
+    LocalMediaStore store(mediaRoot, key);
+    XmppConfig      config;
+    config.instanceId     = QStringLiteral("test-instance");
+    config.jid            = QStringLiteral("offline@example.test");
+    auto       capability = validCapability(config, true, true);
+    const auto path       = directory.filePath(QStringLiteral("publications.jinglepub"));
+    const auto noteId     = capability.noteId;
+    const auto plain      = QByteArray(1234, 'p');
+    {
+        const auto imported = store.importData(plain, QStringLiteral("media.bin"), {});
+        QVERIFY(imported);
+        capability.reference.blobId      = imported.value.blobId;
+        capability.reference.checksum    = imported.value.checksum;
+        capability.chunked.plainChecksum = imported.value.checksum;
+        capability.node                  = config.jinglePubNodeName();
+        capability.publicationId = capability.itemId = QStringLiteral("test-offer");
+        const auto cache = store.opaqueMediaCache(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked));
+        const auto wire  = MediaChunkWire::encryptChunk(capability.chunked, 0, plain);
+        QVERIFY(cache && wire);
+        QVERIFY(cache->write(0, wire.value, wire.value.size(),
+                             [parameters = capability.chunked](quint64 index, const auto &bytes) {
+                                 return bool(MediaChunkWire::decryptChunk(parameters, index, bytes));
+                             }));
+        IrisJinglePublicationProvider provider(nullptr, config, path, key);
+        provider.capabilities_.insert(capability.publicationId, capability);
+        QVERIFY(provider.persist());
+    }
+    QDirIterator files(mediaRoot, QDir::Files, QDirIterator::Subdirectories);
+    while (files.hasNext()) {
+        QFile file(files.next());
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.setFileTime(QDateTime::currentDateTimeUtc().addDays(-2), QFileDevice::FileModificationTime));
+    }
+    config.nodeName = QStringLiteral("another-node");
+    {
+        IrisJinglePublicationProvider provider(nullptr, config, path, key);
+        QVERIFY(provider.errorString().isEmpty());
+        QVERIFY(provider.publicationIdsForNote(noteId).isEmpty());
+        QVERIFY(provider.persist());
+    }
+    const auto collect = [&](const QByteArray &readKey) {
+        return store.collectGarbage([&](LocalMediaReachability &marked) {
+            return IrisJinglePublicationProvider::markStoredMedia(path, config, readKey, marked);
+        });
+    };
+    QVERIFY(!collect({}).error.isEmpty());
+    const auto live = collect(key);
+    QVERIFY2(live.error.isEmpty(), qPrintable(live.error));
+    QCOMPARE(live.reclaimedBytes, 0);
+    QVERIFY(store.containsManagedBlob(capability.reference.blobId));
+    {
+        const auto cache = store.opaqueMediaCache(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked));
+        QCOMPARE(cache->storedChunkNames().size(), 1);
+    }
+    {
+        IrisJinglePublicationProvider provider(nullptr, config, path, key);
+        provider.capabilities_.clear();
+        QVERIFY(provider.persist());
+    }
+    const auto freed = collect(key);
+    QVERIFY2(freed.error.isEmpty(), qPrintable(freed.error));
+    QVERIFY(freed.reclaimedBytes > plain.size());
+    QVERIFY(!store.containsManagedBlob(capability.reference.blobId));
+    QVERIFY(store.opaqueMediaCache(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked))
+                ->storedChunkNames()
+                .isEmpty());
+}
 
 void IrisJinglePublicationProviderTest::pubsubRoundTripPreservesPublicationAuthority_data()
 {

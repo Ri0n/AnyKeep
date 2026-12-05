@@ -239,23 +239,6 @@ namespace {
         return QStringLiteral("Unknown XMPP error");
     }
 
-    std::optional<XMPP::StatelessFileSharing::FileSharing> parseFileSharing(const QByteArray &xml)
-    {
-        if (xml.isEmpty())
-            return std::nullopt;
-        QDomDocument document;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-        if (!document.setContent(xml, QDomDocument::ParseOption::UseNamespaceProcessing))
-#else
-        if (!document.setContent(xml, true))
-#endif
-            return std::nullopt;
-        XMPP::StatelessFileSharing::FileSharing sharing(document.documentElement());
-        if (!sharing.isValid())
-            return std::nullopt;
-        return sharing;
-    }
-
     QByteArray serializeFileSharing(const XMPP::StatelessFileSharing::FileSharing &sharing)
     {
         QDomDocument document;
@@ -1569,7 +1552,7 @@ void IrisXmppBackend::prepareMediaAsync(XmppRemoteNote note, quint64 generation,
         // this device has not downloaded its payload. Text publication never
         // requires hydrating unchanged attachments.
         if (!managed && !external && reference.checksum.size() == 32) {
-            const auto existing = parseFileSharing(media.fileSharingXml);
+            const auto existing = parseIrisFileSharing(media.fileSharingXml);
             if (existing && existing->id() == reference.id.toString(QUuid::WithoutBraces) && existing->file().size()
                 && *existing->file().size() == quint64(reference.size)
                 && sha256Hash(existing->file().computedHashes()).data() == reference.checksum) {
@@ -1635,7 +1618,7 @@ void IrisXmppBackend::prepareMediaAsync(XmppRemoteNote note, quint64 generation,
         // Reuse an immutable representation across retries. The wire hash is
         // optional: Iris computes the transfer checksum while sending bytes.
         IrisChunkedMediaSource descriptor;
-        if (const auto existing = parseFileSharing(media.fileSharingXml)) {
+        if (const auto existing = parseIrisFileSharing(media.fileSharingXml)) {
             for (const auto &source : existing->sources().items()) {
                 if (source.type() != XMPP::StatelessFileSharing::Source::Type::Other)
                     continue;
@@ -1771,7 +1754,7 @@ void IrisXmppBackend::checkMediaPublicationsAsync(XmppRemoteNote note)
     }
     for (const auto &media : note.media) {
         const auto reference = media.reference;
-        const auto sharing   = parseFileSharing(media.fileSharingXml);
+        const auto sharing   = parseIrisFileSharing(media.fileSharingXml);
         if (!sharing || !reference.isValid() || reference.size < 0 || reference.checksum.size() != 32)
             continue;
         IrisChunkedMediaSource descriptor;
@@ -1856,7 +1839,7 @@ void IrisXmppBackend::checkMediaPublicationsAsync(XmppRemoteNote note)
 void IrisXmppBackend::observeMedia(const MediaReference &reference)
 {
 #ifdef IRIS_FT_DEFERRED_RECEIPTS
-    const auto sharing = parseFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
+    const auto sharing = parseIrisFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
     if (!sharing || reference.size < 0)
         return;
     IrisChunkedMediaSource descriptor;
@@ -1878,7 +1861,7 @@ void IrisXmppBackend::observeMedia(const MediaReference &reference)
 void IrisXmppBackend::readMediaRangeAsync(MediaReference reference, qint64 offset, qint64 length,
                                           MediaRangeService::Completion callback, bool prioritize)
 {
-    const auto sharing = parseFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
+    const auto sharing = parseIrisFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
     if (!sharing || offset < 0 || length <= 0 || offset >= reference.size) {
         callback({}, QStringLiteral("Invalid remote media range"));
         return;
@@ -2355,7 +2338,7 @@ void IrisXmppBackend::startPublishedRangeAsync(XMPP::Jid publisher, QString publ
 void IrisXmppBackend::downloadMediaAsync(XmppRemoteMedia media, quint64 generation,
                                          std::function<void(XmppRemoteMedia, XmppStatusResult)> callback)
 {
-    const auto sharing = parseFileSharing(media.fileSharingXml);
+    const auto sharing = parseIrisFileSharing(media.fileSharingXml);
     if (!sharing || sharing->id() != media.reference.id.toString(QUuid::WithoutBraces)) {
         callback(std::move(media), mediaFailure(QStringLiteral("Invalid media file-sharing descriptor")));
         return;
@@ -2797,7 +2780,7 @@ void IrisXmppBackend::requestNoteAsync(QString id, quint64 generation, NoteCallb
                                   }
                                   output.note = std::move(content.value);
                                   for (auto &media : output.note.media) {
-                                      const auto sharing = parseFileSharing(media.fileSharingXml);
+                                      const auto sharing = parseIrisFileSharing(media.fileSharingXml);
                                       if (!sharing || !sharing->file().size()
                                           || *sharing->file().size() > quint64(std::numeric_limits<qint64>::max())) {
                                           output.error = QStringLiteral("Invalid media metadata");

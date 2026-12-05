@@ -6,15 +6,43 @@
 #include <QByteArray>
 #include <QList>
 #include <QMutex>
+#include <QSet>
 #include <QString>
-#include <memory>
+#include <chrono>
 #include <functional>
+#include <memory>
 
 class QObject;
 
 namespace AnyKeep {
 
 class MediaPartialChunkCache;
+class LocalMediaReachability;
+
+using MarkRemoteMedia = std::function<bool(const MediaReference &, LocalMediaReachability &)>;
+
+class ANYKEEP_EXPORT LocalMediaReachability {
+public:
+    // False indicates an invalid identity in an otherwise readable manifest.
+    bool add(const MediaReference &reference);
+    void addAttachmentUris(const QString &body);
+    void addPartial(const QString &provider, const QString &immutableSourceId, bool opaque);
+
+private:
+    friend class LocalMediaStore;
+    QSet<QByteArray> blobs_;
+    QSet<QUuid>      attachments_;
+    QSet<QByteArray> partials_;
+    MarkRemoteMedia  markRemote_;
+    bool             keepPartial_ { false };
+};
+
+struct ANYKEEP_EXPORT LocalMediaCollectionResult {
+    qint64  reclaimedBytes { 0 };
+    QString error;
+    bool    interrupted { false };
+    qint64  nextEligibleMs { -1 };
+};
 
 struct ANYKEEP_EXPORT LocalMediaResult {
     MediaReference value;
@@ -62,6 +90,25 @@ public:
     explicit LocalMediaStore(const QString &rootPath = {}, const QByteArray &masterKey = {});
     static LocalMediaStore *instance();
 
+    // Hold the profile lock for the application lifetime, before opening any
+    // storage or starting workers. Injected test/portable stores don't use it.
+    static bool lockProfile();
+
+    // Protect in-process snapshots and I/O across queued callbacks. Repeated
+    // copies share one lease. Refresh the lease when the identities change.
+    static void retain(MediaReference &reference);
+    // A manifest transaction can move a root between two files. A scan begun
+    // before the transaction must not sweep based on a mixed snapshot.
+    static std::shared_ptr<const LocalMediaUse> beginManifestChange();
+
+    using MarkManifests                      = std::function<QString(LocalMediaReachability &)>;
+    static constexpr auto GarbageGracePeriod = std::chrono::hours(24);
+    // Run on a worker after key initialization. The callback must read only
+    // existing local ownership data and report incomplete reads as errors.
+    LocalMediaCollectionResult collectGarbage(const MarkManifests &markManifests,
+                                              std::chrono::seconds grace      = GarbageGracePeriod,
+                                              MarkRemoteMedia      markRemote = {}) const;
+
     // Resolve the keychain-backed encryption key on the application thread.
     // Image providers may call data() from a worker thread, so the first
     // keychain access must never be deferred to requestImage().
@@ -95,6 +142,7 @@ public:
     LocalMediaDataResult           data(const QByteArray &blobId) const;
     LocalMediaDataResult           data(const MediaReference &reference) const;
     LocalMediaRangeResult          readManagedRange(const QByteArray &blobId, qint64 offset, qint64 maxSize) const;
+    LocalMediaRangeResult readManagedRange(const MediaReference &reference, qint64 offset, qint64 maxSize) const;
     LocalMediaExternalSourceResult externalSource(const MediaReference &reference) const;
     bool                           contains(const QByteArray &blobId) const;
     bool                           contains(const MediaReference &reference) const;
@@ -124,10 +172,12 @@ public:
 
 private:
     friend class IrisProgressiveMediaLiveTest;
+    QString                        rootPath() const;
     QByteArray                     masterKey(QString *error) const;
     QString                        blobPath(const QByteArray &blobId) const;
     QString                        externalSourcePath(const QUuid &attachmentId) const;
     QString                        contentSourcePath(const QByteArray &blobId) const;
+    LocalMediaRangeResult          readManagedRangeImpl(const QByteArray &blobId, qint64 offset, qint64 maxSize) const;
     LocalMediaExternalSourceResult loadExternalSource(const MediaReference &reference) const;
     QString writeExternalSource(const QUuid &attachmentId, const LocalMediaExternalSource &source) const;
     QString writeContentSource(const QByteArray &blobId, const LocalMediaExternalSource &source) const;

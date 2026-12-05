@@ -16,6 +16,7 @@ namespace AnyKeep {
 class NextcloudWorker;
 class FolderCatalogManager;
 class LocalMediaStore;
+class LocalMediaReachability;
 class MediaPartialChunkCache;
 
 class NextcloudStorage final : public NoteStorage {
@@ -27,6 +28,7 @@ public:
                               LocalMediaStore *mediaStore = nullptr);
     ~NextcloudStorage() override;
     void shutdown() override;
+    static bool markPartialMedia(const MediaReference &reference, LocalMediaReachability &marked);
 
     bool            init() override;
     StorageInitJob *initAsync(QObject *owner = nullptr) override;

@@ -24,6 +24,7 @@ namespace AnyKeep {
 void registerMobileBundledPlugins(BundledPluginRegistry &registry)
 {
     initializeNextcloudResourcesForMobile();
+    NextcloudPlugin::registerMediaRoots();
 
     PluginListSource::Entry nextcloud;
     nextcloud.id           = QStringLiteral("nextcloud_storage");
@@ -70,6 +71,7 @@ void registerMobileBundledPlugins(BundledPluginRegistry &registry)
 
 #ifdef ANYKEEP_MOBILE_XMPP_AVAILABLE
     initializeXmppResourcesForMobile();
+    XmppPlugin::registerMediaRoots();
 
     PluginListSource::Entry xmpp;
     xmpp.id          = QStringLiteral("xmpp_pubsub_storage");

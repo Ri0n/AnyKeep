@@ -47,6 +47,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include "notetransfercontroller.h"
 #include "ptffolderindex.h"
 #include "ptfstorage.h"
+#include "storagefiles.h"
 #include "utils.h"
 
 namespace AnyKeep {
@@ -269,30 +270,37 @@ namespace {
     }
 
     QString importSidecarMedia(QString body, const QString &noteId, const QDir &notesDir, LocalMediaStore &mediaStore,
-                               QList<MediaReference> &media, QString *snapshotError = nullptr)
+                               QList<MediaReference> &media, QString *snapshotError = nullptr,
+                               bool forCollection = false)
     {
         const QDir sidecar(notesDir.filePath(noteId));
-        if (!sidecar.exists())
+        const QFileInfo sidecarInfo(sidecar.absolutePath());
+        const bool      hasSidecar = sidecarInfo.exists() || sidecarInfo.isSymLink();
+        if (!hasSidecar && !forCollection)
             return body;
         QHash<QString, SidecarMetadata> metadata;
         QHash<QString, MediaReference> portableMedia;
-        if (snapshotError) {
+        if (snapshotError && hasSidecar) {
             const auto fail = [&](const QString &error) {
                 *snapshotError = error;
                 return body;
             };
-            const QFileInfo indexInfo(sidecar.filePath(MediaManifestName));
-            if (QFileInfo(sidecar.absolutePath()).isSymLink() || !indexInfo.isFile() || indexInfo.isSymLink())
+            const auto      manifest = forCollection && !QFileInfo::exists(sidecar.filePath(MediaManifestName))
+                ? LegacyMediaManifestName
+                : MediaManifestName;
+            const QFileInfo indexInfo(sidecar.filePath(manifest));
+            if (sidecarInfo.isSymLink() || !indexInfo.isFile() || indexInfo.isSymLink())
                 return fail(QStringLiteral("Unsafe portable attachment index"));
             QFile index(indexInfo.absoluteFilePath());
             if (!index.open(QIODevice::ReadOnly) || index.size() > 32 * 1024 * 1024)
                 return fail(QStringLiteral("Could not read portable attachment index"));
             const auto document = QJsonDocument::fromJson(index.readAll());
             metadata = parseMediaMetadata(document);
-            if (!document.isArray() || document.array().size() != metadata.size())
+            if (index.error() != QFileDevice::NoError || !document.isArray()
+                || document.array().size() != metadata.size())
                 return fail(QStringLiteral("Invalid or duplicate portable attachment metadata"));
             QSet<QUuid> ids;
-            QSet<QString> files { MediaManifestName };
+            QSet<QString> files { manifest };
             for (const auto &value : document.array()) {
                 const auto item = value.toObject();
                 const auto name = item.value(QStringLiteral("file")).toString();
@@ -305,6 +313,8 @@ namespace {
                 const QFileInfo info(sidecar.filePath(name));
                 if (!info.isFile() || info.isSymLink())
                     return fail(QStringLiteral("Missing or unsafe portable attachment"));
+                if (forCollection && !info.isReadable())
+                    return fail(QStringLiteral("Unreadable portable attachment"));
                 ids.insert(entry->id);
                 files.insert(name);
                 // A restore preview needs the document identity, not a
@@ -326,13 +336,10 @@ namespace {
                 portableMedia.insert(name, reference);
                 media.append(reference);
             }
-            const auto entries = sidecar.entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
-            if (entries.size() != files.size())
-                return fail(QStringLiteral("Unexpected file in portable attachment directory"));
-            for (const auto &entry : entries) {
-                if (!files.contains(entry))
-                    return fail(QStringLiteral("Unexpected file in portable attachment directory"));
-            }
+            if (!StorageFiles::visit(sidecar.absolutePath(), false,
+                                     [&](const QFileInfo &entry) { return files.remove(entry.fileName()); })
+                || !files.isEmpty())
+                return fail(QStringLiteral("Unexpected or missing file in portable attachment directory"));
         } else {
             metadata = readMediaMetadata(sidecar);
         }
@@ -451,6 +458,45 @@ namespace {
 
 } // namespace
 
+QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachability &marked)
+{
+    const auto scan = [&](const QString &path, bool allowMissing) {
+        return StorageFiles::visit(path, allowMissing, [&](const QFileInfo &entry) {
+            if (entry.suffix().compare(QLatin1String("md"), Qt::CaseInsensitive) != 0)
+                return true;
+            QFile file(entry.absoluteFilePath());
+            if (!entry.isFile() || entry.isSymLink() || !file.open(QIODevice::ReadOnly))
+                return false;
+            const auto body = QString::fromUtf8(file.readAll());
+            if (file.error() != QFileDevice::NoError)
+                return false;
+            marked.addAttachmentUris(body);
+            QList<MediaReference> media;
+            QString               error;
+            importSidecarMedia(body, entry.completeBaseName(), entry.dir(), *LocalMediaStore::instance(), media, &error,
+                               true);
+            // PTF sidecars own their plain payloads. The profile store has
+            // only reconstructible copies, plus any attachment-UUID locators.
+            return error.isEmpty() && std::all_of(media.cbegin(), media.cend(), [&](const MediaReference &reference) {
+                       return marked.add(reference);
+                   });
+        });
+    };
+#ifndef Q_OS_ANDROID
+    auto custom = QSettings().value(QStringLiteral("storage.ptf.path")).toString();
+    if (custom.isEmpty()) {
+        custom = QSettings(QStringLiteral("R-Soft"), QStringLiteral("QtNote"))
+                     .value(QStringLiteral("storage.ptf.path"))
+                     .toString();
+    }
+    if (!custom.isEmpty() && !scan(custom, false))
+        return tr("The configured local notes directory or its media manifests could not be read.");
+#endif
+    if (!scan(QDir(profile).filePath(storageId), true))
+        return tr("The local notes or their media manifests could not be read.");
+    return {};
+}
+
 PTFStorage::PTFStorage(QObject *parent) : PTFStorage(*LocalMediaStore::instance(), parent) {}
 
 PTFStorage::PTFStorage(LocalMediaStore &mediaStore, QObject *parent) :
@@ -469,6 +515,7 @@ PTFStorage::PTFStorage(LocalMediaStore &mediaStore, const QString &directory, QO
 
 bool PTFStorage::init()
 {
+    const auto change = LocalMediaStore::beginManifestChange();
     if (explicitPath_) {
         if (explicitPath_->isEmpty() || !QDir::isAbsolutePath(*explicitPath_))
             return false;
@@ -721,6 +768,7 @@ bool PTFStorage::copySnapshot(const Note &source, Note *saved, QList<MediaRefere
 bool PTFStorage::saveNoteImpl(const Note &note, Note *savedNote, QList<MediaReference> *unavailableMedia,
                               const std::function<bool()> &continueCopy)
 {
+    const auto change = LocalMediaStore::beginManifestChange();
     qCInfo(logPtfStorage) << "Saving PTF note: idHash=" << diagnosticName(note.id()) << "format=" << int(note.format())
                           << "titleLength=" << note.title().size() << "bodyLength=" << note.text().size()
                           << "media=" << note.media().size() << "storagePath=" << notesDir.absolutePath();
@@ -1008,6 +1056,7 @@ void PTFStorage::applyNoteReorderChanges(QList<NoteReorderChange> changes, NoteR
 
 void PTFStorage::removeNote(const QString &noteId)
 {
+    const auto change = LocalMediaStore::beginManifestChange();
     qCInfo(logPtfStorage) << "Removing PTF note idHash=" << diagnosticName(noteId);
     FileStorage::removeNote(noteId);
     if (!noteId.isEmpty())

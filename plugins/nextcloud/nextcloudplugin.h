@@ -24,6 +24,7 @@ class NextcloudPlugin final : public QObject,
 public:
     explicit NextcloudPlugin(QObject *parent = nullptr);
     ~NextcloudPlugin() override;
+    static void registerMediaRoots();
     void setHost(PluginHostInterface *host) override;
     bool initialize() override;
     void shutdown() override;
