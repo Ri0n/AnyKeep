@@ -130,10 +130,10 @@ QByteArray MediaPartialChunkCache::readImpl(quint64 index, qint64 expectedBytes,
     if (!file.open(QIODevice::ReadOnly) || !QFileInfo(file).isFile() || QFileInfo(file).isSymLink()
         || file.size() <= 0 || file.size() > limit) {
         file.close();
-        if (discardCorrupt)
+        if (discardCorrupt) {
             QFile::remove(path(index));
-        if (discardCorrupt)
             track(index, expectedBytes, false);
+        }
         if (error)
             *error = QStringLiteral("Unusable partial-media cache record");
         return {};
@@ -157,9 +157,10 @@ QByteArray MediaPartialChunkCache::readImpl(quint64 index, qint64 expectedBytes,
         return plain;
     }
 
-    if (discardCorrupt)
+    if (discardCorrupt) {
         QFile::remove(path(index));
-    track(index, expectedBytes, false);
+        track(index, expectedBytes, false);
+    }
     if (error)
         *error = QStringLiteral("Partial-media cache record failed authentication");
     return {};
