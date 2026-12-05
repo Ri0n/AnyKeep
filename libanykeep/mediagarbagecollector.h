@@ -50,6 +50,7 @@ public:
     Q_INVOKABLE void inspectOwnership();
     Q_INVOKABLE void openOwnerMedia(const QString &token, const QUrl &componentUrl);
     MediaReference ownerMediaReference(const QString &token) const;
+    MediaSourceFactory ownerMediaSourceFactory(const QString &token) const;
     void saveOwnerMedia(const QString &token, const QUrl &destination);
     QString ownerMediaName(const QString &token) const;
     QString ownerMediaType(const QString &token) const;
