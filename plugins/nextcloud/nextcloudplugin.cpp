@@ -20,6 +20,7 @@ void NextcloudPlugin::registerMediaRoots()
         [](QObject *, const QString &, std::function<void(MediaGarbageCollector::Provider)> ready) {
             MediaGarbageCollector::Provider provider;
             provider.markRemote = NextcloudStorage::markPartialMedia;
+            provider.cachedMedia = NextcloudStorage::cachedMediaSource;
             ready(std::move(provider));
         });
 }
