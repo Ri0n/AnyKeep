@@ -92,7 +92,7 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
     return image;
 }
 
-void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offlineSource, QString offlineId)
+void installLocalMediaImageProvider(QQmlEngine *engine, LocalMediaImageProvider::GallerySource gallerySource)
 {
     if (!engine)
         return;
