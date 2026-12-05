@@ -88,7 +88,7 @@ Item {
                 root.ownersVisible = !root.ownersVisible
                 if (root.ownersVisible) {
                     root.logVisible = false
-                    if (!root.cleanup.busy && !root.cleanup.ownershipStatus.length)
+                    if (!root.cleanup.busy)
                         root.cleanup.inspectOwnership()
                 }
             }

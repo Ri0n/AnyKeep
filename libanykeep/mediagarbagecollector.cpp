@@ -147,32 +147,30 @@ void MediaGarbageCollector::inspectOwnership()
 void MediaGarbageCollector::begin(bool inspection)
 {
     inspecting_ = inspection;
+    busy_ = true;
     if (inspection) {
-        busy_ = true;
         ownership_.clear();
         ownershipStatus_ = tr("Inspecting media ownership…");
         emit ownershipChanged();
         emit changed();
-        auto key = LocalDataKeyStore::cachedMasterKey();
-        if (key.isEmpty()) {
-            finishInspection({ 0, tr("The local media key is unavailable.") }, {});
-            return;
-        }
-        prepare(std::move(key), providers_.values(), {});
-        return;
+    } else {
+        if (!retries_ && activityLog_.clear())
+            emit activityLogChanged();
+        status_ = tr("Checking local media…");
+        appendActivity(tr("Starting media cleanup."));
+        emit changed();
     }
-    if (!retries_ && activityLog_.clear())
-        emit activityLogChanged();
-    busy_   = true;
-    status_ = tr("Checking local media…");
-    appendActivity(tr("Starting media cleanup."));
-    emit changed();
     auto key = LocalDataKeyStore::cachedMasterKey();
     if (key.isEmpty()) {
-        finish({ 0, tr("The local media key is unavailable.") });
+        const LocalMediaCollectionResult result { 0, tr("The local media key is unavailable.") };
+        if (inspection)
+            finishInspection(result, {});
+        else
+            finish(result);
         return;
     }
-    appendActivity(tr("Preparing local provider manifests."));
+    if (!inspection)
+        appendActivity(tr("Preparing local provider manifests."));
     prepare(std::move(key), providers_.values(), {});
 }
 

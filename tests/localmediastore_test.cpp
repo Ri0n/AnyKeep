@@ -22,6 +22,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <array>
 #include <thread>
 
@@ -380,9 +381,14 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QCOMPARE(sealed->read(0, 4), QByteArray("http"));
     sealed.reset();
 
+    const auto orphanId = store.importData("unowned", QStringLiteral("unowned.bin"), {}).value.blobId;
+    QVERIFY(!orphanId.isEmpty());
+    QVERIFY(ageFile(managedPath(root, orphanId)));
     QVariantList owners;
     const auto inspected = store.collectGarbage([&](LocalMediaReachability &marked) {
         marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"));
+        marked.addAttachmentUris(alias.uri());
+        marked.setOwner(QStringLiteral("test-cache"), QStringLiteral("note-2"));
         marked.addAttachmentUris(alias.uri());
         return QString();
     }, LocalMediaStore::GarbageGracePeriod, {}, {}, [&](QVariantList rows) { owners = std::move(rows); });
@@ -390,6 +396,10 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QVERIFY(!inspected.interrupted);
     QCOMPARE(inspected.reclaimedBytes, 0);
     QVERIFY(store.containsManagedBlob(blobId));
+    QVERIFY(store.containsManagedBlob(orphanId));
+    QCOMPARE(std::count_if(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
+        return row.toMap().value(QStringLiteral("identity")).toString() == alias.id.toString(QUuid::WithoutBraces);
+    }), 2);
     QVERIFY(std::any_of(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
         const auto value = row.toMap();
         return value.value(QStringLiteral("source")).toString() == QStringLiteral("test-draft")
