@@ -310,20 +310,26 @@ on the server and its locally sealed partial downloads are marked from the
 WebDAV revision metadata. Iris/XMPP also marks its durable Jingle publications,
 including inactive nodes and any verified replica recorded by those
 publications. The installed provider can read these roots with synchronization
-disabled. Collection makes no note or attachment requests to either server.
+disabled. Desktop plugins expose an offline registration entry point,
+`anykeepRegisterMediaRoots`, loaded without creating plugin instances; bundled
+plugins call the same registration routines directly. Collection makes no note
+or attachment requests to either server.
 
 Copies of live references retain a process-local lease through editors,
 undo/redo, clipboard, playback, imports, publication, transfers and
 backup/restore jobs. Portable backups and restore staging contain their own
-media payloads. The application holds an exclusive profile lock. New leases and
-manifest transactions invalidate a concurrent pass before its next unlink.
-The store holds the fence for one unlink at a time. Each pass has its own
-temporary mark set and the app keeps no reference counts on disk.
+media payloads. The application holds an exclusive profile lock. A lease
+introducing a new local identity, a new remote descriptor, or a manifest
+transaction invalidates a concurrent pass before its next unlink. Repeated
+reads of already leased local identities do not invalidate a pass. The store
+holds the fence for one unlink at a time. Each pass has its own temporary mark
+set; the app keeps no reference counts on disk.
 
 Startup, permanent deletion and **Clean up unused media** in General settings
-all use the same policy. Only unreferenced files older than 24 hours qualify.
-The worker retries when ownership changes and checks again when recent orphans
-age out of the grace period. The reported size sums only successfully removed
+all use the same policy. Only unreferenced files whose modification time is
+older than 24 hours qualify. This is a file-age safeguard, not a 24-hour delay
+after the last reference disappears. The worker retries when ownership changes
+and checks again when recent files age out of the safeguard. The reported size sums only successfully removed
 files. Managed blobs are authenticated before removal. Unreadable manifests,
 unavailable keys and unrecognized publication stores block collection. If a
 partial-download identity cannot be interpreted, the partial cache is retained.
