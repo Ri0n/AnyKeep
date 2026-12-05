@@ -16,9 +16,9 @@ Q_LOGGING_CATEGORY(logLocalMediaImageProvider, "anykeep.media.imageprovider")
 
 LocalMediaImageProvider::LocalMediaImageProvider() : LocalMediaImageProvider(nullptr) {}
 
-LocalMediaImageProvider::LocalMediaImageProvider(LocalMediaStore *store, MediaSourceFactory offlineSource, QString offlineId) :
+LocalMediaImageProvider::LocalMediaImageProvider(LocalMediaStore *store, LocalMediaImageProvider::GallerySource gallerySource) :
     QQuickImageProvider(QQuickImageProvider::Image), store_(store ? store : LocalMediaStore::instance()),
-    offlineSource_(std::move(offlineSource)), offlineId_(std::move(offlineId))
+    gallerySource_(std::move(gallerySource))
 {
 }
 
@@ -39,6 +39,16 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
         *decoded = QByteArray::fromHex(encoded);
         return encoded.size() == 64 && decoded->size() == 32 && decoded->toHex() == encoded.toLower();
     };
+    QImage image;
+    if (id.startsWith(QLatin1String("gallery/"))) {
+        if (gallerySource_) {
+            if (auto source = gallerySource_(id.mid(8))) {
+                MediaStream stream(std::move(source));
+                if (stream.open(QIODevice::ReadOnly))
+                    image = QImageReader(&stream).read();
+            }
+        }
+    } else {
     LocalMediaDataResult loaded;
     bool                 valid = false;
     if (id.startsWith(QLatin1String("reference/"))) {
@@ -69,19 +79,11 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
         return {};
     }
 
-    QImage image;
-    if (!loaded && offlineSource_ && id == offlineId_) {
-        if (auto source = offlineSource_()) {
-            MediaStream stream(std::move(source));
-            if (stream.open(QIODevice::ReadOnly)) {
-                QImageReader reader(&stream);
-                image = reader.read();
-            }
-        }
-    } else if (!loaded) {
+    if (!loaded) {
         qCWarning(logLocalMediaImageProvider) << "Failed to load local image" << loaded.error;
     } else if (!image.loadFromData(loaded.value)) {
         qCWarning(logLocalMediaImageProvider) << "Failed to decode local image";
+    }
     }
     if (size)
         *size = image.size();
@@ -98,7 +100,7 @@ void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offli
     QString error;
     if (!LocalMediaStore::instance()->initialize(&error))
         qCWarning(logLocalMediaImageProvider) << "Failed to initialize the local media image provider:" << error;
-    engine->addImageProvider(QStringLiteral("anykeep-media"), new LocalMediaImageProvider(nullptr, std::move(offlineSource), std::move(offlineId)));
+    engine->addImageProvider(QStringLiteral("anykeep-media"), new LocalMediaImageProvider(nullptr, std::move(gallerySource)));
 }
 
 } // namespace AnyKeep
