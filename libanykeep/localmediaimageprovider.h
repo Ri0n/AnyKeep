@@ -28,7 +28,7 @@ private:
     GallerySource gallerySource_;
 };
 
-ANYKEEP_EXPORT void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offlineSource = {}, QString offlineId = {});
+ANYKEEP_EXPORT void installLocalMediaImageProvider(QQmlEngine *engine, LocalMediaImageProvider::GallerySource gallerySource = {});
 
 } // namespace AnyKeep
 
