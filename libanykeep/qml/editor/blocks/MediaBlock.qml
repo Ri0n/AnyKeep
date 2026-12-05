@@ -178,7 +178,7 @@ FocusScope {
                 videoCard.item.openFullScreen()
     }
 
-    function openVideoWindow() {
+    function openMediaWindow() {
         if (playback && typeof playback.openWindow === "function")
             playback.openWindow(block.url, block.alt, String(block.previewUrl), Qt.resolvedUrl("MediaPlayerWindow.qml"), platform)
     }
@@ -652,6 +652,8 @@ FocusScope {
             if (!managed && hasLocalFile && typeof platform.showAttachmentInFolder === "function")
                 storage.push({ text: qsTr("Show in Folder"), command: "show" })
         }
+        if (playback && typeof playback.openWindow === "function" && block.url.startsWith("anykeep-media:/"))
+            section([{ text: qsTr("View file"), command: "view" }])
         section(storage)
         if (visual) {
             section([{ text: qsTr("Align Left"), command: "left" },
@@ -672,7 +674,8 @@ FocusScope {
         return entries
     }
     function runMenuCommand(command) {
-        if (command === "move-out") platform.moveAttachmentOutOfStore(block.url)
+        if (command === "view") openMediaWindow()
+        else if (command === "move-out") platform.moveAttachmentOutOfStore(block.url)
         else if (command === "copy-in") platform.copyAttachmentIntoStore(block.url)
         else if (command === "save") platform.saveAttachmentAs(block.url)
         else if (command === "show") platform.showAttachmentInFolder(block.url)
