@@ -942,7 +942,7 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             marked.recordOwner(QStringLiteral("partial-all"), {});
         }
         inspect(marked.ownershipRows());
-        return {};
+        return { 0, {}, snapshotChanged() };
     }
 
     report(tr("Checking unused media: %1 live blobs, %2 attachment identities.")
