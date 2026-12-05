@@ -471,9 +471,14 @@ FocusScope {
                 if (!activeFocus && text.trim().length > 0 && !root.committingEditor)
                     root.finishDraft(text, cursorPosition, false, true)
             }
+            onTextChanged: root.editorView.updateTagCompletion(draftField, text, Array.from(root.tags), function(name) {
+                root.finishDraft("#" + name, name.length + 1, false)
+            })
             onAccepted: root.finishDraft(text, cursorPosition, true)
             Keys.onPressed: function(event) {
-                if (event.key === Qt.Key_Space && text.trim().length > 1) {
+                if (root.editorView.handleTagCompletionKey(draftField, event)) {
+                    event.accepted = true
+                } else if (event.key === Qt.Key_Space && text.trim().length > 1) {
                     root.finishDraft(text, cursorPosition, false)
                     event.accepted = true
                 } else if (event.key === Qt.Key_Backspace && text.length === 0 && root.tags.length > 0) {

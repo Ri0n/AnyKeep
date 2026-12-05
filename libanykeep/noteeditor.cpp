@@ -24,6 +24,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QScopedValueRollback>
+#include <QSet>
 #include <QTimer>
 #include <QUrl>
 
@@ -700,6 +701,30 @@ void NoteEditor::setFavorite(bool favorite)
     note_.setFavorite(favorite);
     updateMetadataDirty();
     emit favoriteChanged();
+}
+
+QStringList NoteEditor::availableTagNames() const
+{
+    QSet<QString> names;
+    const auto collect = [&names](const QStringList &tags) {
+        for (const auto &tag : tags) {
+            if (NoteTagLine::isValidTagName(tag))
+                names.insert(tag);
+        }
+    };
+    // The note manager reads its existing NotesIndex snapshot, not the network.
+    for (const auto &note : NoteManager::instance()->noteList())
+        collect(note.tags());
+    if (drafts_) {
+        for (const auto &draft : drafts_->pendingDrafts())
+            collect(draft.tags);
+    }
+    auto result = names.values();
+    std::sort(result.begin(), result.end(), [](const QString &left, const QString &right) {
+        const int comparison = QString::compare(left, right, Qt::CaseInsensitive);
+        return comparison == 0 ? left < right : comparison < 0;
+    });
+    return result;
 }
 
 bool NoteEditor::addTag(const QString &name)
