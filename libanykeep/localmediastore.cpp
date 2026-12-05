@@ -679,6 +679,7 @@ void LocalMediaStore::retain(MediaReference &reference)
     ids.blobId       = reference.blobId;
     ids.posterBlobId = reference.posterBlobId;
     ids.originalName = reference.originalName;
+    ids.portableName = reference.portableName;
     ids.remoteData   = reference.remoteData;
     ids.size         = reference.size;
     ids.checksum     = reference.checksum;
