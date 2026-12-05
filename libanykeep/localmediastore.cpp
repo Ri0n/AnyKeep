@@ -265,7 +265,8 @@ namespace {
         return true;
     }
 
-    bool deserializeExternalSource(const QByteArray &bytes, LocalMediaExternalSource *source)
+    bool deserializeExternalSource(const QByteArray &bytes, LocalMediaExternalSource *source,
+                                   const QByteArray &contentId = {})
     {
         if (!source)
             return false;
@@ -279,6 +280,11 @@ namespace {
         if (version == LegacyExternalSourceFormat) {
             in >> source->fileName >> source->size >> source->checksum >> source->modifiedMsecsSinceEpoch
                 >> source->chunkSize >> source->chunkHashes;
+            // V1 locators were keyed by content, with its identity bound to the
+            // authenticated envelope context rather than repeated in the payload.
+            if (contentId.size() != 32)
+                return false;
+            source->blobId = contentId;
         } else if (version == ExternalSourceFormat) {
             in >> source->fileName >> source->size >> source->modifiedMsecsSinceEpoch >> source->blobId
                 >> source->checksum >> source->chunkSize >> source->chunkHashes;
@@ -286,7 +292,8 @@ namespace {
             return false;
         }
         if (in.status() != QDataStream::Ok || !in.atEnd() || source->fileName.isEmpty() || source->size < 0
-            || !validateExternalFingerprint(*source)) {
+            || !validateExternalFingerprint(*source)
+            || (!contentId.isEmpty() && !source->blobId.isEmpty() && source->blobId != contentId)) {
             return false;
         }
         return true;
@@ -757,30 +764,39 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     // A locator is also ownership information. In particular an old reference
     // can have only an attachment UUID, with its blob ID stored in the locator.
     QSet<QString> protectedPaths;
+    QString locatorError;
     const auto    readLocators = [&](const QString &directory, bool byAttachment) {
         return visitShards(directory, 2, [&](const QFileInfo &entry) {
             if (!entry.fileName().endsWith(QLatin1String(".source")))
                 return true;
+            const auto failLocator = [&](const QString &reason) {
+                locatorError = message("Could not read external media locator %1: %2")
+                                   .arg(root.relativeFilePath(entry.absoluteFilePath()), reason);
+                return false;
+            };
             const auto  name         = entry.completeBaseName();
             const QUuid attachmentId = byAttachment ? QUuid(name) : QUuid();
             const auto  blobId       = byAttachment ? QByteArray() : QByteArray::fromHex(name.toLatin1());
             if (byAttachment ? attachmentId.isNull() || attachmentId.toString(QUuid::WithoutBraces) != name
                              : !isLowerHex(name, 64))
-                return false;
+                return failLocator(message("Invalid locator identity."));
             const auto expectedPath = byAttachment ? externalSourcePath(attachmentId) : contentSourcePath(blobId);
             if (entry.absoluteFilePath() != QFileInfo(expectedPath).absoluteFilePath() || !entry.isFile()
                 || entry.isSymLink())
-                return false;
+                return failLocator(message("Unexpected locator path or file type."));
             QFile file(entry.absoluteFilePath());
             if (!file.open(QIODevice::ReadOnly))
-                return false;
-            const auto sealed  = file.readAll();
+                return failLocator(file.errorString());
+            const auto sealed = file.readAll();
+            if (file.error() != QFileDevice::NoError)
+                return failLocator(file.errorString());
             const auto context = byAttachment ? externalSourceContext(attachmentId) : contentSourceContext(blobId);
             const auto opened  = SecureEnvelope::open(sealed, key, context);
+            if (!opened)
+                return failLocator(opened.error.message);
             LocalMediaExternalSource source;
-            if (!opened || file.error() != QFileDevice::NoError || !deserializeExternalSource(opened.value, &source)
-                || (!byAttachment && !source.blobId.isEmpty() && source.blobId != blobId))
-                return false;
+            if (!deserializeExternalSource(opened.value, &source, blobId))
+                return failLocator(message("Invalid authenticated locator metadata."));
             if (byAttachment && marked.attachments_.contains(attachmentId) && !source.blobId.isEmpty())
                 marked.blobs_.insert(source.blobId);
 
@@ -803,7 +819,8 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
     if (snapshotChanged())
         return { 0, {}, true };
     if (!locatorsRead)
-        return { 0, message("An external media locator could not be read or authenticated.") };
+        return { 0, locatorError.isEmpty() ? message("An external media locator directory could not be scanned.")
+                                          : locatorError };
 
     LocalMediaCollectionResult result;
     const auto                 now          = QDateTime::currentDateTimeUtc();
@@ -1460,7 +1477,7 @@ LocalMediaExternalSourceResult LocalMediaStore::loadExternalSource(const MediaRe
     if (!opened)
         return { {}, opened.error.message };
     LocalMediaExternalSource source;
-    if (!deserializeExternalSource(opened.value, &source))
+    if (!deserializeExternalSource(opened.value, &source, reference.blobId))
         return { {}, QStringLiteral("Invalid external media source metadata") };
     if (source.blobId.isEmpty())
         source.blobId = reference.blobId;

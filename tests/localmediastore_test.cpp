@@ -12,6 +12,7 @@
 
 #include <QCryptographicHash>
 #include <QDateTime>
+#include <QDataStream>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -297,7 +298,8 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QTemporaryDir profile;
     QVERIFY(profile.isValid());
     const auto      root = profile.filePath(QStringLiteral("media"));
-    LocalMediaStore store(root, SecureEnvelope::generateMasterKey());
+    const auto      key = SecureEnvelope::generateMasterKey();
+    LocalMediaStore store(root, key);
     const auto      externalPath = profile.filePath(QStringLiteral("original.bin"));
     QFile           external(externalPath);
     QVERIFY(external.open(QIODevice::WriteOnly));
@@ -315,6 +317,34 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
         alias.size         = linked.value.size;
         blobId             = managed.value.blobId;
     }
+    // V1 content locators have no blob ID in the payload. The authenticated
+    // context carries it instead; old profiles must remain readable and collectible.
+    const auto hex = QString::fromLatin1(blobId.toHex());
+    const auto legacyPath = QDir(root).filePath(QStringLiteral("external/") + hex.left(2) + QLatin1Char('/')
+                                                + hex.mid(2, 2) + QLatin1Char('/') + hex + QStringLiteral(".source"));
+    QVERIFY(QDir().mkpath(QFileInfo(legacyPath).absolutePath()));
+    const auto checksum = QCryptographicHash::hash(QByteArrayLiteral("external"), QCryptographicHash::Sha256);
+    QByteArray payload;
+    QDataStream stream(&payload, QIODevice::WriteOnly);
+    stream.setVersion(QDataStream::Qt_5_10);
+    stream << quint32(0x414b4553) << quint16(1) << externalPath << qint64(8) << checksum
+           << QFileInfo(externalPath).lastModified().toMSecsSinceEpoch()
+           << quint32(LocalMediaStore::ExternalChunkSize) << QList<QByteArray>{ checksum };
+    const AeadContext context { KeyDomain::LocalMedia, QStringLiteral("anykeep-local-media-source"),
+                                hex, 1, QStringLiteral("external-file") };
+    const auto legacy = SecureEnvelope::seal(payload, key, context);
+    QVERIFY(legacy);
+    QFile locator(legacyPath);
+    QVERIFY(locator.open(QIODevice::WriteOnly));
+    QCOMPARE(locator.write(legacy.value), legacy.value.size());
+    locator.close();
+    MediaReference legacyReference = alias;
+    legacyReference.id = QUuid::createUuid();
+    legacyReference.blobId = blobId;
+    const auto legacySource = store.externalSource(legacyReference);
+    QVERIFY2(legacySource, qPrintable(legacySource.error));
+    QCOMPARE(legacySource.value.blobId, blobId);
+
     const auto provider = QStringLiteral("provider");
     const auto source   = QStringLiteral("immutable");
     auto       sealed   = store.partialMediaCache(provider, source, 4);
@@ -344,6 +374,7 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     });
     QVERIFY2(held.error.isEmpty(), qPrintable(held.error));
     QCOMPARE(held.reclaimedBytes, 0);
+    QVERIFY(QFileInfo::exists(legacyPath));
     QVERIFY(held.nextEligibleMs > 0);
     QCOMPARE(store.data(alias).value, QByteArray("external"));
     QCOMPARE(sealed->read(0, 4), QByteArray("http"));
@@ -354,6 +385,7 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QVERIFY(released.reclaimedBytes > 0);
     QVERIFY(!store.containsManagedBlob(blobId));
     QVERIFY(!store.hasExternalSource(alias));
+    QVERIFY(!QFileInfo::exists(legacyPath));
     QVERIFY(!QFileInfo::exists(interruptedWrite));
     QVERIFY(userFile.open(QIODevice::ReadOnly));
     QCOMPARE(userFile.readAll(), QByteArray("user-owned"));
