@@ -9,8 +9,12 @@ Window {
     required property string sourceUri
     required property string mediaTitle
     required property url previewUrl
+    property string mediaType: "video/"
+    readonly property bool image: mediaType.startsWith("image/")
+    readonly property bool audio: mediaType.startsWith("audio/")
+    readonly property bool video: !image && !audio
     objectName: "detachedMediaWindow"
-    title: mediaTitle.length > 0 ? mediaTitle : qsTr("Video")
+    title: mediaTitle.length > 0 ? mediaTitle : qsTr("Media")
     width: 800
     height: 500
     minimumWidth: 400
@@ -19,7 +23,7 @@ Window {
     SystemPalette { id: colors }
 
     Shortcut {
-        sequences: [StandardKey.Cancel]
+        sequences: [StandardKey.Cancel, "Back"]
         context: Qt.WindowShortcut
         enabled: !surface.fullScreen
         onActivated: playerWindow.close()
@@ -27,16 +31,17 @@ Window {
     QtObject {
         id: adapter
         readonly property var playback: playerWindow.playback
-        readonly property bool video: true
-        readonly property bool audio: false
-        readonly property bool visual: true
+        readonly property bool video: playerWindow.video
+        readonly property bool audio: playerWindow.audio
+        readonly property bool visual: !playerWindow.audio
         readonly property bool current: true
-        readonly property bool playing: playback.playing
-        readonly property bool loading: playback.loading
-        readonly property real knownDuration: playback.duration
+        readonly property bool playing: !!playback && playback.playing
+        readonly property bool loading: !!playback && playback.loading
+        readonly property real knownDuration: playback ? playback.duration : 0
         readonly property bool selected: false
         readonly property bool canTranscribe: false
         readonly property bool canEditTitle: false
+        property bool titleEditing: false
         readonly property bool transcribing: false
         readonly property bool transcriptionBlocked: false
         readonly property var syncStatus: ({ valid: false, progress: 0, state: 0 })
@@ -47,7 +52,9 @@ Window {
             readonly property string mediaTranscript: ""
         }
         readonly property var editorView: QtObject {
-            readonly property bool touchMode: false
+            readonly property bool touchMode: Qt.platform.os === "android"
+            readonly property var editorBackend: null
+            property bool mediaTitleEditorFocused: false
             readonly property color documentCardColor: colors.alternateBase
             readonly property color documentTextColor: colors.text
             readonly property color documentSecondaryTextColor: colors.placeholderText
@@ -65,11 +72,11 @@ Window {
         id: content
         anchors.fill: parent
         focus: true
-        Keys.onSpacePressed: playback.toggle(sourceUri)
-        Keys.onLeftPressed: playback.seek(sourceUri, Math.max(0, playback.position - 5000))
-        Keys.onRightPressed: playback.seek(sourceUri, playback.position + 5000)
+        Keys.onSpacePressed: if (playback) playback.toggle(sourceUri)
+        Keys.onLeftPressed: if (playback) playback.seek(sourceUri, Math.max(0, playback.position - 5000))
+        Keys.onRightPressed: if (playback) playback.seek(sourceUri, playback.position + 5000)
         Keys.onPressed: function(event) {
-            if (event.key === Qt.Key_F && !event.modifiers) {
+            if (playerWindow.video && event.key === Qt.Key_F && !event.modifiers) {
                 if (!event.isAutoRepeat)
                     surface.openFullScreen()
                 event.accepted = true
@@ -83,15 +90,16 @@ Window {
             Image {
                 id: poster
                 anchors.fill: parent
-                source: String(playerWindow.previewUrl).startsWith("image://anykeep-media/")
+                source: playerWindow.image || String(playerWindow.previewUrl).startsWith("image://anykeep-media/")
                         || String(playerWindow.previewUrl).startsWith("data:image/jpeg;base64,")
                         ? playerWindow.previewUrl : ""
                 fillMode: Image.PreserveAspectFit
-                visible: !playback.hasVideoFrame
+                visible: playerWindow.image || (playerWindow.video && playback && !playback.hasVideoFrame)
+                asynchronous: true
             }
             Shared.ThemedIconImpl {
                 anchors.centerIn: parent
-                visible: !playback.hasVideoFrame && poster.status !== Image.Ready
+                visible: playerWindow.video && playback && !playback.hasVideoFrame && poster.status !== Image.Ready
                 themeName: "__bundled__"
                 fallbackName: "video-x-generic-symbolic.svg"
                 recolorFallback: true
@@ -101,7 +109,8 @@ Window {
             MediaVideoSurface {
                 id: surface
                 anchors.fill: parent
-                playback: playerWindow.playback
+                visible: playerWindow.video
+                playback: playerWindow.video ? playerWindow.playback : null
                 mediaBlock: adapter
             }
             Label {
@@ -111,7 +120,7 @@ Window {
                 anchors.margins: 8
                 padding: 6
                 text: playerWindow.mediaTitle
-                visible: !playback.playing && text.length > 0
+                visible: playerWindow.video && playback && !playback.playing && text.length > 0
                 color: "white"
                 background: Rectangle { radius: 4; color: "#a0000000" }
             }
@@ -127,7 +136,7 @@ Window {
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, Math.max(0, parent.width - 32))
                 padding: 8
-                text: playback.errorString
+                text: playback ? playback.errorString : (poster.status === Image.Error ? qsTr("Image unavailable") : "")
                 visible: text.length > 0
                 wrapMode: Text.Wrap
                 color: colors.text
@@ -140,13 +149,15 @@ Window {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: implicitHeight
+            visible: !playerWindow.image
+            height: visible ? implicitHeight : 0
         }
     }
     Menu {
         id: windowMenu
         MenuItem {
-            text: playback.playing ? qsTr("Pause") : qsTr("Play")
+            text: playback && playback.playing ? qsTr("Pause") : qsTr("Play")
+            enabled: !!playback
             onTriggered: playback.toggle(sourceUri)
         }
         MenuItem {
