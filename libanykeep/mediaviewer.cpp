@@ -68,6 +68,8 @@ bool MediaViewer::open(const MediaListModel &source, int row, const QUrl &compon
     if (!initialPreview.isEmpty() && selected.reference.mediaType.startsWith(QLatin1String("video/")))
         viewer->preview_ = initialPreview;
 
+    QQmlEngine::setObjectOwnership(viewer, QQmlEngine::CppOwnership);
+    QQmlEngine::setObjectOwnership(&viewer->model_, QQmlEngine::CppOwnership);
     QQmlComponent component(viewer->engine_.get(), componentUrl);
     auto *object = component.createWithInitialProperties({
         { QStringLiteral("viewer"), QVariant::fromValue(static_cast<QObject *>(viewer)) }
@@ -79,8 +81,6 @@ bool MediaViewer::open(const MediaListModel &source, int row, const QUrl &compon
         delete viewer;
         return false;
     }
-    QQmlEngine::setObjectOwnership(viewer, QQmlEngine::CppOwnership);
-    QQmlEngine::setObjectOwnership(&viewer->model_, QQmlEngine::CppOwnership);
     QQmlEngine::setObjectOwnership(object, QQmlEngine::CppOwnership);
     connect(viewer->window_, &QWindow::visibleChanged, viewer, [viewer](bool visible) {
         if (!visible)
@@ -99,7 +99,9 @@ bool MediaViewer::select(int row)
     const auto entry = model_.entry(row);
     auto previous = session_;
     const auto oldImage = std::exchange(remoteImage_, QUrl());
-    auto previousReference = std::move(reference_);
+    // Hold the previous reference until its presentation has detached.
+    const auto previousReference = std::move(reference_);
+    Q_UNUSED(previousReference)
     index_ = row;
     reference_ = entry.reference;
     LocalMediaStore::retain(reference_);
