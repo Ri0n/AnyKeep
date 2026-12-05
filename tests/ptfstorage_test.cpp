@@ -21,14 +21,15 @@
 
 #include <QCryptographicHash>
 #include <QDir>
-#include <QSignalSpy>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QSettings>
 #include <QRandomGenerator>
+#include <QSettings>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUuid>
 
@@ -1573,9 +1574,11 @@ private slots:
         const auto       masterKey = SecureEnvelope::generateMasterKey();
         LocalMediaStore  mediaWriter(mediaDirectory.path(), masterKey);
         const QByteArray fileBytes("portable-document-payload");
-        const auto       imported
+        auto             imported
             = mediaWriter.importData(fileBytes, QStringLiteral("specification.pdf"), QStringLiteral("application/pdf"));
         QVERIFY2(imported, qPrintable(imported.error));
+        const auto attachmentId = imported.value.id;
+        const auto blobId       = imported.value.blobId;
 
         const QString body = QStringLiteral("<a href=\"%1\" data-anykeep-attachment=\"1\" "
                                             "data-anykeep-media-type=\"application/pdf\" data-anykeep-size=\"%2\">"
@@ -1590,17 +1593,44 @@ private slots:
             note.setMedia({ imported.value });
             QVERIFY(writer.saveNote(note));
         }
+        imported = {};
 
         LocalMediaStore mediaReader(mediaDirectory.path(), masterKey);
         PTFStorage      reader(mediaReader);
         QVERIFY(reader.setStoragePath(notesDirectory.path()));
+        QDirIterator blobs(mediaDirectory.path(), QStringList { QStringLiteral("*.blob") }, QDir::Files,
+                           QDirIterator::Subdirectories);
+        QVERIFY(blobs.hasNext());
+        QFile blob(blobs.next());
+        QVERIFY(blob.open(QIODevice::ReadWrite));
+        QVERIFY(blob.setFileTime(QDateTime::currentDateTimeUtc().addDays(-2), QFileDevice::FileModificationTime));
+        blob.close();
+        const auto clean = [&] {
+            return mediaReader.collectGarbage([&](LocalMediaReachability &marked) {
+                return PTFStorage::markProfileMedia(mediaDirectory.path(), marked);
+            });
+        };
+        QDirIterator manifests(notesDirectory.path(), QStringList { QStringLiteral(".anykeep-media.json") },
+                               QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+        QVERIFY(manifests.hasNext());
+        QFile      manifest(manifests.next());
+        const auto manifestPath = manifest.fileName();
+        QVERIFY(manifest.rename(manifestPath + QStringLiteral(".held")));
+        QVERIFY(!clean().error.isEmpty());
+        QVERIFY(mediaReader.containsManagedBlob(blobId));
+        QVERIFY(manifest.rename(manifestPath));
+        const auto collected = clean();
+        QVERIFY2(collected.error.isEmpty(), qPrintable(collected.error));
+        QVERIFY(collected.reclaimedBytes > 0);
+        QVERIFY(!mediaReader.containsManagedBlob(blobId));
+
         const auto notes = reader.noteList();
         QCOMPARE(notes.size(), 1);
         Note loaded = notes.constFirst();
         QVERIFY(loaded.load());
         QCOMPARE(loaded.text(), body);
         QCOMPARE(loaded.media().size(), 1);
-        QCOMPARE(loaded.media().constFirst().id, imported.value.id);
+        QCOMPARE(loaded.media().constFirst().id, attachmentId);
         QCOMPARE(loaded.media().constFirst().mediaType, QStringLiteral("application/pdf"));
         const auto opened = mediaReader.data(loaded.media().constFirst().blobId);
         QVERIFY2(opened, qPrintable(opened.error));

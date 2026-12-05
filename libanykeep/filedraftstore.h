@@ -7,6 +7,8 @@
 
 namespace AnyKeep {
 
+class LocalMediaReachability;
+
 class ANYKEEP_EXPORT FileDraftStore final : public DraftStore {
 public:
     FileDraftStore(QString rootPath, QByteArray masterKey);
@@ -20,6 +22,7 @@ public:
     DraftStoreResult<QList<DraftRecord>> records() const override;
     DraftStoreError                      transition(const QUuid &id, DraftRecord::State state) override;
     DraftStoreError                      remove(const QUuid &id) override;
+    DraftStoreError                      markMedia(LocalMediaReachability &marked, bool allowMissing = true) const;
 
 private:
     QString    rootPath_;
@@ -27,6 +30,7 @@ private:
 
     QString                      pathFor(const QUuid &id, DraftRecord::State state) const;
     QString                      findPath(const QUuid &id, DraftRecord::State *state = nullptr) const;
+    DraftStoreResult<DraftRecord> readRecord(const QString &path, const QUuid &id) const;
     DraftStoreError              ensureDirectories() const;
     DraftStoreResult<QByteArray> encrypt(const QUuid &id, const QByteArray &plainText) const;
     DraftStoreResult<QByteArray> decrypt(const QUuid &id, const QByteArray &envelope) const;

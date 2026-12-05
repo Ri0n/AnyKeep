@@ -2,8 +2,11 @@
 
 #include <QtCrypto>
 
+#include <QBuffer>
 #include <QCryptographicHash>
 #include <QDataStream>
+#include <QIODevice>
+#include <QThread>
 #include <QtPlugin>
 
 #ifdef QCA_STATIC
@@ -88,6 +91,46 @@ namespace {
     {
         return profile == KeyDerivationProfile::PrivateNotes ? QByteArrayLiteral("private-notes key domain v1:")
                                                              : QByteArrayLiteral("AnyKeep key domain v1:");
+    }
+
+
+    // Both ordinary reads and streaming verification consume the same bounded
+    // v1 header. Never allocate memory based on untrusted nonce/tag lengths.
+    QString readEnvelopeHeader(QIODevice &device, AeadCiphertext &encrypted, quint32 &cipherSize)
+    {
+        if (device.isSequential())
+            return QStringLiteral("Encrypted envelope requires a seekable device");
+        QDataStream in(&device);
+        in.setVersion(QDataStream::Qt_5_10);
+        const auto readFixed = [&](int size) {
+            quint32 stored = 0;
+            in >> stored;
+            if (stored != quint32(size))
+                return QByteArray();
+            QByteArray bytes(size, Qt::Uninitialized);
+            return in.readRawData(bytes.data(), size) == size ? bytes : QByteArray();
+        };
+        quint32 magic = 0;
+        quint16 version = 0;
+        in >> magic >> version;
+        if (in.status() != QDataStream::Ok || magic != EnvelopeMagic || version != EnvelopeVersion)
+            return QStringLiteral("Invalid encrypted envelope header");
+        encrypted.nonce = readFixed(NonceSize);
+        encrypted.tag = readFixed(TagSize);
+        in >> cipherSize;
+        if (in.status() != QDataStream::Ok || encrypted.nonce.isEmpty() || encrypted.tag.isEmpty())
+            return QStringLiteral("Invalid encrypted envelope framing");
+        if (!cipherSize || cipherSize != device.size() - device.pos())
+            return QStringLiteral("Encrypted envelope length mismatch");
+        return {};
+    }
+
+    QCA::Cipher envelopeDecoder(const AeadCiphertext &encrypted, const QByteArray &masterKey,
+                                KeyDomain domain, KeyDerivationProfile profile)
+    {
+        const auto key = SecureEnvelope::deriveKey(masterKey, domain, profile);
+        return QCA::Cipher(QStringLiteral("aes256"), QCA::Cipher::GCM, QCA::Cipher::NoPadding, QCA::Decode,
+                           QCA::SymmetricKey(key), QCA::InitializationVector(encrypted.nonce), QCA::AuthTag(encrypted.tag));
     }
 
 } // namespace
@@ -225,9 +268,7 @@ CryptoResult<QByteArray> SecureEnvelope::decryptAead(const AeadCiphertext &encry
     if (!isAvailable())
         return { {}, error(CryptoError::Unavailable, QStringLiteral("AES-256-GCM is unavailable")) };
 
-    const auto  key = deriveKey(masterKey, domain, profile);
-    QCA::Cipher cipher(QStringLiteral("aes256"), QCA::Cipher::GCM, QCA::Cipher::NoPadding, QCA::Decode,
-                       QCA::SymmetricKey(key), QCA::InitializationVector(encrypted.nonce), QCA::AuthTag(encrypted.tag));
+    auto cipher = envelopeDecoder(encrypted, masterKey, domain, profile);
     const auto  plainText = cipher.process(QCA::SecureArray(encrypted.cipherText)).toByteArray();
     if (!cipher.ok())
         return { {}, error(CryptoError::AuthenticationFailed, QStringLiteral("Authentication failed")) };
@@ -272,15 +313,16 @@ CryptoResult<QByteArray> SecureEnvelope::open(const QByteArray &envelope, const 
     if (!isAvailable())
         return { {}, error(CryptoError::Unavailable, QStringLiteral("AES-256-GCM is unavailable")) };
 
-    quint32        magic;
-    quint16        version;
     AeadCiphertext encrypted;
-    QDataStream    in(envelope);
-    in.setVersion(QDataStream::Qt_5_10);
-    in >> magic >> version >> encrypted.nonce >> encrypted.tag >> encrypted.cipherText;
-    if (in.status() != QDataStream::Ok || magic != EnvelopeMagic || version != EnvelopeVersion) {
+    QBuffer device;
+    device.setData(envelope);
+    device.open(QIODevice::ReadOnly);
+    quint32 cipherSize = 0;
+    if (const auto reason = readEnvelopeHeader(device, encrypted, cipherSize); !reason.isEmpty())
+        return { {}, error(CryptoError::Corrupt, reason) };
+    encrypted.cipherText = device.read(cipherSize);
+    if (encrypted.cipherText.size() != cipherSize)
         return { {}, error(CryptoError::Corrupt, QStringLiteral("Invalid encrypted envelope")) };
-    }
     const auto opened = decryptAead(encrypted, masterKey, context.domain);
     if (!opened)
         return opened;
@@ -290,9 +332,66 @@ CryptoResult<QByteArray> SecureEnvelope::open(const QByteArray &envelope, const 
     QDataStream framed(opened.value);
     framed.setVersion(QDataStream::Qt_5_10);
     framed >> embeddedContext >> plainText;
-    if (framed.status() != QDataStream::Ok || embeddedContext != associatedData(context))
+    if (framed.status() != QDataStream::Ok || !framed.atEnd() || embeddedContext != associatedData(context))
         return { {}, error(CryptoError::AuthenticationFailed, QStringLiteral("Encryption context mismatch")) };
     return { plainText, {} };
+}
+
+bool SecureEnvelope::verify(QIODevice &device, const QByteArray &masterKey, const AeadContext &context,
+                            QString *errorText)
+{
+    const auto fail = [&](const QString &reason) {
+        if (errorText)
+            *errorText = reason;
+        return false;
+    };
+    if (errorText)
+        errorText->clear();
+    if (masterKey.size() != MasterKeySize)
+        return fail(QStringLiteral("Invalid encryption key"));
+    if (!isAvailable())
+        return fail(QStringLiteral("AES-256-GCM is unavailable"));
+    AeadCiphertext encrypted;
+    quint32 cipherSize = 0;
+    if (const auto reason = readEnvelopeHeader(device, encrypted, cipherSize); !reason.isEmpty())
+        return fail(reason);
+
+    QByteArray  prefix;
+    QDataStream frame(&prefix, QIODevice::WriteOnly);
+    frame.setVersion(QDataStream::Qt_5_10);
+    frame << associatedData(context);
+    const auto payloadSize = qint64(cipherSize) - prefix.size() - qint64(sizeof(quint32));
+    if (payloadSize < 0)
+        return fail(QStringLiteral("Encrypted envelope payload is too short"));
+    frame << quint32(payloadSize);
+    auto nullPayloadPrefix = prefix;
+    if (payloadSize == 0)
+        nullPayloadPrefix.replace(prefix.size() - 4, 4, QByteArray(4, '\xff'));
+
+    auto cipher = envelopeDecoder(encrypted, masterKey, context.domain, KeyDerivationProfile::AnyKeepLocal);
+    QByteArray  decodedPrefix;
+    const auto  capturePrefix = [&](const QCA::MemoryRegion &decoded) {
+        const auto needed = prefix.size() - decodedPrefix.size();
+        if (needed > 0)
+            decodedPrefix.append(decoded.toByteArray().first(qMin<qsizetype>(decoded.size(), needed)));
+    };
+    for (qint64 remaining = cipherSize; remaining > 0;) {
+        if (QThread::currentThread()->isInterruptionRequested())
+            return fail(QStringLiteral("Verification interrupted"));
+        const auto chunk = device.read(qMin(remaining, qint64(1024 * 1024)));
+        if (chunk.isEmpty())
+            return fail(QStringLiteral("Could not read encrypted envelope payload"));
+        capturePrefix(cipher.update(QCA::SecureArray(chunk)));
+        if (!cipher.ok())
+            return fail(QStringLiteral("AES-256-GCM streaming update failed"));
+        remaining -= chunk.size();
+    }
+    capturePrefix(cipher.final());
+    if (!cipher.ok())
+        return fail(QStringLiteral("Authentication failed"));
+    if (decodedPrefix != prefix && decodedPrefix != nullPayloadPrefix)
+        return fail(QStringLiteral("Encryption context or payload framing mismatch"));
+    return true;
 }
 
 } // namespace AnyKeep

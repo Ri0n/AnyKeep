@@ -21,6 +21,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 
 // #include "note.h"
 #include "draftmanager.h"
+#include "localmediastore.h"
 #include "notedata.h"
 #include "notemanager.h"
 #include "notetitleresolver.h"
@@ -203,6 +204,8 @@ void Note::setMedia(const QList<MediaReference> &media)
     if (!d)
         return;
     d->media_ = media;
+    for (auto &reference : d->media_)
+        LocalMediaStore::retain(reference);
 }
 
 bool Note::isUpdated() const

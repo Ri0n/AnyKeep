@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import QtQuick.Layouts
 
 ApplicationWindow {
     id: window
@@ -165,6 +166,7 @@ ApplicationWindow {
             onOpenGeneral: navigation.push(appSettings)
             onOpenDrafts: navigation.push(draftsPage)
             onOpenBackup: backupDialog.open()
+            onOpenMediaStorage: navigation.push(mediaSettings)
             onOpenStorages: navigation.push(storagesSettings)
             onOpenPlugins: navigation.push(pluginsSettings)
         }
@@ -184,6 +186,32 @@ ApplicationWindow {
     Component {
         id: appSettings
         AppSettingsPage { property bool returnToNotesAfterXmppKeyResolution: true; onBackRequested: navigation.pop() }
+    }
+
+    Component {
+        id: mediaSettings
+        Page {
+            property bool returnToNotesAfterXmppKeyResolution: true
+            header: ToolBar {
+                RowLayout {
+                    anchors.fill: parent
+                    ToolButton { text: qsTr("‹"); font.pixelSize: 27; Accessible.name: qsTr("Back"); onClicked: navigation.pop() }
+                    Label { Layout.fillWidth: true; text: qsTr("Media storage"); font.pixelSize: 20; font.bold: true; horizontalAlignment: Text.AlignHCenter }
+                    Item { Layout.preferredWidth: 40 }
+                }
+            }
+            MediaStorageSettings {
+                anchors.fill: parent
+                cleanup: mobileApp.mediaCleanup
+                scheduler: mobileApp.mediaScheduler
+                workspace: mobileApp.workspace
+                fileActions: mobileApp.editorPlatformBackend
+                onOpenOwnerNoteRequested: (storageId, noteId) => {
+                    navigation.pop(null, StackView.Immediate)
+                    mobileApp.workspace.openNote(storageId, noteId)
+                }
+            }
+        }
     }
 
     Component {

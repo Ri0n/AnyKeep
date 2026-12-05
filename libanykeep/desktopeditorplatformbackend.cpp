@@ -1,6 +1,7 @@
 #include "desktopeditorplatformbackend.h"
 
 #include "localmediastore.h"
+#include "medialistmodel.h"
 #include "mediarangeservice.h"
 #include "noteblockmodel.h"
 #include "noteeditor.h"
@@ -8,6 +9,7 @@
 #include "utils.h"
 #include <QCryptographicHash>
 
+#include <QCoreApplication>
 #include <QCursor>
 #include <QDesktopServices>
 #include <QDir>
@@ -117,15 +119,6 @@ namespace {
 #endif
     }
 
-    QString attachmentName(const MediaReference &reference)
-    {
-        QString name = reference.originalName.isEmpty() ? reference.portableName : reference.originalName;
-        // Remote names are untrusted. Treat either platform's separators as path components.
-        name.replace(QLatin1Char('\\'), QLatin1Char('/'));
-        const QString fileName = QFileInfo(name).fileName();
-        return Utils::portableFileName(fileName, QStringLiteral("attachment"));
-    }
-
     QString attachmentContentIdentity(const MediaReference &reference)
     {
         const QByteArray &hash = reference.checksum.isEmpty() ? reference.blobId : reference.checksum;
@@ -155,7 +148,7 @@ namespace {
         const QString folder = QDir(documents).filePath(QStringLiteral("AnyKeep Downloads"));
         const QString versionedId
             = reference.id.toString(QUuid::WithoutBraces) + QLatin1Char('-') + attachmentContentIdentity(reference);
-        return QDir(QDir(folder).filePath(versionedId)).filePath(attachmentName(reference));
+        return QDir(QDir(folder).filePath(versionedId)).filePath(MediaListModel::fileName(reference));
     }
 
     QString existingAttachmentFile(const MediaReference &reference)
@@ -591,6 +584,15 @@ void DesktopEditorPlatformBackend::openAttachment(const QString &url)
         return;
     }
 
+    openAttachmentReference(reference);
+}
+
+void DesktopEditorPlatformBackend::openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource)
+{
+    if (!reference.isValid()) {
+        emit operationFailed(tr("The attached file is not available locally."));
+        return;
+    }
     const QString existing = existingAttachmentFile(reference);
     if (!existing.isEmpty()) {
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(existing)))
@@ -604,22 +606,17 @@ void DesktopEditorPlatformBackend::openAttachment(const QString &url)
         return;
     }
 
-    if (!LocalMediaStore::instance()->contains(reference)) {
+    auto source = LocalMediaStore::instance()->contains(reference) ? createLocalMediaSource(reference)
+                                                                  : (offlineSource ? offlineSource() : nullptr);
+    if (!source) {
         exportRemoteAttachment(reference, path, true);
         return;
     }
-    const auto loaded = LocalMediaStore::instance()->data(reference);
-    if (!loaded) {
-        emit operationFailed(loaded.error);
+    if (const auto error = exportMediaSource(*source, reference, path); !error.isEmpty()) {
+        emit operationFailed(tr("Could not save the attached file: %1").arg(error));
         return;
     }
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(loaded.value) != loaded.value.size() || !file.commit()) {
-        emit operationFailed(tr("Could not save the attached file: %1").arg(file.errorString()));
-        return;
-    }
-    QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-    emit attachmentStorageChanged(url);
+    emit attachmentStorageChanged(reference.uri());
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
         emit operationFailed(tr("No application could open the attached file."));
 }
@@ -632,7 +629,7 @@ void DesktopEditorPlatformBackend::saveAttachmentAs(const QString &url)
         return;
     }
     const MediaReference *reference = &found;
-    const QString         name      = attachmentName(*reference);
+    const QString         name      = MediaListModel::fileName(*reference);
     const QString         initialPath
         = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(name);
     const QString fileName = QFileDialog::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
@@ -651,18 +648,37 @@ void DesktopEditorPlatformBackend::saveAttachmentAs(const QString &url)
             return;
         }
     }
-    const auto loaded = LocalMediaStore::instance()->data(*reference);
-    if (!loaded) {
-        emit operationFailed(loaded.error);
-        return;
-    }
-    QSaveFile file(fileName);
-    if (!file.open(QIODevice::WriteOnly) || file.write(loaded.value) != loaded.value.size() || !file.commit()) {
-        emit operationFailed(tr("Could not save the attached file: %1").arg(file.errorString()));
+    auto source = createLocalMediaSource(*reference);
+    if (const auto error = exportMediaSource(*source, *reference, fileName); !error.isEmpty()) {
+        emit operationFailed(tr("Could not save the attached file: %1").arg(error));
         return;
     }
     rememberAttachmentPath(*reference, fileName);
     emit attachmentStorageChanged(url);
+}
+
+QObject *DesktopEditorPlatformBackend::galleryFileActions()
+{
+    // A detached gallery outlives the note editor or settings dialog.
+    static auto *actions = new DesktopEditorPlatformBackend(QCoreApplication::instance());
+    return actions;
+}
+
+void DesktopEditorPlatformBackend::saveMediaAs(QObject *modelObject, const QString &token)
+{
+    auto *model = qobject_cast<MediaListModel *>(modelObject);
+    if (!model || mediaExportBusy())
+        return;
+    const auto row = model->indexOf(token);
+    const auto item = model->entry(row);
+    if (!item.reference.isValid())
+        return;
+    auto factory = model->sourceFactory(row);
+    const auto initialPath = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+                                 .filePath(MediaListModel::fileName(item.reference));
+    const auto path = QFileDialog::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
+    if (!path.isEmpty())
+        exportMediaCopy(item.reference, std::move(factory), QUrl::fromLocalFile(path));
 }
 
 bool DesktopEditorPlatformBackend::findAttachment(const QString &url, MediaReference *reference) const
@@ -690,7 +706,7 @@ void DesktopEditorPlatformBackend::moveAttachmentOutOfStore(const QString &url)
     if (!findAttachment(url, &reference) || !LocalMediaStore::instance()->managedReference(reference))
         return;
     const auto initialPath
-        = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(attachmentName(reference));
+        = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(MediaListModel::fileName(reference));
     const auto path
         = QFileDialog::getSaveFileName(dialogParent_, tr("Move File out of Encrypted Storage"), initialPath);
     if (!path.isEmpty())

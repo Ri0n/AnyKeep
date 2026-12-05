@@ -5,6 +5,7 @@
     </qresource>
     <qresource prefix="/qml">
         <file alias="SettingsForm.qml">qml/SettingsForm.qml</file>
+        <file alias="ActivityLogView.qml">qml/ActivityLogView.qml</file>
     </qresource>
     <qresource prefix="/svg">
         <file alias="markdown.svg">images/markdown.svg</file>

@@ -4,13 +4,16 @@
 #include "anykeep_export.h"
 
 #include <QByteArray>
+#include <QSet>
 #include <QString>
 #include <QStringList>
-#include <QSet>
 #include <QtGlobal>
 #include <functional>
+#include <memory>
 
 namespace AnyKeep {
+
+class LocalMediaUse;
 
 // Provider-neutral, individually verifiable persistent media records.
 //
@@ -30,11 +33,14 @@ public:
 
     bool isValid() const;
     QByteArray read(quint64 index, qint64 expectedBytes, Verify verify = {}, QString *error = nullptr) const;
+    // Independent offline readers must not unlink a record concurrently replaced by the storage worker.
+    QByteArray readOnly(quint64 index, qint64 expectedBytes, Verify verify = {}, QString *error = nullptr) const;
     bool write(quint64 index, const QByteArray &bytes, qint64 expectedBytes,
                Verify verify = {}, QString *error = nullptr) const;
 
     // Existing XMPP cache files retain their numeric names and ciphertext.
     QStringList storedChunkNames() const;
+    bool hasAllChunks(quint64 count) const;
 
     // Restore and authenticate on the caller's worker thread. Only sealed
     // records have known plaintext chunk geometry; no remote fetch occurs.
@@ -43,8 +49,11 @@ public:
     qint64 expectedPlainSize(quint64 index) const;
 
 private:
+    friend class LocalMediaStore;
+    static bool isChunkName(const QString &name);
     QString path(quint64 index) const;
     bool requestValid(quint64 index, qint64 expectedBytes) const;
+    QByteArray readImpl(quint64 index, qint64 expectedBytes, Verify verify, QString *error, bool discardCorrupt) const;
     void track(quint64 index, qint64 size, bool available) const;
 
     Format format_;
@@ -57,6 +66,7 @@ private:
     mutable QSet<quint64> verified_;
     mutable qint64 verifiedBytes_ { 0 };
     mutable bool restored_ { false };
+    std::shared_ptr<const LocalMediaUse> localUse_;
 };
 
 } // namespace AnyKeep

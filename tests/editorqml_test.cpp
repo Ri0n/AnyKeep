@@ -1242,10 +1242,16 @@ private slots:
             import QtQuick
             import "qrc:/qml/editor/blocks" as Blocks
             Blocks.MediaPlayerWindow {
-                sourceUri: "anykeep-media:/missing/clip.mp4"
-                mediaTitle: "Video"
-                previewUrl: ""
-                playback: QtObject {
+                viewer: QtObject {
+                    property string sourceUri: "anykeep-media:/missing/clip.mp4"
+                    property string mediaTitle: "Video"
+                    property url previewUrl: ""
+                    property string mediaType: "video/mp4"
+                    property string errorString: ""
+                    property int currentIndex: 0
+                    property var model: QtObject { property int count: 1 }
+                    property var fileActions: null
+                    property var playback: QtObject {
                     property bool available: true
                     property bool playing: true
                     property bool loading: false
@@ -1257,6 +1263,7 @@ private slots:
                     function toggle(source) { playing = !playing }
                     function attachVideoOutput(output) {}
                     function detachVideoOutput(output) {}
+                    }
                 }
             }
         )",

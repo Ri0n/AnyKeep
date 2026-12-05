@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QUrl>
+#include <functional>
 
 namespace AnyKeep {
 
@@ -18,6 +19,7 @@ public:
     bool shareText(const QString &title, const QString &text);
     bool exportData(const QString &fileName, const QString &mimeType, const QByteArray &contents);
     bool requestBackupDocument(const QString &fileName, bool directory = false, bool write = false);
+    bool requestMediaExport(const QString &fileName, const QString &mimeType, std::function<void(QUrl)> selected);
     bool requestSpeechRecognition(const QString &language = {});
     bool requestImage();
     bool requestFile();
@@ -35,6 +37,8 @@ signals:
     void backupDocumentSelected(const QUrl &url, bool exporting, bool directory);
 
 private:
+    bool requestDocument(const QString &fileName, bool directory, bool write, const QString &mimeType,
+                         std::function<void(QUrl)> selected);
     bool backupPickerPending_ { false };
     bool keepScreenOn_ { false };
 };

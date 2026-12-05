@@ -7,8 +7,11 @@
 #include <QString>
 #include <QUuid>
 #include <QVariantMap>
+#include <memory>
 
 namespace AnyKeep {
+
+class LocalMediaUse;
 
 struct ANYKEEP_EXPORT MediaReference {
     QUuid       id;
@@ -42,6 +45,12 @@ struct ANYKEEP_EXPORT MediaReference {
             && checksum == other.checksum && remoteData == other.remoteData && posterFrameMs == other.posterFrameMs
             && videoThumbnailJpeg == other.videoThumbnailJpeg && posterBlobId == other.posterBlobId;
     }
+
+private:
+    friend class LocalMediaStore;
+    // Shared by live copies, including detached notes and undo snapshots.
+    // The manifest codecs serialize only the fields above.
+    std::shared_ptr<const LocalMediaUse> localUse_;
 };
 
 } // namespace AnyKeep

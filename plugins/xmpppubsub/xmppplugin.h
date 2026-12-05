@@ -25,6 +25,7 @@ class XmppPlugin final : public QObject,
 public:
     explicit XmppPlugin(QObject *parent = nullptr);
     ~XmppPlugin() override;
+    static void registerMediaRoots();
     void setHost(PluginHostInterface *host) override;
     bool initialize() override;
     void shutdown() override;

@@ -12,7 +12,6 @@
 #include "xmppsettingscontroller.h"
 
 #include <QSettings>
-#include <QTime>
 #include <QTimer>
 
 #include <algorithm>
@@ -171,12 +170,8 @@ void XmppStorage::recordSyncStep(const QString &summary, bool busy)
 {
     syncSummary_ = summary;
     syncBusy_    = busy || !activeInitJobs_.isEmpty() || bool(refreshAttempt_);
-    syncEvents_.append(QTime::currentTime().toString(QStringLiteral("HH:mm:ss")) + QStringLiteral("  ") + summary);
-    // Keep only bounded, non-sensitive user-facing stage descriptions.
-    constexpr int MaximumSyncEvents = 40;
-    while (syncEvents_.size() > MaximumSyncEvents)
-        syncEvents_.removeFirst();
-    emit syncProgressChanged(syncSummary_, syncEvents_, syncBusy_);
+    syncEvents_.append(summary);
+    emit syncProgressChanged(syncSummary_, syncEvents_.entries(), syncBusy_);
 }
 
 void XmppStorage::reportError(const QString &error, bool invalidate)
@@ -347,7 +342,7 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
     const auto current = readConfig();
     auto      *widget  = new XmppSettingsController(this, current, parent);
     widget->setKeyState(SecureEnvelope::keyId(current.masterKey, KeyDerivationProfile::PrivateNotes));
-    widget->setSyncProgress(syncSummary_, syncEvents_, syncBusy_);
+    widget->setSyncProgress(syncSummary_, syncEvents_.entries(), syncBusy_);
     connect(this, &XmppStorage::syncProgressChanged, widget, &XmppSettingsController::setSyncProgress);
     connect(this, &XmppStorage::encryptionKeyChanged, widget, &XmppSettingsController::setKeyState);
     connect(widget, &XmppSettingsController::applyConfigRequested, this, &XmppStorage::applyConfig);

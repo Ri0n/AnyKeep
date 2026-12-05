@@ -6,6 +6,7 @@
 
 #include "filedraftstore.h"
 #include "localdatakeystore.h"
+#include "localmediastore.h"
 #include "notedata.h"
 #include "noteeditor.h"
 #include "notemanager.h"
@@ -190,6 +191,7 @@ bool DraftManager::recreateStore(QString *errorText)
 {
     if (store_)
         return true;
+    const auto change = LocalMediaStore::beginManifestChange();
 
     const QString   draftsPath = Utils::anykeepDataDir() + QStringLiteral("/drafts");
     const QFileInfo draftsInfo(draftsPath);

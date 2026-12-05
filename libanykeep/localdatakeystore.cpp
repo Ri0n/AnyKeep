@@ -81,13 +81,6 @@ namespace {
         return state;
     }
 
-    QByteArray cachedMasterKey()
-    {
-        auto &state = keyLoadState();
-        const QMutexLocker locker(&state.cacheMutex);
-        return state.cachedKey;
-    }
-
     void cacheMasterKey(const QByteArray &key)
     {
         auto &state = keyLoadState();
@@ -110,6 +103,13 @@ namespace {
     }
 #endif
 } // namespace
+
+QByteArray LocalDataKeyStore::cachedMasterKey()
+{
+    auto              &state = keyLoadState();
+    const QMutexLocker locker(&state.cacheMutex);
+    return state.cachedKey;
+}
 
 bool LocalDataKeyStore::takeInaccessiblePreviousContentNotice()
 {

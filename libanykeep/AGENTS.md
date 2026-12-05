@@ -14,6 +14,7 @@ without moving those headers.
 | Note lifecycle/drafts | `note.*`, `draftmanager.h`, `drafts/`, `draftstore.h`, `filedraftstore.*`, `conflictresolver.*` | `filedraftstore_test`, `draftmanagertransfer_test` |
 | Workspace/transfer | `notesworkspacecontroller.h`, `workspace/`, `notetransfercontroller.*` | `notesworkspacefolders_test`, `notetransfercontroller_test` |
 | Folders/rules | `foldercatalog.h`, `folders/`, `foldercatalogmanager.*`, `foldernotesmodel.*`, `folderoperationscontroller.*`, `noterule*`, `rulescontroller.*` | matching `folder*`, `noterule*`, and `rules*` targets |
+| Media list/viewer | `medialistmodel.*`, `mediaviewer.*`, `mediaplaybacksession.*` | `mediaplaybacksuspend_test` |
 | Storage/cache/media | `notestorage.*`, `ptfstorage.*`, `filestorage.*`, `fileremotecachestore.*`, `localmediastore.*` | `ptfstorage_test`, `fileremotecachestore_test`, `localmediastore_test` |
 | Plugin hosting | `pluginhost*`, `pluginmanager.*`, `pluginmetadata.*`, `bundledpluginregistry.*` | `pluginmetadata_test` plus plugin-specific tests |
 | Desktop host | `anykeep.*`, `desktopnoteeditorhost.*`, `desktopnoteactions.*`, window/widget classes | `desktopnoteeditorhost_test` and relevant QML tests |
@@ -47,6 +48,7 @@ without moving those headers.
   and native-folder metadata have committed. Call `retryDraftNow()` only after
   that local commit succeeds.
 - Plugin-specific protocol and configuration code belongs under `plugins/`.
+- Media sources supply ordered descriptors to `MediaListModel`. Reuse `MediaViewer` and the existing playback/image/range services; do not put viewer, navigation or export orchestration into GC, a storage provider or a search source.
 
 ### `NoteBlockModel` implementation
 

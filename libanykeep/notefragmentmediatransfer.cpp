@@ -78,8 +78,10 @@ NoteFragmentMediaTransfer::Result NoteFragmentMediaTransfer::cloneForDestination
             if (poster) {
                 const auto importedPoster = destination.importData(poster.value, QStringLiteral("video-poster.jpg"),
                                                                    QStringLiteral("image/jpeg"));
-                if (importedPoster)
+                if (importedPoster) {
                     reference.posterBlobId = importedPoster.value.blobId;
+                    LocalMediaStore::retain(reference);
+                }
             }
         }
         rewrittenUris.insert(sourceUri, reference.uri());

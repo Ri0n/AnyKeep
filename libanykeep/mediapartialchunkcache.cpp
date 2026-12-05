@@ -3,6 +3,7 @@
 #include "secureenvelope.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
@@ -62,6 +63,13 @@ QString MediaPartialChunkCache::path(quint64 index) const
     return directory_ + QLatin1Char('/') + QString::number(index);
 }
 
+bool MediaPartialChunkCache::isChunkName(const QString &name)
+{
+    bool       ok    = false;
+    const auto index = name.toULongLong(&ok);
+    return ok && name == QString::number(index);
+}
+
 void MediaPartialChunkCache::track(quint64 index, qint64 size, bool available) const
 {
     if (format_ != Format::LocallySealed)
@@ -81,7 +89,33 @@ QStringList MediaPartialChunkCache::storedChunkNames() const
     return QDir(directory_).entryList(QDir::Files | QDir::NoSymLinks, QDir::Name);
 }
 
+bool MediaPartialChunkCache::hasAllChunks(quint64 count) const
+{
+    if (!isValid())
+        return false;
+    quint64 present = 0;
+    QDirIterator entries(directory_, QDir::Files | QDir::NoSymLinks);
+    while (entries.hasNext()) {
+        entries.next();
+        const auto name = entries.fileName();
+        if (isChunkName(name) && name.toULongLong() < count && ++present == count)
+            return true;
+    }
+    return count == 0;
+}
+
 QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Verify verify, QString *error) const
+{
+    return readImpl(index, expectedBytes, std::move(verify), error, true);
+}
+
+QByteArray MediaPartialChunkCache::readOnly(quint64 index, qint64 expectedBytes, Verify verify, QString *error) const
+{
+    return readImpl(index, expectedBytes, std::move(verify), error, false);
+}
+
+QByteArray MediaPartialChunkCache::readImpl(quint64 index, qint64 expectedBytes, Verify verify, QString *error,
+                                          bool discardCorrupt) const
 {
     if (error)
         error->clear();
@@ -94,15 +128,18 @@ QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Ver
 
     QFile file(path(index));
     if (!file.exists()) {
-        track(index, expectedBytes, false);
+        if (discardCorrupt)
+            track(index, expectedBytes, false);
         return {};
     }
     const qint64 limit = expectedBytes + (format_ == Format::LocallySealed ? MaxEnvelopeOverhead : 0);
     if (!file.open(QIODevice::ReadOnly) || !QFileInfo(file).isFile() || QFileInfo(file).isSymLink()
         || file.size() <= 0 || file.size() > limit) {
         file.close();
-        QFile::remove(path(index));
-        track(index, expectedBytes, false);
+        if (discardCorrupt) {
+            QFile::remove(path(index));
+            track(index, expectedBytes, false);
+        }
         if (error)
             *error = QStringLiteral("Unusable partial-media cache record");
         return {};
@@ -121,12 +158,15 @@ QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Ver
         plain = stored;
     }
     if (plain.size() == expectedBytes && (!verify || verify(index, plain))) {
-        track(index, expectedBytes, true);
+        if (discardCorrupt)
+            track(index, expectedBytes, true);
         return plain;
     }
 
-    QFile::remove(path(index));
-    track(index, expectedBytes, false);
+    if (discardCorrupt) {
+        QFile::remove(path(index));
+        track(index, expectedBytes, false);
+    }
     if (error)
         *error = QStringLiteral("Partial-media cache record failed authentication");
     return {};
@@ -186,10 +226,9 @@ qint64 MediaPartialChunkCache::restoreVerifiedBytes() const
     verified_.clear();
     verifiedBytes_ = 0;
     for (const QString &name : storedChunkNames()) {
-        bool ok = false;
-        const quint64 index = name.toULongLong(&ok);
-        if (!ok || QString::number(index) != name)
+        if (!isChunkName(name))
             continue;
+        const quint64 index    = name.toULongLong();
         const qint64 expected = expectedPlainSize(index);
         if (expected > 0)
             read(index, expected);

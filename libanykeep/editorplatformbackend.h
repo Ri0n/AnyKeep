@@ -4,6 +4,7 @@
 #include "anykeep_export.h"
 #include "highlighterext.h"
 #include "mediareference.h"
+#include "mediasource.h"
 
 #include <QByteArray>
 #include <QColor>
@@ -14,6 +15,7 @@
 #include <QSyntaxHighlighter>
 #include <QVariantList>
 #include <QVariantMap>
+#include <QUrl>
 #include <memory>
 
 class QImage;
@@ -36,6 +38,9 @@ class ANYKEEP_EXPORT EditorPlatformBackend : public QObject {
     Q_PROPERTY(bool canInsertMedia READ canInsertMedia NOTIFY canInsertMediaChanged)
     Q_PROPERTY(bool canInsertAttachments READ canInsertAttachments NOTIFY canInsertAttachmentsChanged)
     Q_PROPERTY(QVariantList codeLanguages READ codeLanguages CONSTANT)
+    Q_PROPERTY(QObject *galleryFileActions READ galleryFileActions CONSTANT)
+    Q_PROPERTY(bool mediaExportBusy READ mediaExportBusy NOTIFY mediaExportChanged)
+    Q_PROPERTY(QString mediaExportError READ mediaExportError NOTIFY mediaExportChanged)
     Q_PROPERTY(QFont editorFont READ editorFont WRITE setEditorFont NOTIFY editorFontChanged)
 
 public:
@@ -74,6 +79,11 @@ public:
                                                   int row = -1);
     Q_INVOKABLE virtual bool insertAttachment(int row = -1);
     Q_INVOKABLE virtual bool startImageDrag(int row);
+    virtual QObject *galleryFileActions() { return this; }
+    Q_INVOKABLE void openMedia(QObject *model, const QString &token, const QUrl &componentUrl);
+    Q_INVOKABLE virtual void saveMediaAs(QObject *model, const QString &token);
+    bool mediaExportBusy() const { return mediaExportBusy_; }
+    QString mediaExportError() const { return mediaExportError_; }
 
     bool insertRasterImage(const QImage &image, const QString &name, int row = -1);
     bool insertMediaFiles(const QStringList &fileNames, int row = -1, QString *error = nullptr,
@@ -101,13 +111,19 @@ signals:
     void mediaInsertionRequested(int row);
     void attachmentInsertionRequested(int row);
     void operationFailed(const QString &message);
+    void mediaExportChanged();
 
 protected:
+    virtual void openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource = {});
+    void exportMediaCopy(MediaReference reference, MediaSourceFactory factory, const QUrl &destination);
     bool eventFilter(QObject *watched, QEvent *event) override;
 
     QPointer<NoteEditor> editor_;
 
 private:
+    void finishMediaExport(const QString &error);
+    bool mediaExportBusy_ { false };
+    QString mediaExportError_;
     struct HighlightExtension {
         std::shared_ptr<HighlighterExtension> extension;
         int                                   type;

@@ -816,6 +816,11 @@ Noter vil automatisk blive gemt i et specielt lager, så det behøver du ikke be
         <source>Settings</source>
         <translation>Indstillinger</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.cpp"/>
+        <source>Media storage</source>
+        <translation>Medielager</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::OptionsPlugins</name>
@@ -1142,6 +1147,364 @@ Noter vil automatisk blive gemt i et specielt lager, så det behøver du ikke be
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="103"/>
         <source>Close AnyKeep</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ActivityLogView</name>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Clear</source>
+        <translation>Ryd</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Clear displayed log</source>
+        <translation>Ryd den viste log</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Search</source>
+        <translation>Søg</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Find next</source>
+        <translation>Find næste</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+</context>
+<context>
+    <name>MediaStorageSettings</name>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Downloads</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
+        <translation>Downloadgrænse (byte/s). Nul betyder ubegrænset. Gælder nye planlagte overførsler, ikke aktive streams.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Apply</source>
+        <translation>Anvend</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Download settings are saved immediately.</source>
+        <translation>Downloadindstillinger gemmes straks.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Local media cleanup</source>
+        <translation>Oprydning af lokale medier</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
+        <translation>Ubrugte lokale medier kontrolleres automatisk. Filer under 24 timer gamle bevares.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Clean up unused media</source>
+        <translation>Ryd ubrugte medier</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Hide cleanup log</source>
+        <translation>Skjul oprydningslog</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View cleanup log</source>
+        <translation>Vis oprydningslog</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Hide media owners</source>
+        <translation>Skjul medieejere</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View media owners</source>
+        <translation>Vis medieejere</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Refresh</source>
+        <translation>Opdater</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Live media reference</source>
+        <translation>Aktiv mediereference</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Draft</source>
+        <translation>Kladde</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Recovery draft</source>
+        <translation>Gendannelseskladde</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>PTF note</source>
+        <translation>PTF-note</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Jingle publication</source>
+        <translation>Jingle-publicering</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>External attachment locator</source>
+        <translation>Ekstern vedhæftningsreference</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Protected external file</source>
+        <translation>Beskyttet ekstern fil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Unknown remote media source</source>
+        <translation>Ukendt fjernmediekilde</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>Kopiér</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Open note</source>
+        <translation>Åbn note</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove attachment</source>
+        <translation>Fjern vedhæftning</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Delete note and attachments</source>
+        <translation>Slet note og vedhæftninger</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation>Slet denne note og alle dens vedhæftninger permanent?</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation>Fjern denne vedhæftning fra noten? Delte filer beholdes, så længe andre noter bruger dem.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Actions</source>
+        <translation>Handlinger</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MediaGarbageCollector</name>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>A local publication or recovery manifest could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Checking local media…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Starting media cleanup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>The local media key is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Preparing local provider manifests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Pass reclaimed %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Local media changed during cleanup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Local media changed. Cleanup will retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Freed %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Inspecting media ownership…</source>
+        <translation>Undersøger medieejerskab…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Media changed during inspection. Refresh to try again.</source>
+        <translation>Medier blev ændret under kontrollen. Opdater for at prøve igen.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Øjebliksbillede: %1 — %2 ejerskabsposter.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Nogle filer blev bevaret af sikkerhedshensyn. Se oprydningsloggen for detaljer.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>Kontrollen af ejerskab kunne ikke fuldføres. Se oprydningsloggen for detaljer.</translation>
+    </message>
+</context>
+<context>
+    <name>LocalMediaStore</name>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Exclusive access to the media profile is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>The local media key is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>The media directory is unavailable or unsafe.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>An active attachment has invalid media metadata.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Reading note, draft and provider ownership manifests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Could not read external media locator %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Invalid locator identity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Unexpected locator path or file type.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Invalid authenticated locator metadata.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Reading authenticated external media locators.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>An external media locator directory could not be scanned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Checking unused media: %1 live blobs, %2 attachment identities.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Checked %1 unused entries; reclaimed %2 bytes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source> (ordinary legacy reader)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Blob %1 (%2 bytes, magic %3): %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Some unused media files could not be removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Some media directories could not be scanned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Could not authenticate %1 unused media blobs. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>The attachment is no longer in the note</source>
+        <translation>Vedhæftningen findes ikke længere i noten</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation>Åbn noten for at fjerne vedhæftningen manuelt</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesWorkspaceController</name>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>Close the current note before changing another note's attachments</source>
+        <translation>Luk den aktuelle note, før du ændrer en anden notes vedhæftninger</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation>Vedhæftningen findes ikke længere i noten. Opdater listen over medieejere.</translation>
     </message>
 </context>
 </TS>

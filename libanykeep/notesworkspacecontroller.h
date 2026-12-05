@@ -104,6 +104,9 @@ public:
     Q_INVOKABLE bool         closeCurrentNote();
     Q_INVOKABLE bool         reloadCurrentNote();
     Q_INVOKABLE bool         deleteNote(const QString &storageId, const QString &noteId);
+    Q_INVOKABLE bool         changeMediaOwner(const QString &storageId, const QString &noteId,
+                                              const QString &attachmentId, const QString &kind,
+                                              const QString &identity, bool deleteWholeNote);
     Q_INVOKABLE bool         trashNote(const QString &storageId, const QString &noteId);
     Q_INVOKABLE bool         restoreRecycledNote(const QString &storageId, const QString &noteId);
     Q_INVOKABLE bool         emptyRecycleBin();
@@ -208,6 +211,7 @@ private:
         DeletedFolderBranch folderBranch;
     };
 
+    bool    openNote(const QString &storageId, const QString &noteId, std::function<void(bool)> completion);
     void    setCurrentEditor(NoteEditor *editor);
     void    clearCurrentEditor();
     void    setLoading(bool loading);

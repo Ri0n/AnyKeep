@@ -20,6 +20,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 */
 
 #include "filestorage.h"
+#include "localmediastore.h"
 
 #include <QDebug>
 #include <QDir>
@@ -162,6 +163,7 @@ bool FileStorage::setStoragePath(const QString &path)
     if (!fi.isDir() || !fi.isWritable()) {
         return false;
     }
+    const auto change       = LocalMediaStore::beginManifestChange();
     const auto absolutePath = fi.absoluteFilePath();
     notesDir.setPath(absolutePath);
     QSettings().setValue(QStringLiteral("storage.%1.path").arg(systemName()),

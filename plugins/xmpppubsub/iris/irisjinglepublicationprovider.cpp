@@ -2,9 +2,15 @@
 
 #include "irischunkedmediasource.h"
 #include "irisxmppbackend.h"
+#include "xmppstorage.h"
 #include "localmediastore.h"
+#include "fileremotecachestore.h"
 #include "mediachunkwirestream.h"
+#include "mediagarbagecollector.h"
+#include "mediapartialchunkcache.h"
 #include "secureenvelope.h"
+#include "securekeystore.h"
+#include "storage/private.h"
 
 #include <iris/jingle-ft.h>
 #include <iris/jingle-session.h>
@@ -655,7 +661,7 @@ void IrisJinglePublicationProvider::restoreCachedPublishedSessions()
     const auto records = capabilities_.values();
     qInfo() << "Restoring durable Jingle media capabilities:" << records.size();
     for (const auto &capability : records) {
-        if (!cacheCapability(capability))
+        if (capability.node == config_.jinglePubNodeName() && !cacheCapability(capability))
             qWarning().noquote() << "Could not cache durable Jingle media capability:" << capability.publicationId;
     }
 }
@@ -677,8 +683,8 @@ IrisJinglePublicationProvider::PrepareResult IrisJinglePublicationProvider::prep
         return { {}, error_.isEmpty() ? QStringLiteral("The Jingle capability store is read-only") : error_ };
 
     capability.node = config_.jinglePubNodeName();
-    auto existing   = std::find_if(capabilities_.cbegin(), capabilities_.cend(), [&capability](const auto &candidate) {
-        return sameCiphertext(candidate, capability);
+    auto existing   = std::find_if(capabilities_.cbegin(), capabilities_.cend(), [this, &capability](const auto &candidate) {
+        return !retracting_.contains(candidate.publicationId) && sameCiphertext(candidate, capability);
     });
     if (existing != capabilities_.cend()) {
         capability.publicationId = existing->publicationId;
@@ -881,10 +887,77 @@ QStringList IrisJinglePublicationProvider::publicationIdsForNote(const QString &
 {
     QStringList result;
     for (auto it = capabilities_.cbegin(); it != capabilities_.cend(); ++it) {
-        if (it->noteId == noteId)
+        if (it->node == config_.jinglePubNodeName() && it->noteId == noteId)
             result.append(it.key());
     }
     return result;
+}
+
+QSet<QString> IrisJinglePublicationProvider::publishedNoteIds() const
+{
+    QSet<QString> ids;
+    for (const auto &capability : capabilities_) {
+        if (capability.node == config_.jinglePubNodeName())
+            ids.insert(capability.noteId);
+    }
+    return ids;
+}
+
+QHash<QString, QString> IrisJinglePublicationProvider::publicationRevisions(const QString &noteId) const
+{
+    QHash<QString, QString> result;
+    for (const auto &id : publicationIdsForNote(noteId))
+        result.insert(id, capabilities_.value(id).contentRevision);
+    return result;
+}
+
+QStringList IrisJinglePublicationProvider::obsoletePublicationIds(
+    const XmppRemoteNote &note, const QHash<QString, QString> &snapshot) const
+{
+    QStringList result;
+    if (!note.contentPresent)
+        return result;
+    for (const auto &id : publicationIdsForNote(note.id)) {
+        const auto &capability = capabilities_.value(id);
+        if (!snapshot.contains(id) || snapshot.value(id) != capability.contentRevision
+            || retracting_.contains(id) || publicationChecks_.contains(id))
+            continue;
+        // An attachment with the same identity and content can still be served
+        // after a metadata or unrelated body edit.
+        const bool retained = std::any_of(note.media.cbegin(), note.media.cend(), [&](const XmppRemoteMedia &media) {
+            return media.reference.id == capability.reference.id
+                && (media.reference.checksum.isEmpty()
+                    || media.reference.checksum == capability.reference.checksum);
+        });
+        if (!retained)
+            result.append(id);
+    }
+    return result;
+}
+
+bool IrisJinglePublicationProvider::beginRetraction(const QStringList &ids)
+{
+    for (const auto &id : ids) {
+        if (retracting_.contains(id))
+            return false;
+    }
+    for (const auto &id : ids) {
+        retracting_.insert(id);
+        ++publicationEpochs_[id];
+    }
+    return true;
+}
+
+void IrisJinglePublicationProvider::endRetraction(const QStringList &ids)
+{
+    for (const auto &id : ids)
+        retracting_.remove(id);
+}
+
+QString IrisJinglePublicationProvider::publicationItemId(const QString &publicationId) const
+{
+    const auto it = capabilities_.constFind(publicationId);
+    return it != capabilities_.cend() ? it->itemId : QString();
 }
 
 bool IrisJinglePublicationProvider::removePublication(const QString &publicationId)
@@ -896,9 +969,14 @@ bool IrisJinglePublicationProvider::removePublication(const QString &publication
         return true;
     const auto old = *it;
     capabilities_.erase(it);
+    ++publicationEpochs_[publicationId];
+    publicationChecks_.remove(publicationId);
     forgetPublishedSession(publicationId);
-    if (persist())
+    if (persist()) {
+        auto *collector = MediaGarbageCollector::instance();
+        QMetaObject::invokeMethod(collector, &MediaGarbageCollector::schedule, Qt::QueuedConnection);
         return true;
+    }
     capabilities_.insert(publicationId, old);
     cacheCapability(old);
     return false;
@@ -925,7 +1003,8 @@ void IrisJinglePublicationProvider::publishedSessionObserved(const XMPP::Jingle:
         const XMPP::Jingle::PublishedSessionEndpoint expected { XMPP::Jid(config_.jid).withResource({}),
                                                                 capability.node, true };
         const auto                                   cached = manager()->publishedSession(publication.id());
-        if (observedKey(expected, capability.itemId) == observedKey(endpoint, itemId)
+        if (capability.node == config_.jinglePubNodeName()
+            && observedKey(expected, capability.itemId) == observedKey(endpoint, itemId)
             && samePublicationContent(this->publication(capability), publication)
             && publicationFingerprint(cached) != publicationFingerprint(publication)) {
             cacheCapability(capability);
@@ -958,71 +1037,221 @@ void IrisJinglePublicationProvider::publishedSessionNodeInvalidated(
     emit publicationsChanged();
 }
 
+namespace {
+    QString readCapabilities(const QString &path, const XmppConfig &config, const QByteArray &key,
+                             QHash<QString, IrisJingleCapability> &loaded)
+    {
+        if (path.isEmpty() || key.size() != SecureEnvelope::MasterKeySize)
+            return QStringLiteral("The Jingle capability-store key is unavailable");
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            return file.errorString();
+        const auto sealed = file.readAll();
+        if (file.error() != QFileDevice::NoError)
+            return file.errorString();
+        const auto opened = SecureEnvelope::open(sealed, key, storeContext(config));
+        if (!opened)
+            return opened.error.message;
+
+        QDataStream in(opened.value);
+        in.setVersion(QDataStream::Qt_5_10);
+        quint32 magic   = 0;
+        quint16 version = 0;
+        quint32 count   = 0;
+        in >> magic >> version >> count;
+        if (magic != Magic || (version != LegacyVersion && version != Version) || count > MaximumSize) {
+            return QStringLiteral("Unsupported Jingle capability-store format");
+        }
+        for (quint32 index = 0; index < count; ++index) {
+            IrisJingleCapability capability;
+            quint8               cipher = 0;
+            in >> capability.publicationId >> capability.itemId >> capability.from >> capability.node
+                >> capability.noteId >> capability.contentRevision >> capability.reference.id
+                >> capability.reference.blobId >> capability.reference.originalName >> capability.reference.portableName
+                >> capability.reference.mediaType >> capability.reference.size >> capability.reference.checksum
+                >> capability.reference.remoteData;
+            if (version == LegacyVersion) {
+                in >> cipher >> capability.key >> capability.iv >> capability.cipherHash >> capability.wireSize;
+                capability.representation = IrisJingleMediaRepresentation::LegacyXep0448;
+            } else {
+                quint8 representation = 0;
+                in >> representation >> cipher >> capability.key >> capability.iv >> capability.chunked.rootKey
+                    >> capability.chunked.noncePrefix >> capability.chunked.plainChecksum
+                    >> capability.chunked.plainSize >> capability.chunked.chunkSize >> capability.cipherHash
+                    >> capability.wireSize;
+                capability.representation = IrisJingleMediaRepresentation(representation);
+            }
+            capability.cipher = XMPP::StatelessFileSharing::Cipher(cipher);
+            if (!capability.isValid() || loaded.contains(capability.publicationId)) {
+                return QStringLiteral("Corrupt Jingle capability-store record");
+            }
+            loaded.insert(capability.publicationId, std::move(capability));
+        }
+        if (in.status() != QDataStream::Ok || !in.atEnd()) {
+            return QStringLiteral("Corrupt Jingle capability-store payload");
+        }
+        return {};
+    }
+
+    bool markRemoteMedia(const MediaReference &reference, LocalMediaReachability &marked)
+    {
+        const auto xml = reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray();
+        if (xml.isEmpty())
+            return reference.remoteData.contains(QStringLiteral("xmpp.instance"));
+        const auto sharing = parseIrisFileSharing(xml);
+        if (!sharing || reference.size < 0)
+            return false;
+        for (const auto &source : sharing->sources().items()) {
+            if (source.type() != XMPP::StatelessFileSharing::Source::Type::Other)
+                continue;
+            const auto descriptor
+                = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
+            if (!descriptor)
+                return false;
+            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(descriptor.value.parameters), true, &reference);
+        }
+        return true;
+    }
+    std::unique_ptr<MediaSource> cachedChunkSource(const MediaChunkWireParameters &parameters)
+    {
+        if (!parameters.isValid() || parameters.plainSize > quint64(std::numeric_limits<qint64>::max()))
+            return {};
+        auto cache = LocalMediaStore::instance()->opaqueMediaCache(
+            QStringLiteral("xmpp"), irisMediaChunkIdentity(parameters));
+        return createCompleteCachedMediaSource(cache, qint64(parameters.plainSize), parameters.chunkSize,
+            [cache, parameters](quint64 index, QString *error) {
+                const auto expected = MediaChunkWire::wireChunkSize(parameters, index);
+                if (!expected)
+                    return QByteArray();
+                MediaChunkWireResult decoded;
+                const auto wire = cache->readOnly(index, qint64(*expected),
+                    [&](quint64, const QByteArray &bytes) {
+                        decoded = MediaChunkWire::decryptChunk(parameters, index, bytes);
+                        return bool(decoded);
+                    }, error);
+                return wire.isEmpty() ? QByteArray() : decoded.value;
+            });
+    }
+
+    std::unique_ptr<MediaSource> cachedMediaSource(const MediaReference &reference)
+    {
+        const auto sharing = parseIrisFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
+        if (!sharing || reference.size <= 0)
+            return {};
+        for (const auto &source : sharing->sources().items()) {
+            if (source.type() != XMPP::StatelessFileSharing::Source::Type::Other)
+                continue;
+            const auto descriptor = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
+            if (descriptor) {
+                if (auto reader = cachedChunkSource(descriptor.value.parameters))
+                    return reader;
+            }
+        }
+        return {};
+    }
+} // namespace
+
+void IrisJinglePublicationProvider::registerMediaRoots()
+{
+    MediaGarbageCollector::instance()->registerProvider(
+        QStringLiteral("xmpp"),
+        [](QObject *context, const QString &profile, std::function<void(MediaGarbageCollector::Provider)> ready) {
+            MediaGarbageCollector::Provider provider;
+            provider.markRemote = markRemoteMedia;
+            provider.cachedMedia = cachedMediaSource;
+
+            const QSettings settings;
+            XmppConfig      config;
+            config.jid        = XmppStoragePrivate::configuredJid(settings);
+            config.instanceId = settings.value(QStringLiteral("storage.xmpppubsub.instanceId")).toString();
+            if (config.jid.isEmpty() || config.instanceId.isEmpty()) {
+                ready(std::move(provider));
+                return;
+            }
+            config.nodeName = XmppStoragePrivate::configuredNodeName(settings);
+            provider.storageId = XmppStorage::storageId;
+            provider.activeCachePath = FileRemoteCacheStore::profileCachePath(
+                profile, QStringLiteral("xmpppubsub"), XmppStoragePrivate::cacheScope(config));
+            provider.manifestPath
+                = XmppStoragePrivate::omemoStatePath(profile, config.jid) + QStringLiteral(".iris.jinglepub");
+            if (!QFileInfo::exists(provider.manifestPath)) {
+                ready(std::move(provider));
+                return;
+            }
+            const auto keyName = XmppStoragePrivate::omemoStateKeyName(config.jid);
+            SecureKeyStore::readAsync(context, keyName,
+                                      [provider = std::move(provider), config = std::move(config),
+                                       ready = std::move(ready)](CryptoResult<QByteArray> key) mutable {
+                                          // Some replicas are owned only by the publication journal.
+                                          // Keep its authenticated chunk parameters in the private inspection snapshot.
+                                          auto parameters = std::make_shared<QMultiHash<QByteArray, MediaChunkWireParameters>>();
+                                          provider.markManifest = [path = provider.manifestPath, config,
+                                                                   key = std::move(key.value), parameters](LocalMediaReachability &marked) {
+                                              return markStoredMedia(path, config, key, marked,
+                                                  [parameters](const IrisJingleCapability &capability) {
+                                                      if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
+                                                          parameters->insert(capability.reference.id.toRfc4122()
+                                                              + capability.reference.checksum, capability.chunked);
+                                                  });
+                                          };
+                                          provider.cachedMedia = [parameters](const MediaReference &reference) {
+                                              if (auto reader = cachedMediaSource(reference))
+                                                  return reader;
+                                              const auto candidates = parameters->values(reference.id.toRfc4122() + reference.checksum);
+                                              for (const auto &candidate : candidates) {
+                                                  if (candidate.plainSize == quint64(reference.size)) {
+                                                      if (auto reader = cachedChunkSource(candidate))
+                                                          return reader;
+                                                  }
+                                              }
+                                              return std::unique_ptr<MediaSource>();
+                                          };
+                                          ready(std::move(provider));
+                                      });
+        });
+}
+
+QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, const XmppConfig &config,
+                                                       const QByteArray &key, LocalMediaReachability &marked,
+                                                       const std::function<void(const IrisJingleCapability &)> &inspect)
+{
+    QHash<QString, IrisJingleCapability> records;
+    if (const auto error = readCapabilities(path, config, key, records); !error.isEmpty())
+        return error;
+    for (const auto &capability : std::as_const(records)) {
+        if (marked.inspecting()) {
+            if (inspect)
+                inspect(capability);
+            const bool active = capability.node == config.jinglePubNodeName();
+            marked.setOwner(QStringLiteral("jingle"), capability.noteId, capability.publicationId,
+                            active ? XmppStorage::storageId : QString(), active ? capability.noteId : QString());
+        }
+        if (!marked.add(capability.reference))
+            return QStringLiteral("Invalid local identity in a Jingle capability");
+        if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
+            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked), true, &capability.reference);
+    }
+    return {};
+}
+
 bool IrisJinglePublicationProvider::load()
 {
     if (path_.isEmpty() || encryptionKey_.size() != SecureEnvelope::MasterKeySize) {
-        error_    = QStringLiteral("Invalid Jingle capability-store configuration");
+        error_ = QStringLiteral("Invalid Jingle capability-store configuration");
         writable_ = false;
         return false;
     }
     if (!QFileInfo::exists(path_))
         return true;
-    QFile file(path_);
-    if (!file.open(QIODevice::ReadOnly)) {
-        error_    = file.errorString();
-        writable_ = false;
-        return false;
-    }
-    const auto opened = SecureEnvelope::open(file.readAll(), encryptionKey_, storeContext(config_));
-    if (!opened) {
-        error_    = opened.error.message;
-        writable_ = false;
-        return false;
-    }
-
-    QDataStream in(opened.value);
-    in.setVersion(QDataStream::Qt_5_10);
-    quint32 magic   = 0;
-    quint16 version = 0;
-    quint32 count   = 0;
-    in >> magic >> version >> count;
-    if (magic != Magic || (version != LegacyVersion && version != Version) || count > MaximumSize) {
-        error_    = QStringLiteral("Unsupported Jingle capability-store format");
-        writable_ = false;
-        return false;
-    }
     QHash<QString, IrisJingleCapability> loaded;
-    for (quint32 index = 0; index < count; ++index) {
-        IrisJingleCapability capability;
-        quint8               cipher = 0;
-        in >> capability.publicationId >> capability.itemId >> capability.from >> capability.node >> capability.noteId
-            >> capability.contentRevision >> capability.reference.id >> capability.reference.blobId
-            >> capability.reference.originalName >> capability.reference.portableName >> capability.reference.mediaType
-            >> capability.reference.size >> capability.reference.checksum >> capability.reference.remoteData;
-        if (version == LegacyVersion) {
-            in >> cipher >> capability.key >> capability.iv >> capability.cipherHash >> capability.wireSize;
-            capability.representation = IrisJingleMediaRepresentation::LegacyXep0448;
-        } else {
-            quint8 representation = 0;
-            in >> representation >> cipher >> capability.key >> capability.iv >> capability.chunked.rootKey
-                >> capability.chunked.noncePrefix >> capability.chunked.plainChecksum >> capability.chunked.plainSize
-                >> capability.chunked.chunkSize >> capability.cipherHash >> capability.wireSize;
-            capability.representation = IrisJingleMediaRepresentation(representation);
-        }
-        capability.cipher = XMPP::StatelessFileSharing::Cipher(cipher);
-        if (!capability.isValid() || loaded.contains(capability.publicationId)) {
-            error_    = QStringLiteral("Corrupt Jingle capability-store record");
-            writable_ = false;
-            return false;
-        }
-        if (capability.node == config_.jinglePubNodeName())
-            loaded.insert(capability.publicationId, std::move(capability));
-    }
-    if (in.status() != QDataStream::Ok || !in.atEnd()) {
-        error_    = QStringLiteral("Corrupt Jingle capability-store payload");
-        writable_ = false;
+    error_ = readCapabilities(path_, config_, encryptionKey_, loaded);
+    writable_ = error_.isEmpty();
+    if (!writable_)
         return false;
-    }
+    // A node change does not retire its durable publications. Keep all records
+    // in the journal while registering only the currently configured node.
+    for (auto &capability : loaded)
+        LocalMediaStore::retain(capability.reference);
     capabilities_ = std::move(loaded);
     return true;
 }
@@ -1031,6 +1260,7 @@ bool IrisJinglePublicationProvider::persist()
 {
     if (!writable_)
         return false;
+    const auto  change = LocalMediaStore::beginManifestChange();
     QByteArray  plain;
     QDataStream out(&plain, QIODevice::WriteOnly);
     out.setVersion(QDataStream::Qt_5_10);

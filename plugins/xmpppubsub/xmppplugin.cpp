@@ -8,6 +8,10 @@
 #include "pluginhostinterface.h"
 #include "xmppstorage.h"
 
+#ifdef ANYKEEP_XMPP_BACKEND_IRIS
+#include "iris/irisjinglepublicationprovider.h"
+#endif
+
 #ifdef ANYKEEP_BUNDLED_PLUGIN_BUILD
 static int initializeXmppPluginResources()
 {
@@ -23,6 +27,13 @@ XmppPlugin::XmppPlugin(QObject *parent) : QObject(parent)
 #ifdef ANYKEEP_BUNDLED_PLUGIN_BUILD
     static const int resourcesInitialized = initializeXmppPluginResources();
     Q_UNUSED(resourcesInitialized);
+#endif
+}
+
+void XmppPlugin::registerMediaRoots()
+{
+#ifdef ANYKEEP_XMPP_BACKEND_IRIS
+    IrisJinglePublicationProvider::registerMediaRoots();
 #endif
 }
 
@@ -56,3 +67,7 @@ void XmppPlugin::shutdown()
 }
 
 } // namespace AnyKeep
+
+#ifndef ANYKEEP_BUNDLED_PLUGIN_BUILD
+extern "C" Q_DECL_EXPORT void anykeepRegisterMediaRoots() { AnyKeep::XmppPlugin::registerMediaRoots(); }
+#endif

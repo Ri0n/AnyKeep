@@ -63,10 +63,11 @@ namespace {
     }
 
 #if defined(ANYKEEP_MULTIMEDIA_AVAILABLE) && QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
+    using WorkerCompletion = std::function<void(qint64, QByteArray, MediaReference)>;
+
     class ThumbnailJob final : public QObject {
     public:
-        ThumbnailJob(MediaReference reference, LocalMediaStore *store, VideoThumbnailGenerator::Completion completion,
-                     QObject *parent) :
+        ThumbnailJob(MediaReference reference, LocalMediaStore *store, WorkerCompletion completion, QObject *parent) :
             QObject(parent), reference_(std::move(reference)), store_(store), completion_(std::move(completion))
         {
             stepTimer_.setSingleShot(true);
@@ -189,21 +190,21 @@ namespace {
             player_.stop();
             const auto tiny   = VideoThumbnailGenerator::encodeTinyJpeg(bestImage_);
             const auto poster = tiny.isEmpty() ? QByteArray {} : VideoThumbnailGenerator::encodePosterJpeg(bestImage_);
-            QByteArray posterBlobId;
+            MediaReference posterReference;
             if (!poster.isEmpty()) {
                 const auto stored
                     = store_->importData(poster, QStringLiteral("video-poster.jpg"), QStringLiteral("image/jpeg"));
                 if (stored)
-                    posterBlobId = stored.value.blobId;
+                    posterReference = stored.value;
             }
             if (completion_)
-                completion_(tiny.isEmpty() ? -1 : bestFrameMs_, tiny, posterBlobId);
+                completion_(tiny.isEmpty() ? -1 : bestFrameMs_, tiny, std::move(posterReference));
             deleteLater();
         }
 
         MediaReference                      reference_;
         LocalMediaStore                    *store_;
-        VideoThumbnailGenerator::Completion completion_;
+        WorkerCompletion                    completion_;
         std::unique_ptr<MediaStream>        stream_;
         QVideoSink                          sink_;
         QMediaPlayer                        player_;
@@ -270,12 +271,12 @@ namespace {
                     auto *job = new ThumbnailJob(
                         std::move(request.reference), request.store,
                         [this, guard = request.lifetime, done = std::move(request.completion)](
-                            qint64 frameMs, QByteArray tiny, QByteArray posterBlobId) {
+                            qint64 frameMs, QByteArray tiny, MediaReference posterReference) {
                             QMetaObject::invokeMethod(
                                 this,
-                                [guard, done, frameMs, tiny, posterBlobId] {
+                                [guard, done, frameMs, tiny, posterReference = std::move(posterReference)] {
                                     if (guard)
-                                        done(frameMs, tiny, posterBlobId);
+                                        done(frameMs, tiny, posterReference.blobId);
                                 },
                                 Qt::QueuedConnection);
                         },

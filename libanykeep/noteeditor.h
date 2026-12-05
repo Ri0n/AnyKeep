@@ -104,6 +104,7 @@ public:
     bool             insertMedia(const MediaReference &reference, qint64 durationMs = 0, int width = 0, int height = 0,
                                  int row = -1, const QString &title = {});
     bool             insertAttachment(const MediaReference &reference, int row = -1);
+    bool             removeAttachmentById(const QUuid &id);
     Q_INVOKABLE bool setMediaTranscript(int row, const QString &transcript);
     void             setFolderId(const QUuid &folderId);
     void             setFavorite(bool favorite);

@@ -14,6 +14,23 @@
 
 namespace AnyKeep {
 
+std::optional<XMPP::StatelessFileSharing::FileSharing> parseIrisFileSharing(const QByteArray &xml)
+{
+    if (xml.isEmpty())
+        return std::nullopt;
+    QDomDocument document;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    if (!document.setContent(xml, QDomDocument::ParseOption::UseNamespaceProcessing))
+#else
+    if (!document.setContent(xml, true))
+#endif
+        return std::nullopt;
+    XMPP::StatelessFileSharing::FileSharing sharing(document.documentElement());
+    if (!sharing.isValid())
+        return std::nullopt;
+    return sharing;
+}
+
 QString irisMediaChunkIdentity(const MediaChunkWireParameters &parameters)
 {
     const QByteArray identity = parameters.rootKey + parameters.noncePrefix + parameters.plainChecksum

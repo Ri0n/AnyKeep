@@ -6,6 +6,7 @@
 
 #include "editorcursorcontroller.h"
 #include "localmediaimageprovider.h"
+#include "localmediastore.h"
 #include "mobileapplication.h"
 #include "pluginiconimageprovider.h"
 #include "qcainitializer.h"
@@ -25,6 +26,10 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("R-Soft"));
     QCoreApplication::setApplicationName(QStringLiteral("AnyKeep"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("AnyKeep"));
+    if (!AnyKeep::LocalMediaStore::lockProfile()) {
+        qCritical("Could not lock the AnyKeep data directory.");
+        return 1;
+    }
 
     // All catalogs live in the APK's Qt resource system. The shared catalog
     // covers C++ and existing desktop strings; the mobile catalog adds the

@@ -11,7 +11,10 @@
 #include <QSettings>
 #include <QtTest>
 
+#include "activitylog.h"
 #include "backupcontroller.h"
+#include "mediagarbagecollector.h"
+#include "mediachunkscheduler.h"
 #include "filedraftstore.h"
 #include "filefoldercatalogstore.h"
 #include "foldercatalogmanager.h"
@@ -168,6 +171,85 @@ private slots:
         qApp->setPalette(changed);
 
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
+    }
+
+    void mediaStorageSettingsExposesCleanupAndLog()
+    {
+        ActivityLog history(2);
+        QVERIFY(history.append(QStringLiteral("first"), QStringLiteral("2026-12-05 12:00:00.001")));
+        QVERIFY(history.append(QStringLiteral("second")));
+        QVERIFY(!history.append({}));
+        QVERIFY(history.append(QStringLiteral("third"), QStringLiteral("2026-12-05 12:00:00.003")));
+        QCOMPARE(history.entries().size(), 2);
+        QVERIFY(!history.text().contains(QStringLiteral("first")));
+        QVERIFY(history.text().endsWith(QStringLiteral("[2026-12-05 12:00:00.003] third")));
+        QVERIFY(history.clear());
+        QVERIFY(!history.clear());
+
+        MediaChunkScheduler scheduler;
+        scheduler.setBandwidthLimitBytesPerSecond(123456);
+        QQuickWidget quick;
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaCleanupController"),
+                                                MediaGarbageCollector::instance());
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaDownloadScheduler"), &scheduler);
+        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        quick.resize(500, 500);
+        quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
+        QCOMPARE(quick.status(), QQuickWidget::Ready);
+        auto *root = quick.rootObject();
+        QVERIFY(root);
+        auto *rate = quickItemByName(root, QStringLiteral("mediaDownloadLimit"));
+        QVERIFY(rate);
+        QCOMPARE(rate->property("text").toString(), QStringLiteral("123456"));
+        auto *logButton = quickItemByName(root, QStringLiteral("viewMediaCleanupLog"));
+        QVERIFY(logButton && logButton->isEnabled());
+        auto *cleanButton = quickItemByName(root, QStringLiteral("cleanMediaButton"));
+        auto *ownersButton = quickItemByName(root, QStringLiteral("viewMediaOwners"));
+        QVERIFY(cleanButton && ownersButton);
+        quick.show();
+        quick.resize(900, 550);
+        QTRY_COMPARE(cleanButton->y(), logButton->y());
+        QTRY_COMPARE(logButton->y(), ownersButton->y());
+        quick.resize(320, 650);
+        QTRY_VERIFY(cleanButton->y() < logButton->y());
+        QTRY_VERIFY(logButton->y() < ownersButton->y());
+        const auto closedHeight = root->implicitHeight();
+        QVERIFY(root->setProperty("panel", QStringLiteral("log")));
+        QTRY_VERIFY(root->implicitHeight() > closedHeight);
+        quick.resize(900, 550);
+        auto *log = quickItemByName(root, QStringLiteral("mediaCleanupLog"));
+        QVERIFY(log && log->property("readOnly").toBool());
+        auto *viewer = log->parentItem();
+        while (viewer && viewer->metaObject()->indexOfProperty("logText") < 0)
+            viewer = viewer->parentItem();
+        QVERIFY(viewer);
+        auto *viewport = quickItemByName(root, QStringLiteral("activityLogViewport"));
+        QVERIFY(viewport);
+        auto *scrollBar = quickItemByName(root, QStringLiteral("activityLogScrollBar"));
+        QVERIFY(scrollBar);
+        QTRY_VERIFY(viewport->width() > 0);
+        QCOMPARE(viewport->width() + scrollBar->width(), viewport->parentItem()->width());
+        QVERIFY(viewer->setProperty("logText", QString(3000, QLatin1Char('x'))));
+        QTRY_VERIFY(viewport->height() > 100);
+        const auto oldViewportWidth = viewport->width();
+        const auto oldContentHeight = viewport->property("contentHeight").toReal();
+        quick.resize(700, 650);
+        QTRY_VERIFY(viewport->width() < oldViewportWidth);
+        QTRY_VERIFY(viewport->property("contentHeight").toReal() > oldContentHeight);
+        QTRY_VERIFY(viewport->height() > 100);
+        QVERIFY(viewer->setProperty("logText", QStringLiteral("one\nerror two\nthree")));
+        auto *search = quickItemByName(root, QStringLiteral("activityLogSearch"));
+        auto *filter = quickItemByName(root, QStringLiteral("activityLogFilter"));
+        QVERIFY(search && filter);
+        QVERIFY(search->setProperty("text", QStringLiteral("ERROR")));
+        QVERIFY(filter->setProperty("checked", true));
+        QTRY_COMPARE(log->property("text").toString(), QStringLiteral("error two"));
+        QVERIFY(filter->setProperty("checked", false));
+        QTRY_COMPARE(log->property("text").toString(), QStringLiteral("one\nerror two\nthree"));
+        QVERIFY(QMetaObject::invokeMethod(viewer, "clearView"));
+        QTRY_VERIFY(log->property("text").toString().isEmpty());
+        QVERIFY(viewer->setProperty("logText", QStringLiteral("one\nerror two\nthree\nfour")));
+        QTRY_COMPARE(log->property("text").toString(), QStringLiteral("four"));
     }
 
     void backupDialogKeepsArchiveAndEncryptionIndependent()

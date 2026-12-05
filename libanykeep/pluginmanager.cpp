@@ -547,6 +547,26 @@ void PluginManager::loadPlugins()
     foreach (PluginData::Ptr pd, regularPlugins) {
         initRegularPlugin(pd);
     }
+    if (!safeMode_) {
+        // Offline ownership readers must remain available independently of
+        // plugin instances and storage activation. Keep their code mapped.
+        for (const auto &pd : std::as_const(plugins)) {
+            if (!pd->metadata.extra.value(QStringLiteral("offlineMediaRoots")).toBool())
+                continue;
+            QPluginLoader loader(pd->fileName);
+            loader.setLoadHints(QLibrary::PreventUnloadHint);
+            if (!loader.load()) {
+                qWarning() << "Cannot load offline media reader:" << pd->fileName << loader.errorString();
+                continue;
+            }
+            QLibrary library(pd->fileName);
+            library.setLoadHints(QLibrary::PreventUnloadHint);
+            if (const auto registerRoots = reinterpret_cast<void (*)()>(library.resolve("anykeepRegisterMediaRoots")))
+                registerRoots();
+            else
+                qWarning() << "Cannot resolve offline media reader:" << pd->fileName << library.errorString();
+        }
+    }
     emit pluginsReset();
 }
 

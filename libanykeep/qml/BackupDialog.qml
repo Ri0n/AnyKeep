@@ -310,21 +310,12 @@ Dialog {
                     text: qsTr("Backup activity")
                     font.bold: true
                 }
-                ScrollView {
+                ActivityLogView {
                     visible: root.showExportLog
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    clip: true
-                    contentWidth: availableWidth
-                    TextArea {
-                        objectName: "backupActivityLog"
-                        readOnly: true
-                        selectByMouse: true
-                        textFormat: TextEdit.PlainText
-                        wrapMode: TextEdit.Wrap
-                        text: root.controller.exportLog
-                        onTextChanged: cursorPosition = length
-                    }
+                    textObjectName: "backupActivityLog"
+                    logText: root.controller.exportLog
                 }
                 Item { Layout.fillHeight: true; visible: !root.showExportLog }
             }

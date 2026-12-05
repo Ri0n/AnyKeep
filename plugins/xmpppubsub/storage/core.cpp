@@ -10,6 +10,7 @@
 #include "foldercatalogmanager.h"
 #include "iconutils.h"
 #include "localdatakeystore.h"
+#include "localmediastore.h"
 #include "notedata.h"
 #include "remotecachestore.h"
 #include "securekeystore.h"
@@ -547,8 +548,7 @@ XmppConfig XmppStorage::readConfig() const
         settings.setValue(QStringLiteral("storage.xmpppubsub.originId"), config.originId);
     }
 
-    config.jid
-        = settings.value(QStringLiteral("storage.xmpppubsub.jid")).toString().trimmed().section(QLatin1Char('/'), 0, 0);
+    config.jid = configuredJid(settings);
     if (!config.jid.isEmpty()) {
         const auto ownPassword = SecureKeyStore::readPassword(AnyKeepKeychainService, passwordKeyName(config.jid));
         if (ownPassword) {
@@ -579,10 +579,7 @@ XmppConfig XmppStorage::readConfig() const
 
     const QString defaultResource = QStringLiteral("private-notes-") + config.originId.left(8);
     config.resource = settings.value(QStringLiteral("storage.xmpppubsub.resource"), defaultResource).toString();
-    const auto storedNodeName = settings.value(QStringLiteral("storage.xmpppubsub.node")).toString().trimmed();
-    config.nodeName           = storedNodeName.isEmpty() || storedNodeName == QStringLiteral("urn:xmpp:private-notes:0")
-        ? XmppConfig {}.nodeName
-        : storedNodeName;
+    config.nodeName           = configuredNodeName(settings);
     config.timeoutMs          = settings.value(QStringLiteral("storage.xmpppubsub.timeoutMs"), 15000).toInt();
     if (!config.jid.isEmpty()) {
         const auto key = SecureKeyStore::read(storageKeyName(config.jid));
@@ -593,10 +590,8 @@ XmppConfig XmppStorage::readConfig() const
             config.allowForeignKeyIndices = settings.value(freshStorageKeySetting(config.jid)).toString()
                 == QString::fromLatin1(currentKeyId.toHex());
         }
-        const auto accountHash = QCryptographicHash::hash(config.jid.toUtf8(), QCryptographicHash::Sha256).toHex();
-        config.omemoStatePath  = Utils::anykeepDataDir() + QStringLiteral("/xmpp-omemo-")
-            + QString::fromLatin1(accountHash.left(16)) + QStringLiteral(".state");
-        const auto omemoKeyName = QStringLiteral("xmpp-omemo-state-key-v1:%1").arg(config.jid);
+        config.omemoStatePath   = omemoStatePath(Utils::anykeepDataDir(), config.jid);
+        const auto omemoKeyName = omemoStateKeyName(config.jid);
 #ifdef Q_OS_ANDROID
         const auto omemoKey = SecureKeyStore::read(omemoKeyName);
         if (omemoKey) {
@@ -609,6 +604,7 @@ XmppConfig XmppStorage::readConfig() const
                 && omemoKey.error.message.contains(QStringLiteral("retrieve private key from keystore"),
                                                    Qt::CaseInsensitive);
             if (omemoKey.error.code == CryptoError::InvalidArgument || missingPrivateKey) {
+                const auto change = LocalMediaStore::beginManifestChange();
                 QString stagedPath, stageError;
                 if (!XmppOmemoStateReset::stage(config.omemoStatePath, &stagedPath, &stageError)) {
                     qWarning().noquote() << "Could not stage old local OMEMO state:" << stageError;
