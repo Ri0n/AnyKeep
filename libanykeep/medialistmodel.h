@@ -9,7 +9,8 @@
 namespace AnyKeep {
 
 // A source-independent, ordered snapshot. Providers supply descriptors, never
-// viewer state. Only an opened source acquires its own local-media lease.
+// viewer state. Source descriptors can be unretained; opening a source acquires
+// its own local-media lease.
 class ANYKEEP_EXPORT MediaListModel final : public QAbstractListModel {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
@@ -19,7 +20,7 @@ public:
         QString token;
         MediaReference reference;
         bool localAvailable = false;
-        QString title;
+        QString title {};
     };
     using Factories = QList<CachedMediaFactory>;
 
