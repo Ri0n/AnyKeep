@@ -1416,11 +1416,6 @@ Le note verranno automaticamente salvate in uno speciale archivio, quindi non do
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Cleanup was incomplete. %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
         <translation>Verifica dei proprietari dei media…</translation>
     </message>
@@ -1431,13 +1426,18 @@ Le note verranno automaticamente salvate in uno speciale archivio, quindi non do
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection failed: %1</source>
-        <translation>Verifica dei proprietari non riuscita: %1</translation>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Istantanea: %1 — %2 voci di proprietà.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
-        <translation>Istantanea: %1 — %2 voci di proprietà.</translation>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Alcuni file sono stati conservati per sicurezza. Consultare il registro di pulizia per i dettagli.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>Impossibile completare il controllo dei proprietari. Consultare il registro di pulizia per i dettagli.</translation>
     </message>
 </context>
 <context>

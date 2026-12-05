@@ -1413,11 +1413,6 @@ Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Cleanup was incomplete. %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
         <translation>Đang kiểm tra chủ sở hữu tệp đa phương tiện…</translation>
     </message>
@@ -1428,13 +1423,18 @@ Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection failed: %1</source>
-        <translation>Không thể kiểm tra chủ sở hữu: %1</translation>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Ảnh chụp: %1 — %2 mục chủ sở hữu.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
-        <translation>Ảnh chụp: %1 — %2 mục chủ sở hữu.</translation>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Một số tệp được giữ lại vì lý do an toàn. Xem nhật ký dọn dẹp để biết chi tiết.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>Không thể hoàn tất kiểm tra chủ sở hữu. Xem nhật ký dọn dẹp để biết chi tiết.</translation>
     </message>
 </context>
 <context>

@@ -1128,11 +1128,6 @@ Notities worden automatisch opgeslagen in een speciale opslagmap zodat je ze noo
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Cleanup was incomplete. %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
         <translation>Media-eigendom inspecteren…</translation>
     </message>
@@ -1143,13 +1138,18 @@ Notities worden automatisch opgeslagen in een speciale opslagmap zodat je ze noo
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection failed: %1</source>
-        <translation>Eigendominspectie mislukt: %1</translation>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Momentopname: %1 — %2 eigendomsvermeldingen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
-        <translation>Momentopname: %1 — %2 eigendomsvermeldingen.</translation>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Sommige bestanden zijn voor de veiligheid behouden. Bekijk het opruimlogboek voor details.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>De eigendomscontrole kon niet worden voltooid. Bekijk het opruimlogboek voor details.</translation>
     </message>
 </context>
 <context>

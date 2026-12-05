@@ -1348,11 +1348,6 @@ Notes will be automatically saved to special storage, so you should not worry ab
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Cleanup was incomplete. %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
         <translation>正在检查媒体所有者…</translation>
     </message>
@@ -1363,13 +1358,18 @@ Notes will be automatically saved to special storage, so you should not worry ab
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection failed: %1</source>
-        <translation>所有者检查失败：%1</translation>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>快照：%1 — %2 条所有权记录。</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
-        <translation>快照：%1 — %2 条所有权记录。</translation>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>出于安全考虑，部分文件已保留。详情请查看清理日志。</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>无法完成所有者检查。详情请查看清理日志。</translation>
     </message>
 </context>
 <context>
