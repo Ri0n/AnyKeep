@@ -27,7 +27,8 @@ namespace {
             QObject(QCoreApplication::instance()), reference(std::move(value))
         {
             LocalMediaStore::retain(reference);
-            installLocalMediaImageProvider(&engine, std::move(offlineSource));
+            const auto offlineId = LocalMediaImageProvider::imageUrl(reference).mid(QStringLiteral("image://anykeep-media/").size());
+            installLocalMediaImageProvider(&engine, std::move(offlineSource), offlineId);
             installThemedIconImageProvider(&engine);
         }
         ~MediaWindowHost() override
