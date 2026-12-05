@@ -349,7 +349,24 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     const auto provider = QStringLiteral("provider");
     const auto source   = QStringLiteral("immutable");
     auto       sealed   = store.partialMediaCache(provider, source, 4);
-    QVERIFY(sealed && sealed->write(0, QByteArrayLiteral("http"), 4));
+    QVERIFY(sealed);
+    const auto reader = [cache = sealed.get()](quint64 index, QString *error) {
+        return cache->read(index, cache->expectedPlainSize(index), {}, error);
+    };
+    QVERIFY(!createCompleteCachedMediaSource(sealed, 4, LocalMediaStore::ManagedChunkSize, reader));
+    QVERIFY(sealed->write(0, QByteArrayLiteral("http"), 4));
+    {
+        auto local = createCompleteCachedMediaSource(sealed, 4, LocalMediaStore::ManagedChunkSize, reader);
+        QVERIFY(local);
+        QString error;
+        QVERIFY2(local->open(&error), qPrintable(error));
+        QByteArray bytes(4, Qt::Uninitialized);
+        QCOMPARE(local->read(0, bytes.data(), bytes.size(), &error), qint64(4));
+        QCOMPARE(bytes, QByteArrayLiteral("http"));
+        QCOMPARE(local->read(1, bytes.data(), 2, &error), qint64(2));
+        QCOMPARE(bytes.first(2), QByteArrayLiteral("tt"));
+    }
+    QVERIFY(!sealed->hasAllChunks(2));
     const auto verify = [](quint64, const QByteArray &bytes) { return bytes == QByteArrayLiteral("wire"); };
     {
         const auto opaque = store.opaqueMediaCache(provider, source);
@@ -388,7 +405,8 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     const auto inspected = store.collectGarbage([&](LocalMediaReachability &marked) {
         marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"), {},
                         QStringLiteral("test-storage"), QStringLiteral("note-1"));
-        marked.addAttachmentUris(alias.uri());
+        if (!marked.add(alias))
+            return QStringLiteral("Invalid attachment");
         marked.setOwner(QStringLiteral("test-cache"), QStringLiteral("note-2"));
         marked.addAttachmentUris(alias.uri());
         return QString();
@@ -396,6 +414,9 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QVERIFY2(inspected.error.isEmpty(), qPrintable(inspected.error));
     QVERIFY(!inspected.interrupted);
     QCOMPARE(inspected.reclaimedBytes, 0);
+    QVERIFY(std::any_of(inspected.ownerMedia.cbegin(), inspected.ownerMedia.cend(), [&](const auto &reference) {
+        return reference.id == alias.id;
+    }));
     QVERIFY(store.containsManagedBlob(blobId));
     QVERIFY(store.containsManagedBlob(orphanId));
     QCOMPARE(std::count_if(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
