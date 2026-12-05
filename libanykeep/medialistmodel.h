@@ -19,6 +19,7 @@ public:
         QString token;
         MediaReference reference;
         bool localAvailable = false;
+        QString title;
     };
     using Factories = QList<CachedMediaFactory>;
 
