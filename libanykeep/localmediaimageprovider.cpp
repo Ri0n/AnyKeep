@@ -16,9 +16,9 @@ Q_LOGGING_CATEGORY(logLocalMediaImageProvider, "anykeep.media.imageprovider")
 
 LocalMediaImageProvider::LocalMediaImageProvider() : LocalMediaImageProvider(nullptr) {}
 
-LocalMediaImageProvider::LocalMediaImageProvider(LocalMediaStore *store, MediaSourceFactory offlineSource) :
+LocalMediaImageProvider::LocalMediaImageProvider(LocalMediaStore *store, MediaSourceFactory offlineSource, QString offlineId) :
     QQuickImageProvider(QQuickImageProvider::Image), store_(store ? store : LocalMediaStore::instance()),
-    offlineSource_(std::move(offlineSource))
+    offlineSource_(std::move(offlineSource)), offlineId_(std::move(offlineId))
 {
 }
 
@@ -70,7 +70,7 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
     }
 
     QImage image;
-    if (!loaded && offlineSource_) {
+    if (!loaded && offlineSource_ && id == offlineId_) {
         if (auto source = offlineSource_()) {
             MediaStream stream(std::move(source));
             if (stream.open(QIODevice::ReadOnly)) {
@@ -90,7 +90,7 @@ QImage LocalMediaImageProvider::requestImage(const QString &id, QSize *size, con
     return image;
 }
 
-void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offlineSource)
+void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offlineSource, QString offlineId)
 {
     if (!engine)
         return;
@@ -98,7 +98,7 @@ void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offli
     QString error;
     if (!LocalMediaStore::instance()->initialize(&error))
         qCWarning(logLocalMediaImageProvider) << "Failed to initialize the local media image provider:" << error;
-    engine->addImageProvider(QStringLiteral("anykeep-media"), new LocalMediaImageProvider(nullptr, std::move(offlineSource)));
+    engine->addImageProvider(QStringLiteral("anykeep-media"), new LocalMediaImageProvider(nullptr, std::move(offlineSource), std::move(offlineId)));
 }
 
 } // namespace AnyKeep
