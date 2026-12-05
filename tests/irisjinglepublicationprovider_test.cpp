@@ -178,6 +178,7 @@ void IrisJinglePublicationProviderTest::garbageCollectionKeepsDurableCapabilitie
         IrisJinglePublicationProvider provider(nullptr, config, path, key);
         QVERIFY(provider.errorString().isEmpty());
         QVERIFY(provider.publicationIdsForNote(noteId).isEmpty());
+        QVERIFY(provider.publishedNoteIds().isEmpty());
         QVERIFY(provider.persist());
     }
     const auto collect = [&](const QByteArray &readKey) {
@@ -196,8 +197,26 @@ void IrisJinglePublicationProviderTest::garbageCollectionKeepsDurableCapabilitie
     }
     {
         IrisJinglePublicationProvider provider(nullptr, config, path, key);
-        provider.capabilities_.clear();
-        QVERIFY(provider.persist());
+        // Reconcile only the active node; a metadata-only index is not a body.
+        XmppConfig original = config;
+        original.nodeName = XmppConfig().nodeName;
+        IrisJinglePublicationProvider active(nullptr, original, path, key);
+        const auto snapshot = active.publicationRevisions(noteId);
+        QVERIFY(!snapshot.isEmpty());
+        XmppRemoteNote note;
+        note.id = noteId;
+        note.contentPresent = false;
+        QVERIFY(active.obsoletePublicationIds(note, snapshot).isEmpty());
+        note.contentPresent = true;
+        XmppRemoteMedia media;
+        media.reference = capability.reference;
+        note.media.append(media);
+        QVERIFY(active.obsoletePublicationIds(note, snapshot).isEmpty());
+        note.media.clear();
+        QCOMPARE(active.obsoletePublicationIds(note, snapshot), QStringList{capability.publicationId});
+        active.capabilities_[capability.publicationId].contentRevision = QStringLiteral("newer");
+        QVERIFY(active.obsoletePublicationIds(note, snapshot).isEmpty());
+        QVERIFY(active.removePublication(capability.publicationId));
     }
     const auto freed = collect(key);
     QVERIFY2(freed.error.isEmpty(), qPrintable(freed.error));

@@ -944,8 +944,11 @@ bool IrisJinglePublicationProvider::removePublication(const QString &publication
     ++publicationEpochs_[publicationId];
     publicationChecks_.remove(publicationId);
     forgetPublishedSession(publicationId);
-    if (persist())
+    if (persist()) {
+        auto *collector = MediaGarbageCollector::instance();
+        QMetaObject::invokeMethod(collector, &MediaGarbageCollector::schedule, Qt::QueuedConnection);
         return true;
+    }
     capabilities_.insert(publicationId, old);
     cacheCapability(old);
     return false;

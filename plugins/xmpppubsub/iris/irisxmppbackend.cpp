@@ -770,12 +770,7 @@ void IrisXmppBackend::createClient()
     connect(pubSub_, &XMPP::PubSubManager::itemRetracted, this,
             [this](const XMPP::Jid &service, const QString &node, const QString &id) {
                 if (service.bare() == bareJid(config_).bare() && node == config_.indexNodeName()) {
-                    retractPublishedMediaForNoteAsync(id, [id](XmppStatusResult status) {
-                        if (!status.ok)
-                            qCWarning(lcIrisXmpp).noquote()
-                                << "Could not retract local Jingle offers for remotely deleted note" << id << ':'
-                                << status.error;
-                    });
+                    reconcilePublishedMediaAsync(id);
                     emit remoteNoteRetracted(id);
                 }
             });
@@ -1297,8 +1292,9 @@ void IrisXmppBackend::fetchPayloadAsync(
                         return;
                     }
                     const auto parsed = parsePubSubItem(items.constFirst());
-                    if (!parsed.valid) {
-                        callback({}, { false, false, false, parsed.error, {}, XmppErrorKind::Protocol });
+                    if (!parsed.valid || parsed.payload.id != id || items.constFirst().id() != id) {
+                        callback({}, { false, false, false, parsed.valid ? QStringLiteral("Unexpected XMPP PubSub item identity")
+                                                                     : parsed.error, {}, XmppErrorKind::Protocol });
                         return;
                     }
                     callback(parsed.payload, { true });
@@ -3022,8 +3018,16 @@ void IrisXmppBackend::reconcilePublishedMediaAfterList(const XmppListResult &res
         return;
     // Confirm each owner independently, rather than treating an omission
     // in an index or cache listing as deletion.
-    for (const auto &id : jinglePublicationProvider_->publishedNoteIds())
-        reconcilePublishedMediaAsync(id);
+    QHash<QString, QString> revisions;
+    for (const auto &note : result.notes)
+        revisions.insert(note.id, note.contentRevision);
+    for (const auto &id : jinglePublicationProvider_->publishedNoteIds()) {
+        const auto offers = jinglePublicationProvider_->publicationRevisions(id);
+        if (!revisions.contains(id) || std::any_of(offers.cbegin(), offers.cend(), [&](const QString &revision) {
+                return revision != revisions.value(id);
+            }))
+            reconcilePublishedMediaAsync(id);
+    }
 }
 
 void IrisXmppBackend::reconcilePublishedMediaAsync(const QString &noteId)
@@ -3082,6 +3086,19 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
         return;
     }
 
+    auto *provider = jinglePublicationProvider_;
+    for (const auto &id : std::as_const(publicationIds)) {
+        if (provider->retracting_.contains(id)) {
+            callback(mediaFailure(QStringLiteral("Jingle media retraction is already in progress"),
+                                  XmppErrorKind::Transient));
+            return;
+        }
+    }
+    for (const auto &id : std::as_const(publicationIds)) {
+        provider->retracting_.insert(id);
+        ++provider->publicationEpochs_[id];
+    }
+
     struct State {
         IrisXmppBackend *backend = nullptr;
         QStringList      publicationIds;
@@ -3093,7 +3110,14 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
     state->backend        = this;
     state->publicationIds = std::move(publicationIds);
     state->generation     = generation_;
-    state->callback       = std::move(callback);
+    state->callback = [this, generation = generation_, ids = state->publicationIds,
+                       callback = std::move(callback)](XmppStatusResult result) mutable {
+        if (generation == generation_ && jinglePublicationProvider_) {
+            for (const auto &id : ids)
+                jinglePublicationProvider_->retracting_.remove(id);
+        }
+        callback(std::move(result));
+    };
 
     auto                                       next     = std::make_shared<std::function<void()>>();
     const std::weak_ptr<std::function<void()>> weakNext = next;
@@ -3113,40 +3137,43 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
 
         const auto publicationId = state->publicationIds.at(state->index++);
         auto *provider = backend->jinglePublicationProvider_;
-        if (!provider->capabilities_.contains(publicationId) || provider->retracting_.contains(publicationId)) {
+        if (!provider->capabilities_.contains(publicationId)) {
             (*next)();
             return;
         }
-        provider->retracting_.insert(publicationId);
-        ++provider->publicationEpochs_[publicationId];
         auto      *jingleManager = backend->client_->jingleManager();
         auto      *manager       = jingleManager ? jingleManager->publicationManager() : nullptr;
         auto      *task          = manager ? manager->retractSession(publicationId, true) : nullptr;
+        const auto completed = [state, next, publicationId](XmppStatusResult status) mutable {
+            auto *backend = state->backend;
+            if (state->generation != backend->generation_ || !backend->jinglePublicationProvider_) {
+                state->callback(backend->cancelledResult());
+                return;
+            }
+            if (!status.ok) {
+                state->callback(std::move(status));
+                return;
+            }
+            if (!backend->jinglePublicationProvider_->removePublication(publicationId)) {
+                state->callback(mediaFailure(QStringLiteral("Could not update the Jingle capability store"),
+                                             XmppErrorKind::Security));
+                return;
+            }
+            (*next)();
+        };
         if (!task) {
-            provider->retracting_.remove(publicationId);
-            state->callback(mediaFailure(QStringLiteral("Could not start retracting a Jingle media offer"),
-                                         XmppErrorKind::Transient));
+            // A restored local capability need not have an active registry
+            // entry. Retract its durable PubSub item directly in that case.
+            backend->retractItemAsync(backend->config_.jinglePubNodeName(),
+                                      provider->capabilities_.value(publicationId).itemId, completed);
             return;
         }
         runIrisTask(task, backend, backend->config_.timeoutMs,
-                    [state, next, publicationId](XMPP::PubSubRetractTask *task) mutable {
-                        auto *backend = state->backend;
-                        if (state->generation != backend->generation_ || !backend->jinglePublicationProvider_) {
-                            state->callback(backend->cancelledResult());
-                            return;
-                        }
-                        backend->jinglePublicationProvider_->retracting_.remove(publicationId);
-                        if ((!task || !task->success()) && !isItemNotFound(task)) {
-                            state->callback(
-                                backend->taskFailure(task, QStringLiteral("Could not retract the Jingle media offer")));
-                            return;
-                        }
-                        if (!backend->jinglePublicationProvider_->removePublication(publicationId)) {
-                            state->callback(mediaFailure(QStringLiteral("Could not update the Jingle capability store"),
-                                                         XmppErrorKind::Security));
-                            return;
-                        }
-                        (*next)();
+                    [backend, completed](XMPP::PubSubRetractTask *task) mutable {
+                        if (task && (task->success() || isItemNotFound(task)))
+                            completed({ true });
+                        else
+                            completed(backend->taskFailure(task, QStringLiteral("Could not retract the Jingle media offer")));
                     });
     };
     (*next)();
