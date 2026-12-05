@@ -45,7 +45,7 @@ public:
                     const QMutexLocker lock(&live.mutex);
                     if (live.uses.remove(use)) {
                         live.writers -= use->writing;
-                        for (const auto &root : use->roots()) {
+                        for (const auto &root : use->roots_) {
                             auto it = live.roots.find(root);
                             if (--it.value() == 0)
                                 live.roots.erase(it);
@@ -61,7 +61,7 @@ public:
         // Repeated reads of it do not invalidate the snapshot. Remote
         // descriptors and manifest writes remain conservative fences.
         bool changed = writing || !lease->reference.remoteData.isEmpty();
-        for (const auto &root : lease->roots()) {
+        for (const auto &root : lease->roots_) {
             if (++live.roots[root] == 1)
                 changed = true;
         }
@@ -111,11 +111,11 @@ private:
         return keys;
     }
 
-
     LocalMediaUse(MediaReference reference, QByteArray partial, bool writing) :
-        reference(std::move(reference)), partial(std::move(partial)), writing(writing)
+        reference(std::move(reference)), partial(std::move(partial)), roots_(roots()), writing(writing)
     {
     }
+    const QList<QByteArray> roots_;
     const bool           writing;
 };
 
