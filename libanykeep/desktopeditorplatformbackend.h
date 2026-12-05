@@ -29,6 +29,7 @@ public:
     Q_INVOKABLE bool insertAttachment(int row = -1) override;
     Q_INVOKABLE void openAttachment(const QString &url);
     Q_INVOKABLE void saveAttachmentAs(const QString &url);
+    QObject *galleryFileActions() override;
     void saveMediaAs(QObject *model, const QString &token) override;
     // Whether the attachment is a file kept in place on this device, rather
     // than a copy in encrypted storage or a file only another device has.
