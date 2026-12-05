@@ -2,6 +2,7 @@
 
 #include "androidplatformservices.h"
 #include "localmediastore.h"
+#include "medialistmodel.h"
 #include "noteeditor.h"
 
 #include <QDesktopServices>
@@ -112,9 +113,18 @@ void MobileEditorPlatformBackend::openAttachment(const QString &url)
         emit operationFailed(tr("The attached file is not available locally."));
         return;
     }
-    const auto loaded = LocalMediaStore::instance()->data(reference->blobId);
-    if (!loaded) {
-        emit operationFailed(tr("Could not read the attached file: %1").arg(loaded.error));
+    openAttachmentReference(*reference);
+}
+
+void MobileEditorPlatformBackend::openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource)
+{
+    if (!reference.isValid()) {
+        emit operationFailed(tr("The attached file is not available locally."));
+        return;
+    }
+    auto source = offlineSource ? offlineSource() : createLocalMediaSource(reference);
+    if (!source) {
+        emit operationFailed(tr("The attached file is not available locally."));
         return;
     }
     if (!attachmentOpenDirectory_)
@@ -126,22 +136,20 @@ void MobileEditorPlatformBackend::openAttachment(const QString &url)
     }
 
     QString name
-        = QFileInfo(reference->originalName.isEmpty() ? reference->portableName : reference->originalName).fileName();
+        = QFileInfo(reference.originalName.isEmpty() ? reference.portableName : reference.originalName).fileName();
     if (name.isEmpty())
         name = QStringLiteral("attachment");
     const QString directory
-        = QDir(attachmentOpenDirectory_->path()).filePath(reference->id.toString(QUuid::WithoutBraces));
+        = QDir(attachmentOpenDirectory_->path()).filePath(reference.id.toString(QUuid::WithoutBraces));
     if (!QDir().mkpath(directory)) {
         emit operationFailed(tr("Could not prepare the attached file for opening."));
         return;
     }
     const QString path = QDir(directory).filePath(name);
-    QSaveFile     file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(loaded.value) != loaded.value.size() || !file.commit()) {
-        emit operationFailed(tr("Could not prepare the attached file: %1").arg(file.errorString()));
+    if (const auto error = exportMediaSource(*source, reference, path); !error.isEmpty()) {
+        emit operationFailed(tr("Could not prepare the attached file: %1").arg(error));
         return;
     }
-    QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
         emit operationFailed(tr("No application could open the attached file."));
 }
@@ -158,18 +166,33 @@ void MobileEditorPlatformBackend::saveAttachmentAs(const QString &url)
         emit operationFailed(tr("The attached file is not available locally."));
         return;
     }
-    const auto loaded = LocalMediaStore::instance()->data(reference->blobId);
-    if (!loaded) {
-        emit operationFailed(tr("Could not read the attached file: %1").arg(loaded.error));
+    auto held = *reference;
+    LocalMediaStore::retain(held);
+    requestMediaExport(held, [held] { return MediaListModel::localSource(held); });
+}
+
+void MobileEditorPlatformBackend::saveMediaAs(QObject *modelObject, const QString &token)
+{
+    auto *model = qobject_cast<MediaListModel *>(modelObject);
+    if (!model)
         return;
-    }
-    const QString name = reference->originalName.isEmpty()
-        ? (reference->portableName.isEmpty() ? QStringLiteral("attachment") : reference->portableName)
-        : reference->originalName;
-    const QString mime
-        = reference->mediaType.isEmpty() ? QStringLiteral("application/octet-stream") : reference->mediaType;
-    if (!services_->exportData(name, mime, loaded.value))
+    const auto row = model->indexOf(token);
+    requestMediaExport(model->entry(row).reference, model->sourceFactory(row));
+}
+
+void MobileEditorPlatformBackend::requestMediaExport(MediaReference reference, MediaSourceFactory factory)
+{
+    if (!services_ || mediaExportBusy() || !reference.isValid() || !factory)
+        return;
+    const auto mime = reference.mediaType.isEmpty() ? QStringLiteral("application/octet-stream") : reference.mediaType;
+    const QPointer<MobileEditorPlatformBackend> guard(this);
+    if (!services_->requestMediaExport(MediaListModel::fileName(reference), mime,
+            [guard, reference, factory = std::move(factory)](QUrl destination) {
+                if (guard)
+                    guard->exportMediaCopy(reference, factory, destination);
+            })) {
         emit operationFailed(tr("Could not open the system file export picker."));
+    }
 }
 
 } // namespace AnyKeep

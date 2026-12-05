@@ -6,9 +6,12 @@ Item {
     id: root
     property var cleanup: typeof mediaCleanupController !== "undefined" ? mediaCleanupController : null
     property var scheduler: typeof mediaDownloadScheduler !== "undefined" ? mediaDownloadScheduler : null
-    property bool logVisible: false
-    property bool ownersVisible: false
+    property string panel: ""
+    readonly property bool logVisible: panel === "log"
+    readonly property bool ownersVisible: panel === "owners"
     property var workspace: typeof mediaOwnerWorkspace !== "undefined" ? mediaOwnerWorkspace : null
+    property var fileActions: typeof mediaOwnerFileActions !== "undefined" ? mediaOwnerFileActions : null
+    readonly property var mediaModel: cleanup ? cleanup.mediaModel : null
     signal openOwnerNoteRequested(string storageId, string noteId)
     onOpenOwnerNoteRequested: (storageId, noteId) => {
         if (typeof mediaOwnerDesktopHost !== "undefined")
@@ -90,15 +93,22 @@ Item {
                 text: qsTr("Unused local media is checked automatically. Files younger than 24 hours are retained.")
             }
             GridLayout {
+                id: actionLayout
                 Layout.fillWidth: true
                 columnSpacing: 6
                 rowSpacing: 6
-                columns: width >= cleanButton.implicitWidth + logButton.implicitWidth
-                                  + ownersButton.implicitWidth + 2 * columnSpacing ? 3 : 1
+                columns: 3
+                // Use the host's available width rather than the grid's own
+                // implicit width, which depends on its current arrangement.
+                readonly property bool horizontal: root.width - 24 >= cleanButton.implicitWidth
+                    + logButton.implicitWidth + ownersButton.implicitWidth + 2 * columnSpacing
 
                 Button {
                     id: cleanButton
                     objectName: "cleanMediaButton"
+                    Layout.row: 0
+                    Layout.column: 0
+                    Layout.columnSpan: actionLayout.horizontal ? 1 : 3
                     Layout.fillWidth: true
                     text: qsTr("Clean up unused media")
                     enabled: root.cleanup !== null && !root.cleanup.busy
@@ -107,28 +117,27 @@ Item {
                 Button {
                     id: logButton
                     objectName: "viewMediaCleanupLog"
+                    Layout.row: actionLayout.horizontal ? 0 : 1
+                    Layout.column: actionLayout.horizontal ? 1 : 0
+                    Layout.columnSpan: actionLayout.horizontal ? 1 : 3
                     Layout.fillWidth: true
                     text: root.logVisible ? qsTr("Hide cleanup log") : qsTr("View cleanup log")
                     enabled: root.cleanup !== null
-                    onClicked: {
-                        root.logVisible = !root.logVisible
-                        if (root.logVisible)
-                            root.ownersVisible = false
-                    }
+                    onClicked: root.panel = root.logVisible ? "" : "log"
                 }
                 Button {
                     id: ownersButton
                     objectName: "viewMediaOwners"
+                    Layout.row: actionLayout.horizontal ? 0 : 2
+                    Layout.column: actionLayout.horizontal ? 2 : 0
+                    Layout.columnSpan: actionLayout.horizontal ? 1 : 3
                     Layout.fillWidth: true
                     text: root.ownersVisible ? qsTr("Hide media owners") : qsTr("View media owners")
                     enabled: root.cleanup !== null
                     onClicked: {
-                        root.ownersVisible = !root.ownersVisible
-                        if (root.ownersVisible) {
-                            root.logVisible = false
-                            if (!root.cleanup.busy)
-                                root.cleanup.inspectOwnership()
-                        }
+                        root.panel = root.ownersVisible ? "" : "owners"
+                        if (root.ownersVisible && !root.cleanup.busy)
+                            root.cleanup.inspectOwnership()
                     }
                 }
             }
@@ -142,6 +151,18 @@ Item {
                 text: root.cleanup ? root.cleanup.status : ""
                 visible: text.length > 0
                 wrapMode: Text.WrapAnywhere
+            }
+            ProgressBar {
+                Layout.fillWidth: true
+                visible: root.ownersVisible && !!root.fileActions && root.fileActions.mediaExportBusy
+                indeterminate: true
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: root.ownersVisible && !!root.fileActions && text.length > 0
+                text: root.fileActions ? root.fileActions.mediaExportError : ""
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
             }
             RowLayout {
                 visible: root.ownersVisible
@@ -175,7 +196,7 @@ Item {
             Layout.minimumHeight: 100
             Layout.preferredHeight: 180
             clip: true
-            model: root.ownersVisible && root.cleanup ? root.cleanup.ownership : []
+            model: root.cleanup ? root.cleanup.ownership : []
             spacing: 4
             delegate: Pane {
                 id: ownerRow
@@ -183,6 +204,14 @@ Item {
                 readonly property bool canOpen: !!root.workspace && !root.workspace.busy
                     && !!modelData.storageId && !!modelData.actionNoteId
                 readonly property bool canModify: canOpen && !!modelData.attachmentId
+                    && !!root.cleanup && !root.cleanup.busy && modelData.kind !== "partial"
+
+                readonly property var fileInfo: root.mediaModel && modelData.mediaToken
+                    ? root.mediaModel.fileInfo(modelData.mediaToken) : ({})
+                readonly property bool canViewFile: !!root.cleanup && !root.cleanup.busy
+                    && !!root.fileActions && !root.fileActions.mediaExportBusy && fileInfo.viewAvailable === true
+                readonly property bool canAccessFile: !!root.cleanup && !root.cleanup.busy
+                    && !!root.fileActions && !root.fileActions.mediaExportBusy && fileInfo.localAvailable === true
 
                 function confirmRemoval(wholeNote) {
                     confirmOwnerAction.owner = modelData
@@ -197,6 +226,20 @@ Item {
                         enabled: ownerRow.canOpen
                         onTriggered: root.openOwnerNoteRequested(ownerRow.modelData.storageId, ownerRow.modelData.actionNoteId)
                     }
+                    MenuItem {
+                        objectName: "viewOwnedMedia"
+                        text: qsTr("View file")
+                        enabled: ownerRow.canViewFile
+                        onTriggered: root.fileActions.openMedia(root.mediaModel, ownerRow.modelData.mediaToken,
+                            Qt.resolvedUrl("editor/blocks/MediaPlayerWindow.qml"))
+                    }
+                    MenuItem {
+                        objectName: "saveOwnedMedia"
+                        text: qsTr("Save As…")
+                        enabled: ownerRow.canAccessFile && !!root.fileActions
+                        onTriggered: root.fileActions.saveMediaAs(root.mediaModel, ownerRow.modelData.mediaToken)
+                    }
+                    MenuSeparator {}
                     MenuItem {
                         text: qsTr("Remove attachment")
                         enabled: ownerRow.canModify

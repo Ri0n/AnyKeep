@@ -1,36 +1,17 @@
 #include "mediaplaybackcontroller.h"
 
-#include "localmediaimageprovider.h"
+#include "localmediastore.h"
+#include "mediaviewer.h"
 #include "mediaplaybacksession.h"
 #include "noteblockmodel.h"
 #include "noteeditor.h"
-#include "themediconimageprovider.h"
 
-#include <QCoreApplication>
 #include <QPointer>
-#include <QQmlComponent>
-#include <QQmlEngine>
-#include <QQuickWindow>
 
 #include <algorithm>
+#include <utility>
 
 namespace AnyKeep {
-namespace {
-    // Its engine and window have application lifetime, independent of the note's
-    // QQuickWidget/engine. The session lease is returned after the view is destroyed.
-    class MediaWindowHost final : public QObject {
-    public:
-        MediaWindowHost() : QObject(QCoreApplication::instance())
-        {
-            installLocalMediaImageProvider(&engine);
-            installThemedIconImageProvider(&engine);
-        }
-        ~MediaWindowHost() override { delete window; }
-        QQmlEngine    engine;
-        QQuickWindow *window = nullptr;
-    };
-}
-
 class MediaPlaybackController::Impl {
 public:
     Impl(MediaPlaybackController *owner, NoteEditor *editor) : owner(owner), editor(editor)
@@ -182,35 +163,46 @@ void MediaPlaybackController::detachVideoOutput(QObject *output)
         impl_->session->detachVideoOutput(output);
 }
 
-bool MediaPlaybackController::openWindow(const QString &uri, const QString &title, const QString &previewUrl,
-                                         const QUrl &componentUrl)
+bool MediaPlaybackController::canOpenWindow(const QString &uri) const
 {
-    const auto reference = impl_->referenceFor(uri);
-    if (!available() || !reference.isValid() || componentUrl.scheme() != QLatin1String("qrc"))
+    if (!impl_->editor)
         return false;
-    auto         *host    = new MediaWindowHost;
-    auto         *session = MediaPlaybackSession::acquire(reference, host);
-    QQmlComponent component(&host->engine, componentUrl);
-    auto *object = component.createWithInitialProperties({ { QStringLiteral("playback"), QVariant::fromValue(session) },
-                                                           { QStringLiteral("sourceUri"), uri },
-                                                           { QStringLiteral("mediaTitle"), title },
-                                                           { QStringLiteral("previewUrl"), QUrl(previewUrl) } });
-    host->window = qobject_cast<QQuickWindow *>(object);
-    if (!host->window) {
-        qWarning() << "Could not create media window:" << component.errorString();
-        delete object;
-        delete host;
-        return false;
-    }
-    QQmlEngine::setObjectOwnership(object, QQmlEngine::CppOwnership);
-    connect(host->window, &QWindow::visibleChanged, host, [host](bool visible) {
-        if (!visible)
-            host->deleteLater();
+    const auto media = impl_->editor->media();
+    return std::any_of(media.cbegin(), media.cend(), [&](const auto &reference) {
+        return reference.uri() == uri && MediaListModel::previewable(reference);
     });
-    host->window->show();
-    host->window->requestActivate();
-    if (session->currentSourceUri().isEmpty())
-        session->play(uri);
-    return true;
 }
+
+bool MediaPlaybackController::openWindow(const QString &uri, const QString &title, const QString &previewUrl,
+                                         const QUrl &componentUrl, QObject *fileActions)
+{
+    if (!impl_->editor)
+        return false;
+    MediaListModel model;
+    QList<MediaListModel::Entry> entries;
+    const auto media = impl_->editor->media();
+    QHash<QString, MediaReference> references;
+    for (const auto &reference : media)
+        references.insert(reference.uri(), reference);
+    QSet<QString> seen;
+    auto *blocks = impl_->editor->model();
+    for (int row = 0; row < blocks->rowCount(); ++row) {
+        const auto token = blocks->data(blocks->index(row), NoteBlockModel::UrlRole).toString();
+        const auto reference = references.value(token);
+        if (!MediaListModel::previewable(reference) || seen.contains(token))
+            continue;
+        seen.insert(token);
+        entries.append({token, reference, LocalMediaStore::instance()->contains(reference),
+                        token == uri ? title : QString()});
+    }
+    // Some callers open a descriptor before it has a document block.
+    if (!seen.contains(uri)) {
+        const auto reference = references.value(uri);
+        if (MediaListModel::previewable(reference))
+            entries.append({uri, reference, LocalMediaStore::instance()->contains(reference), title});
+    }
+    model.replace(std::move(entries));
+    return MediaViewer::open(model, model.indexOf(uri), componentUrl, fileActions, QUrl(previewUrl));
+}
+
 } // namespace AnyKeep

@@ -89,7 +89,8 @@ ColumnLayout {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            anchors.right: logScrollBar.left
+            anchors.right: parent.right
+            anchors.rightMargin: logScrollBar.width
             property real previousContentHeight: 0
             clip: true
             flickableDirection: Flickable.VerticalFlick

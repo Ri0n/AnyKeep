@@ -94,6 +94,8 @@ endif()
 
 set(anykeep_CORE_SRCS
     audioattachmentrecorder.cpp
+    medialistmodel.cpp
+    mediaviewer.cpp
     mediaplaybackcontroller.cpp
     mediaplaybacksession.cpp
     videothumbnailgenerator.cpp
@@ -205,6 +207,8 @@ set(anykeep_CORE_SRCS
 set(anykeep_CORE_HDRS
     activitylog.h
     audioattachmentrecorder.h
+    medialistmodel.h
+    mediaviewer.h
     mediaplaybackcontroller.h
     mediaplaybacksession.h
     videothumbnailgenerator.h

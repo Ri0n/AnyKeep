@@ -5,6 +5,7 @@
 #include <QPointer>
 #include <QUrlQuery>
 #include <QVariant>
+#include <utility>
 
 #ifdef Q_OS_ANDROID
 #include <QGuiApplication>
@@ -358,6 +359,18 @@ bool AndroidPlatformServices::exportData(const QString &fileName, const QString 
 
 bool AndroidPlatformServices::requestBackupDocument(const QString &fileName, bool directory, bool write)
 {
+    return requestDocument(fileName, directory, write, {}, {});
+}
+
+bool AndroidPlatformServices::requestMediaExport(const QString &fileName, const QString &mimeType,
+                                                  std::function<void(QUrl)> selected)
+{
+    return requestDocument(fileName, false, true, mimeType, std::move(selected));
+}
+
+bool AndroidPlatformServices::requestDocument(const QString &fileName, bool directory, bool write,
+                                              const QString &mimeType, std::function<void(QUrl)> selected)
+{
 #ifdef Q_OS_ANDROID
     if (backupPickerPending_)
         return false;
@@ -369,10 +382,10 @@ bool AndroidPlatformServices::requestBackupDocument(const QString &fileName, boo
     if (!directory) {
         const auto category = javaString(QStringLiteral("android.intent.category.OPENABLE"));
         intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", category.object<jstring>());
-        const auto mime = javaString(exporting
-        ? (fileName.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive) ? QStringLiteral("application/zip")
-                                                                        : QStringLiteral("application/octet-stream"))
-        : QStringLiteral("*/*"));
+        const auto mime = javaString(!mimeType.isEmpty() ? mimeType : exporting
+            ? (fileName.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive) ? QStringLiteral("application/zip")
+                                                                            : QStringLiteral("application/octet-stream"))
+            : QStringLiteral("*/*"));
         intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", mime.object<jstring>());
         if (exporting)
             putStringExtra(intent, "android.intent.extra.TITLE", fileName);
@@ -383,7 +396,7 @@ bool AndroidPlatformServices::requestBackupDocument(const QString &fileName, boo
     backupPickerPending_ = true;
     const QPointer<AndroidPlatformServices> guard(this);
     QtAndroidPrivate::startActivity(intent, BackupDocumentRequestCode,
-        [guard, exporting, directory](int requestCode, int resultCode, const QJniObject &data) {
+        [guard, exporting, directory, selected = std::move(selected)](int requestCode, int resultCode, const QJniObject &data) {
             if (!guard || requestCode != BackupDocumentRequestCode)
                 return;
             QUrl url;
@@ -392,12 +405,16 @@ bool AndroidPlatformServices::requestBackupDocument(const QString &fileName, boo
                 if (uri.isValid())
                     url = QUrl::fromEncoded(uri.toString().toUtf8());
             }
-            QMetaObject::invokeMethod(guard.data(), [guard, url, exporting, directory] {
+            QMetaObject::invokeMethod(guard.data(), [guard, url, exporting, directory, selected] {
                 if (!guard)
                     return;
                 guard->backupPickerPending_ = false;
-                if (url.isValid() && url.scheme() == QStringLiteral("content"))
-                    emit guard->backupDocumentSelected(url, exporting, directory);
+                if (url.isValid() && url.scheme() == QStringLiteral("content")) {
+                    if (selected)
+                        selected(url);
+                    else
+                        emit guard->backupDocumentSelected(url, exporting, directory);
+                }
             }, Qt::QueuedConnection);
         });
     return true;
@@ -405,6 +422,8 @@ bool AndroidPlatformServices::requestBackupDocument(const QString &fileName, boo
     Q_UNUSED(fileName)
     Q_UNUSED(directory)
     Q_UNUSED(write)
+    Q_UNUSED(mimeType)
+    Q_UNUSED(selected)
     return false;
 #endif
 }

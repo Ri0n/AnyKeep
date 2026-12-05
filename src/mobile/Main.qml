@@ -205,6 +205,7 @@ ApplicationWindow {
                 cleanup: mobileApp.mediaCleanup
                 scheduler: mobileApp.mediaScheduler
                 workspace: mobileApp.workspace
+                fileActions: mobileApp.editorPlatformBackend
                 onOpenOwnerNoteRequested: (storageId, noteId) => {
                     navigation.pop(null, StackView.Immediate)
                     mobileApp.workspace.openNote(storageId, noteId)

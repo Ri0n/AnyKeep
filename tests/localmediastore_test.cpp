@@ -349,7 +349,24 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     const auto provider = QStringLiteral("provider");
     const auto source   = QStringLiteral("immutable");
     auto       sealed   = store.partialMediaCache(provider, source, 4);
-    QVERIFY(sealed && sealed->write(0, QByteArrayLiteral("http"), 4));
+    QVERIFY(sealed);
+    const auto reader = [cache = sealed.get()](quint64 index, QString *error) {
+        return cache->readOnly(index, cache->expectedPlainSize(index), {}, error);
+    };
+    QVERIFY(!createCompleteCachedMediaSource(sealed, 4, LocalMediaStore::ManagedChunkSize, reader));
+    QVERIFY(sealed->write(0, QByteArrayLiteral("http"), 4));
+    {
+        auto local = createCompleteCachedMediaSource(sealed, 4, LocalMediaStore::ManagedChunkSize, reader);
+        QVERIFY(local);
+        QString error;
+        QVERIFY2(local->open(&error), qPrintable(error));
+        QByteArray bytes(4, Qt::Uninitialized);
+        QCOMPARE(local->read(0, bytes.data(), bytes.size(), &error), qint64(4));
+        QCOMPARE(bytes, QByteArrayLiteral("http"));
+        QCOMPARE(local->read(1, bytes.data(), 2, &error), qint64(2));
+        QCOMPARE(bytes.first(2), QByteArrayLiteral("tt"));
+    }
+    QVERIFY(!sealed->hasAllChunks(2));
     const auto verify = [](quint64, const QByteArray &bytes) { return bytes == QByteArrayLiteral("wire"); };
     {
         const auto opaque = store.opaqueMediaCache(provider, source);
@@ -388,14 +405,27 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     const auto inspected = store.collectGarbage([&](LocalMediaReachability &marked) {
         marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"), {},
                         QStringLiteral("test-storage"), QStringLiteral("note-1"));
-        marked.addAttachmentUris(alias.uri());
+        if (!marked.add(alias))
+            return QStringLiteral("Invalid attachment");
         marked.setOwner(QStringLiteral("test-cache"), QStringLiteral("note-2"));
-        marked.addAttachmentUris(alias.uri());
+        if (!marked.add(alias))
+            return QStringLiteral("Invalid attachment");
         return QString();
     }, LocalMediaStore::GarbageGracePeriod, {}, {}, [&](QVariantList rows) { owners = std::move(rows); });
     QVERIFY2(inspected.error.isEmpty(), qPrintable(inspected.error));
     QVERIFY(!inspected.interrupted);
     QCOMPARE(inspected.reclaimedBytes, 0);
+    QCOMPARE(std::count_if(inspected.ownerMedia.cbegin(), inspected.ownerMedia.cend(), [&](const auto &reference) {
+        return reference == alias;
+    }), 1);
+    QSet<QString> tokens;
+    for (const auto &row : owners) {
+        const auto value = row.toMap();
+        if (value.value(QStringLiteral("identity")).toString() == alias.id.toString(QUuid::WithoutBraces))
+            tokens.insert(value.value(QStringLiteral("mediaToken")).toString());
+    }
+    QCOMPARE(tokens.size(), 1);
+    QVERIFY(!tokens.cbegin()->isEmpty());
     QVERIFY(store.containsManagedBlob(blobId));
     QVERIFY(store.containsManagedBlob(orphanId));
     QCOMPARE(std::count_if(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
@@ -489,6 +519,21 @@ void LocalMediaStoreTest::garbageCollectionRejectsIncompleteOrChangedRoots()
         const auto writer = LocalMediaStore::beginManifestChange();
         QVERIFY(store.collectGarbage(noManifests).interrupted);
     }
+    // Reading a blob already held by a live note must not restart GC.
+    const auto orphan = store.importData("orphan", name, {}).value.blobId;
+    QVERIFY(!orphan.isEmpty() && ageFile(managedPath(root, orphan)));
+    LocalMediaRangeResult read;
+    const auto repeatedRead = store.collectGarbage([&](LocalMediaReachability &) {
+        read = store.readManagedRange(blobId, 0, 6);
+        return QString();
+    });
+    QCOMPARE(read.value, QByteArray("staged"));
+    QVERIFY2(repeatedRead.error.isEmpty(), qPrintable(repeatedRead.error));
+    QVERIFY(!repeatedRead.interrupted);
+    QVERIFY(repeatedRead.reclaimedBytes > 0);
+    QVERIFY(!store.containsManagedBlob(orphan));
+    QVERIFY(store.containsManagedBlob(blobId));
+
     QVERIFY(!drafts.remove(draft.id));
     draft.media.clear();
     reused               = {};

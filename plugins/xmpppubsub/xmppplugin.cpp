@@ -28,7 +28,6 @@ XmppPlugin::XmppPlugin(QObject *parent) : QObject(parent)
     static const int resourcesInitialized = initializeXmppPluginResources();
     Q_UNUSED(resourcesInitialized);
 #endif
-    registerMediaRoots();
 }
 
 void XmppPlugin::registerMediaRoots()
@@ -68,3 +67,7 @@ void XmppPlugin::shutdown()
 }
 
 } // namespace AnyKeep
+
+#ifndef ANYKEEP_BUNDLED_PLUGIN_BUILD
+extern "C" Q_DECL_EXPORT void anykeepRegisterMediaRoots() { AnyKeep::XmppPlugin::registerMediaRoots(); }
+#endif

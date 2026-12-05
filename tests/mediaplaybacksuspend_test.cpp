@@ -2,14 +2,18 @@
 #include "editortestsupport.h"
 #include "mediaplaybackcontroller.h"
 #include "mediaplaybacksession.h"
+#include "mediaviewer.h"
 #include "mediarangeservice.h"
 #include "noteeditor.h"
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickWindow>
+#include <QWheelEvent>
 
 #include <QDataStream>
+#include <QBuffer>
+#include <QImage>
 #include <QtTest>
 #if defined(ANYKEEP_MULTIMEDIA_AVAILABLE) && QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
 #include <QVideoFrame>
@@ -186,6 +190,71 @@ private slots:
         QVERIFY(session->playing());
         QVERIFY(window->close());
         QTRY_VERIFY(session.isNull());
+
+        // The gallery consumes an independent ordered snapshot. Switch
+        // between remote audio and an image without recreating the window.
+        reference.mediaType = QStringLiteral("audio/wav");
+        const auto audio = reference;
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QByteArray png;
+        QBuffer buffer(&png);
+        QVERIFY(buffer.open(QIODevice::WriteOnly));
+        QVERIFY(image.save(&buffer, "PNG"));
+        reference.id = QUuid::createUuid();
+        reference.portableName = QStringLiteral("independent.png");
+        reference.mediaType = QStringLiteral("image/png");
+        reference.size = png.size();
+        QObject imageProvider;
+        MediaRangeService::registerResolver(&imageProvider, [reference](const auto &item) { return item.id == reference.id; },
+            [&png](MediaReference, qint64 offset, qint64 length, MediaRangeService::Completion done) {
+                done(png.mid(offset, length), {});
+            });
+        MediaListModel model;
+        model.replace({{QStringLiteral("audio"), audio, false}, {QStringLiteral("image"), reference, false}});
+        QCOMPARE(model.indexOf(QStringLiteral("image")), 1);
+        session = MediaPlaybackSession::acquire(audio, &probe);
+        QVERIFY(MediaViewer::open(model, 0, QUrl(QStringLiteral("qrc:/qml/editor/blocks/MediaPlayerWindow.qml"))));
+        QTRY_COMPARE_WITH_TIMEOUT(session->duration(), qint64(8000), 10000);
+        QCOMPARE(session->leaseCount(), 2);
+        session->release(&probe);
+        window = nullptr;
+        for (auto *candidate : QGuiApplication::allWindows()) {
+            if (candidate->objectName() == QLatin1String("detachedMediaWindow") && candidate->isVisible())
+                window = qobject_cast<QQuickWindow *>(candidate);
+        }
+        QVERIFY(window && window->property("audio").toBool());
+        auto *viewer = qobject_cast<MediaViewer *>(window->property("viewer").value<QObject *>());
+        QVERIFY(viewer);
+        QCOMPARE(viewer->model()->count(), 2);
+        // Refreshing the source does not change the opened gallery snapshot.
+        model.replace({});
+        const auto wheel = [&](int delta, Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+            const QPoint local(window->width() / 2, window->height() / 3);
+            QWheelEvent event(local, window->mapToGlobal(local), {}, QPoint(0, delta),
+                              Qt::NoButton, modifiers, Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(window, &event);
+        };
+        wheel(-60);
+        QCOMPARE(viewer->currentIndex(), 0);
+        wheel(-60);
+        QTRY_COMPARE(viewer->currentIndex(), 1);
+        QTRY_VERIFY(session.isNull());
+        QVERIFY(window->isVisible());
+        QVERIFY(window->property("image").toBool());
+        auto *preview = window->findChild<QObject *>(QStringLiteral("detachedMediaPreview"));
+        QVERIFY(preview);
+        QTRY_COMPARE(preview->property("status").toInt(), 1); // Image.Ready
+        wheel(120, Qt::ControlModifier);
+        QCOMPARE(viewer->currentIndex(), 1);
+        QVERIFY(window->property("imageZoom").toDouble() > 1.0);
+        wheel(120);
+        QTRY_COMPARE(viewer->currentIndex(), 0);
+        QCOMPARE(window->property("imageZoom").toDouble(), 1.0);
+        QVERIFY(window->property("audio").toBool());
+        QVERIFY(!viewer->select(-1));
+        QVERIFY(!viewer->select(2));
+        QVERIFY(window->close());
     }
 
     void sessionBorrowersShareAndReturnTheirOwnLeases()

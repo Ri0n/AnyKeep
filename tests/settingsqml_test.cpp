@@ -214,7 +214,7 @@ private slots:
         QTRY_VERIFY(cleanButton->y() < logButton->y());
         QTRY_VERIFY(logButton->y() < ownersButton->y());
         const auto closedHeight = root->implicitHeight();
-        QVERIFY(root->setProperty("logVisible", true));
+        QVERIFY(root->setProperty("panel", QStringLiteral("log")));
         QTRY_VERIFY(root->implicitHeight() > closedHeight);
         quick.resize(900, 550);
         auto *log = quickItemByName(root, QStringLiteral("mediaCleanupLog"));

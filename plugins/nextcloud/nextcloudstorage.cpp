@@ -219,6 +219,17 @@ namespace {
         return QString::fromLatin1(QCryptographicHash::hash(parts, QCryptographicHash::Sha256).toHex());
     }
 
+    QString offlineMediaCacheIdentity(const MediaReference &reference)
+    {
+        const auto &data = reference.remoteData;
+        const auto account = data.value(QStringLiteral("nextcloud.instance")).toString();
+        if (!data.value(QStringLiteral("nextcloud.remoteOnly")).toBool() || account.isEmpty()
+            || data.value(QStringLiteral("nextcloud.etag")).toString().isEmpty()
+            || data.value(QStringLiteral("nextcloud.path")).toString().isEmpty())
+            return {};
+        return mediaCacheIdentity(reference, account);
+    }
+
     // A Nextcloud Notes POST assigns the note ID on the server. A timed-out
     // POST is ambiguous: repeating it blindly creates a duplicate note.
     // Store the attempt *before* POST, keyed by the durable encrypted draft
@@ -849,11 +860,24 @@ bool NextcloudStorage::markPartialMedia(const MediaReference &reference, LocalMe
         return false;
     if (!data.value(QStringLiteral("nextcloud.remoteOnly")).toBool())
         return true;
-    const auto account = data.value(QStringLiteral("nextcloud.instance")).toString();
-    if (account.isEmpty() || data.value(QStringLiteral("nextcloud.etag")).toString().isEmpty())
+    const auto identity = offlineMediaCacheIdentity(reference);
+    if (identity.isEmpty())
         return false;
-    marked.addPartial(QStringLiteral("nextcloud"), mediaCacheIdentity(reference, account), false);
+    marked.addPartial(QStringLiteral("nextcloud"), identity, false, &reference);
     return true;
+}
+
+std::unique_ptr<MediaSource> NextcloudStorage::cachedMediaSource(const MediaReference &reference)
+{
+    const auto identity = offlineMediaCacheIdentity(reference);
+    if (identity.isEmpty() || reference.size <= 0)
+        return {};
+    auto cache = LocalMediaStore::instance()->partialMediaCache(
+        QStringLiteral("nextcloud"), identity, reference.size);
+    return createCompleteCachedMediaSource(cache, reference.size, LocalMediaStore::ManagedChunkSize,
+        [cache](quint64 index, QString *error) {
+            return cache->readOnly(index, cache->expectedPlainSize(index), {}, error);
+        });
 }
 
 NextcloudConfig NextcloudStorage::readConfig() const

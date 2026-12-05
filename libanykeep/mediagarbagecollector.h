@@ -3,6 +3,7 @@
 
 #include "activitylog.h"
 #include "localmediastore.h"
+#include "medialistmodel.h"
 
 #include <QHash>
 #include <QObject>
@@ -22,12 +23,15 @@ class ANYKEEP_EXPORT MediaGarbageCollector final : public QObject {
     Q_PROPERTY(QString activityLog READ activityLog NOTIFY activityLogChanged)
     Q_PROPERTY(QVariantList ownership READ ownership NOTIFY ownershipChanged)
     Q_PROPERTY(QString ownershipStatus READ ownershipStatus NOTIFY ownershipChanged)
+    Q_PROPERTY(MediaListModel *mediaModel READ mediaModel CONSTANT)
 
 public:
+    using CachedMediaFactory = MediaListModel::CachedMediaFactory;
     struct Provider {
         QString                        manifestPath;
         LocalMediaStore::MarkManifests markManifest;
         MarkRemoteMedia                markRemote;
+        CachedMediaFactory              cachedMedia;
         QString                        activeCachePath;
         QString                        storageId;
     };
@@ -42,9 +46,10 @@ public:
     void             schedule();
     Q_INVOKABLE void clean();
     Q_INVOKABLE void inspectOwnership();
+    MediaListModel *mediaModel() { return &mediaModel_; }
     QVariantList ownership() const { return ownership_; }
     QString ownershipStatus() const { return ownershipStatus_; }
-    bool             busy() const { return busy_; }
+    bool             busy() const { return mode_ != Mode::Idle; }
     QString          status() const { return status_; }
     QString          activityLog() const { return activityLog_.text(); }
 
@@ -56,7 +61,8 @@ signals:
 private:
     explicit MediaGarbageCollector(QObject *parent);
     void observeStorage(NoteStorage *storage);
-    void begin(bool inspection);
+    enum class Mode { Idle, Clean, Inspect };
+    void begin(Mode mode);
     void prepare(QByteArray key, QList<PrepareProvider> pending, QList<Provider> providers);
     void finish(const LocalMediaCollectionResult &result);
     void finishInspection(const LocalMediaCollectionResult &result, QVariantList rows);
@@ -66,15 +72,15 @@ private:
     QTimer                          timer_;
     QThread                        *worker_ { nullptr };
     bool                            started_ { false };
-    bool                            busy_ { false };
+    Mode                            mode_ { Mode::Idle };
     bool                            pending_ { false };
     int                             retries_ { 0 };
     qint64                          reclaimed_ { 0 };
     QString                         status_;
     ActivityLog                     activityLog_;
-    bool                            inspecting_ { false };
     QVariantList                    ownership_;
     QString                         ownershipStatus_;
+    MediaListModel mediaModel_ { this };
 };
 
 } // namespace AnyKeep

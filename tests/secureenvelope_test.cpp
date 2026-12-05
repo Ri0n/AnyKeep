@@ -5,6 +5,7 @@
 #include "secureenvelope.h"
 #include "securekeystore.h"
 
+#include <QBuffer>
 #include <QCryptographicHash>
 #include <QtTest>
 
@@ -408,6 +409,21 @@ void SecureEnvelopeTest::opensLargeEnvelope()
     const auto opened = SecureEnvelope::open(sealed.value, key, context);
     QVERIFY2(opened, qPrintable(opened.error.message));
     QCOMPARE(opened.value, plainText);
+
+    QBuffer device;
+    device.setData(sealed.value);
+    QVERIFY(device.open(QIODevice::ReadOnly));
+    QVERIFY(SecureEnvelope::verify(device, key, context));
+    device.close();
+
+    // Both readers must enforce the same outer framing.
+    for (const auto &malformed : { sealed.value.chopped(1), sealed.value + 'x' }) {
+        QVERIFY(!SecureEnvelope::open(malformed, key, context));
+        device.setData(malformed);
+        QVERIFY(device.open(QIODevice::ReadOnly));
+        QVERIFY(!SecureEnvelope::verify(device, key, context));
+        device.close();
+    }
 }
 
 QTEST_GUILESS_MAIN(SecureEnvelopeTest)
