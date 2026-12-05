@@ -652,7 +652,7 @@ FocusScope {
             if (!managed && hasLocalFile && typeof platform.showAttachmentInFolder === "function")
                 storage.push({ text: qsTr("Show in Folder"), command: "show" })
         }
-        if (playback && typeof playback.openWindow === "function" && block.url.startsWith("anykeep-media:/"))
+        if (playback && typeof playback.canOpenWindow === "function" && playback.canOpenWindow(block.url))
             section([{ text: qsTr("View file"), command: "view" }])
         section(storage)
         if (visual) {
