@@ -92,15 +92,22 @@ Item {
                 text: qsTr("Unused local media is checked automatically. Files younger than 24 hours are retained.")
             }
             GridLayout {
+                id: actionLayout
                 Layout.fillWidth: true
                 columnSpacing: 6
                 rowSpacing: 6
-                columns: width >= cleanButton.implicitWidth + logButton.implicitWidth
-                                  + ownersButton.implicitWidth + 2 * columnSpacing ? 3 : 1
+                columns: 3
+                // Use the host's available width rather than the grid's own
+                // implicit width, which depends on its current arrangement.
+                readonly property bool horizontal: root.width - 24 >= cleanButton.implicitWidth
+                    + logButton.implicitWidth + ownersButton.implicitWidth + 2 * columnSpacing
 
                 Button {
                     id: cleanButton
                     objectName: "cleanMediaButton"
+                    Layout.row: 0
+                    Layout.column: 0
+                    Layout.columnSpan: actionLayout.horizontal ? 1 : 3
                     Layout.fillWidth: true
                     text: qsTr("Clean up unused media")
                     enabled: root.cleanup !== null && !root.cleanup.busy
@@ -109,6 +116,9 @@ Item {
                 Button {
                     id: logButton
                     objectName: "viewMediaCleanupLog"
+                    Layout.row: actionLayout.horizontal ? 0 : 1
+                    Layout.column: actionLayout.horizontal ? 1 : 0
+                    Layout.columnSpan: actionLayout.horizontal ? 1 : 3
                     Layout.fillWidth: true
                     text: root.logVisible ? qsTr("Hide cleanup log") : qsTr("View cleanup log")
                     enabled: root.cleanup !== null
@@ -117,6 +127,9 @@ Item {
                 Button {
                     id: ownersButton
                     objectName: "viewMediaOwners"
+                    Layout.row: actionLayout.horizontal ? 0 : 2
+                    Layout.column: actionLayout.horizontal ? 2 : 0
+                    Layout.columnSpan: actionLayout.horizontal ? 1 : 3
                     Layout.fillWidth: true
                     text: root.ownersVisible ? qsTr("Hide media owners") : qsTr("View media owners")
                     enabled: root.cleanup !== null
