@@ -1132,7 +1132,7 @@ namespace {
                     if (!expected)
                         return QByteArray();
                     MediaChunkWireResult decoded;
-                    const auto wire = cache->read(index, qint64(*expected),
+                    const auto wire = cache->readOnly(index, qint64(*expected),
                         [&](quint64, const QByteArray &bytes) {
                             decoded = MediaChunkWire::decryptChunk(parameters, index, bytes);
                             return bool(decoded);
