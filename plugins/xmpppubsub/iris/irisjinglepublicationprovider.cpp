@@ -680,8 +680,8 @@ IrisJinglePublicationProvider::PrepareResult IrisJinglePublicationProvider::prep
         return { {}, error_.isEmpty() ? QStringLiteral("The Jingle capability store is read-only") : error_ };
 
     capability.node = config_.jinglePubNodeName();
-    auto existing   = std::find_if(capabilities_.cbegin(), capabilities_.cend(), [&capability](const auto &candidate) {
-        return sameCiphertext(candidate, capability);
+    auto existing   = std::find_if(capabilities_.cbegin(), capabilities_.cend(), [this, &capability](const auto &candidate) {
+        return !retracting_.contains(candidate.publicationId) && sameCiphertext(candidate, capability);
     });
     if (existing != capabilities_.cend()) {
         capability.publicationId = existing->publicationId;
@@ -890,6 +890,48 @@ QStringList IrisJinglePublicationProvider::publicationIdsForNote(const QString &
     return result;
 }
 
+QSet<QString> IrisJinglePublicationProvider::publishedNoteIds() const
+{
+    QSet<QString> ids;
+    for (const auto &capability : capabilities_) {
+        if (capability.node == config_.jinglePubNodeName())
+            ids.insert(capability.noteId);
+    }
+    return ids;
+}
+
+QHash<QString, QString> IrisJinglePublicationProvider::publicationRevisions(const QString &noteId) const
+{
+    QHash<QString, QString> result;
+    for (const auto &id : publicationIdsForNote(noteId))
+        result.insert(id, capabilities_.value(id).contentRevision);
+    return result;
+}
+
+QStringList IrisJinglePublicationProvider::obsoletePublicationIds(
+    const XmppRemoteNote &note, const QHash<QString, QString> &snapshot) const
+{
+    QStringList result;
+    if (!note.contentPresent)
+        return result;
+    for (const auto &id : publicationIdsForNote(note.id)) {
+        const auto &capability = capabilities_.value(id);
+        if (!snapshot.contains(id) || snapshot.value(id) != capability.contentRevision
+            || retracting_.contains(id) || publicationChecks_.contains(id))
+            continue;
+        // An attachment with the same identity and content can still be served
+        // after a metadata or unrelated body edit.
+        const bool retained = std::any_of(note.media.cbegin(), note.media.cend(), [&](const XmppRemoteMedia &media) {
+            return media.reference.id == capability.reference.id
+                && (media.reference.checksum.isEmpty()
+                    || media.reference.checksum == capability.reference.checksum);
+        });
+        if (!retained)
+            result.append(id);
+    }
+    return result;
+}
+
 bool IrisJinglePublicationProvider::removePublication(const QString &publicationId)
 {
     qCDebug(lcIrisJingleMedia) << "Removing durable Jingle publication:" << publicationId
@@ -899,6 +941,8 @@ bool IrisJinglePublicationProvider::removePublication(const QString &publication
         return true;
     const auto old = *it;
     capabilities_.erase(it);
+    ++publicationEpochs_[publicationId];
+    publicationChecks_.remove(publicationId);
     forgetPublishedSession(publicationId);
     if (persist())
         return true;

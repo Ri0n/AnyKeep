@@ -230,9 +230,10 @@ void MediaGarbageCollector::finishInspection(const LocalMediaCollectionResult &r
     inspecting_ = false;
     if (result.interrupted)
         ownershipStatus_ = tr("Media changed during inspection. Refresh to try again.");
-    else if (!result.error.isEmpty())
-        ownershipStatus_ = tr("Ownership inspection failed: %1").arg(result.error);
-    else {
+    else if (!result.error.isEmpty()) {
+        appendActivity(result.error);
+        ownershipStatus_ = tr("Ownership inspection could not be completed. See the cleanup log for details.");
+    } else {
         ownership_ = std::move(rows);
         ownershipStatus_ = tr("Snapshot: %1 — %2 ownership entries.")
                                .arg(ActivityLog::timestamp()).arg(ownership_.size());
@@ -263,7 +264,7 @@ void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
 
     status_ = tr("Freed %1.").arg(QLocale().formattedDataSize(reclaimed_));
     if (!result.error.isEmpty())
-        status_ += QLatin1Char(' ') + tr("Cleanup was incomplete. %1").arg(result.error);
+        status_ += QLatin1Char(' ') + tr("Some files were kept for safety. See the cleanup log for details.");
     else if (result.interrupted)
         status_ += QLatin1Char(' ') + tr("Local media changed during cleanup.");
     appendActivity(status_);
@@ -275,7 +276,7 @@ void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
         schedule();
     else if (result.interrupted)
         timer_.start(DeferredRetryDelayMs);
-    else if (result.error.isEmpty() && result.nextEligibleMs >= 0)
+    else if (result.nextEligibleMs >= 0)
         timer_.start(int(qBound(qint64(RetryDelayMs), result.nextEligibleMs, qint64(std::numeric_limits<int>::max()))));
     emit changed();
 }

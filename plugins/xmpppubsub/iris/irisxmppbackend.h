@@ -127,6 +127,11 @@ private:
     void                   downloadMediaAsync(XmppRemoteMedia media, quint64 generation,
                                               std::function<void(XmppRemoteMedia, XmppStatusResult)> callback);
     void                   retractPublishedMediaForNoteAsync(QString noteId, StatusCallback callback);
+    void                   retractMediaPublicationsAsync(QStringList publicationIds, StatusCallback callback);
+    void                   reconcilePublishedMediaAsync(const QString &noteId);
+    void                   reconcilePublishedMediaAfterList(const XmppListResult &result);
+    QSet<QString>          reconcilingMediaNotes_;
+    QSet<QString>          publishingMediaNotes_;
     XMPP::Jingle::Session *createPublishedMediaSession(const IrisJingleCapability &capability,
                                                        const XMPP::Jid            &requester);
     void                   publishNoteAsync(XmppRemoteNote note, quint64 generation, NoteCallback callback);

@@ -463,6 +463,8 @@ void IrisXmppBackend::destroyClientObjects()
     jinglePublicationProvider_ = nullptr;
     mediaReplicaWatches_.clear();
     pendingMediaPublicationNotes_.clear();
+    reconcilingMediaNotes_.clear();
+    publishingMediaNotes_.clear();
     keySyncTask_ = nullptr;
     pubSub_      = nullptr;
     omemo_       = nullptr;
@@ -759,9 +761,10 @@ void IrisXmppBackend::createClient()
                     return;
                 }
                 auto note = XmppNoteCodec::decodeIndex(parsed.payload, config_.masterKey, config_.indexNodeName());
-                if (note)
+                if (note) {
+                    reconcilePublishedMediaAsync(note.value.id);
                     emit remoteNotePublished(note.value);
-                else
+                } else
                     emit remoteNodeInvalidated();
             });
     connect(pubSub_, &XMPP::PubSubManager::itemRetracted, this,
@@ -1379,6 +1382,7 @@ void IrisXmppBackend::listNotesAsync(ListCallback callback)
                                     }
                                     decode(task->items(), output);
                                     completeIndexList(config_, output);
+                                    reconcilePublishedMediaAfterList(output);
                                     callback(std::move(output));
                                 });
                     return;
@@ -1397,6 +1401,7 @@ void IrisXmppBackend::listNotesAsync(ListCallback callback)
                     }
                     if (*offset >= ids.size()) {
                         completeIndexList(config_, *output);
+                        reconcilePublishedMediaAfterList(*output);
                         callback(std::move(*output));
                         return;
                     }
@@ -2818,6 +2823,17 @@ void IrisXmppBackend::getNoteAsync(QString id, NoteCallback callback)
 
 void IrisXmppBackend::publishNoteAsync(XmppRemoteNote note, quint64 generation, NoteCallback callback)
 {
+    const auto noteId = note.id;
+    publishingMediaNotes_.insert(noteId);
+    auto completion = std::move(callback);
+    callback = [this, generation, noteId, completion = std::move(completion)](XmppNoteResult result) mutable {
+        if (generation == generation_) {
+            publishingMediaNotes_.remove(noteId);
+            if (result.ok)
+                reconcilePublishedMediaAsync(noteId);
+        }
+        completion(std::move(result));
+    };
     note.parentRevision  = note.revision;
     note.revision        = newUuid();
     note.contentRevision = note.revision;
@@ -3000,9 +3016,68 @@ void IrisXmppBackend::updateNoteIndexAsync(XmppRemoteNote note, NoteCallback cal
     });
 }
 
+void IrisXmppBackend::reconcilePublishedMediaAfterList(const XmppListResult &result)
+{
+    if (!result.ok || result.partial || result.foreignKeyNotes || !jinglePublicationProvider_)
+        return;
+    // Confirm each owner independently, rather than treating an omission
+    // in an index or cache listing as deletion.
+    for (const auto &id : jinglePublicationProvider_->publishedNoteIds())
+        reconcilePublishedMediaAsync(id);
+}
+
+void IrisXmppBackend::reconcilePublishedMediaAsync(const QString &noteId)
+{
+    if (!connected_ || !prepared_ || !client_ || !jinglePublicationProvider_
+        || publishingMediaNotes_.contains(noteId) || reconcilingMediaNotes_.contains(noteId))
+        return;
+    const auto snapshot = jinglePublicationProvider_->publicationRevisions(noteId);
+    if (snapshot.isEmpty())
+        return;
+    reconcilingMediaNotes_.insert(noteId);
+    const auto generation = generation_;
+    auto reconcile = [this, generation, noteId, snapshot](XmppNoteResult result, bool absent) {
+        if (generation != generation_ || !jinglePublicationProvider_)
+            return;
+        reconcilingMediaNotes_.remove(noteId);
+        if (publishingMediaNotes_.contains(noteId) || (!result.ok && !absent))
+            return;
+        if (absent) {
+            result.note.id = noteId;
+            result.note.contentPresent = true;
+        }
+        const auto ids = jinglePublicationProvider_->obsoletePublicationIds(result.note, snapshot);
+        retractMediaPublicationsAsync(ids, [noteId](XmppStatusResult status) {
+            if (!status.ok)
+                qCWarning(lcIrisXmpp).noquote() << "Could not reconcile Jingle media offers for note" << noteId
+                                               << ':' << status.error;
+        });
+    };
+    requestIndexAsync(noteId, generation, [this, generation, noteId, reconcile](XmppNoteResult index) mutable {
+        if (generation != generation_)
+            return;
+        if (!index.ok) {
+            const bool absent = index.notFound;
+            reconcile(std::move(index), absent);
+            return;
+        }
+        requestNoteAsync(noteId, generation, [reconcile](XmppNoteResult note) mutable {
+            // A missing body is not proof of a missing note.
+            reconcile(std::move(note), false);
+        });
+    });
+}
+
 void IrisXmppBackend::retractPublishedMediaForNoteAsync(QString noteId, StatusCallback callback)
 {
-    if (!jinglePublicationProvider_) {
+    retractMediaPublicationsAsync(jinglePublicationProvider_
+                                     ? jinglePublicationProvider_->publicationIdsForNote(noteId) : QStringList(),
+                                 std::move(callback));
+}
+
+void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, StatusCallback callback)
+{
+    if (!jinglePublicationProvider_ || publicationIds.isEmpty()) {
         callback({ true });
         return;
     }
@@ -3016,7 +3091,7 @@ void IrisXmppBackend::retractPublishedMediaForNoteAsync(QString noteId, StatusCa
     };
     auto state            = std::make_shared<State>();
     state->backend        = this;
-    state->publicationIds = jinglePublicationProvider_->publicationIdsForNote(noteId);
+    state->publicationIds = std::move(publicationIds);
     state->generation     = generation_;
     state->callback       = std::move(callback);
 
@@ -3037,10 +3112,18 @@ void IrisXmppBackend::retractPublishedMediaForNoteAsync(QString noteId, StatusCa
         }
 
         const auto publicationId = state->publicationIds.at(state->index++);
+        auto *provider = backend->jinglePublicationProvider_;
+        if (!provider->capabilities_.contains(publicationId) || provider->retracting_.contains(publicationId)) {
+            (*next)();
+            return;
+        }
+        provider->retracting_.insert(publicationId);
+        ++provider->publicationEpochs_[publicationId];
         auto      *jingleManager = backend->client_->jingleManager();
         auto      *manager       = jingleManager ? jingleManager->publicationManager() : nullptr;
         auto      *task          = manager ? manager->retractSession(publicationId, true) : nullptr;
         if (!task) {
+            provider->retracting_.remove(publicationId);
             state->callback(mediaFailure(QStringLiteral("Could not start retracting a Jingle media offer"),
                                          XmppErrorKind::Transient));
             return;
@@ -3052,6 +3135,7 @@ void IrisXmppBackend::retractPublishedMediaForNoteAsync(QString noteId, StatusCa
                             state->callback(backend->cancelledResult());
                             return;
                         }
+                        backend->jinglePublicationProvider_->retracting_.remove(publicationId);
                         if ((!task || !task->success()) && !isItemNotFound(task)) {
                             state->callback(
                                 backend->taskFailure(task, QStringLiteral("Could not retract the Jingle media offer")));
