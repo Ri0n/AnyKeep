@@ -39,6 +39,7 @@ ANYKEEP_EXPORT std::unique_ptr<MediaSource> createLocalMediaSource(const MediaRe
 
 // Local-only reader for a complete range cache. The provider authenticates
 // and decodes each record; this adapter never requests missing chunks.
+using MediaSourceFactory = std::function<std::unique_ptr<MediaSource>()>;
 using CachedMediaChunkReader = std::function<QByteArray(quint64, QString *)>;
 ANYKEEP_EXPORT std::unique_ptr<MediaSource> createCompleteCachedMediaSource(
     std::shared_ptr<MediaPartialChunkCache> cache, qint64 size, qint64 chunkSize, CachedMediaChunkReader reader);
