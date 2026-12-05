@@ -1,6 +1,8 @@
 #include "mediaplaybackcontroller.h"
 
 #include "localmediaimageprovider.h"
+#include "localmediastore.h"
+#include "mediarangeservice.h"
 #include "mediaplaybacksession.h"
 #include "noteblockmodel.h"
 #include "noteeditor.h"
@@ -13,6 +15,7 @@
 #include <QQuickWindow>
 
 #include <algorithm>
+#include <utility>
 
 namespace AnyKeep {
 namespace {
@@ -20,12 +23,20 @@ namespace {
     // QQuickWidget/engine. The session lease is returned after the view is destroyed.
     class MediaWindowHost final : public QObject {
     public:
-        MediaWindowHost() : QObject(QCoreApplication::instance())
+        MediaWindowHost(MediaReference value, MediaSourceFactory offlineSource) :
+            QObject(QCoreApplication::instance()), reference(std::move(value))
         {
-            installLocalMediaImageProvider(&engine);
+            LocalMediaStore::retain(reference);
+            installLocalMediaImageProvider(&engine, std::move(offlineSource));
             installThemedIconImageProvider(&engine);
         }
-        ~MediaWindowHost() override { delete window; }
+        ~MediaWindowHost() override
+        {
+            delete window;
+            MediaRangeService::releaseUrl(remoteImageUrl);
+        }
+        MediaReference reference;
+        QUrl remoteImageUrl;
         QQmlEngine    engine;
         QQuickWindow *window = nullptr;
     };
@@ -185,16 +196,47 @@ void MediaPlaybackController::detachVideoOutput(QObject *output)
 bool MediaPlaybackController::openWindow(const QString &uri, const QString &title, const QString &previewUrl,
                                          const QUrl &componentUrl)
 {
-    const auto reference = impl_->referenceFor(uri);
-    if (!available() || !reference.isValid() || componentUrl.scheme() != QLatin1String("qrc"))
+    return openReferenceWindow(impl_->referenceFor(uri), title, componentUrl, QUrl(previewUrl));
+}
+
+bool MediaPlaybackController::openReferenceWindow(const MediaReference &reference, const QString &title,
+                                                    const QUrl &componentUrl, const QUrl &previewUrl,
+                                                    MediaSourceFactory offlineSource)
+{
+    if (!reference.isValid() || componentUrl.scheme() != QLatin1String("qrc"))
         return false;
-    auto         *host    = new MediaWindowHost;
-    auto         *session = MediaPlaybackSession::acquire(reference, host);
+    const bool image = reference.mediaType.startsWith(QLatin1String("image/"));
+    const bool audio = reference.mediaType.startsWith(QLatin1String("audio/"));
+    const bool video = reference.mediaType.startsWith(QLatin1String("video/"));
+    if (!image && !audio && !video)
+        return false;
+    auto *host = new MediaWindowHost(reference, image ? offlineSource : MediaSourceFactory());
+    auto *session = image ? nullptr : MediaPlaybackSession::acquire(reference, host, std::move(offlineSource));
+    if (!image && (!session || !session->available())) {
+        delete host;
+        return false;
+    }
+
+    QUrl preview = previewUrl;
+    if (image && preview.isEmpty()) {
+        if (!LocalMediaStore::instance()->contains(reference))
+            host->remoteImageUrl = MediaRangeService::urlFor(reference);
+        preview = host->remoteImageUrl.isEmpty() ? QUrl(LocalMediaImageProvider::imageUrl(reference))
+                                                : host->remoteImageUrl;
+    } else if (video && preview.isEmpty()) {
+        if (reference.posterBlobId.size() == 32
+            && LocalMediaStore::instance()->containsManagedBlob(reference.posterBlobId))
+            preview = QUrl(QStringLiteral("image://anykeep-media/%1").arg(QString::fromLatin1(reference.posterBlobId.toHex())));
+        else if (MediaReference::isValidVideoThumbnail(reference.videoThumbnailJpeg))
+            preview = QUrl(QStringLiteral("data:image/jpeg;base64,%1").arg(QString::fromLatin1(reference.videoThumbnailJpeg.toBase64())));
+    }
+
     QQmlComponent component(&host->engine, componentUrl);
     auto *object = component.createWithInitialProperties({ { QStringLiteral("playback"), QVariant::fromValue(session) },
-                                                           { QStringLiteral("sourceUri"), uri },
+                                                           { QStringLiteral("sourceUri"), reference.uri() },
                                                            { QStringLiteral("mediaTitle"), title },
-                                                           { QStringLiteral("previewUrl"), QUrl(previewUrl) } });
+                                                           { QStringLiteral("mediaType"), reference.mediaType },
+                                                           { QStringLiteral("previewUrl"), preview } });
     host->window = qobject_cast<QQuickWindow *>(object);
     if (!host->window) {
         qWarning() << "Could not create media window:" << component.errorString();
@@ -209,8 +251,8 @@ bool MediaPlaybackController::openWindow(const QString &uri, const QString &titl
     });
     host->window->show();
     host->window->requestActivate();
-    if (session->currentSourceUri().isEmpty())
-        session->play(uri);
+    if (session && session->currentSourceUri().isEmpty())
+        session->play(reference.uri());
     return true;
 }
 } // namespace AnyKeep
