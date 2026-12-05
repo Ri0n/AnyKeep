@@ -1018,6 +1018,61 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>View cleanup log</source>
         <translation>Показати журнал очищення</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Hide media owners</source>
+        <translation>Приховати власників медіа</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View media owners</source>
+        <translation>Показати власників медіа</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Refresh</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Live media reference</source>
+        <translation>Активне посилання на медіа</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Draft</source>
+        <translation>Чернетка</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Recovery draft</source>
+        <translation>Чернетка відновлення</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>PTF note</source>
+        <translation>Нотатка PTF</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Jingle publication</source>
+        <translation>Публікація Jingle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>External attachment locator</source>
+        <translation>Зовнішній локатор вкладення</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Protected external file</source>
+        <translation>Захищений зовнішній файл</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Unknown remote media source</source>
+        <translation>Невідоме віддалене джерело медіа</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
@@ -1070,6 +1125,26 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Cleanup was incomplete. %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Inspecting media ownership…</source>
+        <translation>Перевірка власників медіа…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Media changed during inspection. Refresh to try again.</source>
+        <translation>Медіа змінилися під час перевірки. Оновіть список.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection failed: %1</source>
+        <translation>Не вдалося перевірити власників: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Знімок: %1 — записів про власників: %2.</translation>
     </message>
 </context>
 <context>
