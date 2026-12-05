@@ -2,6 +2,7 @@
 
 #include "localmediastore.h"
 #include "mediareference.h"
+#include "mediapartialchunkcache.h"
 
 #include <QCryptographicHash>
 #include <QFile>
@@ -314,6 +315,70 @@ std::unique_ptr<MediaSource> createLocalMediaSource(const MediaReference &refere
     // revision/integrity errors are reported by the source that owns them rather
     // than falling through to a bogus content-addressed managed lookup.
     return std::make_unique<ExternalFileMediaSource>(std::move(held), resolvedStore);
+}
+
+namespace {
+    class CompleteCachedMediaSource final : public MediaSource {
+    public:
+        CompleteCachedMediaSource(std::shared_ptr<MediaPartialChunkCache> cache, qint64 size,
+                                  qint64 chunkSize, CachedMediaChunkReader reader) :
+            cache_(std::move(cache)), size_(size), chunkSize_(chunkSize), reader_(std::move(reader)) {}
+
+        bool open(QString *error) override
+        {
+            close();
+            if (!cache_->hasAllChunks(quint64((size_ - 1) / chunkSize_ + 1))) {
+                if (error)
+                    *error = QStringLiteral("The local media cache is incomplete");
+                return false;
+            }
+            return true;
+        }
+
+        void close() override { index_ = -1; bytes_.clear(); }
+        qint64 size() const override { return size_; }
+        qint64 read(qint64 offset, char *data, qint64 maxSize, QString *error) override
+        {
+            if (offset < 0 || offset > size_ || maxSize < 0 || (!data && maxSize)) {
+                if (error)
+                    *error = QStringLiteral("Invalid cached media read");
+                return -1;
+            }
+            const auto count = qMin(maxSize, size_ - offset);
+            if (!count)
+                return 0;
+            const auto index = offset / chunkSize_;
+            const auto start = index * chunkSize_;
+            if (index_ != index) {
+                auto bytes = reader_(quint64(index), error);
+                if (bytes.size() != qMin(chunkSize_, size_ - start)) {
+                    if (error && error->isEmpty())
+                        *error = QStringLiteral("Missing or invalid cached media chunk");
+                    return -1;
+                }
+                bytes_ = std::move(bytes);
+                index_ = index;
+            }
+            const auto copied = qMin(count, qint64(bytes_.size()) - (offset - start));
+            std::memcpy(data, bytes_.constData() + offset - start, size_t(copied));
+            return copied;
+        }
+    private:
+        std::shared_ptr<MediaPartialChunkCache> cache_;
+        qint64 size_, chunkSize_, index_ = -1;
+        CachedMediaChunkReader reader_;
+        QByteArray bytes_;
+    };
+}
+
+std::unique_ptr<MediaSource> createCompleteCachedMediaSource(std::shared_ptr<MediaPartialChunkCache> cache,
+                                                            qint64 size, qint64 chunkSize,
+                                                            CachedMediaChunkReader reader)
+{
+    if (!cache || size <= 0 || chunkSize <= 0 || !reader
+        || !cache->hasAllChunks(quint64((size - 1) / chunkSize + 1)))
+        return {};
+    return std::make_unique<CompleteCachedMediaSource>(std::move(cache), size, chunkSize, std::move(reader));
 }
 
 } // namespace AnyKeep
