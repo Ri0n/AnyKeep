@@ -3,6 +3,7 @@
 
 #include "activitylog.h"
 #include "localmediastore.h"
+#include "mediasource.h"
 
 #include <QHash>
 #include <QObject>
@@ -28,6 +29,7 @@ public:
         QString                        manifestPath;
         LocalMediaStore::MarkManifests markManifest;
         MarkRemoteMedia                markRemote;
+        std::function<std::unique_ptr<MediaSource>(const MediaReference &)> cachedMedia;
         QString                        activeCachePath;
         QString                        storageId;
     };
