@@ -78,6 +78,9 @@ public:
     QStringList                    obsoletePublicationIds(const XmppRemoteNote &note,
                                                           const QHash<QString, QString> &snapshot) const;
     QHash<QString, QString>        publicationRevisions(const QString &noteId) const;
+    bool                           beginRetraction(const QStringList &ids);
+    void                           endRetraction(const QStringList &ids);
+    QString                        publicationItemId(const QString &publicationId) const;
     bool                           removePublication(const QString &publicationId);
     void                           traceIncomingStart(const QString &xml) const;
 
@@ -96,7 +99,6 @@ protected:
 
 private:
     friend class IrisJinglePublicationProviderTest;
-    friend class IrisXmppBackend;
 
     XMPP::Jingle::JinglePub publication(const IrisJingleCapability &capability) const;
     bool                    cacheCapability(const IrisJingleCapability &capability);

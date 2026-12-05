@@ -934,6 +934,31 @@ QStringList IrisJinglePublicationProvider::obsoletePublicationIds(
     return result;
 }
 
+bool IrisJinglePublicationProvider::beginRetraction(const QStringList &ids)
+{
+    for (const auto &id : ids) {
+        if (retracting_.contains(id))
+            return false;
+    }
+    for (const auto &id : ids) {
+        retracting_.insert(id);
+        ++publicationEpochs_[id];
+    }
+    return true;
+}
+
+void IrisJinglePublicationProvider::endRetraction(const QStringList &ids)
+{
+    for (const auto &id : ids)
+        retracting_.remove(id);
+}
+
+QString IrisJinglePublicationProvider::publicationItemId(const QString &publicationId) const
+{
+    const auto it = capabilities_.constFind(publicationId);
+    return it != capabilities_.cend() ? it->itemId : QString();
+}
+
 bool IrisJinglePublicationProvider::removePublication(const QString &publicationId)
 {
     qCDebug(lcIrisJingleMedia) << "Removing durable Jingle publication:" << publicationId
