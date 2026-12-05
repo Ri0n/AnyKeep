@@ -1,15 +1,19 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Window
 import "../../shared" as Shared
 
 Window {
     id: playerWindow
-    required property var playback
-    required property string sourceUri
-    required property string mediaTitle
-    required property url previewUrl
-    property string mediaType: "video/"
+    required property var viewer
+    readonly property var playback: viewer.playback
+    readonly property string sourceUri: viewer.sourceUri
+    readonly property string mediaTitle: viewer.mediaTitle
+    readonly property url previewUrl: viewer.previewUrl
+    readonly property string mediaType: viewer.mediaType
+    readonly property bool hasPrevious: viewer.currentIndex > 0
+    readonly property bool hasNext: viewer.currentIndex + 1 < viewer.model.count
     readonly property bool image: mediaType.startsWith("image/")
     readonly property bool audio: mediaType.startsWith("audio/")
     readonly property bool video: !image && !audio
@@ -73,8 +77,8 @@ Window {
         anchors.fill: parent
         focus: true
         Keys.onSpacePressed: if (playback) playback.toggle(sourceUri)
-        Keys.onLeftPressed: if (playback) playback.seek(sourceUri, Math.max(0, playback.position - 5000))
-        Keys.onRightPressed: if (playback) playback.seek(sourceUri, playback.position + 5000)
+        Keys.onLeftPressed: if (hasPrevious) viewer.select(viewer.currentIndex - 1)
+        Keys.onRightPressed: if (hasNext) viewer.select(viewer.currentIndex + 1)
         Keys.onPressed: function(event) {
             if (playerWindow.video && event.key === Qt.Key_F && !event.modifiers) {
                 if (!event.isAutoRepeat)
@@ -114,9 +118,12 @@ Window {
                 source: active ? "MediaVideoSurface.qml" : ""
                 readonly property bool fullScreen: item ? item.fullScreen : false
                 function openFullScreen() { if (item) item.openFullScreen() }
-                onLoaded: {
-                    item.mediaBlock = adapter
-                    item.playback = playerWindow.playback
+                onLoaded: item.mediaBlock = adapter
+                Binding {
+                    target: surface.item
+                    property: "playback"
+                    value: playerWindow.playback
+                    when: !!surface.item
                 }
             }
             Label {
@@ -130,6 +137,16 @@ Window {
                 color: "white"
                 background: Rectangle { radius: 4; color: "#a0000000" }
             }
+            DragHandler {
+                enabled: viewer.model.count > 1 && !surface.fullScreen
+                target: null
+                xAxis.enabled: true
+                yAxis.enabled: false
+                onActiveChanged: {
+                    if (!active && Math.abs(translation.x) > 60)
+                        viewer.select(viewer.currentIndex + (translation.x < 0 ? 1 : -1))
+                }
+            }
             VideoTapHandler {
                 enabled: playerWindow.video && !!playback && !surface.fullScreen
                 onClicked: {
@@ -142,7 +159,7 @@ Window {
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, Math.max(0, parent.width - 32))
                 padding: 8
-                text: playback ? playback.errorString : (poster.status === Image.Error ? qsTr("Image unavailable") : "")
+                text: viewer.errorString || (playback ? playback.errorString : (poster.status === Image.Error ? qsTr("Image unavailable") : ""))
                 visible: text.length > 0
                 wrapMode: Text.Wrap
                 color: colors.text
@@ -154,9 +171,41 @@ Window {
             mediaBlock: adapter
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: parent.bottom
+            anchors.bottom: galleryNavigation.top
             visible: !playerWindow.image
             height: visible ? implicitHeight : 0
+        }
+        RowLayout {
+            id: galleryNavigation
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            visible: viewer.model.count > 1 || !!viewer.fileActions
+            height: visible ? implicitHeight : 0
+            ToolButton {
+                text: "‹"
+                Accessible.name: qsTr("Previous file")
+                enabled: hasPrevious
+                onClicked: viewer.select(viewer.currentIndex - 1)
+            }
+            Label {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: (viewer.currentIndex + 1) + " / " + viewer.model.count
+            }
+            ToolButton {
+                text: "›"
+                Accessible.name: qsTr("Next file")
+                enabled: hasNext
+                onClicked: viewer.select(viewer.currentIndex + 1)
+            }
+            Button {
+                text: qsTr("Save As…")
+                visible: !!viewer.fileActions
+                enabled: visible && !viewer.fileActions.mediaExportBusy
+                    && viewer.model.fileInfo(viewer.currentToken).localAvailable
+                onClicked: viewer.fileActions.saveMediaAs(viewer.model, viewer.currentToken)
+            }
         }
     }
     Menu {
