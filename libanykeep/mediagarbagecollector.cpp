@@ -11,10 +11,8 @@
 #include "utils.h"
 
 #include <QCoreApplication>
-#include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
-#include <QSaveFile>
 #include <QTemporaryDir>
 #include <QThreadPool>
 #include <QRunnable>
@@ -100,35 +98,7 @@ namespace {
         return {};
     }
 
-    QString writeMedia(MediaSource &source, const MediaReference &reference, const QString &path)
-    {
-        QString error;
-        if (!source.open(&error))
-            return error.isEmpty() ? QStringLiteral("Could not open local media") : error;
-        if (source.size() != reference.size)
-            return QStringLiteral("Local media size does not match its reference");
 
-        QSaveFile file(path);
-        file.setDirectWriteFallback(false);
-        if (!file.open(QIODevice::WriteOnly))
-            return file.errorString();
-        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        QCryptographicHash digest(QCryptographicHash::Sha256);
-        QByteArray buffer(1024 * 1024, Qt::Uninitialized);
-        for (qint64 position = 0; position < source.size();) {
-            const auto requested = qMin<qint64>(buffer.size(), source.size() - position);
-            const auto count = source.read(position, buffer.data(), requested, &error);
-            if (count <= 0 || count > requested)
-                return error.isEmpty() ? QStringLiteral("Local media is incomplete") : error;
-            if (file.write(buffer.constData(), count) != count)
-                return file.errorString();
-            digest.addData(QByteArrayView(buffer.constData(), count));
-            position += count;
-        }
-        if (!reference.checksum.isEmpty() && digest.result() != reference.checksum)
-            return QStringLiteral("Local media failed its integrity check");
-        return file.commit() ? QString() : file.errorString();
-    }
 } // namespace
 
 MediaGarbageCollector::MediaGarbageCollector(QObject *parent) : QObject(parent)
@@ -394,12 +364,20 @@ MediaReference MediaGarbageCollector::ownerMediaReference(const QString &token) 
     return reference;
 }
 
+MediaSourceFactory MediaGarbageCollector::ownerMediaSourceFactory(const QString &token) const
+{
+    const auto reference = ownerMediaReference(token);
+    if (!reference.isValid())
+        return {};
+    const auto factories = cachedMediaFactories_;
+    return [reference, factories] { return localSource(reference, factories); };
+}
+
 void MediaGarbageCollector::openOwnerMedia(const QString &token, const QUrl &componentUrl)
 {
-    auto reference = ownerMediaReference(token);
-    const auto factories = cachedMediaFactories_;
+    const auto reference = ownerMediaReference(token);
     if (!MediaPlaybackController::openReferenceWindow(reference, ownerMediaName(token), componentUrl, {},
-            [reference, factories] { return localSource(reference, factories); })) {
+            ownerMediaSourceFactory(token))) {
         finishMediaAction(tr("The media viewer is unavailable."));
     } else {
         finishMediaAction({});
@@ -447,14 +425,14 @@ void MediaGarbageCollector::saveOwnerMedia(const QString &token, const QUrl &des
         QString error;
         if (auto source = localSource(reference, factories)) {
             if (destination.isLocalFile()) {
-                error = writeMedia(*source, reference, destination.toLocalFile());
+                error = exportMediaSource(*source, reference, destination.toLocalFile());
             } else {
                 QTemporaryDir staging;
                 if (!staging.isValid()) {
                     error = QStringLiteral("Could not create private export staging");
                 } else {
                     const auto path = QDir(staging.path()).filePath(QStringLiteral("attachment"));
-                    error = writeMedia(*source, reference, path);
+                    error = exportMediaSource(*source, reference, path);
                     if (error.isEmpty())
                         error = BackupDocument::copy(path, destination.toString(QUrl::FullyEncoded), true, {}, reference.size);
                 }
