@@ -45,11 +45,7 @@ public:
                     const QMutexLocker lock(&live.mutex);
                     if (live.uses.remove(use)) {
                         live.writers -= use->writing;
-                        for (const auto &root : use->roots_) {
-                            auto it = live.roots.find(root);
-                            if (--it.value() == 0)
-                                live.roots.erase(it);
-                        }
+                        use->changeRoots(live, false);
                     }
                 }
                 delete use;
@@ -60,12 +56,8 @@ public:
         // A root already held at the start of a pass is marked by that pass.
         // Repeated reads of it do not invalidate the snapshot. Remote
         // descriptors and manifest writes remain conservative fences.
-        bool changed = writing || !lease->reference.remoteData.isEmpty();
-        for (const auto &root : lease->roots_) {
-            if (++live.roots[root] == 1)
-                changed = true;
-        }
-        if (changed)
+        const bool newRoot = lease->changeRoots(live, true);
+        if (newRoot || writing || !lease->reference.remoteData.isEmpty())
             ++live.generation;
         live.writers += writing;
         return lease;
@@ -76,7 +68,8 @@ public:
         quint64                     generation { 0 };
         qsizetype                   writers { 0 };
         QSet<const LocalMediaUse *> uses;
-        QHash<QByteArray, qsizetype> roots;
+        QHash<QUuid, qsizetype> attachments;
+        QHash<QByteArray, qsizetype> blobs, partials;
     };
 
     static State &state()
@@ -97,25 +90,34 @@ public:
     const QByteArray     partial;
 
 private:
-    QList<QByteArray> roots() const
+    bool changeRoots(State &live, bool acquire) const
     {
-        QList<QByteArray> keys;
+        bool added = false;
+        const auto change = [&](auto &counts, const auto &key) {
+            if (acquire) {
+                if (++counts[key] == 1)
+                    added = true;
+            } else {
+                auto it = counts.find(key);
+                if (--it.value() == 0)
+                    counts.erase(it);
+            }
+        };
         if (!reference.id.isNull())
-            keys.append("a" + reference.id.toRfc4122());
+            change(live.attachments, reference.id);
         if (!reference.blobId.isEmpty())
-            keys.append("b" + reference.blobId);
+            change(live.blobs, reference.blobId);
         if (!reference.posterBlobId.isEmpty())
-            keys.append("b" + reference.posterBlobId);
+            change(live.blobs, reference.posterBlobId);
         if (!partial.isEmpty())
-            keys.append("p" + partial);
-        return keys;
+            change(live.partials, partial);
+        return added;
     }
 
     LocalMediaUse(MediaReference reference, QByteArray partial, bool writing) :
-        reference(std::move(reference)), partial(std::move(partial)), roots_(roots()), writing(writing)
+        reference(std::move(reference)), partial(std::move(partial)), writing(writing)
     {
     }
-    const QList<QByteArray> roots_;
     const bool           writing;
 };
 
