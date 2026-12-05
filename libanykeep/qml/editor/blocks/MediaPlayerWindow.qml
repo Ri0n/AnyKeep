@@ -34,7 +34,7 @@ Window {
         readonly property bool video: playerWindow.video
         readonly property bool audio: playerWindow.audio
         readonly property bool visual: !playerWindow.audio
-        readonly property bool current: true
+        readonly property bool current: !!playback
         readonly property bool playing: !!playback && playback.playing
         readonly property bool loading: !!playback && playback.loading
         readonly property real knownDuration: playback ? playback.duration : 0
@@ -125,7 +125,7 @@ Window {
                 background: Rectangle { radius: 4; color: "#a0000000" }
             }
             VideoTapHandler {
-                enabled: !surface.fullScreen
+                enabled: playerWindow.video && !!playback && !surface.fullScreen
                 onClicked: {
                     content.forceActiveFocus()
                     playback.toggle(sourceUri)
