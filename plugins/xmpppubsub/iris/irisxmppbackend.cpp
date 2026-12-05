@@ -3071,17 +3071,19 @@ void IrisXmppBackend::reconcilePublishedMediaAsync(const QString &noteId)
                                                << ':' << status.error;
         });
     };
-    requestIndexAsync(noteId, generation, [this, generation, noteId, reconcile](XmppNoteResult index) mutable {
+    requestNoteAsync(noteId, generation, [this, generation, noteId, reconcile](XmppNoteResult note) mutable {
         if (generation != generation_)
             return;
-        if (!index.ok) {
-            const bool absent = index.notFound;
-            reconcile(std::move(index), absent);
+        if (note.ok || !note.notFound) {
+            reconcile(std::move(note), false);
             return;
         }
-        requestNoteAsync(noteId, generation, [reconcile](XmppNoteResult note) mutable {
-            // A missing body is not proof of a missing note.
-            reconcile(std::move(note), false);
+        // The complete-note reader already requests the index. Only a
+        // not-found result needs a separate index check: a missing body
+        // alone is not proof of a deleted note.
+        requestIndexAsync(noteId, generation, [reconcile](XmppNoteResult index) mutable {
+            const bool absent = !index.ok && index.notFound;
+            reconcile(std::move(index), absent);
         });
     });
 }
