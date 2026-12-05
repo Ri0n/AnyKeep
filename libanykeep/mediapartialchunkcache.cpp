@@ -100,6 +100,17 @@ bool MediaPartialChunkCache::hasAllChunks(quint64 count) const
 
 QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Verify verify, QString *error) const
 {
+    return readImpl(index, expectedBytes, std::move(verify), error, true);
+}
+
+QByteArray MediaPartialChunkCache::readOnly(quint64 index, qint64 expectedBytes, Verify verify, QString *error) const
+{
+    return readImpl(index, expectedBytes, std::move(verify), error, false);
+}
+
+QByteArray MediaPartialChunkCache::readImpl(quint64 index, qint64 expectedBytes, Verify verify, QString *error,
+                                          bool discardCorrupt) const
+{
     if (error)
         error->clear();
     if (!requestValid(index, expectedBytes)
@@ -118,7 +129,8 @@ QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Ver
     if (!file.open(QIODevice::ReadOnly) || !QFileInfo(file).isFile() || QFileInfo(file).isSymLink()
         || file.size() <= 0 || file.size() > limit) {
         file.close();
-        QFile::remove(path(index));
+        if (discardCorrupt)
+            QFile::remove(path(index));
         track(index, expectedBytes, false);
         if (error)
             *error = QStringLiteral("Unusable partial-media cache record");
@@ -142,7 +154,8 @@ QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Ver
         return plain;
     }
 
-    QFile::remove(path(index));
+    if (discardCorrupt)
+        QFile::remove(path(index));
     track(index, expectedBytes, false);
     if (error)
         *error = QStringLiteral("Partial-media cache record failed authentication");
