@@ -14,7 +14,7 @@ Window {
     readonly property bool audio: mediaType.startsWith("audio/")
     readonly property bool video: !image && !audio
     objectName: "detachedMediaWindow"
-    title: mediaTitle.length > 0 ? mediaTitle : qsTr("Media")
+    title: mediaTitle.length > 0 ? mediaTitle : qsTr("Video")
     width: 800
     height: 500
     minimumWidth: 400
@@ -89,6 +89,7 @@ Window {
             anchors.bottom: transport.top
             Image {
                 id: poster
+                objectName: "detachedMediaPreview"
                 anchors.fill: parent
                 source: playerWindow.image || String(playerWindow.previewUrl).startsWith("image://anykeep-media/")
                         || String(playerWindow.previewUrl).startsWith("data:image/jpeg;base64,")
@@ -106,12 +107,17 @@ Window {
                 fallbackTintMode: String(colors.placeholderText)
                 pixelSize: 64
             }
-            MediaVideoSurface {
+            Loader {
                 id: surface
                 anchors.fill: parent
-                visible: playerWindow.video
-                playback: playerWindow.video ? playerWindow.playback : null
-                mediaBlock: adapter
+                active: playerWindow.video
+                source: active ? "MediaVideoSurface.qml" : ""
+                readonly property bool fullScreen: item ? item.fullScreen : false
+                function openFullScreen() { if (item) item.openFullScreen() }
+                onLoaded: {
+                    item.mediaBlock = adapter
+                    item.playback = playerWindow.playback
+                }
             }
             Label {
                 anchors.top: parent.top
