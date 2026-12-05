@@ -131,6 +131,7 @@ private:
     void                   reconcilePublishedMediaAsync(const QString &noteId);
     void                   reconcilePublishedMediaAfterList(const XmppListResult &result);
     QSet<QString>          reconcilingMediaNotes_;
+    QSet<QString>          pendingMediaReconciliations_;
     QSet<QString>          publishingMediaNotes_;
     XMPP::Jingle::Session *createPublishedMediaSession(const IrisJingleCapability &capability,
                                                        const XMPP::Jid            &requester);

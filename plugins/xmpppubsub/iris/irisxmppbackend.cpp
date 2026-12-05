@@ -464,6 +464,7 @@ void IrisXmppBackend::destroyClientObjects()
     mediaReplicaWatches_.clear();
     pendingMediaPublicationNotes_.clear();
     reconcilingMediaNotes_.clear();
+    pendingMediaReconciliations_.clear();
     publishingMediaNotes_.clear();
     keySyncTask_ = nullptr;
     pubSub_      = nullptr;
@@ -1804,19 +1805,20 @@ void IrisXmppBackend::checkMediaPublicationsAsync(XmppRemoteNote note)
         if (mediaReplicaWatches_.contains(watchKey))
             continue;
         mediaReplicaWatches_.insert(watchKey);
-        const auto publish
-            = [provider = QPointer<IrisJinglePublicationProvider>(jinglePublicationProvider_), capability] {
-                  if (provider)
-                      QMetaObject::invokeMethod(
-                          provider,
-                          [provider, capability] {
-                              if (provider)
-                                  provider->ensurePublishedAsync(capability);
-                          },
-                          Qt::QueuedConnection);
-              };
+        const auto publish = [this, generation = generation_, capability] {
+            if (generation != generation_ || !jinglePublicationProvider_ || !connected_ || !prepared_)
+                return;
+            requestIndexAsync(capability.noteId, generation, [this, generation, capability](XmppNoteResult index) {
+                if (generation == generation_ && jinglePublicationProvider_ && index.ok
+                    && index.note.contentRevision == capability.contentRevision)
+                    jinglePublicationProvider_->ensurePublishedAsync(capability);
+            });
+        };
         if (job) {
-            connect(job, &IrisMediaSync::cacheComplete, job, publish);
+            connect(job, &IrisMediaSync::cacheComplete, this, [this, publish, watchKey] {
+                mediaReplicaWatches_.remove(watchKey);
+                publish();
+            }, Qt::SingleShotConnection);
         } else {
             auto cache = LocalMediaStore::instance()->opaqueMediaCache(QStringLiteral("xmpp"), cacheId);
             if (!cache || cache->storedChunkNames().size() != qsizetype(descriptor.parameters.chunkCount())) {
@@ -2825,7 +2827,7 @@ void IrisXmppBackend::publishNoteAsync(XmppRemoteNote note, quint64 generation, 
     callback = [this, generation, noteId, completion = std::move(completion)](XmppNoteResult result) mutable {
         if (generation == generation_) {
             publishingMediaNotes_.remove(noteId);
-            if (result.ok)
+            if (result.ok || pendingMediaReconciliations_.remove(noteId))
                 reconcilePublishedMediaAsync(noteId);
         }
         completion(std::move(result));
@@ -3032,9 +3034,13 @@ void IrisXmppBackend::reconcilePublishedMediaAfterList(const XmppListResult &res
 
 void IrisXmppBackend::reconcilePublishedMediaAsync(const QString &noteId)
 {
-    if (!connected_ || !prepared_ || !client_ || !jinglePublicationProvider_
-        || publishingMediaNotes_.contains(noteId) || reconcilingMediaNotes_.contains(noteId))
+    if (!connected_ || !prepared_ || !client_ || !jinglePublicationProvider_)
         return;
+    if (publishingMediaNotes_.contains(noteId) || reconcilingMediaNotes_.contains(noteId)) {
+        pendingMediaReconciliations_.insert(noteId);
+        return;
+    }
+    pendingMediaReconciliations_.remove(noteId);
     const auto snapshot = jinglePublicationProvider_->publicationRevisions(noteId);
     if (snapshot.isEmpty())
         return;
@@ -3044,7 +3050,15 @@ void IrisXmppBackend::reconcilePublishedMediaAsync(const QString &noteId)
         if (generation != generation_ || !jinglePublicationProvider_)
             return;
         reconcilingMediaNotes_.remove(noteId);
-        if (publishingMediaNotes_.contains(noteId) || (!result.ok && !absent))
+        if (publishingMediaNotes_.contains(noteId)) {
+            pendingMediaReconciliations_.insert(noteId);
+            return;
+        }
+        if (pendingMediaReconciliations_.remove(noteId)) {
+            reconcilePublishedMediaAsync(noteId);
+            return;
+        }
+        if (!result.ok && !absent)
             return;
         if (absent) {
             result.note.id = noteId;
