@@ -1,7 +1,7 @@
 #include "desktopeditorplatformbackend.h"
 
 #include "localmediastore.h"
-#include "mediagarbagecollector.h"
+#include "medialistmodel.h"
 #include "mediarangeservice.h"
 #include "noteblockmodel.h"
 #include "noteeditor.h"
@@ -595,12 +595,6 @@ void DesktopEditorPlatformBackend::openAttachment(const QString &url)
     openAttachmentReference(reference);
 }
 
-void DesktopEditorPlatformBackend::openOwnerAttachment(const QString &token)
-{
-    auto *collector = MediaGarbageCollector::instance();
-    openAttachmentReference(collector->ownerMediaReference(token), collector->ownerMediaSourceFactory(token));
-}
-
 void DesktopEditorPlatformBackend::openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource)
 {
     if (!reference.isValid()) {
@@ -671,16 +665,21 @@ void DesktopEditorPlatformBackend::saveAttachmentAs(const QString &url)
     emit attachmentStorageChanged(url);
 }
 
-void DesktopEditorPlatformBackend::saveOwnerMedia(const QString &token)
+void DesktopEditorPlatformBackend::saveMediaAs(QObject *modelObject, const QString &token)
 {
-    auto *collector = MediaGarbageCollector::instance();
-    const auto name = collector->ownerMediaName(token);
-    if (name.isEmpty())
+    auto *model = qobject_cast<MediaListModel *>(modelObject);
+    if (!model || mediaExportBusy())
         return;
-    const auto initialPath = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(name);
+    const auto row = model->indexOf(token);
+    const auto item = model->entry(row);
+    if (!item.reference.isValid())
+        return;
+    auto factory = model->sourceFactory(row);
+    const auto initialPath = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+                                 .filePath(MediaListModel::fileName(item.reference));
     const auto path = QFileDialog::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
     if (!path.isEmpty())
-        collector->saveOwnerMedia(token, QUrl::fromLocalFile(path));
+        exportMediaCopy(item.reference, std::move(factory), QUrl::fromLocalFile(path));
 }
 
 bool DesktopEditorPlatformBackend::findAttachment(const QString &url, MediaReference *reference) const
