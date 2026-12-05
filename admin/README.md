@@ -1,3 +1,37 @@
+# Updating Qt translation catalogs
+
+Install Qt 6 Linguist tools (on Debian/Ubuntu: `sudo apt install qt6-l10n-tools`)
+and run from the repository root:
+
+```bash
+./admin/update-translations.sh
+```
+
+Set `LUPDATE=/path/to/Qt/6.x/bin/lupdate` to select a different Qt 6 installation.
+No CMake configuration, Android SDK or enabled plugins are required.
+
+The script updates every existing `translations/anykeep_*.ts` catalog from
+the application's C++, UI and QML sources, including all plugins, Android
+and both Plasma applets. It also updates every existing
+`src/mobile/translations/anykeep_mobile_*.ts` catalog from the mobile shell
+and shared QML, preserving existing translations in the mobile catalogs.
+The Plasma applets use the shared AnyKeep catalogs; there is no separate TS
+directory for them.
+
+Existing translations are retained when the context/source match, new messages
+are marked unfinished and obsolete messages are removed. Review the diff before
+committing; in particular check any heuristic matches and changed contexts.
+Use `//:` comments immediately before ambiguous translatable source strings so
+that Qt Linguist retains translator context in `<extracomment>`.
+
+The extension filter precedes the directory arguments because lupdate scans
+directories while parsing the command line. GNOME Shell's GJS files are not
+Qt sources; the current JavaScript helpers have no Qt translation calls.
+If Qt-translatable JavaScript is added, include its files explicitly rather
+than recursively scanning GJS. Plugin metadata catalogs are maintained
+separately ([details](../translations/PLUGIN_METADATA.md)); GNOME's gettext
+PO files are also outside this Qt update.
+
 # Local XMPP reset on Windows
 
 Close AnyKeep, including its tray application, and run from the repository root:
