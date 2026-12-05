@@ -62,7 +62,7 @@ private:
 private slots:
     void initTestCase()
     {
-        const auto bus = QDBusConnection::sessionBus();
+        auto bus = QDBusConnection::sessionBus();
         QVERIFY(bus.isConnected());
         QVERIFY(bus.registerService(QStringLiteral("com.github.ri0n.AnyKeep")));
         QVERIFY(bus.registerObject(QStringLiteral("/AnyKeep"), &backend,
