@@ -6,8 +6,9 @@ Item {
     id: root
     property var cleanup: typeof mediaCleanupController !== "undefined" ? mediaCleanupController : null
     property var scheduler: typeof mediaDownloadScheduler !== "undefined" ? mediaDownloadScheduler : null
-    property bool logVisible: false
-    property bool ownersVisible: false
+    property string panel: ""
+    readonly property bool logVisible: panel === "log"
+    readonly property bool ownersVisible: panel === "owners"
     property var workspace: typeof mediaOwnerWorkspace !== "undefined" ? mediaOwnerWorkspace : null
     signal openOwnerNoteRequested(string storageId, string noteId)
     onOpenOwnerNoteRequested: (storageId, noteId) => {
@@ -110,11 +111,7 @@ Item {
                     Layout.fillWidth: true
                     text: root.logVisible ? qsTr("Hide cleanup log") : qsTr("View cleanup log")
                     enabled: root.cleanup !== null
-                    onClicked: {
-                        root.logVisible = !root.logVisible
-                        if (root.logVisible)
-                            root.ownersVisible = false
-                    }
+                    onClicked: root.panel = root.logVisible ? "" : "log"
                 }
                 Button {
                     id: ownersButton
@@ -123,12 +120,9 @@ Item {
                     text: root.ownersVisible ? qsTr("Hide media owners") : qsTr("View media owners")
                     enabled: root.cleanup !== null
                     onClicked: {
-                        root.ownersVisible = !root.ownersVisible
-                        if (root.ownersVisible) {
-                            root.logVisible = false
-                            if (!root.cleanup.busy)
-                                root.cleanup.inspectOwnership()
-                        }
+                        root.panel = root.ownersVisible ? "" : "owners"
+                        if (root.ownersVisible && !root.cleanup.busy)
+                            root.cleanup.inspectOwnership()
                     }
                 }
             }
@@ -175,14 +169,14 @@ Item {
             Layout.minimumHeight: 100
             Layout.preferredHeight: 180
             clip: true
-            model: root.ownersVisible && root.cleanup ? root.cleanup.ownership : []
+            model: root.cleanup ? root.cleanup.ownership : []
             spacing: 4
             delegate: Pane {
                 id: ownerRow
                 required property var modelData
                 readonly property bool canOpen: !!root.workspace && !root.workspace.busy
                     && !!modelData.storageId && !!modelData.actionNoteId
-                readonly property bool canModify: canOpen && !!modelData.attachmentId
+                readonly property bool canModify: canOpen && !!modelData.attachmentId && !root.cleanup.busy
 
                 function confirmRemoval(wholeNote) {
                     confirmOwnerAction.owner = modelData
