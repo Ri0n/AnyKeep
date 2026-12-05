@@ -250,7 +250,7 @@ bool NotesWorkspaceController::changeMediaOwner(const QString &storageId, const 
                         return false;
                     const auto blob = kind == QLatin1String("poster") ? reference.posterBlobId : reference.blobId;
                     return (kind != QLatin1String("blob") && kind != QLatin1String("poster"))
-                        || blob.isEmpty() || QString::fromLatin1(blob.toHex()) == identity;
+                        || QString::fromLatin1(blob.toHex()) == identity;
                 });
             if (!matches) {
                 setError(tr("The attachment is no longer in the note. Refresh the media owners list."));
