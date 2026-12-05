@@ -88,6 +88,16 @@ QStringList MediaPartialChunkCache::storedChunkNames() const
     return QDir(directory_).entryList(QDir::Files | QDir::NoSymLinks, QDir::Name);
 }
 
+bool MediaPartialChunkCache::hasAllChunks(quint64 count) const
+{
+    quint64 present = 0;
+    for (const auto &name : storedChunkNames()) {
+        if (isChunkName(name) && name.toULongLong() < count)
+            ++present;
+    }
+    return present == count;
+}
+
 QByteArray MediaPartialChunkCache::read(quint64 index, qint64 expectedBytes, Verify verify, QString *error) const
 {
     if (error)
