@@ -12,6 +12,8 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDesktopServices>
+#include <QFile>
+#include <QFileInfo>
 #include <QSaveFile>
 #include <QTemporaryDir>
 #include <QThreadPool>
@@ -114,8 +116,9 @@ namespace {
         QCryptographicHash digest(QCryptographicHash::Sha256);
         QByteArray buffer(1024 * 1024, Qt::Uninitialized);
         for (qint64 position = 0; position < source.size();) {
-            const auto count = source.read(position, buffer.data(), qMin<qint64>(buffer.size(), source.size() - position), &error);
-            if (count <= 0 || count > buffer.size())
+            const auto requested = qMin<qint64>(buffer.size(), source.size() - position);
+            const auto count = source.read(position, buffer.data(), requested, &error);
+            if (count <= 0 || count > requested)
                 return error.isEmpty() ? QStringLiteral("Local media is incomplete") : error;
             if (file.write(buffer.constData(), count) != count)
                 return file.errorString();
@@ -408,6 +411,27 @@ void MediaGarbageCollector::copyOwnerMedia(const QString &token, const QUrl &des
     if (it == ownerMedia_.cend() || (!destination.isLocalFile() && !BackupDocument::isUri(destination.toString()))) {
         finishMediaAction(tr("The media or export destination is no longer available."));
         return;
+    }
+    if (destination.isLocalFile()) {
+        const auto mediaRoot = QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("media"));
+        const QFileInfo target(destination.toLocalFile());
+        const auto inside = [](const QString &root, const QString &path) {
+            if (root.isEmpty() || path.isEmpty())
+                return false;
+#ifdef Q_OS_WIN
+            constexpr auto sensitivity = Qt::CaseInsensitive;
+#else
+            constexpr auto sensitivity = Qt::CaseSensitive;
+#endif
+            return path.compare(root, sensitivity) == 0 || path.startsWith(root + QLatin1Char('/'), sensitivity);
+        };
+        const auto canonicalRoot = QFileInfo(mediaRoot).canonicalFilePath();
+        if (inside(QDir::cleanPath(mediaRoot), target.absoluteFilePath())
+            || inside(canonicalRoot, target.dir().canonicalPath())
+            || inside(canonicalRoot, target.canonicalFilePath())) {
+            finishMediaAction(tr("Choose a destination outside the private media store."));
+            return;
+        }
     }
     auto reference = *it;
     LocalMediaStore::retain(reference);
