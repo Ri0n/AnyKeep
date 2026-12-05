@@ -23,6 +23,7 @@ public:
     Q_INVOKABLE bool insertAttachment(int row = -1) override;
     Q_INVOKABLE void openAttachment(const QString &url);
     Q_INVOKABLE void saveAttachmentAs(const QString &url);
+    Q_INVOKABLE void saveOwnerMedia(const QString &token);
 
 private:
     AndroidPlatformServices       *services_ { nullptr };
