@@ -2,7 +2,7 @@
 
 #include "androidplatformservices.h"
 #include "localmediastore.h"
-#include "mediagarbagecollector.h"
+#include "medialistmodel.h"
 #include "noteeditor.h"
 
 #include <QDesktopServices>
@@ -116,12 +116,6 @@ void MobileEditorPlatformBackend::openAttachment(const QString &url)
     openAttachmentReference(*reference);
 }
 
-void MobileEditorPlatformBackend::openOwnerAttachment(const QString &token)
-{
-    auto *collector = MediaGarbageCollector::instance();
-    openAttachmentReference(collector->ownerMediaReference(token), collector->ownerMediaSourceFactory(token));
-}
-
 void MobileEditorPlatformBackend::openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource)
 {
     if (!reference.isValid()) {
@@ -172,31 +166,31 @@ void MobileEditorPlatformBackend::saveAttachmentAs(const QString &url)
         emit operationFailed(tr("The attached file is not available locally."));
         return;
     }
-    const auto loaded = LocalMediaStore::instance()->data(reference->blobId);
-    if (!loaded) {
-        emit operationFailed(tr("Could not read the attached file: %1").arg(loaded.error));
-        return;
-    }
-    const QString name = reference->originalName.isEmpty()
-        ? (reference->portableName.isEmpty() ? QStringLiteral("attachment") : reference->portableName)
-        : reference->originalName;
-    const QString mime
-        = reference->mediaType.isEmpty() ? QStringLiteral("application/octet-stream") : reference->mediaType;
-    if (!services_->exportData(name, mime, loaded.value))
-        emit operationFailed(tr("Could not open the system file export picker."));
+    auto held = *reference;
+    LocalMediaStore::retain(held);
+    requestMediaExport(held, [held] { return MediaListModel::localSource(held); });
 }
 
-void MobileEditorPlatformBackend::saveOwnerMedia(const QString &token)
+void MobileEditorPlatformBackend::saveMediaAs(QObject *modelObject, const QString &token)
 {
-    if (!services_)
+    auto *model = qobject_cast<MediaListModel *>(modelObject);
+    if (!model)
         return;
-    auto *collector = MediaGarbageCollector::instance();
-    const auto name = collector->ownerMediaName(token);
-    if (name.isEmpty())
+    const auto row = model->indexOf(token);
+    requestMediaExport(model->entry(row).reference, model->sourceFactory(row));
+}
+
+void MobileEditorPlatformBackend::requestMediaExport(MediaReference reference, MediaSourceFactory factory)
+{
+    if (!services_ || mediaExportBusy() || !reference.isValid() || !factory)
         return;
-    if (!services_->requestMediaExport(name, collector->ownerMediaType(token), [token](QUrl destination) {
-            MediaGarbageCollector::instance()->saveOwnerMedia(token, destination);
-        })) {
+    const auto mime = reference.mediaType.isEmpty() ? QStringLiteral("application/octet-stream") : reference.mediaType;
+    const QPointer<MobileEditorPlatformBackend> guard(this);
+    if (!services_->requestMediaExport(MediaListModel::fileName(reference), mime,
+            [guard, reference, factory = std::move(factory)](QUrl destination) {
+                if (guard)
+                    guard->exportMediaCopy(reference, factory, destination);
+            })) {
         emit operationFailed(tr("Could not open the system file export picker."));
     }
 }
