@@ -1,10 +1,8 @@
 #include "mediagarbagecollector.h"
 
-#include "backupdocument.h"
 #include "filedraftstore.h"
 #include "fileremotecachestore.h"
 #include "localdatakeystore.h"
-#include "mediaplaybackcontroller.h"
 #include "notemanager.h"
 #include "ptfstorage.h"
 #include "storagefiles.h"
@@ -12,10 +10,6 @@
 
 #include <QCoreApplication>
 #include <QFileInfo>
-#include <QTemporaryDir>
-#include <QThreadPool>
-#include <QRunnable>
-#include <QPointer>
 #include <QDir>
 #include <QMetaObject>
 #include <QLocale>
@@ -83,18 +77,6 @@ namespace {
         if ((!complete || missing) && error.isEmpty())
             error = MediaGarbageCollector::tr("A local publication or recovery manifest could not be read.");
         return error;
-    }
-    std::unique_ptr<MediaSource> localSource(const MediaReference &reference,
-        const QList<MediaGarbageCollector::CachedMediaFactory> &factories)
-    {
-        auto *store = LocalMediaStore::instance();
-        if (store->contains(reference))
-            return createLocalMediaSource(reference, store);
-        for (const auto &factory : factories) {
-            if (auto source = factory(reference))
-                return source;
-        }
-        return {};
     }
 } // namespace
 
@@ -220,8 +202,9 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
     }
     auto result = std::make_shared<LocalMediaCollectionResult>();
     auto rows = std::make_shared<QVariantList>();
+    auto entries = std::make_shared<QList<MediaListModel::Entry>>();
     const bool inspection = mode_ == Mode::Inspect;
-    worker_ = QThread::create([this, result, rows, inspection, profile, key = std::move(key), providers = std::move(providers), cachedFactories] {
+    worker_ = QThread::create([this, result, rows, entries, inspection, profile, key = std::move(key), providers = std::move(providers), cachedFactories] {
         const auto activity = [this](const QString &message) {
             const auto timestamp = ActivityLog::timestamp();
             QMetaObject::invokeMethod(this, [this, message, timestamp] { appendActivity(message, timestamp); },
@@ -239,34 +222,28 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
                 });
             }, inspection ? std::function<void(const QString &)>{} : activity, std::move(inspect));
         if (inspection && !result->interrupted && result->error.isEmpty()) {
-            QHash<QString, bool> localAvailability;
-            for (auto &value : *rows) {
-                auto row = value.toMap();
-                const auto token = row.value(QStringLiteral("mediaToken")).toString();
+            QSet<QString> seen;
+            for (const auto &value : *rows) {
+                const auto token = value.toMap().value(QStringLiteral("mediaToken")).toString();
                 const auto it = result->ownerMedia.constFind(token);
-                const bool valid = it != result->ownerMedia.cend();
-                if (valid && !localAvailability.contains(token))
-                    localAvailability.insert(token, bool(localSource(*it, cachedFactories)));
-                const bool local = localAvailability.value(token);
-                const bool inlineMedia = valid && (it->mediaType.startsWith(QLatin1String("image/"))
-                    || it->mediaType.startsWith(QLatin1String("audio/"))
-                    || it->mediaType.startsWith(QLatin1String("video/")));
-                row.insert(QStringLiteral("localAvailable"), local);
-                row.insert(QStringLiteral("inlineMedia"), inlineMedia);
-                row.insert(QStringLiteral("viewAvailable"), local || (inlineMedia && !it->remoteData.isEmpty()));
-                value = row;
+                if (it == result->ownerMedia.cend() || seen.contains(token))
+                    continue;
+                seen.insert(token);
+                entries->append({token, *it, bool(MediaListModel::localSource(*it, cachedFactories))});
             }
         }
     });
     worker_->setParent(this);
     connect(
         worker_, &QThread::finished, this,
-        [this, result, rows, inspection, cachedFactories] {
+        [this, result, rows, entries, inspection, cachedFactories] {
             worker_->wait();
             delete std::exchange(worker_, nullptr);
             if (inspection) {
-                cachedMediaFactories_ = result->interrupted || !result->error.isEmpty()
-                    ? QList<CachedMediaFactory>() : cachedFactories;
+                if (result->interrupted || !result->error.isEmpty())
+                    mediaModel_.replace({});
+                else
+                    mediaModel_.replace(std::move(*entries), cachedFactories);
                 finishInspection(*result, std::move(*rows));
             } else
                 finish(*result);
@@ -278,7 +255,6 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
 void MediaGarbageCollector::finishInspection(const LocalMediaCollectionResult &result, QVariantList rows)
 {
     mode_ = Mode::Idle;
-    ownerMedia_ = result.ownerMedia;
     if (result.interrupted || !result.error.isEmpty())
         ownership_.clear();
     if (result.interrupted)
@@ -332,124 +308,6 @@ void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
     else if (result.nextEligibleMs >= 0)
         timer_.start(int(qBound(qint64(RetryDelayMs), result.nextEligibleMs, qint64(std::numeric_limits<int>::max()))));
     emit changed();
-}
-
-QString MediaGarbageCollector::ownerMediaName(const QString &token) const
-{
-    const auto it = ownerMedia_.constFind(token);
-    if (it == ownerMedia_.cend())
-        return {};
-    auto name = it->originalName.isEmpty() ? it->portableName : it->originalName;
-    name.replace(QLatin1Char('\\'), QLatin1Char('/'));
-    return Utils::portableFileName(QFileInfo(name).fileName(), QStringLiteral("attachment"));
-}
-
-QString MediaGarbageCollector::ownerMediaType(const QString &token) const
-{
-    const auto type = ownerMedia_.value(token).mediaType;
-    return type.isEmpty() ? QStringLiteral("application/octet-stream") : type;
-}
-
-void MediaGarbageCollector::finishMediaAction(const QString &error)
-{
-    mediaActionBusy_ = false;
-    mediaActionError_ = error;
-    emit mediaActionChanged();
-}
-
-MediaReference MediaGarbageCollector::ownerMediaReference(const QString &token) const
-{
-    auto reference = ownerMedia_.value(token);
-    if (reference.isValid())
-        LocalMediaStore::retain(reference);
-    return reference;
-}
-
-MediaSourceFactory MediaGarbageCollector::ownerMediaSourceFactory(const QString &token) const
-{
-    const auto reference = ownerMediaReference(token);
-    if (!reference.isValid())
-        return {};
-    const auto factories = cachedMediaFactories_;
-    return [reference, factories] { return localSource(reference, factories); };
-}
-
-void MediaGarbageCollector::openOwnerMedia(const QString &token, const QUrl &componentUrl)
-{
-    if (busy() || mediaActionBusy_)
-        return;
-    const auto reference = ownerMediaReference(token);
-    if (!MediaPlaybackController::openReferenceWindow(reference, ownerMediaName(token), componentUrl, {},
-            ownerMediaSourceFactory(token))) {
-        finishMediaAction(tr("The media viewer is unavailable."));
-    } else {
-        finishMediaAction({});
-    }
-}
-
-void MediaGarbageCollector::saveOwnerMedia(const QString &token, const QUrl &destination)
-{
-    if (mediaActionBusy_)
-        return;
-    const auto it = ownerMedia_.constFind(token);
-    if (it == ownerMedia_.cend() || (!destination.isLocalFile() && !BackupDocument::isUri(destination.toString()))) {
-        finishMediaAction(tr("The media or export destination is no longer available."));
-        return;
-    }
-    if (destination.isLocalFile()) {
-        const auto mediaRoot = QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("media"));
-        const QFileInfo target(destination.toLocalFile());
-        const auto inside = [](const QString &root, const QString &path) {
-            if (root.isEmpty() || path.isEmpty())
-                return false;
-#ifdef Q_OS_WIN
-            constexpr auto sensitivity = Qt::CaseInsensitive;
-#else
-            constexpr auto sensitivity = Qt::CaseSensitive;
-#endif
-            return path.compare(root, sensitivity) == 0 || path.startsWith(root + QLatin1Char('/'), sensitivity);
-        };
-        const auto canonicalRoot = QFileInfo(mediaRoot).canonicalFilePath();
-        if (inside(QDir::cleanPath(mediaRoot), target.absoluteFilePath())
-            || inside(canonicalRoot, target.dir().canonicalPath())
-            || inside(canonicalRoot, target.canonicalFilePath())) {
-            finishMediaAction(tr("Choose a destination outside the private media store."));
-            return;
-        }
-    }
-    auto reference = *it;
-    LocalMediaStore::retain(reference);
-    mediaActionBusy_ = true;
-    mediaActionError_.clear();
-    emit mediaActionChanged();
-    const auto factories = cachedMediaFactories_;
-    const QPointer<MediaGarbageCollector> guard(this);
-    QThreadPool::globalInstance()->start(QRunnable::create([guard, reference, destination, factories] {
-        QString error;
-        if (auto source = localSource(reference, factories)) {
-            if (destination.isLocalFile()) {
-                error = exportMediaSource(*source, reference, destination.toLocalFile());
-            } else {
-                QTemporaryDir staging;
-                if (!staging.isValid()) {
-                    error = QStringLiteral("Could not create private export staging");
-                } else {
-                    const auto path = QDir(staging.path()).filePath(QStringLiteral("attachment"));
-                    error = exportMediaSource(*source, reference, path);
-                    if (error.isEmpty())
-                        error = BackupDocument::copy(path, destination.toString(QUrl::FullyEncoded), true, {}, reference.size);
-                }
-            }
-        } else {
-            error = QStringLiteral("The media is not fully available locally");
-        }
-        if (!guard)
-            return;
-        QMetaObject::invokeMethod(guard.data(), [guard, error] {
-            if (guard)
-                guard->finishMediaAction(error);
-        }, Qt::QueuedConnection);
-    }));
 }
 
 void MediaGarbageCollector::appendActivity(const QString &message, const QString &timestamp)
