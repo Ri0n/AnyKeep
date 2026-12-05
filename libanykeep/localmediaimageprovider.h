@@ -16,7 +16,7 @@ struct MediaReference;
 class ANYKEEP_EXPORT LocalMediaImageProvider final : public QQuickImageProvider {
 public:
     LocalMediaImageProvider();
-    explicit LocalMediaImageProvider(LocalMediaStore *store, MediaSourceFactory offlineSource = {});
+    explicit LocalMediaImageProvider(LocalMediaStore *store, MediaSourceFactory offlineSource = {}, QString offlineId = {});
     // Carries attachment identity for lazy external sources, without exposing
     // their local filesystem locator to QML or copying the image into a blob.
     static QString imageUrl(const MediaReference &reference);
@@ -25,9 +25,10 @@ public:
 private:
     LocalMediaStore *store_;
     MediaSourceFactory offlineSource_;
+    QString offlineId_;
 };
 
-ANYKEEP_EXPORT void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offlineSource = {});
+ANYKEEP_EXPORT void installLocalMediaImageProvider(QQmlEngine *engine, MediaSourceFactory offlineSource = {}, QString offlineId = {});
 
 } // namespace AnyKeep
 
