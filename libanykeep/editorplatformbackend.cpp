@@ -929,7 +929,7 @@ void EditorPlatformBackend::openMedia(QObject *modelObject, const QString &token
     if (!item.reference.isValid())
         return;
     if (MediaListModel::previewable(item.reference)) {
-        if (!MediaViewer::open(*model, row, componentUrl, this))
+        if (!MediaViewer::open(*model, row, componentUrl, galleryFileActions()))
             emit operationFailed(tr("The media viewer is unavailable."));
     } else {
         openAttachmentReference(item.reference, model->sourceFactory(row));
