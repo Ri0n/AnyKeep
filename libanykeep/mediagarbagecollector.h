@@ -11,7 +11,6 @@
 #include <QUrl>
 
 class QThread;
-class QTemporaryDir;
 
 namespace AnyKeep {
 class NoteStorage;
@@ -49,7 +48,8 @@ public:
     void             schedule();
     Q_INVOKABLE void clean();
     Q_INVOKABLE void inspectOwnership();
-    Q_INVOKABLE void openOwnerMedia(const QString &token);
+    Q_INVOKABLE void openOwnerMedia(const QString &token, const QUrl &componentUrl);
+    MediaReference ownerMediaReference(const QString &token) const;
     void saveOwnerMedia(const QString &token, const QUrl &destination);
     QString ownerMediaName(const QString &token) const;
     QString ownerMediaType(const QString &token) const;
@@ -76,7 +76,6 @@ private:
     void finish(const LocalMediaCollectionResult &result);
     void finishInspection(const LocalMediaCollectionResult &result, QVariantList rows);
     void appendActivity(const QString &message, const QString &timestamp = {});
-    void copyOwnerMedia(const QString &token, const QUrl &destination, bool openAfter);
     void finishMediaAction(const QString &error);
 
     QHash<QString, PrepareProvider> providers_;
@@ -93,7 +92,6 @@ private:
     QString                         ownershipStatus_;
     QHash<QString, MediaReference> ownerMedia_;
     QList<CachedMediaFactory> cachedMediaFactories_;
-    std::unique_ptr<QTemporaryDir> openedMedia_;
     bool mediaActionBusy_ { false };
     QString mediaActionError_;
 };
