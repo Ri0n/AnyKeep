@@ -1358,6 +1358,11 @@ Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt
         <source>Unknown remote media source</source>
         <translation>Nguồn đa phương tiện từ xa không xác định</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>Sao chép</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>

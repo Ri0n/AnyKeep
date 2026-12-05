@@ -1292,6 +1292,11 @@ Las notas serán guardadas automáticamente, así que no se preocupe por perder 
         <source>Unknown remote media source</source>
         <translation>Origen multimedia remoto desconocido</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>

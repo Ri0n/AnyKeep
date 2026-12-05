@@ -1355,6 +1355,11 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Unknown remote media source</source>
         <translation>未知遠端媒體來源</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>複製</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>

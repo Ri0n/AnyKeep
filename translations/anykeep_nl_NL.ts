@@ -1073,6 +1073,11 @@ Notities worden automatisch opgeslagen in een speciale opslagmap zodat je ze noo
         <source>Unknown remote media source</source>
         <translation>Onbekende externe mediabron</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>Kopiëren</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
