@@ -2,7 +2,6 @@
 #define ANYKEEP_MEDIAPLAYBACKCONTROLLER_H
 
 #include "anykeep_export.h"
-#include "mediasource.h"
 
 #include <QObject>
 #include <QUrl>
@@ -26,8 +25,6 @@ class ANYKEEP_EXPORT MediaPlaybackController final : public QObject {
 
 public:
     explicit MediaPlaybackController(NoteEditor *editor, QObject *parent = nullptr);
-    static bool openReferenceWindow(const MediaReference &reference, const QString &title, const QUrl &componentUrl,
-                                    const QUrl &previewUrl = {}, MediaSourceFactory offlineSource = {});
     ~MediaPlaybackController() override;
 
     bool    available() const;
