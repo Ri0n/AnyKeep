@@ -868,7 +868,7 @@ std::unique_ptr<MediaSource> NextcloudStorage::cachedMediaSource(const MediaRefe
         QStringLiteral("nextcloud"), mediaCacheIdentity(reference, account), reference.size);
     return createCompleteCachedMediaSource(cache, reference.size, LocalMediaStore::ManagedChunkSize,
         [cache](quint64 index, QString *error) {
-            return cache->read(index, cache->expectedPlainSize(index), {}, error);
+            return cache->readOnly(index, cache->expectedPlainSize(index), {}, error);
         });
 }
 
