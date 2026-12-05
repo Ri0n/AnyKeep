@@ -19,6 +19,11 @@
         <source>Plugins</source>
         <translation>Tiện ích</translation>
     </message>
+    <message>
+        <location filename="../SettingsHubPage.qml"/>
+        <source>Media storage</source>
+        <translation>Kho đa phương tiện</translation>
+    </message>
 </context>
 <context>
     <name>AppSettingsPage</name>
@@ -43,4 +48,12 @@
 
 
 
+<context>
+    <name>Main</name>
+    <message>
+        <location filename="../Main.qml"/>
+        <source>Media storage</source>
+        <translation>Kho đa phương tiện</translation>
+    </message>
+</context>
 </TS>
