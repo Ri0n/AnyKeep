@@ -1071,6 +1071,36 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Open note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove attachment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Delete note and attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Actions</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
@@ -1235,6 +1265,32 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/localmediastore.cpp"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>The attachment is no longer in the note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesWorkspaceController</name>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>Close the current note before changing another note's attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

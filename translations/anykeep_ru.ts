@@ -1643,6 +1643,16 @@ Notes will be automatically saved to special storage, so you should not worry ab
             <numerusform>Не удалось поставить в очередь на перенос %n заметок</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>Close the current note before changing another note's attachments</source>
+        <translation>Закройте текущую заметку перед изменением вложений другой заметки</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation>Вложения больше нет в заметке. Обновите список владельцев медиа.</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -1778,6 +1788,36 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
         <source>Copy</source>
         <translation>Копировать</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Open note</source>
+        <translation>Открыть заметку</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove attachment</source>
+        <translation>Удалить вложение</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Delete note and attachments</source>
+        <translation>Удалить заметку и вложения</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation>Удалить эту заметку и все её вложения без возможности восстановления?</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation>Удалить это вложение из заметки? Общие файлы сохраняются, пока их используют другие заметки.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Actions</source>
+        <translation>Действия</translation>
     </message>
 </context>
 <context>
@@ -1944,6 +1984,19 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <location filename="../libanykeep/localmediastore.cpp"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
         <translation>Не удалось аутентифицировать неиспользуемые blob (%1). %2</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>The attachment is no longer in the note</source>
+        <translation>Вложения больше нет в заметке</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation>Откройте заметку, чтобы удалить это вложение вручную</translation>
     </message>
 </context>
 </TS>
