@@ -31,6 +31,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QSettings>
 #include <QSlider>
 #include <QVBoxLayout>
+#include <QtMath>
 
 #include "anykeep.h"
 #include "anykeep_config.h"
@@ -68,8 +69,16 @@ OptionsDlg::OptionsDlg(Main *anykeep) : QDialog(0), ui(new Ui::OptionsDlg), anyk
                                                  MediaChunkScheduler::instance());
     mediaPage->setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
     ui->tabGeneral->addTab(mediaPage, tr("Media storage"));
-    if (mediaPage->status() != QQuickWidget::Ready)
+    if (mediaPage->status() != QQuickWidget::Ready) {
         qWarning() << "Failed to create media storage settings:" << mediaPage->errors();
+    } else {
+        auto *page = mediaPage->rootObject();
+        const auto updateMinimum = [mediaPage, page] {
+            mediaPage->setMinimumHeight(qCeil(page->implicitHeight()));
+        };
+        connect(page, &QQuickItem::implicitHeightChanged, mediaPage, updateMinimum);
+        updateMinimum();
+    }
 
 #if defined(Q_OS_LINUX) || defined(Q_OS_WIN) || defined(Q_OS_MACOS) || defined(Q_OS_MAC)
     ui->ckAutostart->setChecked(Utils::isAutostartEnabled());

@@ -38,7 +38,7 @@ ColumnLayout {
             logArea.forceActiveFocus()
             logArea.select(position, position + needle.length)
             const rect = logArea.positionToRectangle(position)
-            const view = viewport.contentItem
+            const view = viewport
             if (rect.y < view.contentY || rect.y + rect.height > view.contentY + view.height)
                 view.contentY = Math.max(view.originY, Math.min(rect.y, view.originY + view.contentHeight - view.height))
         }
@@ -77,16 +77,19 @@ ColumnLayout {
         }
     }
 
-    ScrollView {
+    Flickable {
         id: viewport
+        objectName: "activityLogViewport"
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.preferredHeight: 120
         property real previousContentHeight: 0
         clip: true
-        contentWidth: availableWidth
-        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {}
 
-        TextArea {
+        TextArea.flickable: TextArea {
             id: logArea
             text: root.displayedText
             readOnly: true
@@ -95,15 +98,11 @@ ColumnLayout {
             wrapMode: TextEdit.Wrap
         }
 
-        Connections {
-            target: viewport.contentItem
-            function onContentHeightChanged() {
-                const view = viewport.contentItem
-                const wasAtEnd = view.contentY + view.height >= view.originY + viewport.previousContentHeight - 2
-                viewport.previousContentHeight = view.contentHeight
-                if (wasAtEnd && !logArea.selectedText.length)
-                    view.contentY = Math.max(view.originY, view.originY + view.contentHeight - view.height)
-            }
+        onContentHeightChanged: {
+            const wasAtEnd = contentY + height >= originY + previousContentHeight - 2
+            previousContentHeight = contentHeight
+            if (wasAtEnd && !logArea.selectedText.length)
+                contentY = Math.max(originY, originY + contentHeight - height)
         }
     }
 }

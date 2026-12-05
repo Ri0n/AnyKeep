@@ -8,109 +8,133 @@ Item {
     property var scheduler: typeof mediaDownloadScheduler !== "undefined" ? mediaDownloadScheduler : null
     property bool logVisible: false
     property bool ownersVisible: false
+    implicitWidth: 560
+    // The host can reserve enough space for the actual controls plus a useful
+    // viewport, independently of the number of log entries.
+    implicitHeight: controls.implicitHeight + 24
+                    + (logVisible || ownersVisible ? 180 + layout.spacing : 0)
 
     ColumnLayout {
+        id: layout
         anchors.fill: parent
         anchors.margins: 12
-        spacing: 12
+        spacing: 8
 
-        Label { text: qsTr("Downloads"); font.bold: true }
-        Label {
+        ColumnLayout {
+            id: controls
             Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            text: qsTr("Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.")
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            TextField {
-                id: rate
-                objectName: "mediaDownloadLimit"
-                Layout.fillWidth: true
-                text: root.scheduler ? String(root.scheduler.bandwidthLimitBytesPerSecond) : "0"
-                inputMethodHints: Qt.ImhDigitsOnly
-                validator: RegularExpressionValidator { regularExpression: /[0-9]{1,15}/ }
-            }
-            Button {
-                text: qsTr("Apply")
-                enabled: root.scheduler !== null && rate.acceptableInput
-                onClicked: root.scheduler.saveBandwidthLimit(Number(rate.text))
-            }
-        }
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            opacity: 0.7
-            text: qsTr("Download settings are saved immediately.")
-        }
+            spacing: 8
 
-        Label { text: qsTr("Local media cleanup"); font.bold: true }
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            text: qsTr("Unused local media is checked automatically. Files younger than 24 hours are retained.")
-        }
-        Button {
-            objectName: "cleanMediaButton"
-            Layout.fillWidth: true
-            text: qsTr("Clean up unused media")
-            enabled: root.cleanup !== null && !root.cleanup.busy
-            onClicked: root.cleanup.clean()
-        }
-        ProgressBar {
-            Layout.fillWidth: true
-            visible: root.cleanup !== null && root.cleanup.busy
-            indeterminate: true
-        }
-        Label {
-            Layout.fillWidth: true
-            text: root.cleanup ? root.cleanup.status : ""
-            visible: text.length > 0
-            wrapMode: Text.WrapAnywhere
-            maximumLineCount: 3
-            elide: Text.ElideRight
-        }
-        Button {
-            objectName: "viewMediaCleanupLog"
-            Layout.fillWidth: true
-            text: root.logVisible ? qsTr("Hide cleanup log") : qsTr("View cleanup log")
-            enabled: root.cleanup !== null
-            onClicked: {
-                root.logVisible = !root.logVisible
-                if (root.logVisible)
-                    root.ownersVisible = false
-            }
-        }
-        Button {
-            Layout.fillWidth: true
-            text: root.ownersVisible ? qsTr("Hide media owners") : qsTr("View media owners")
-            enabled: root.cleanup !== null
-            onClicked: {
-                root.ownersVisible = !root.ownersVisible
-                if (root.ownersVisible) {
-                    root.logVisible = false
-                    if (!root.cleanup.busy)
-                        root.cleanup.inspectOwnership()
-                }
-            }
-        }
-        RowLayout {
-            visible: root.ownersVisible
-            Layout.fillWidth: true
+            Label { text: qsTr("Downloads"); font.bold: true }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: root.cleanup ? root.cleanup.ownershipStatus : ""
+                text: qsTr("Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.")
             }
-            Button {
-                text: qsTr("Refresh")
-                enabled: root.cleanup !== null && !root.cleanup.busy
-                onClicked: root.cleanup.inspectOwnership()
+            RowLayout {
+                Layout.fillWidth: true
+                TextField {
+                    id: rate
+                    objectName: "mediaDownloadLimit"
+                    Layout.fillWidth: true
+                    text: root.scheduler ? String(root.scheduler.bandwidthLimitBytesPerSecond) : "0"
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    validator: RegularExpressionValidator { regularExpression: /[0-9]{1,15}/ }
+                }
+                Button {
+                    text: qsTr("Apply")
+                    enabled: root.scheduler !== null && rate.acceptableInput
+                    onClicked: root.scheduler.saveBandwidthLimit(Number(rate.text))
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: qsTr("Download settings are saved immediately.")
+            }
+
+            Label { text: qsTr("Local media cleanup"); font.bold: true }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Unused local media is checked automatically. Files younger than 24 hours are retained.")
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columnSpacing: 6
+                rowSpacing: 6
+                columns: width >= cleanButton.implicitWidth + logButton.implicitWidth
+                                  + ownersButton.implicitWidth + 2 * columnSpacing ? 3 : 1
+
+                Button {
+                    id: cleanButton
+                    objectName: "cleanMediaButton"
+                    Layout.fillWidth: true
+                    text: qsTr("Clean up unused media")
+                    enabled: root.cleanup !== null && !root.cleanup.busy
+                    onClicked: root.cleanup.clean()
+                }
+                Button {
+                    id: logButton
+                    objectName: "viewMediaCleanupLog"
+                    Layout.fillWidth: true
+                    text: root.logVisible ? qsTr("Hide cleanup log") : qsTr("View cleanup log")
+                    enabled: root.cleanup !== null
+                    onClicked: {
+                        root.logVisible = !root.logVisible
+                        if (root.logVisible)
+                            root.ownersVisible = false
+                    }
+                }
+                Button {
+                    id: ownersButton
+                    objectName: "viewMediaOwners"
+                    Layout.fillWidth: true
+                    text: root.ownersVisible ? qsTr("Hide media owners") : qsTr("View media owners")
+                    enabled: root.cleanup !== null
+                    onClicked: {
+                        root.ownersVisible = !root.ownersVisible
+                        if (root.ownersVisible) {
+                            root.logVisible = false
+                            if (!root.cleanup.busy)
+                                root.cleanup.inspectOwnership()
+                        }
+                    }
+                }
+            }
+            ProgressBar {
+                Layout.fillWidth: true
+                visible: root.cleanup !== null && root.cleanup.busy
+                indeterminate: true
+            }
+            Label {
+                Layout.fillWidth: true
+                text: root.cleanup ? root.cleanup.status : ""
+                visible: text.length > 0
+                wrapMode: Text.WrapAnywhere
+            }
+            RowLayout {
+                visible: root.ownersVisible
+                Layout.fillWidth: true
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: root.cleanup ? root.cleanup.ownershipStatus : ""
+                }
+                Button {
+                    text: qsTr("Refresh")
+                    enabled: root.cleanup !== null && !root.cleanup.busy
+                    onClicked: root.cleanup.inspectOwnership()
+                }
             }
         }
         ListView {
             visible: root.ownersVisible
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.minimumHeight: 100
+            Layout.preferredHeight: 180
             clip: true
             model: root.ownersVisible && root.cleanup ? root.cleanup.ownership : []
             spacing: 4
@@ -167,6 +191,8 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.logVisible
+            Layout.minimumHeight: 100
+            Layout.preferredHeight: 180
             textObjectName: "mediaCleanupLog"
             logText: root.cleanup ? root.cleanup.activityLog : ""
         }
