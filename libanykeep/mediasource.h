@@ -44,6 +44,9 @@ using CachedMediaChunkReader = std::function<QByteArray(quint64, QString *)>;
 ANYKEEP_EXPORT std::unique_ptr<MediaSource> createCompleteCachedMediaSource(
     std::shared_ptr<MediaPartialChunkCache> cache, qint64 size, qint64 chunkSize, CachedMediaChunkReader reader);
 
+// Write an authenticated independent copy without buffering chunked media in RAM.
+ANYKEEP_EXPORT QString exportMediaSource(MediaSource &source, const MediaReference &reference, const QString &path);
+
 } // namespace AnyKeep
 
 #endif // ANYKEEP_MEDIASOURCE_H
