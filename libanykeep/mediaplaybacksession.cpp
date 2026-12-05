@@ -219,7 +219,8 @@ public:
         if (!remoteUrl.isEmpty())
             MediaRangeService::releaseUrl(remoteUrl);
         remoteUrl = QUrl();
-        if (!LocalMediaStore::instance()->contains(reference)) {
+        const bool local = LocalMediaStore::instance()->contains(reference);
+        if (!local) {
             const auto url = MediaRangeService::urlFor(reference);
             if (!url.isEmpty()) {
                 setSourceUri(uri);
@@ -231,7 +232,7 @@ public:
                 return true;
             }
         }
-        auto source = !LocalMediaStore::instance()->contains(reference) && offlineSource ? offlineSource() : nullptr;
+        auto source = !local && offlineSource ? offlineSource() : nullptr;
         stream = source ? std::make_unique<MediaStream>(std::move(source)) : std::make_unique<MediaStream>(reference);
         if (!stream->open(QIODevice::ReadOnly)) {
             error = stream->errorString();
