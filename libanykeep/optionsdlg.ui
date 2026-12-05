@@ -74,20 +74,6 @@
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="pbCleanMedia">
-         <property name="text">
-          <string>Clean up unused media</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="lblMediaCleanup">
-         <property name="wordWrap">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QGroupBox" name="updatesGroup">
          <property name="title">
           <string>Updates</string>

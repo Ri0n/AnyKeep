@@ -9,6 +9,7 @@
 #include "foldercatalogmanager.h"
 #include "localdatakeystore.h"
 #include "mediagarbagecollector.h"
+#include "mediachunkscheduler.h"
 #include "mediaplaybackcontroller.h"
 #include "mobilebundledplugins.h"
 #include "mobileeditorplatformbackend.h"
@@ -239,6 +240,7 @@ QObject            *MobileApplication::speechController() const { return speechC
 QObject            *MobileApplication::workspace() { return workspace_; }
 QObject            *MobileApplication::dialogs() const { return dialogs_; }
 QObject            *MobileApplication::mediaCleanup() const { return MediaGarbageCollector::instance(); }
+QObject            *MobileApplication::mediaScheduler() const { return MediaChunkScheduler::instance(); }
 
 bool  MobileApplication::askBeforeDelete() const { return askBeforeDelete_; }
 int   MobileApplication::notesPerPage() const { return notesPerPage_; }

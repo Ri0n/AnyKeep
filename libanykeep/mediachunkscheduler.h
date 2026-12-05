@@ -22,6 +22,8 @@ namespace AnyKeep {
 // ciphertext representation. Each requester owns a cancellable waiter, not a
 // network transfer. Providers keep transport verification and cache ownership.
 class ANYKEEP_EXPORT MediaChunkScheduler final : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(qint64 bandwidthLimitBytesPerSecond READ bandwidthLimitBytesPerSecond NOTIFY bandwidthLimitChanged)
 public:
     using Completion = std::function<void(QByteArray, QString)>;
     using Fetch = std::function<void(Completion)>;
@@ -75,6 +77,7 @@ public:
     // Zero disables rate pacing, but keeps transfer/congestion accounting.
     void setBandwidthLimitBytesPerSecond(qint64 bytesPerSecond);
     qint64 bandwidthLimitBytesPerSecond() const { return bandwidthLimitBytesPerSecond_; }
+    Q_INVOKABLE void saveBandwidthLimit(qint64 bytesPerSecond);
 
     // Safe to call from a provider thread (the scheduler queues accounting
     // onto its own thread). Report once per physical
@@ -84,6 +87,9 @@ public:
     // Congestion adaptively delays new work in the affected lane only.
     void reportTransferResult(const QString &lane, qint64 networkBytes, bool congested);
     void shutdown();
+
+signals:
+    void bandwidthLimitChanged();
 
 private:
     struct Waiter {

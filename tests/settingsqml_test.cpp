@@ -12,6 +12,8 @@
 #include <QtTest>
 
 #include "backupcontroller.h"
+#include "mediagarbagecollector.h"
+#include "mediachunkscheduler.h"
 #include "filedraftstore.h"
 #include "filefoldercatalogstore.h"
 #include "foldercatalogmanager.h"
@@ -168,6 +170,30 @@ private slots:
         qApp->setPalette(changed);
 
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
+    }
+
+    void mediaStorageSettingsExposesCleanupAndLog()
+    {
+        MediaChunkScheduler scheduler;
+        scheduler.setBandwidthLimitBytesPerSecond(123456);
+        QQuickWidget quick;
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaCleanupController"),
+                                                MediaGarbageCollector::instance());
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaDownloadScheduler"), &scheduler);
+        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        quick.resize(500, 500);
+        quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
+        QCOMPARE(quick.status(), QQuickWidget::Ready);
+        auto *root = quick.rootObject();
+        QVERIFY(root);
+        auto *rate = quickItemByName(root, QStringLiteral("mediaDownloadLimit"));
+        QVERIFY(rate);
+        QCOMPARE(rate->property("text").toString(), QStringLiteral("123456"));
+        auto *logButton = quickItemByName(root, QStringLiteral("viewMediaCleanupLog"));
+        QVERIFY(logButton && logButton->isEnabled());
+        QVERIFY(root->setProperty("logVisible", true));
+        auto *log = quickItemByName(root, QStringLiteral("mediaCleanupLog"));
+        QVERIFY(log && log->property("readOnly").toBool());
     }
 
     void backupDialogKeepsArchiveAndEncryptionIndependent()

@@ -32,6 +32,7 @@ class MobileApplication final : public QObject {
     Q_PROPERTY(QObject *workspace READ workspace CONSTANT)
     Q_PROPERTY(QObject *backupController READ backupController CONSTANT)
     Q_PROPERTY(QObject *mediaCleanup READ mediaCleanup CONSTANT)
+    Q_PROPERTY(QObject *mediaScheduler READ mediaScheduler CONSTANT)
     Q_PROPERTY(QObject *dialogs READ dialogs CONSTANT)
     Q_PROPERTY(QAbstractItemModel *pluginsModel READ pluginsModel CONSTANT)
     Q_PROPERTY(QAbstractItemModel *storagesModel READ storagesModel CONSTANT)
@@ -73,6 +74,7 @@ public:
     QObject            *workspace();
     QObject            *backupController();
     QObject            *mediaCleanup() const;
+    QObject            *mediaScheduler() const;
     QObject            *dialogs() const;
 
     bool           askBeforeDelete() const;

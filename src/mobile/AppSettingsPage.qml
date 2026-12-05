@@ -41,20 +41,6 @@ Page {
                 onActivated: index => mobileApp.colorScheme = index
             }
 
-            Button {
-                Layout.fillWidth: true
-                text: qsTr("Clean up unused media")
-                enabled: !mobileApp.mediaCleanup.busy
-                onClicked: mobileApp.mediaCleanup.clean()
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: text.length > 0
-                text: mobileApp.mediaCleanup.status
-                wrapMode: Text.WordWrap
-            }
-
             ColumnLayout {
                 Layout.fillWidth: true
                 visible: mobileApp.androidSpeechAvailable
