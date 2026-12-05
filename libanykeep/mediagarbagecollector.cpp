@@ -288,7 +288,8 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
             worker_->wait();
             delete std::exchange(worker_, nullptr);
             if (inspection) {
-                cachedMediaFactories_ = cachedFactories;
+                cachedMediaFactories_ = result->interrupted || !result->error.isEmpty()
+                    ? QList<CachedMediaFactory>() : cachedFactories;
                 finishInspection(*result, std::move(*rows));
             } else
                 finish(*result);
