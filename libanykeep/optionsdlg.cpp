@@ -25,6 +25,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QFileInfo>
 #include <QFontDialog>
 #include <QLabel>
+#include <QMessageBox>
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickWidget>
@@ -74,6 +75,9 @@ OptionsDlg::OptionsDlg(Main *anykeep) : QDialog(0), ui(new Ui::OptionsDlg), anyk
     mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerDesktopHost"), anykeep);
     auto *mediaFileActions = new DesktopEditorPlatformBackend(mediaPage);
     mediaFileActions->setDialogParent(this);
+    connect(mediaFileActions, &EditorPlatformBackend::operationFailed, this, [this](const QString &message) {
+        QMessageBox::warning(this, tr("Media storage"), message);
+    });
     mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerFileActions"), mediaFileActions);
     mediaPage->setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
     ui->tabGeneral->addTab(mediaPage, tr("Media storage"));
