@@ -9,7 +9,7 @@
 
 namespace AnyKeep {
 
-NextcloudPlugin::NextcloudPlugin(QObject *parent) : QObject(parent) { registerMediaRoots(); }
+NextcloudPlugin::NextcloudPlugin(QObject *parent) : QObject(parent) {}
 
 NextcloudPlugin::~NextcloudPlugin() { shutdown(); }
 
@@ -46,3 +46,7 @@ void NextcloudPlugin::shutdown()
 }
 
 } // namespace AnyKeep
+
+#ifndef ANYKEEP_BUNDLED_PLUGIN_BUILD
+extern "C" Q_DECL_EXPORT void anykeepRegisterMediaRoots() { AnyKeep::NextcloudPlugin::registerMediaRoots(); }
+#endif
