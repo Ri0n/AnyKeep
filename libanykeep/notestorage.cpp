@@ -1,5 +1,6 @@
 #include "notestorage.h"
 
+#include <QCoreApplication>
 #include <QPointer>
 #include <QSet>
 #include <QTimeZone>
@@ -33,6 +34,8 @@ namespace {
     };
 
     class GenericReorderOperation final : public QObject {
+        Q_DECLARE_TR_FUNCTIONS(AnyKeep::GenericReorderOperation)
+
     public:
         GenericReorderOperation(NoteStorage *storage, NoteReorderJob *result, QList<GenericReorderStep> steps) :
             QObject(result), storage_(storage), result_(result), steps_(std::move(steps))

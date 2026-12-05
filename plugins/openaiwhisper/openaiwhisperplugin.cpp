@@ -1,5 +1,6 @@
 #include "openaiwhisperplugin.h"
 
+#include <QCoreApplication>
 #include <QBuffer>
 #include <QDebug>
 #include <QFileInfo>
@@ -238,6 +239,8 @@ private:
 };
 
 class OpenAIWhisperSettingsController final : public SettingsController {
+    Q_DECLARE_TR_FUNCTIONS(AnyKeep::OpenAIWhisperSettingsController)
+
 public:
     explicit OpenAIWhisperSettingsController(OpenAIWhisperPlugin *plugin, QObject *parent) :
         SettingsController(parent), plugin_(plugin)

@@ -22,6 +22,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include "filestorage.h"
 #include "localmediastore.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
@@ -39,6 +40,8 @@ namespace AnyKeep {
 Q_LOGGING_CATEGORY(logFileStorage, "anykeep.persistence.file")
 
 class FileStorageSettingsController final : public SettingsController {
+    Q_DECLARE_TR_FUNCTIONS(AnyKeep::FileStorageSettingsController)
+
 public:
     explicit FileStorageSettingsController(FileStorage *storage, QObject *parent = nullptr) :
         SettingsController(parent), storage_(storage)
