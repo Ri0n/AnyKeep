@@ -9,6 +9,7 @@
 #include "utils.h"
 #include <QCryptographicHash>
 
+#include <QCoreApplication>
 #include <QCursor>
 #include <QDesktopServices>
 #include <QDir>
@@ -654,6 +655,13 @@ void DesktopEditorPlatformBackend::saveAttachmentAs(const QString &url)
     }
     rememberAttachmentPath(*reference, fileName);
     emit attachmentStorageChanged(url);
+}
+
+QObject *DesktopEditorPlatformBackend::galleryFileActions()
+{
+    // A detached gallery outlives the note editor or settings dialog.
+    static auto *actions = new DesktopEditorPlatformBackend(QCoreApplication::instance());
+    return actions;
 }
 
 void DesktopEditorPlatformBackend::saveMediaAs(QObject *modelObject, const QString &token)
