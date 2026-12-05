@@ -190,7 +190,7 @@ Item {
                 readonly property bool canOpen: !!root.workspace && !root.workspace.busy
                     && !!modelData.storageId && !!modelData.actionNoteId
                 readonly property bool canModify: canOpen && !!modelData.attachmentId
-                    && !!root.cleanup && !root.cleanup.busy
+                    && !!root.cleanup && !root.cleanup.busy && modelData.kind !== "partial"
 
                 readonly property bool canAccessFile: !!root.cleanup && !root.cleanup.busy
                     && !root.cleanup.mediaActionBusy && !!modelData.mediaToken && modelData.localAvailable === true
