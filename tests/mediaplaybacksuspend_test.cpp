@@ -9,6 +9,7 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickWindow>
+#include <QWheelEvent>
 
 #include <QDataStream>
 #include <QBuffer>
@@ -228,14 +229,28 @@ private slots:
         QCOMPARE(viewer->model()->count(), 2);
         // Refreshing the source does not change the opened gallery snapshot.
         model.replace({});
-        QVERIFY(viewer->select(1));
+        const auto wheel = [&](int delta, Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+            const QPoint local(window->width() / 2, window->height() / 3);
+            QWheelEvent event(local, window->mapToGlobal(local), {}, QPoint(0, delta),
+                              Qt::NoButton, modifiers, Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(window, &event);
+        };
+        wheel(-60);
+        QCOMPARE(viewer->currentIndex(), 0);
+        wheel(-60);
+        QTRY_COMPARE(viewer->currentIndex(), 1);
         QTRY_VERIFY(session.isNull());
         QVERIFY(window->isVisible());
         QVERIFY(window->property("image").toBool());
         auto *preview = window->findChild<QObject *>(QStringLiteral("detachedMediaPreview"));
         QVERIFY(preview);
         QTRY_COMPARE(preview->property("status").toInt(), 1); // Image.Ready
-        QVERIFY(viewer->select(0));
+        wheel(120, Qt::ControlModifier);
+        QCOMPARE(viewer->currentIndex(), 1);
+        QVERIFY(window->property("imageZoom").toDouble() > 1.0);
+        wheel(120);
+        QTRY_COMPARE(viewer->currentIndex(), 0);
+        QCOMPARE(window->property("imageZoom").toDouble(), 1.0);
         QVERIFY(window->property("audio").toBool());
         QVERIFY(!viewer->select(-1));
         QVERIFY(!viewer->select(2));
