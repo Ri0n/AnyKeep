@@ -13,6 +13,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QTime>
 
 namespace AnyKeep {
 
@@ -186,9 +187,21 @@ template<typename Job>
 void BackupController::observe(Job *job)
 {
     job_ = job;
+    if (auto *exportJob = qobject_cast<BackupExportJob *>(job)) {
+        clearExportLog();
+        connect(exportJob, &BackupExportJob::activity, this, &BackupController::appendExportLog);
+    }
     connect(job, &Job::phaseChanged, this, &BackupController::updatePhase);
     connect(job, &Job::progressChanged, this, [this](int done, int total) {
-        progress_ = total > 0 ? qBound(0.0, double(done) / total, 1.0) : -1.0;
+        const double next = total > 0 ? qBound(0.0, double(done) / total, 1.0) : -1.0;
+        if (const auto *exportJob = qobject_cast<BackupExportJob *>(job_); exportJob && next != progress_ && total > 0) {
+            if (exportJob->phase() == BackupExportJob::Writing)
+                appendExportLog(done < total ? tr("Writing note %1 of %2, including attachments").arg(done + 1).arg(total)
+                                            : tr("Written %1 notes").arg(done));
+            else if (exportJob->phase() == BackupExportJob::Protecting)
+                appendExportLog(tr("Encryption progress: %1 of %2").arg(done).arg(total));
+        }
+        progress_ = next;
         emit progressChanged();
     });
     connect(job, &StorageJob::finished, this, &BackupController::finish, Qt::QueuedConnection);
@@ -215,8 +228,8 @@ QString BackupController::phaseText() const
 {
     if (const auto *job = qobject_cast<BackupExportJob *>(job_)) {
         switch (job->phase()) {
-        case BackupExportJob::Collecting: return tr("Collecting notes");
-        case BackupExportJob::PreparingMedia: return tr("Preparing attachments");
+        case BackupExportJob::Collecting: return tr("Collecting notes from storages");
+        case BackupExportJob::PreparingMedia: return tr("Initializing local media storage");
         case BackupExportJob::Writing: return tr("Writing PTF backup");
         case BackupExportJob::Protecting: return tr("Encrypting backup");
         case BackupExportJob::Archiving: return tr("Creating ZIP archive");
@@ -241,6 +254,8 @@ QString BackupController::phaseText() const
 void BackupController::updatePhase()
 {
     progress_ = -1;
+    if (qobject_cast<BackupExportJob *>(job_))
+        appendExportLog(phaseText());
     if (const auto *job = previewJob()) {
         beginResetModel();
         choices_ = QList<BackupRestoreJob::Choice>(job->decisions().size());
@@ -385,6 +400,8 @@ void BackupController::finish()
         }
         setMessage(message);
     }
+    if (qobject_cast<BackupExportJob *>(job_))
+        appendExportLog(message_);
     clearPreview();
     delete job_;
     job_ = nullptr;
@@ -399,6 +416,27 @@ void BackupController::setMessage(const QString &message)
         return;
     message_ = message;
     emit messageChanged();
+}
+
+void BackupController::appendExportLog(const QString &message)
+{
+    if (message.isEmpty())
+        return;
+    // Keep the latest activity available after the job finishes, without
+    // retaining an unbounded history for large storages.
+    constexpr qsizetype maxEntries = 500;
+    if (exportLog_.size() >= maxEntries)
+        exportLog_.removeFirst();
+    exportLog_.append(QStringLiteral("[%1] %2").arg(QTime::currentTime().toString(QStringLiteral("HH:mm:ss")), message));
+    emit exportLogChanged();
+}
+
+void BackupController::clearExportLog()
+{
+    if (exportLog_.isEmpty())
+        return;
+    exportLog_.clear();
+    emit exportLogChanged();
 }
 
 void BackupController::clearMessage() { setMessage({}); }

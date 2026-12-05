@@ -295,8 +295,13 @@ const NoteFolderAssignment *FolderCatalog::assignment(const QString &storageId, 
 
 QUuid FolderCatalog::folderForNote(const QString &storageId, const QString &noteId) const
 {
+    return folderForNote(storageId, noteId, {});
+}
+
+QUuid FolderCatalog::folderForNote(const QString &storageId, const QString &noteId, const QUuid &nativeFolder) const
+{
     const auto *record = assignment(storageId, noteId);
-    return record && !record->tombstone ? record->folderId : QUuid {};
+    return record ? (record->tombstone ? QUuid {} : record->folderId) : nativeFolder;
 }
 
 const ProviderPathHint *FolderCatalog::pathHint(const QString &storageId, const QStringList &path) const
@@ -318,8 +323,12 @@ bool FolderCatalog::isRecycleBinId(const QUuid &id) { return id == recycleBinId(
 
 bool FolderCatalog::isRecycled(const QString &storageId, const QString &noteId) const
 {
-    const auto *record = assignment(storageId, noteId);
-    return record && !record->tombstone && isRecycleBinId(record->folderId);
+    return isRecycleBinId(folderForNote(storageId, noteId));
+}
+
+bool FolderCatalog::isRecycled(const QString &storageId, const QString &noteId, const QUuid &nativeFolder) const
+{
+    return isRecycleBinId(folderForNote(storageId, noteId, nativeFolder));
 }
 
 bool FolderCatalog::isInArchivedBranch(const QUuid &id) const

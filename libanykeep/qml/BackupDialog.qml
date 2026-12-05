@@ -7,6 +7,7 @@ Dialog {
     objectName: "backupDialog"
     required property var controller
     property bool documentMode: false
+    property bool showExportLog: false
     signal exportDocumentRequested(string name)
     property url exportFolder: ""
     property url restoreSource: ""
@@ -35,12 +36,14 @@ Dialog {
         if (!visible)
             return
         if (controller.startDocumentExport(url, encryptBox.checked, exportPassword.text)) {
+            showExportLog = true
             exportPassword.clear()
             confirmation.clear()
         }
     }
 
     onOpened: {
+        showExportLog = false
         controller.clearMessage()
         backupName.text = "AnyKeep-" + Qt.formatDateTime(new Date(), "yyyyMMdd-HHmmss")
     }
@@ -57,6 +60,7 @@ Dialog {
             id: tabs
             Layout.fillWidth: true
             enabled: !root.controller.busy
+            onCurrentIndexChanged: if (!root.controller.busy) root.showExportLog = false
             TabButton { text: qsTr("Export") }
             TabButton { text: qsTr("Restore") }
         }
@@ -64,7 +68,8 @@ Dialog {
         StackLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: root.controller.previewReady ? 2 : root.controller.busy ? 3 : tabs.currentIndex
+            currentIndex: root.controller.previewReady ? 2
+                          : root.controller.busy || root.showExportLog ? 3 : tabs.currentIndex
 
             ScrollView {
                 id: exportScroll
@@ -77,7 +82,7 @@ Dialog {
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: qsTr("Export notes, drafts, available attachments and folders from your configured storages.")
+                        text: qsTr("Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.")
                     }
                     Button {
                         visible: !root.documentMode || !archiveBox.checked
@@ -286,18 +291,42 @@ Dialog {
             }
 
             ColumnLayout {
-                Item { Layout.fillHeight: true }
+                Item { Layout.fillHeight: true; visible: !root.showExportLog }
                 Label {
                     Layout.fillWidth: true
+                    visible: root.controller.busy
                     horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
                     text: root.controller.phaseText
                 }
                 ProgressBar {
                     Layout.fillWidth: true
+                    visible: root.controller.busy
                     indeterminate: root.controller.progress < 0
                     value: Math.max(0, root.controller.progress)
                 }
-                Item { Layout.fillHeight: true }
+                Label {
+                    visible: root.showExportLog
+                    text: qsTr("Backup activity")
+                    font.bold: true
+                }
+                ScrollView {
+                    visible: root.showExportLog
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    contentWidth: availableWidth
+                    TextArea {
+                        objectName: "backupActivityLog"
+                        readOnly: true
+                        selectByMouse: true
+                        textFormat: TextEdit.PlainText
+                        wrapMode: TextEdit.Wrap
+                        text: root.controller.exportLog
+                        onTextChanged: cursorPosition = length
+                    }
+                }
+                Item { Layout.fillHeight: true; visible: !root.showExportLog }
             }
         }
 
@@ -320,8 +349,9 @@ Dialog {
                 visible: !root.controller.busy || root.controller.previewReady
                 highlighted: true
                 text: root.controller.previewReady ? qsTr("Recover")
+                      : root.showExportLog ? qsTr("New backup")
                       : tabs.currentIndex === 0 ? qsTr("Export") : qsTr("Inspect backup")
-                enabled: root.controller.previewReady
+                enabled: root.showExportLog && !root.controller.busy ? true : root.controller.previewReady
                          ? (!root.controller.incomplete || acceptIncomplete.checked)
                          : tabs.currentIndex === 0
                            ? (((root.documentMode && archiveBox.checked) || root.exportFolder.toString().length > 0) && backupName.text.trim().length > 0
@@ -331,12 +361,16 @@ Dialog {
                 onClicked: {
                     if (root.controller.previewReady) {
                         root.controller.apply(importFolders.checked, acceptIncomplete.checked)
+                    } else if (root.showExportLog) {
+                        root.showExportLog = false
+                        root.controller.clearMessage()
                     } else if (tabs.currentIndex === 0) {
                         root.checkpointRequested()
                         if (root.documentMode && archiveBox.checked) {
                             root.exportDocumentRequested(root.controller.destinationName(backupName.text, true, encryptBox.checked))
                         } else if (root.controller.startExport(root.exportFolder, backupName.text, archiveBox.checked,
                                                         encryptBox.checked, exportPassword.text)) {
+                            root.showExportLog = true
                             exportPassword.clear()
                             confirmation.clear()
                         }

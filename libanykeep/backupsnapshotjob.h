@@ -5,6 +5,7 @@
 #include "portablebackup.h"
 
 #include <QMap>
+#include <QHash>
 #include <QPointer>
 
 namespace AnyKeep {
@@ -33,7 +34,8 @@ public:
     void cancel() override;
 
 signals:
-    void progressChanged(int completedProviders, int totalProviders);
+    void progressChanged(int completed, int total);
+    void activity(const QString &message);
 
 private:
     explicit BackupSnapshotJob(QObject *parent);
@@ -45,6 +47,9 @@ private:
     void finishCollection();
 
     BackupSnapshot result_;
+    FolderCatalog initialCatalog_;
+    QHash<QString, QHash<QString, QUuid>> skippedRecycled_;
+    qsizetype excludedRecycled_ { 0 };
     QPointer<FolderCatalogManager> folderManager_;
     bool useLiveFolders_ { false };
     QList<NoteStorage::Ptr> providers_;

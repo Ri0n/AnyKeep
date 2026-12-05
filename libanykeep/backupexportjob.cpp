@@ -99,8 +99,15 @@ BackupExportJob *BackupExportJob::exportBackup(
     auto *job = new BackupExportJob(destination, mediaStore, owner);
     job->treeName_ = treeName;
     job->start();
-    if (job->configure(format, privateParent, password))
-        job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
+    if (job->configure(format, privateParent, password)) {
+        // Start after the caller has connected the progress and activity signals.
+        QMetaObject::invokeMethod(job, [job, &notes, &drafts, &folders] {
+            if (job->isFinished())
+                return;
+            emit job->activity(tr("Reading local drafts and folder catalog"));
+            job->observeSnapshot(BackupSnapshotJob::collect(notes, drafts, folders, job));
+        }, Qt::QueuedConnection);
+    }
     return job;
 }
 
@@ -111,14 +118,21 @@ BackupExportJob *BackupExportJob::exportBackup(
 {
     auto *job = new BackupExportJob(destination, mediaStore, owner);
     job->start();
-    if (job->configure(format, privateParent, password))
-        job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
+    if (job->configure(format, privateParent, password)) {
+        QMetaObject::invokeMethod(job, [job, providers, &drafts, folders] {
+            if (job->isFinished())
+                return;
+            emit job->activity(tr("Reading local drafts and folder catalog"));
+            job->observeSnapshot(BackupSnapshotJob::collect(providers, drafts, folders, job));
+        }, Qt::QueuedConnection);
+    }
     return job;
 }
 
 void BackupExportJob::observeSnapshot(BackupSnapshotJob *job)
 {
     snapshotJob_ = job;
+    connect(job, &BackupSnapshotJob::activity, this, &BackupExportJob::activity);
     connect(job, &BackupSnapshotJob::progressChanged, this, &BackupExportJob::progressChanged);
     connect(job, &StorageJob::finished, this, &BackupExportJob::snapshotFinished, Qt::QueuedConnection);
     if (job->isFinished())
@@ -288,6 +302,7 @@ void BackupExportJob::cancel()
 {
     if (isFinished())
         return;
+    emit activity(tr("Cancellation requested"));
     if (worker_) {
         // Cancellation and publishing compete for the same gate. Once the
         // rename has been authorized, report the actual filesystem outcome;

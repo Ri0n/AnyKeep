@@ -6,6 +6,7 @@
 #include "notemanager.h"
 
 #include <QMetaObject>
+#include <QElapsedTimer>
 #include <QSet>
 
 #include <utility>
@@ -71,6 +72,10 @@ BackupSnapshotJob *BackupSnapshotJob::collect(const QMap<QString, NoteStorage::P
 
 void BackupSnapshotJob::begin(const QMap<QString, NoteStorage::Ptr> &providers, DraftManager &drafts)
 {
+    if (const auto error = initialCatalog_.replaceSnapshot(result_.folders)) {
+        fail({ StorageError::Other, error.message, false });
+        return;
+    }
     const auto records = drafts.backupRecords();
     if (!records) {
         fail({ StorageError::Io, tr("Could not read the local draft snapshots: %1").arg(records.error.message), false });
@@ -93,6 +98,11 @@ void BackupSnapshotJob::begin(const QMap<QString, NoteStorage::Ptr> &providers, 
     draftGroup.displayName = tr("Local drafts");
     draftGroup.complete = true;
     for (const auto &record : records.value) {
+        if (FolderCatalog::isRecycleBinId(record.folderId)
+            || initialCatalog_.isRecycled(record.storageId, record.remoteNoteId)) {
+            ++excludedRecycled_;
+            continue;
+        }
         draftGroup.drafts.append({ record.id, record.storageId, record.remoteNoteId, record.operation, record.state,
                                    record.removeSourceStorageId, record.removeSourceNoteId, record.revision,
                                    record.updatedAt });
@@ -141,7 +151,7 @@ void BackupSnapshotJob::nextProvider()
     if (isFinished())
         return;
     ++providerIndex_;
-    emit progressChanged(int(providerIndex_), int(providers_.size()));
+    emit progressChanged(0, 0);
     if (isFinished())
         return;
     if (providerIndex_ >= providers_.size()) {
@@ -165,8 +175,15 @@ void BackupSnapshotJob::nextProvider()
             activeJob_->cancel();
     });
 
+    emit activity(tr("Storage %1 of %2: listing notes (%3)")
+                      .arg(index + 1).arg(providers_.size()).arg(result_.storages[index].displayName));
+    QElapsedTimer timer;
+    timer.start();
     auto *job = storage->refreshNotesAsync(0, this);
-    observe(job, [this, job, storage, index] {
+    observe(job, [this, job, storage, index, timer] {
+        emit activity(job->state() == StorageJob::Succeeded
+                          ? tr("Note list received in %1 ms").arg(timer.elapsed())
+                          : tr("Could not retrieve the complete note list (%1 ms)").arg(timer.elapsed()));
         auto &source = result_.storages[index];
         summaries_.clear();
         noteIndex_ = 0;
@@ -200,8 +217,14 @@ void BackupSnapshotJob::nextProvider()
                 return true;
             }
             seen.insert(note.id());
+            if (initialCatalog_.isRecycled(source.storageId, note.id(), note.folderId())) {
+                skippedRecycled_[source.storageId].insert(note.id(), note.folderId());
+                ++excludedRecycled_;
+                return true;
+            }
             return false;
         });
+        emit activity(tr("Storage %1: %2 notes to collect").arg(index + 1).arg(summaries_.size()));
         nextNote();
     });
 }
@@ -222,6 +245,11 @@ void BackupSnapshotJob::nextNote()
     if (isFinished())
         return;
     if (noteIndex_ >= summaries_.size()) {
+        const auto &source = result_.storages[providerIndex_];
+        emit progressChanged(int(summaries_.size()), int(summaries_.size()));
+        emit activity(tr("Storage %1: collected %2 notes; %3 unavailable%4")
+                          .arg(providerIndex_ + 1).arg(source.notes.size()).arg(source.omittedNoteIds.size())
+                          .arg(source.complete ? QString() : tr(" (incomplete)")));
         summaries_.clear();
         nextProvider();
         return;
@@ -237,8 +265,17 @@ void BackupSnapshotJob::nextNote()
         QMetaObject::invokeMethod(this, [this] { nextNote(); }, Qt::QueuedConnection);
         return;
     }
+    emit progressChanged(int(noteIndex_ - 1), int(summaries_.size()));
+    if (isFinished())
+        return;
+    emit activity(tr("Storage %1: loading note %2 of %3")
+                      .arg(providerIndex_ + 1).arg(noteIndex_).arg(summaries_.size()));
+    QElapsedTimer timer;
+    timer.start();
     auto *job = storage->loadNoteAsync(summary.id(), this);
-    observe(job, [this, job, summary] {
+    observe(job, [this, job, summary, timer] {
+        if (job->state() != StorageJob::Succeeded)
+            emit activity(tr("Note load failed after %1 ms; retaining available cached data").arg(timer.elapsed()));
         if (job->state() == StorageJob::Succeeded) {
             if (summary.lastChangeUTC().isValid() && job->result().lastChangeUTC().isValid()
                 && summary.lastChangeUTC() != job->result().lastChangeUTC())
@@ -272,15 +309,32 @@ void BackupSnapshotJob::finishCollection()
         return;
     }
     // Local overlays are authoritative for provider notes. Drafts retain
-    // their own folder choice, including explicit unsorted state.
+    // their own folder choice, including explicit unsorted state. A note
+    // moved to the bin during collection must not reach the writer either.
     for (auto &storage : result_.storages) {
+        const auto skipped = skippedRecycled_.constFind(storage.storageId);
+        if (skipped != skippedRecycled_.cend()) {
+            for (auto it = skipped->cbegin(); it != skipped->cend(); ++it) {
+                if (!catalog.isRecycled(storage.storageId, it.key(), it.value())) {
+                    // Restored during collection after we skipped its load.
+                    storage.complete = false;
+                    storage.omittedNoteIds.append(it.key());
+                }
+            }
+        }
+        excludedRecycled_ += storage.notes.removeIf([&](const PortableBackupNote &entry) {
+            return entry.draftId.isNull()
+                && catalog.isRecycled(storage.storageId, entry.sourceNoteId, entry.snapshot.folderId());
+        });
         for (auto &entry : storage.notes) {
             if (!entry.draftId.isNull())
                 continue;
-            if (const auto *assignment = catalog.assignment(storage.storageId, entry.sourceNoteId))
-                entry.snapshot.setFolderId(assignment->tombstone ? QUuid{} : assignment->folderId);
+            entry.snapshot.setFolderId(catalog.folderForNote(storage.storageId, entry.sourceNoteId,
+                                                             entry.snapshot.folderId()));
         }
     }
+    emit activity(tr("Excluded %1 recycled note and draft versions").arg(excludedRecycled_));
+    emit activity(tr("Note and folder collection finished"));
     complete();
 }
 

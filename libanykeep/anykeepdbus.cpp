@@ -97,13 +97,6 @@ namespace {
             && draft.removeSourceNoteId.isEmpty();
     }
 
-    const FolderRecord *menuFolder(const Note &note, const FolderCatalog &catalog)
-    {
-        const auto *assignment = catalog.assignment(note.storageId(), note.id());
-        if (assignment)
-            return assignment->tombstone ? nullptr : catalog.folder(assignment->folderId);
-        return catalog.folder(note.folderId());
-    }
 }
 
 AnyKeepDBus::AnyKeepDBus(Main *anykeep, QObject *parent) : QObject(parent), m_anykeep(anykeep)
@@ -242,7 +235,8 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
         if (movedSources.contains(key) || presented.contains(key))
             continue;
 
-        const auto *folder = catalog ? menuFolder(note, *catalog) : nullptr;
+        const auto *folder = catalog ? catalog->folder(catalog->folderForNote(note.storageId(), note.id(), note.folderId()))
+                                     : nullptr;
         // The menu is a quick route to active notes. Archived folders are
         // deliberately hidden; Recycle Bin entries are only reachable from
         // the manager, where restore and permanent-delete actions exist.
