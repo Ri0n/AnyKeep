@@ -16,6 +16,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QLockFile>
 #include <QMessageAuthenticationCode>
 #include <QMimeDatabase>
@@ -42,15 +43,30 @@ public:
                 {
                     auto              &live = state();
                     const QMutexLocker lock(&live.mutex);
-                    if (live.uses.remove(use))
+                    if (live.uses.remove(use)) {
                         live.writers -= use->writing;
+                        for (const auto &root : use->roots()) {
+                            auto it = live.roots.find(root);
+                            if (--it.value() == 0)
+                                live.roots.erase(it);
+                        }
+                    }
                 }
                 delete use;
             });
         auto              &live = state();
         const QMutexLocker lock(&live.mutex);
         live.uses.insert(lease.get());
-        ++live.generation;
+        // A root already held at the start of a pass is marked by that pass.
+        // Repeated reads of it do not invalidate the snapshot. Remote
+        // descriptors and manifest writes remain conservative fences.
+        bool changed = writing || !lease->reference.remoteData.isEmpty();
+        for (const auto &root : lease->roots()) {
+            if (++live.roots[root] == 1)
+                changed = true;
+        }
+        if (changed)
+            ++live.generation;
         live.writers += writing;
         return lease;
     }
@@ -60,6 +76,7 @@ public:
         quint64                     generation { 0 };
         qsizetype                   writers { 0 };
         QSet<const LocalMediaUse *> uses;
+        QHash<QByteArray, qsizetype> roots;
     };
 
     static State &state()
@@ -69,10 +86,32 @@ public:
         return *live;
     }
 
+    static bool sameRoots(const MediaReference &a, const MediaReference &b)
+    {
+        return a.id == b.id && a.blobId == b.blobId && a.posterBlobId == b.posterBlobId
+            && a.remoteData == b.remoteData
+            && (a.remoteData.isEmpty() || (a.size == b.size && a.checksum == b.checksum));
+    }
+
     const MediaReference reference;
     const QByteArray     partial;
 
 private:
+    QList<QByteArray> roots() const
+    {
+        QList<QByteArray> keys;
+        if (!reference.id.isNull())
+            keys.append("a" + reference.id.toRfc4122());
+        if (!reference.blobId.isEmpty())
+            keys.append("b" + reference.blobId);
+        if (!reference.posterBlobId.isEmpty())
+            keys.append("b" + reference.posterBlobId);
+        if (!partial.isEmpty())
+            keys.append("p" + partial);
+        return keys;
+    }
+
+
     LocalMediaUse(MediaReference reference, QByteArray partial, bool writing) :
         reference(std::move(reference)), partial(std::move(partial)), writing(writing)
     {
@@ -633,10 +672,16 @@ void LocalMediaStore::retain(MediaReference &reference)
 {
     if (reference.id.isNull() && reference.blobId.isEmpty() && reference.posterBlobId.isEmpty())
         return;
-    if (reference.localUse_ && reference.localUse_->reference == reference)
+    if (reference.localUse_ && LocalMediaUse::sameRoots(reference.localUse_->reference, reference))
         return;
-    auto ids = reference;
-    ids.localUse_.reset();
+    MediaReference ids;
+    ids.id           = reference.id;
+    ids.blobId       = reference.blobId;
+    ids.posterBlobId = reference.posterBlobId;
+    ids.originalName = reference.originalName;
+    ids.remoteData   = reference.remoteData;
+    ids.size         = reference.size;
+    ids.checksum     = reference.checksum;
     reference.localUse_ = LocalMediaUse::acquire(std::move(ids));
 }
 
@@ -1162,10 +1207,11 @@ std::shared_ptr<MediaPartialChunkCache> LocalMediaStore::partialMediaCache(const
     const auto key = masterKey(error);
     if (key.size() != SecureEnvelope::MasterKeySize)
         return {};
+    auto lease = LocalMediaUse::acquire({}, id);
     auto cache
         = std::make_shared<MediaPartialChunkCache>(MediaPartialChunkCache::Format::LocallySealed, directory,
                                                    QString::fromLatin1(sourceHash), plainSize, ManagedChunkSize, key);
-    cache->localUse_ = LocalMediaUse::acquire({}, id);
+    cache->localUse_ = std::move(lease);
     return cache->isValid() ? cache : std::shared_ptr<MediaPartialChunkCache> {};
 }
 
@@ -1183,8 +1229,9 @@ LocalMediaStore::opaqueMediaCache(const QString &provider, const QString &immuta
     const auto    digest    = id.toHex();
     const QString directory = rootPath() + QStringLiteral("/partial/") + QString::fromLatin1(digest.left(2))
         + QLatin1Char('/') + QString::fromLatin1(digest);
+    auto lease = LocalMediaUse::acquire({}, id);
     auto cache = std::make_shared<MediaPartialChunkCache>(MediaPartialChunkCache::Format::VerifiedOpaque, directory);
-    cache->localUse_ = LocalMediaUse::acquire({}, id);
+    cache->localUse_ = std::move(lease);
     if (!cache->isValid() && error)
         *error = QStringLiteral("Cannot initialize opaque partial-media cache");
     else if (error)
