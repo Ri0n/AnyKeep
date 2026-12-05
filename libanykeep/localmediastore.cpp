@@ -753,7 +753,8 @@ bool LocalMediaReachability::add(const MediaReference &reference)
             recordOwner(QStringLiteral("attachment"), reference.id.toString(QUuid::WithoutBraces), reference.originalName,
                             reference.id, &reference);
     }
-    if (!reference.remoteData.isEmpty() && !keepPartial_ && (!markRemote_ || !markRemote_(reference, *this)))
+    if (!reference.remoteData.isEmpty() && (!keepPartial_ || inspecting_)
+        && (!markRemote_ || !markRemote_(reference, *this)))
         keepPartial_ = true;
     return true;
 }
