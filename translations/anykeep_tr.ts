@@ -35,7 +35,7 @@
     </message>
     <message>
         <location filename="../libanykeep/aboutdlg.ui" line="181"/>
-        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+        <source>Translations are maintained by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
 &lt;ul&gt;
 &lt;li&gt;Eduardo Delmoral&lt;/li&gt;
 &lt;li&gt;Heimen Stoffels&lt;/li&gt;
@@ -45,292 +45,776 @@
 &lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
 and to other contributors whose names have been lost or not yet added.
 </source>
-        <translation>Tüm çeviriler &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; üzerinde çeşitli katkıda bulunanlar tarafından sürdürülmektedir. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Özel teşekkürler:&lt;/span&gt;
-&lt;ul&gt;
-&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
-&lt;li&gt;Heimen Stoffels&lt;/li&gt;
-&lt;li&gt;Peter Jespersen&lt;/li&gt;
-&lt;li&gt;Phan Anh&lt;/li&gt;
-&lt;li&gt;st.michael c&lt;/li&gt;
-&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
-ve adları kaybolmuş veya henüz eklenmemiş diğer katkıda bulunanlara.
-</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libanykeep/aboutdlg.ui" line="175"/>
         <source>Translations</source>
         <translation>Çeviriler</translation>
     </message>
-</context>
-<context>
-    <name>FullRepresentation</name>
     <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="133"/>
-        <source>Search notes</source>
-        <translation>Notlarda ara</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="176"/>
-        <source>Untitled Note</source>
-        <translation>Başlıksız not</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="178"/>
-        <source>Stored in %1</source>
-        <extracomment>Storage is the note repository or provider, not necessarily a local disk.</extracomment>
-        <translation>Depo: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="207"/>
-        <source>No notes match the search</source>
-        <translation>Aramayla eşleşen not yok</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="208"/>
-        <source>No notes yet</source>
-        <translation>Henüz not yok</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="209"/>
-        <source>AnyKeep is not running</source>
-        <translation>AnyKeep çalışmıyor</translation>
+        <location filename="../libanykeep/aboutdlg.cpp" line="33"/>
+        <source>Show Instructions</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>OptionsDlg</name>
+    <name>ActivityLogView</name>
     <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="14"/>
-        <source>AnyKeep Options</source>
-        <translation>AnyKeep ayarları</translation>
+        <location filename="../libanykeep/qml/ActivityLogView.qml" line="51"/>
+        <source>Clear</source>
+        <translation>Temizle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="28"/>
-        <source>General</source>
-        <translation>Genel</translation>
+        <location filename="../libanykeep/qml/ActivityLogView.qml" line="55"/>
+        <source>Clear displayed log</source>
+        <translation>Görüntülenen günlüğü temizle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="34"/>
-        <source>Storage Priority</source>
-        <extracomment>Order of note storage providers; higher priority is preferred.</extracomment>
-        <translation>Depo önceliği</translation>
+        <location filename="../libanykeep/qml/ActivityLogView.qml" line="62"/>
+        <source>Search</source>
+        <translation>Ara</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="59"/>
-        <source>Confirm permanent deletion</source>
-        <translation>Kalıcı silmeden önce onay iste</translation>
+        <location filename="../libanykeep/qml/ActivityLogView.qml" line="68"/>
+        <source>Find next</source>
+        <translation>Sonrakini bul</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="66"/>
-        <source>Start with system</source>
-        <translation>Sistemle birlikte başlat</translation>
-    </message>
-    <message>
-        <source>Updates</source>
-        <translation>Güncellemeler</translation>
-    </message>
-    <message>
-        <source>Automatically check for updates</source>
-        <translation>Güncellemeleri otomatik olarak denetle</translation>
-    </message>
-    <message>
-        <source>Check for updates</source>
-        <translation>Güncellemeleri denetle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="75"/>
-        <source>Title highlight color</source>
-        <translation>Başlık vurgu rengi</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="129"/>
-        <source>Default font</source>
-        <translation>Varsayılan yazı tipi</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="139"/>
-        <source>Size</source>
-        <translation>Boyut</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="205"/>
-        <location filename="../libanykeep/optionsdlg.ui" line="211"/>
-        <source>Shortcuts</source>
-        <translation>Kısayollar</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="224"/>
-        <source>Plugins</source>
-        <translation>Eklentiler</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsdlg.ui" line="102"/>
-        <source>Amount of notes to show in the tray menu</source>
-        <translation>Sistem tepsisi menüsünde gösterilecek not sayısı</translation>
+        <location filename="../libanykeep/qml/ActivityLogView.qml" line="76"/>
+        <source>Filter</source>
+        <translation>Filtre</translation>
     </message>
 </context>
 <context>
-    <name>OptionsPlugins</name>
+    <name>AnimatedSettingsList</name>
     <message>
-        <location filename="../libanykeep/optionsplugins.ui" line="14"/>
-        <source>Plugins Settings</source>
-        <translation>Eklenti ayarları</translation>
+        <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="276"/>
+        <source>Configure %1</source>
+        <translation>%1 yapılandır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsplugins.ui" line="22"/>
-        <source>Legend:</source>
-        <extracomment>Legend explaining the three plugin loading states.</extracomment>
-        <translation>Simgelerin anlamı:</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsplugins.ui" line="32"/>
-        <source>Enabled</source>
-        <translation>Etkin</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsplugins.ui" line="45"/>
-        <source>Disabled</source>
-        <translation>Devre dışı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/optionsplugins.ui" line="55"/>
-        <source>Auto</source>
-        <extracomment>Automatic plugin loading policy, not automatic updates.</extracomment>
-        <translation>Otomatik</translation>
+        <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="295"/>
+        <source>Plugin load policy for %1</source>
+        <translation>%1 için eklenti yükleme ilkesi</translation>
     </message>
 </context>
 <context>
-    <name>QObject</name>
+    <name>AnyKeep::AndroidPlatformServices</name>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="251"/>
-        <source>no one of note storages is accessible. can&apos;t continue..</source>
-        <translation>Hiçbir not deposuna erişilemiyor. Devam edilemiyor.</translation>
+        <location filename="../src/mobile/androidplatformservices.cpp" line="346"/>
+        <source>Could not write the exported file.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="64"/>
-        <source>%1 is not readable</source>
-        <translation>%1 okunamıyor</translation>
+        <location filename="../src/mobile/androidplatformservices.cpp" line="441"/>
+        <source>Speak now</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="154"/>
-        <source>Directory %1 doesn&apos;t exist</source>
-        <translation>%1 dizini mevcut değil</translation>
+        <location filename="../src/mobile/androidplatformservices.cpp" line="486"/>
+        <source>Could not read the selected image.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="157"/>
-        <source>Checking if %1 has dictionaries</source>
-        <translation>%1 içinde sözlük aranıyor</translation>
+        <location filename="../src/mobile/androidplatformservices.cpp" line="521"/>
+        <source>Could not read the selected file.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="176"/>
-        <source>Found %1 dictionary</source>
-        <translation>%1 sözlüğü bulundu</translation>
+        <location filename="../src/mobile/androidplatformservices.cpp" line="578"/>
+        <source>The camera did not return a photo.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="178"/>
-        <source>Ignore %1 dictionary as C locale</source>
-        <extracomment>C locale is the technical POSIX locale name.</extracomment>
-        <translation>%1 sözlüğü C yerel ayarı nedeniyle atlanıyor</translation>
+        <location filename="../src/mobile/androidplatformservices.cpp" line="625"/>
+        <source>AnyKeep note</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::AudioAttachmentRecorder</name>
+    <message>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="88"/>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="280"/>
+        <source>Audio recording failed.</source>
+        <translation type="unfinished">Ses kaydı başarısız oldu.</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="41"/>
-        <source>Untitled Note</source>
-        <translation>Başlıksız not</translation>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="126"/>
+        <source>AAC audio recording in an M4A container is not available on this system.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="131"/>
+        <source>Audio recording is not available on this system.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="135"/>
+        <source>No audio input device is available.</source>
+        <translation type="unfinished">Kullanılabilir ses giriş aygıtı yok.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="149"/>
+        <source>Could not create a temporary recording directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="240"/>
+        <source>The audio backend substituted a format that is not portable between AnyKeep platforms.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/audioattachmentrecorder.cpp" line="256"/>
+        <source>The audio backend produced an empty recording.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::BackupController</name>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="73"/>
+        <source>PTF directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="74"/>
+        <source>Encrypted PTF directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="75"/>
+        <source>ZIP archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="76"/>
+        <source>Encrypted ZIP archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="77"/>
+        <source>Unknown backup format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="102"/>
+        <source>Could not create the private backup staging parent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="116"/>
+        <source>Choose a valid backup name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="128"/>
+        <source>Choose a local destination folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="136"/>
+        <source>Choose a destination outside the private backup staging directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="143"/>
+        <source>The backup destination already exists. Choose a new name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="174"/>
+        <source>Choose a supported backup file or directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="198"/>
+        <source>Writing note %1 of %2, including attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="199"/>
+        <source>Written %1 notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="201"/>
+        <source>Encryption progress: %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="230"/>
+        <source>Collecting notes from storages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="231"/>
+        <source>Initializing local media storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="232"/>
+        <source>Writing PTF backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="233"/>
+        <source>Encrypting backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="234"/>
+        <source>Creating ZIP archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="235"/>
+        <source>Writing and verifying the external document</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="239"/>
+        <source>Verifying backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="240"/>
+        <source>Comparing notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="241"/>
+        <source>Choose notes to recover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="242"/>
+        <source>Preparing attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="243"/>
+        <source>Recovering attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="244"/>
+        <source>Saving recovered drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="245"/>
+        <source>Authenticating backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="246"/>
+        <source>Extracting ZIP archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="247"/>
+        <source>Reading the external document</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="262"/>
+        <source>Unrouted draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="298"/>
+        <source>Identical to the current note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="380"/>
+        <source>Backup completed: %1 notes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="381"/>
+        <source>Incomplete backup: %1 notes, %2 unavailable attachments.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="384"/>
+        <source>Recovered %1 drafts; skipped %2 notes. No notes were published.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="388"/>
+        <source>Backup operation cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="394"/>
+        <source>The folder catalog was already merged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="396"/>
+        <source>%1 recovered drafts may remain.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupcontroller.cpp" line="398"/>
+        <source>Unused recovered attachments may remain in the local store.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::BackupExportJob</name>
+    <message>
+        <location filename="../libanykeep/backupexportjob.cpp" line="64"/>
+        <source>Unknown backup format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupexportjob.cpp" line="70"/>
+        <source>A document directory requires a backup name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupexportjob.cpp" line="75"/>
+        <source>A backup password is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupexportjob.cpp" line="84"/>
+        <source>An existing private staging directory is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupexportjob.cpp" line="107"/>
+        <location filename="../libanykeep/backupexportjob.cpp" line="125"/>
+        <source>Reading local drafts and folder catalog</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupexportjob.cpp" line="267"/>
+        <source>Could not verify the external backup document; an incomplete backup may remain: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupexportjob.cpp" line="305"/>
+        <source>Cancellation requested</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::BackupRestoreJob</name>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="50"/>
+        <source>Unknown backup format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="58"/>
+        <source>An existing private staging directory and any required password are needed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="201"/>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="208"/>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="242"/>
+        <source>The recovery profile is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="244"/>
+        <source>Every backup note needs an explicit recovery choice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="259"/>
+        <source>Unknown recovery action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="265"/>
+        <source>A selected note refers to an unavailable folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="270"/>
+        <source>The selected destination is no longer configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="272"/>
+        <source>The selected destination does not support attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="281"/>
+        <source>Recovery is not awaiting a selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="283"/>
+        <source>Confirm the incomplete backup before restoring it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="394"/>
+        <source>The folder catalog is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorejob.cpp" line="405"/>
+        <source>The draft manager is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::BackupRestorePreviewJob</name>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="141"/>
+        <source>The draft manager became unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="183"/>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="231"/>
+        <source>The draft manager is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="242"/>
+        <source>A current local editing or deletion intent refers to this note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="246"/>
+        <source>No original storage was recorded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="251"/>
+        <source>The original storage is not configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="255"/>
+        <source>The original draft was not published</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="264"/>
+        <source>The original storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="275"/>
+        <source>The original storage was removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="294"/>
+        <source>The original storage became unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="298"/>
+        <source>The original note was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="303"/>
+        <source>Could not compare the original note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="312"/>
+        <source>The backup and the current note contain different versions</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::BackupSnapshotJob</name>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="55"/>
+        <source>The folder catalog is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="81"/>
+        <source>Could not read the local draft snapshots: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="98"/>
+        <source>Local drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="178"/>
+        <source>Storage %1 of %2: listing notes (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="185"/>
+        <source>Note list received in %1 ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="186"/>
+        <source>Could not retrieve the complete note list (%1 ms)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="227"/>
+        <source>Storage %1: %2 notes to collect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="250"/>
+        <source>Storage %1: collected %2 notes; %3 unavailable%4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="252"/>
+        <source> (incomplete)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="271"/>
+        <source>Storage %1: loading note %2 of %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="278"/>
+        <source>Note load failed after %1 ms; retaining available cached data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="301"/>
+        <source>The folder catalog became unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="336"/>
+        <source>Excluded %1 recycled note and draft versions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/backupsnapshotjob.cpp" line="337"/>
+        <source>Note and folder collection finished</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>AnyKeep::BaseIntegration</name>
     <message>
-        <location filename="../plugins/baseintegration/baseintegration.cpp" line="214"/>
+        <location filename="../plugins/baseintegration/baseintegration.cpp" line="215"/>
         <source>Error</source>
         <translation>Hata</translation>
     </message>
     <message>
+        <location filename="../plugins/baseintegration/baseintegration.cpp" line="225"/>
         <source>Click the notification to %1.</source>
-        <extracomment>%1 is an action phrase describing what clicking the notification does.</extracomment>
         <translation>%1 için bildirime tıklayın.</translation>
     </message>
 </context>
 <context>
     <name>AnyKeep::BaseIntegrationTray</name>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="55"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="220"/>
         <source>&amp;Quit</source>
         <translation>Çı&amp;kış</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="56"/>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="133"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="221"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="319"/>
         <source>&amp;New</source>
         <translation>&amp;Yeni</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="57"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="222"/>
         <source>&amp;About</source>
         <translation>&amp;Hakkında</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="58"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="223"/>
         <source>&amp;Options</source>
         <translation>&amp;Ayarlar</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="59"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="224"/>
         <source>&amp;Note Manager</source>
         <translation>&amp;Not yöneticisi</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="112"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="295"/>
         <source>Notes</source>
         <translation>Notlar</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="119"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="302"/>
         <source>Search notes</source>
         <translation>Notlarda ara</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="140"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="306"/>
+        <source>Search in text</source>
+        <translation type="unfinished">Metinde ara</translation>
+    </message>
+    <message>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
         <source>No notes yet</source>
         <translation>Henüz not yok</translation>
     </message>
     <message>
-        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="140"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
         <source>No notes match the search</source>
         <translation>Aramayla eşleşen not yok</translation>
     </message>
 </context>
 <context>
+    <name>AnyKeep::CinnamonPlugin</name>
+    <message>
+        <location filename="../plugins/cinnamon/cinnamon.cpp" line="167"/>
+        <location filename="../plugins/cinnamon/cinnamon.cpp" line="173"/>
+        <source>Add AnyKeep Cinnamon Applet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/cinnamon/cinnamon.cpp" line="168"/>
+        <source>AnyKeep can add a native applet to the Cinnamon panel. It provides Wayland-friendly access to recent notes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/cinnamon/cinnamon.cpp" line="174"/>
+        <source>Failed to add the AnyKeep applet. You can add it manually in Cinnamon Applets settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/cinnamon/cinnamon.cpp" line="182"/>
+        <location filename="../plugins/cinnamon/cinnamon.cpp" line="185"/>
+        <source>Error</source>
+        <translation type="unfinished">Hata</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::DesktopEditorPlatformBackend</name>
     <message>
-        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="76"/>
-        <source>The image data is not available locally.</source>
-        <translation>Görüntü verileri yerel olarak mevcut değil.</translation>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="294"/>
+        <source>Store file</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="81"/>
-        <source>Could not read the image: %1</source>
-        <translation>Görüntü okunamadı: %1</translation>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="295"/>
+        <source>How should AnyKeep use %1?</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="87"/>
-        <source>Save Image As</source>
-        <translation>Görüntüyü farklı kaydet</translation>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="297"/>
+        <source>Copying into encrypted storage makes the note independent of the original file. Keeping the file in place avoids another full copy, but the note will depend on that file remaining available and unchanged.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="88"/>
-        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="155"/>
-        <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;All files (*)</source>
-        <translation>Görüntüler (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;Tüm dosyalar (*)</translation>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="300"/>
+        <source>Copy into encrypted storage</source>
+        <translation type="unfinished">Şifreli depoya kopyala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="93"/>
-        <source>Could not save the image: %1</source>
-        <translation>Görüntü kaydedilemedi: %1</translation>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="301"/>
+        <source>Keep file in place</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="154"/>
-        <source>Insert image</source>
-        <translation>Görüntü ekle</translation>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="323"/>
+        <source>Save file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="324"/>
+        <source>Keep %1 only at the new location?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="326"/>
+        <source>AnyKeep can keep its encrypted copy as well. Without it, notes use the saved file, which then has to remain available and unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="328"/>
+        <source>Keep encrypted copy too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="329"/>
+        <source>Keep only the saved file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="364"/>
+        <source>Could not move the attached file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="483"/>
+        <source>Insert media</source>
+        <translation type="unfinished">Medya ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="484"/>
+        <source>Media files (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg *.mp3 *.wav *.ogg *.flac *.m4a *.aac *.mp4 *.m4v *.webm *.mov *.mkv *.avi);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="498"/>
+        <source>Attach file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="583"/>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="593"/>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="628"/>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="777"/>
+        <source>The attached file is not available locally.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="599"/>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="621"/>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="825"/>
+        <source>No application could open the attached file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="605"/>
+        <source>Could not create the AnyKeep Downloads directory in Documents.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="616"/>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="653"/>
+        <source>Could not save the attached file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="635"/>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="679"/>
+        <source>Save Attached File As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="711"/>
+        <source>Move File out of Encrypted Storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="805"/>
+        <source>Open or save the attached file before showing it in the file manager.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="818"/>
+        <source>Could not verify or save the attached file: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -363,6 +847,642 @@ ve adları kaybolmuş veya henüz eklenmemiş diğer katkıda bulunanlara.
     </message>
 </context>
 <context>
+    <name>AnyKeep::DialogService</name>
+    <message>
+        <location filename="../libanykeep/dialogservice.cpp" line="22"/>
+        <location filename="../libanykeep/dialogservice.cpp" line="33"/>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/dialogservice.cpp" line="23"/>
+        <source>Cancel</source>
+        <translation type="unfinished">İptal</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::DraftManager</name>
+    <message>
+        <location filename="../libanykeep/drafts/core.cpp" line="179"/>
+        <source>A note was removed remotely and its local recovery copy could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/core.cpp" line="184"/>
+        <source>A note was removed from its storage while open. The local editing copy was preserved for recovery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/core.cpp" line="205"/>
+        <source>Failed to preserve the unreadable draft store for recovery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="175"/>
+        <source>A cancelled publication completed remotely, but cleanup could not be queued: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="236"/>
+        <source>A late publication acknowledgement could not be recorded safely: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="273"/>
+        <location filename="../libanykeep/drafts/publication.cpp" line="287"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="37"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="94"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="141"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="507"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="519"/>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="46"/>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="103"/>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="130"/>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="151"/>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="189"/>
+        <source>Draft store is locked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="275"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="728"/>
+        <source>Draft identifier is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="280"/>
+        <source>No note draft was found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="289"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="699"/>
+        <source>Storage or note identifier is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="302"/>
+        <source>No pending draft was found for this note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="440"/>
+        <source>The pre-publication handler changed the draft identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="549"/>
+        <source>The previous remote note no longer exists; the recovered draft will be routed again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="586"/>
+        <location filename="../libanykeep/drafts/publication.cpp" line="629"/>
+        <source>Failed to preserve a conflicting draft: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="597"/>
+        <source>Failed to load a conflicting draft: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="607"/>
+        <source>%1 (conflict copy)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="635"/>
+        <source>Failed to discard a conflicting draft: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="657"/>
+        <location filename="../libanykeep/drafts/publication.cpp" line="864"/>
+        <source>Target storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="662"/>
+        <source>The target storage does not support a compatible note format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="674"/>
+        <source>Target note could not be created or loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="947"/>
+        <source>Operation cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="957"/>
+        <source>The storage plugin was disabled; deletion is still pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/publication.cpp" line="976"/>
+        <source>The storage plugin was disabled; the remote original was left unchanged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../libanykeep/drafts/publication.cpp" line="986"/>
+        <source>%n note(s) could not be published because storage “%1” was disabled. The remote originals were left unchanged; local drafts will be routed as new notes.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="55"/>
+        <source>Could not capture an active note editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="62"/>
+        <source>An active editor has an unresolved deletion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="143"/>
+        <source>Invalid metadata update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="145"/>
+        <source>Invalid tag name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="151"/>
+        <source>Cannot modify a deletion draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="153"/>
+        <source>The note is still being edited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="447"/>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="450"/>
+        <source>Could not close all editors for the note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="460"/>
+        <source>Could not close all editors for the draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="512"/>
+        <source>No active editing draft was found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="524"/>
+        <source>Only publish drafts can be resumed for editing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="531"/>
+        <source>A draft being permanently deleted cannot be resumed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="576"/>
+        <source>Failed to preserve a conflicting note: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="617"/>
+        <source>This draft cannot be made publishable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="658"/>
+        <source>Only note drafts can be assigned to folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="677"/>
+        <source>Only note drafts can be published</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="679"/>
+        <source>A draft being permanently deleted cannot be published</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="734"/>
+        <source>Only note drafts can be deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="797"/>
+        <source>Recycle folder identifier is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="809"/>
+        <source>The draft identifier is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/sessions.cpp" line="985"/>
+        <source>The remote note was removed while this local copy was open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="50"/>
+        <source>A source note and destination storage are required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="53"/>
+        <source>The source and destination storage are the same</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="57"/>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="300"/>
+        <source>The destination storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="63"/>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="302"/>
+        <source>The destination storage does not support note attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="68"/>
+        <source>Could not create the destination note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="109"/>
+        <source>Only a live editing draft can change storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="135"/>
+        <source>Only note drafts can be moved between storages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="158"/>
+        <source>Only note drafts can be copied between storages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="205"/>
+        <source>A detached loaded recovery snapshot is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="211"/>
+        <source>The recovery destination is not configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="216"/>
+        <source>The recovery destination does not support attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="251"/>
+        <source>Recovery draft write failed and some new drafts could not be rolled back: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="293"/>
+        <source>A draft is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="296"/>
+        <source>A destination storage is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="305"/>
+        <source>The draft transfer source is incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="314"/>
+        <source>The transfer destination was already published and cannot be changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/drafts/transfer.cpp" line="354"/>
+        <source>The draft source storage is missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::EditorPlatformBackend</name>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="292"/>
+        <source>File</source>
+        <translation type="unfinished">Dosya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="442"/>
+        <source>Plain text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="649"/>
+        <source>The selected file is not supported inline media.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="701"/>
+        <source>Could not encode the image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="716"/>
+        <source>The selected file is not supported inline media: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="933"/>
+        <source>The media viewer is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="941"/>
+        <source>Opening attachments is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="946"/>
+        <source>Saving attachments is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="963"/>
+        <source>The media or export destination is no longer available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editorplatformbackend.cpp" line="983"/>
+        <source>Choose a destination outside the private media store.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::FileStorage</name>
+    <message>
+        <location filename="../libanykeep/filestorage.cpp" line="127"/>
+        <source>File system error for storage &quot;%1&quot;. Please check your settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/filestorage.cpp" line="186"/>
+        <source>Storage path</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::FileStorageSettingsController</name>
+    <message>
+        <location filename="../libanykeep/filestorage.cpp" line="53"/>
+        <source>Use a custom storage directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/filestorage.cpp" line="60"/>
+        <source>Storage directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/filestorage.cpp" line="61"/>
+        <source>Enter an existing writable directory. Disable the custom directory option to use the platform default.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/filestorage.cpp" line="78"/>
+        <source>The selected directory does not exist or is not writable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::FolderCatalogManager</name>
+    <message>
+        <location filename="../libanykeep/foldercatalogmanager.cpp" line="224"/>
+        <source>Storage id is required for a folder catalog import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/foldercatalogmanager.cpp" line="228"/>
+        <source>A storage submitted a folder assignment owned by another storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/foldercatalogmanager.cpp" line="234"/>
+        <source>A storage submitted a folder path hint owned by another storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/foldercatalogmanager.cpp" line="411"/>
+        <location filename="../libanykeep/foldercatalogmanager.cpp" line="487"/>
+        <source>The encrypted folder catalog is unavailable</source>
+        <translation type="unfinished">Şifreli klasör kataloğuna erişilemiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/foldercatalogmanager.cpp" line="431"/>
+        <source>The storage folder catalog is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::FolderNotesModel</name>
+    <message>
+        <location filename="../libanykeep/foldernotesmodel.cpp" line="338"/>
+        <source>Untitled note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/foldernotesmodel.cpp" line="374"/>
+        <location filename="../libanykeep/foldernotesmodel.cpp" line="395"/>
+        <source>Drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/foldernotesmodel.cpp" line="441"/>
+        <source>Unsorted</source>
+        <translation type="unfinished">Klasörsüz</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/foldernotesmodel.cpp" line="598"/>
+        <source>Recycle Bin</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::FolderOperationsController</name>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="61"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="132"/>
+        <source>A storage and note are required to assign a folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="66"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="154"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="211"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="282"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="306"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="343"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="387"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="389"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="431"/>
+        <source>The note storage is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="87"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="312"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="323"/>
+        <source>The note used for the folder change was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="140"/>
+        <source>The selected folder no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="215"/>
+        <source>The storage folder catalog is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="295"/>
+        <source>The note storage did not create a note load operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="363"/>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="464"/>
+        <source>The note storage did not create a folder operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="414"/>
+        <source>The note storage did not create a folder catalog operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/folderoperationscontroller.cpp" line="490"/>
+        <source>The folder move is pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::GeminiPlugin</name>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="25"/>
+        <source>Transcribe this speech to text. Return only the transcript without comments.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="311"/>
+        <source>&lt;b&gt;Speech:&lt;/b&gt; ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="311"/>
+        <source>&lt;b&gt;Speech:&lt;/b&gt; API key is not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="351"/>
+        <source>&lt;b&gt;Used:&lt;/b&gt; %1 seconds, about %2 audio input tokens, %3 bytes sent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="42"/>
+        <source>Gemini speech recognition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="43"/>
+        <source>Transcribes live and recorded audio with the Gemini API</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::GeminiSettingsController</name>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="276"/>
+        <source>API key</source>
+        <translation type="unfinished">API anahtarı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="277"/>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="278"/>
+        <source>Transcription prompt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="280"/>
+        <source>Usage</source>
+        <translation type="unfinished">Kullanım</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::GeminiSpeechJob</name>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="182"/>
+        <source>Gemini API key is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="192"/>
+        <source>Audio is too large for inline Gemini request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="199"/>
+        <source>Expected speech language: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/gemini/geminiplugin.cpp" line="251"/>
+        <source>Gemini response did not contain recognized text</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::GenericReorderOperation</name>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="50"/>
+        <source>The note storage is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="67"/>
+        <source>Failed to load a note for reordering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="84"/>
+        <source>Failed to save a reordered note</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::GnomePlugin</name>
     <message>
         <location filename="../plugins/gnome/gnome.cpp" line="89"/>
@@ -388,44 +1508,116 @@ ve adları kaybolmuş veya henüz eklenmemiş diğer katkıda bulunanlara.
     </message>
 </context>
 <context>
+    <name>AnyKeep::IrisXmppBackend</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
+        <source>Preparing OMEMO key discovery…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3617"/>
+        <source>Discovering online AnyKeep devices…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3640"/>
+        <source>Retrieving the note index for key verification…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3652"/>
+        <source>Verifying keys for %1 notes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3698"/>
+        <source>Verified note keys: %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3713"/>
+        <source>Requesting a storage key from device %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3742"/>
+        <source>Received a key from device %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3743"/>
+        <source>Device %1 of %2 did not provide a key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3954"/>
+        <source>Connecting and preparing note synchronization…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3977"/>
+        <source>Retrieving the note index…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3990"/>
+        <source>Found %1 notes to synchronize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4006"/>
+        <source>Reading note %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4029"/>
+        <source>Downloading note %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4079"/>
+        <source>Verified note %1 of %2 (selected key already in use)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4087"/>
+        <source>Publishing re-encrypted note %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4101"/>
+        <source>Re-encrypted note %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::KDEIntegration</name>
     <message>
-        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="106"/>
+        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="162"/>
         <source>Use Sonnet for spell checking</source>
         <translation>Yazım denetimi için Sonnet kullan</translation>
     </message>
     <message>
-        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="107"/>
+        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="163"/>
         <source>The spell checker selection is applied after restarting AnyKeep.</source>
         <translation>Yazım denetleyicisi seçimi AnyKeep yeniden başlatıldıktan sonra uygulanır.</translation>
     </message>
     <message>
-        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="117"/>
+        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="173"/>
         <source>Error</source>
         <translation>Hata</translation>
     </message>
-</context>
-<context>
-    <name>AnyKeep::KDEIntegrationTray</name>
     <message>
-        <location filename="../plugins/kdeintegration/kdeintegrationtray.cpp" line="583"/>
-        <source>&amp;New</source>
-        <translation>&amp;Yeni</translation>
+        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="449"/>
+        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="481"/>
+        <source>The shortcut %1 is already used by %2.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/kdeintegration/kdeintegrationtray.cpp" line="586"/>
-        <source>&amp;Note Manager</source>
-        <translation>&amp;Not yöneticisi</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/kdeintegrationtray.cpp" line="587"/>
-        <source>&amp;Options</source>
-        <translation>&amp;Ayarlar</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/kdeintegrationtray.cpp" line="588"/>
-        <source>&amp;About</source>
-        <translation>&amp;Hakkında</translation>
+        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="459"/>
+        <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
+        <source>KDE rejected the shortcut %1.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -464,12 +1656,12 @@ ve adları kaybolmuş veya henüz eklenmemiş diğer katkıda bulunanlara.
         <translation>&amp;Not yöneticisi</translation>
     </message>
     <message>
-        <location filename="../plugins/macosx/macosxtray.cpp" line="71"/>
+        <location filename="../plugins/macosx/macosxtray.cpp" line="76"/>
         <source>More..</source>
         <translation>Daha fazla…</translation>
     </message>
     <message>
-        <location filename="../plugins/macosx/macosxtray.cpp" line="99"/>
+        <location filename="../plugins/macosx/macosxtray.cpp" line="105"/>
         <source>Notes</source>
         <translation>Notlar</translation>
     </message>
@@ -477,12 +1669,12 @@ ve adları kaybolmuş veya henüz eklenmemiş diğer katkıda bulunanlara.
 <context>
     <name>AnyKeep::Main</name>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="146"/>
+        <location filename="../libanykeep/anykeep.cpp" line="226"/>
         <source>Draft Recovery Needed</source>
         <translation>Taslakların kurtarılması gerekiyor</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="147"/>
+        <location filename="../libanykeep/anykeep.cpp" line="227"/>
         <source>AnyKeep could not read its encrypted crash-recovery drafts. Existing drafts have not been deleted.
 
 You can quit and investigate the problem, or start with a new empty draft store. Recreating it keeps the unreadable drafts in a backup folder, but they will not be available in AnyKeep.
@@ -495,256 +1687,1364 @@ Uygulamadan çıkıp sorunu inceleyebilir veya yeni, boş bir taslak deposuyla b
 %1</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="154"/>
+        <location filename="../libanykeep/anykeep.cpp" line="234"/>
         <source>Recreate Draft Store</source>
         <translation>Taslak deposunu yeniden oluştur</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="155"/>
+        <location filename="../libanykeep/anykeep.cpp" line="235"/>
         <source>Quit AnyKeep</source>
         <translation>AnyKeep&apos;ten çık</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="228"/>
+        <location filename="../libanykeep/anykeep.cpp" line="351"/>
         <source>Desktop integration plugin is not loaded</source>
         <translation>Masaüstü bütünleştirme eklentisi yüklenmedi</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="230"/>
+        <location filename="../libanykeep/anykeep.cpp" line="353"/>
         <source>Tray icon is not initialized</source>
         <translation>Sistem tepsisi simgesi başlatılmadı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="232"/>
+        <location filename="../libanykeep/anykeep.cpp" line="355"/>
         <source>Notifications plugin is not loaded</source>
         <translation>Bildirim eklentisi yüklenmedi</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="236"/>
+        <location filename="../libanykeep/anykeep.cpp" line="359"/>
         <source>Initialization Error</source>
         <translation>Başlatma hatası</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="238"/>
+        <location filename="../libanykeep/anykeep.cpp" line="361"/>
         <source>Enable a plugin with required functionality and restart AnyKeep</source>
         <translation>Gerekli işlevleri sağlayan bir eklentiyi etkinleştirin ve AnyKeep&apos;i yeniden başlatın</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="320"/>
-        <source>First Start</source>
-        <translation>İlk çalıştırma</translation>
+        <location filename="../libanykeep/anykeep.cpp" line="476"/>
+        <source>AnyKeep update available</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="321"/>
-        <source>This is your first start of AnyKeep note-taking application.
-
-To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
-Notes will be automatically saved to special storage, so you should not worry about this.</source>
-        <translation>Not alma uygulaması AnyKeep&apos;i ilk kez çalıştırıyorsunuz.
-
-Başlamak için sistem tepsisindeki kalem simgesine tıklayın ve yeni bir not oluşturmak üzere &quot;Yeni&quot; öğesini seçin.
-Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize gerek yoktur.</translation>
+        <location filename="../libanykeep/anykeep.cpp" line="477"/>
+        <source>AnyKeep %1 is available in Microsoft Store. Click to download it.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="376"/>
+        <location filename="../libanykeep/anykeep.cpp" line="478"/>
+        <source>Download</source>
+        <translation type="unfinished">İndir</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="481"/>
+        <source>AnyKeep %1 is ready to install. A note is open, so AnyKeep will wait until you choose to restart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="487"/>
+        <source>AnyKeep %1 is ready to install. Click to update and restart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="496"/>
+        <source>AnyKeep update rolled back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="572"/>
+        <source>Welcome to AnyKeep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="573"/>
+        <source>AnyKeep stays in the background so your notes are always close at hand. This is a real AnyKeep note editor, but this particular tutorial is temporary: you can change anything here and it will not be saved.
+
+## Try the editor
+
+Use **bold**, *italic*, ~~strikethrough~~, `inline code`, headings, links and other Markdown formatting.
+
+- Bulleted lists
+- Nested and numbered lists
+- [x] Check lists
+- [ ] Things still to do
+
+| Feature | Example |
+| --- | --- |
+| Formatting | **Bold**, *italic*, `code` |
+| Structure | Lists, tables, quotes and headings |
+| Storage | Local files or XMPP, depending on your setup |
+
+&gt; Notes are saved automatically. There is no Save button to remember.
+
+## Find AnyKeep in the tray
+
+&lt;p align=&quot;center&quot;&gt;&lt;img src=&quot;qrc:/icons/trayicon-symbolic&quot; alt=&quot;AnyKeep tray icon&quot; width=&quot;80&quot; /&gt;&lt;/p&gt;
+
+Look for the AnyKeep icon in the system tray. From there you can create a new note, open the note manager, change settings, or quit AnyKeep.
+
+You can show this tutorial again later from **About AnyKeep**.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="953"/>
+        <source>The Microsoft Store update is ready, but the open-window session could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="959"/>
+        <source>The Microsoft Store update is ready, but an open note could not be checkpointed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="978"/>
+        <source>The update is ready, but the open-window session could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="1046"/>
         <source>The note manager QML window could not be created</source>
         <translation>Not yöneticisinin QML penceresi oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/anykeep.cpp" line="418"/>
+        <location filename="../libanykeep/anykeep.cpp" line="1105"/>
+        <source>The draft identifier is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="1124"/>
+        <source>The draft is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="1152"/>
+        <source>The pending draft could not be opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation>Not yüklenemedi</translation>
     </message>
     <message>
+        <location filename="../libanykeep/anykeep.cpp" line="452"/>
+        <location filename="../libanykeep/anykeep.cpp" line="480"/>
+        <location filename="../libanykeep/anykeep.cpp" line="486"/>
         <source>AnyKeep update ready</source>
         <translation>AnyKeep güncellemesi hazır</translation>
     </message>
     <message>
+        <location filename="../libanykeep/anykeep.cpp" line="448"/>
+        <source>AnyKeep updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="448"/>
+        <source>AnyKeep was updated to version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="453"/>
         <source>AnyKeep %1 has been downloaded and prepared. Click to update and restart.</source>
         <translation>AnyKeep %1 indirildi ve hazırlandı. Güncellemek ve yeniden başlatmak için tıklayın.</translation>
     </message>
     <message>
+        <location filename="../libanykeep/anykeep.cpp" line="454"/>
+        <location filename="../libanykeep/anykeep.cpp" line="484"/>
+        <location filename="../libanykeep/anykeep.cpp" line="488"/>
         <source>Update</source>
         <translation>Güncelle</translation>
     </message>
     <message>
-        <source>The update is ready, but the note manager could not checkpoint the current note.</source>
-        <translation>Güncelleme hazır ancak not yöneticisi geçerli notun kurtarma kopyasını kaydedemedi.</translation>
+        <location filename="../libanykeep/anykeep.cpp" line="984"/>
+        <source>The update is ready, but an open note could not be checkpointed.</source>
+        <translation>Güncelleme hazır ancak açık bir notun kurtarma kopyası kaydedilemedi.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MediaGarbageCollector</name>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="78"/>
+        <source>A local publication or recovery manifest could not be read.</source>
+        <translation>Yerel yayın veya kurtarma bildirim dosyası okunamadı.</translation>
     </message>
     <message>
-        <source>The update is ready, but an open note could not be checkpointed.</source>
-        <extracomment>Checkpoint means saving a recoverable copy of unsaved edits.</extracomment>
-        <translation>Güncelleme hazır ancak açık bir notun kurtarma kopyası kaydedilemedi.</translation>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="166"/>
+        <source>Checking local media…</source>
+        <translation>Yerel medya denetleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="167"/>
+        <source>Starting media cleanup.</source>
+        <translation>Medya temizliği başlatılıyor.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="172"/>
+        <source>The local media key is unavailable.</source>
+        <translation>Yerel medya deposunun anahtarı kullanılamıyor.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="180"/>
+        <source>Preparing local provider manifests.</source>
+        <translation>Yerel sağlayıcıların bildirim dosyaları hazırlanıyor.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="279"/>
+        <source>Pass reclaimed %1.</source>
+        <translation>Bu turda %1 alan boşaltıldı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="283"/>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="298"/>
+        <source>Local media changed during cleanup.</source>
+        <translation>Yerel medya temizlik sırasında değişti.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="288"/>
+        <source>Local media changed. Cleanup will retry.</source>
+        <translation>Yerel medya değişti. Temizlik yeniden denenecek.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="294"/>
+        <source>Freed %1.</source>
+        <translation>%1 alan boşaltıldı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="160"/>
+        <source>Inspecting media ownership…</source>
+        <translation>Medya kullanım kayıtları inceleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="261"/>
+        <source>Media changed during inspection. Refresh to try again.</source>
+        <translation>Medya inceleme sırasında değişti. Yeniden denemek için listeyi yenileyin.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="267"/>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Anlık görüntü: %1 — %2 sahiplik kaydı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="296"/>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Bazı dosyalar güvenlik nedeniyle korundu. Ayrıntılar için temizlik günlüğüne bakın.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp" line="264"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>Medya kullanım kayıtları incelenemedi. Ayrıntılar için temizlik günlüğüne bakın.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MediaPlaybackSession</name>
+    <message>
+        <location filename="../libanykeep/mediaplaybacksession.cpp" line="211"/>
+        <source>The media source is not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MediaViewer</name>
+    <message>
+        <location filename="../libanykeep/mediaviewer.cpp" line="122"/>
+        <source>Media playback is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MobileApplication</name>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="134"/>
+        <source>Spell checker %1 is already active; %2 was ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="172"/>
+        <source>Note exported.</source>
+        <translation type="unfinished">Not dışa aktarıldı.</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="227"/>
+        <source>Previous local changes unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="228"/>
+        <source>Some unsaved edits or local attachments could not be restored. Your saved notes are still available for editing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="306"/>
+        <source>Unassigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="314"/>
+        <source>Untitled note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="375"/>
+        <source>Close the current note before opening another draft.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="381"/>
+        <location filename="../src/mobile/mobileapplication.cpp" line="411"/>
+        <source>The draft identifier is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="386"/>
+        <source>The draft is no longer available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="394"/>
+        <source>The storage associated with this draft is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="401"/>
+        <source>The note associated with this draft could not be opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="433"/>
+        <source>Could not open the system backup document picker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="466"/>
+        <source>AnyKeep note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="485"/>
+        <source>No application is available for sharing this note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="499"/>
+        <source>Could not open the system document exporter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="523"/>
+        <source>Android speech recognition is not available on this device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="535"/>
+        <location filename="../src/mobile/mobileapplication.cpp" line="543"/>
+        <source>Microphone permission is required for voice input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="587"/>
+        <location filename="../src/mobile/mobileapplication.cpp" line="598"/>
+        <source>Microphone permission is required for audio recording.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="610"/>
+        <source>Enable Android speech recognition in Settings first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="625"/>
+        <source>Could not start Android speech recognition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="649"/>
+        <source>Save the note before adding it to the Home screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileapplication.cpp" line="653"/>
+        <source>The launcher could not add this note to the Home screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MobileEditorPlatformBackend</name>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="33"/>
+        <source>Could not insert the captured photo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="44"/>
+        <source>Could not insert the selected media.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="54"/>
+        <source>Could not attach the selected file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="70"/>
+        <source>Could not open the system media picker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="84"/>
+        <source>Could not open the system camera.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="100"/>
+        <source>Could not open the system file picker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="113"/>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="122"/>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="127"/>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="166"/>
+        <source>The attached file is not available locally.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="134"/>
+        <source>Could not create a temporary directory for the attached file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="145"/>
+        <source>Could not prepare the attached file for opening.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="150"/>
+        <source>Could not prepare the attached file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="154"/>
+        <source>No application could open the attached file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="194"/>
+        <source>Could not open the system file export picker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NextcloudPlugin</name>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="31"/>
+        <source>Nextcloud Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="32"/>
+        <source>Reads and writes notes using the Nextcloud Notes REST API</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NextcloudSettingsController</name>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="49"/>
+        <source>Server URL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="50"/>
+        <source>Use HTTPS for Nextcloud. Plain HTTP is permitted only for loopback tests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="57"/>
+        <source>User name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="63"/>
+        <source>App password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="66"/>
+        <source>Use a dedicated Nextcloud app password rather than the account password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="71"/>
+        <source>Operation timeout</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NextcloudStorage</name>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="909"/>
+        <source>Enter a valid HTTP or HTTPS Nextcloud server URL.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="920"/>
+        <source>Nextcloud requires HTTPS except for loopback test servers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="926"/>
+        <source>Enter the Nextcloud user name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="933"/>
+        <source>Enter a Nextcloud app password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1007"/>
+        <source>Nextcloud Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1063"/>
+        <source>The folder catalog is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1070"/>
+        <source>The selected folder no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1105"/>
+        <source>Nextcloud media publication is not available yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1113"/>
+        <source>Nextcloud media links require a completed native upload.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1145"/>
+        <source>Could not import a Nextcloud category as a folder path: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1164"/>
+        <source>Could not merge Nextcloud folders: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1343"/>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2131"/>
+        <source>Note was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1551"/>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1628"/>
+        <source>Attempted to save a note owned by another storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1561"/>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1633"/>
+        <source>The note is read-only and cannot be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1586"/>
+        <source>Save conflict: this note was changed on the server. Your local text was not overwritten. Reload the note or save the local text as a new note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1634"/>
+        <source>Load the note before saving it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1647"/>
+        <source>Media manifest contains an invalid or unreferenced attachment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1658"/>
+        <source>Creating Nextcloud media requires a stable, recoverable draft identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1685"/>
+        <source>A known ETag is required before publishing Nextcloud media.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1977"/>
+        <source>Attempted to move a note owned by another storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1981"/>
+        <source>The note must be saved before it can be moved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1985"/>
+        <source>The note is read-only and cannot be moved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2171"/>
+        <source>Nextcloud Notes error: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2213"/>
+        <source>Nextcloud Notes is not configured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2216"/>
+        <source>Server: %1
+User: %2</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>AnyKeep::NoteDialog</name>
     <message>
-        <location filename="../libanykeep/notedialog.cpp" line="183"/>
+        <location filename="../libanykeep/notedialog.cpp" line="383"/>
         <source>The encrypted folder catalog is unavailable</source>
         <translation>Şifreli klasör kataloğuna erişilemiyor</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notedialog.cpp" line="187"/>
-        <source>The note is open in another editor and cannot be moved to the recycle bin yet</source>
-        <translation>Not başka bir düzenleyicide açık olduğundan henüz çöp kutusuna taşınamıyor</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/notedialog.cpp" line="344"/>
+        <location filename="../libanykeep/notedialog.cpp" line="591"/>
         <source>[No Title]</source>
         <translation>[Başlıksız]</translation>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp" line="445"/>
+        <source>A destination storage is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp" line="451"/>
+        <source>The destination storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp" line="458"/>
+        <source>Could not create the destination note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp" line="734"/>
+        <source>Invalid tag name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp" line="798"/>
+        <source>The attachment is no longer in the note</source>
+        <translation>Ek artık notta yok</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp" line="814"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation>Bu eki elle kaldırmak için notu açın</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/editor/inline_formatting.cpp" line="750"/>
+        <source>link</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManager</name>
+    <message>
+        <location filename="../libanykeep/notemanager.cpp" line="324"/>
+        <source>Storage was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteRuleApplicationController</name>
+    <message>
+        <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
+        <source>A publication rule requires unavailable note text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="121"/>
+        <source>The encrypted folder catalog is unavailable</source>
+        <translation type="unfinished">Şifreli klasör kataloğuna erişilemiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="126"/>
+        <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="300"/>
+        <source>A rule refers to a folder that no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="136"/>
+        <source>Draft storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="286"/>
+        <source>A folder rule could not evaluate note text</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteRuleManager</name>
+    <message>
+        <location filename="../libanykeep/noterulemanager.cpp" line="128"/>
+        <source>A rule with this ID already exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noterulemanager.cpp" line="130"/>
+        <location filename="../libanykeep/noterulemanager.cpp" line="159"/>
+        <source>New rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noterulemanager.cpp" line="154"/>
+        <location filename="../libanykeep/noterulemanager.cpp" line="183"/>
+        <location filename="../libanykeep/noterulemanager.cpp" line="202"/>
+        <source>A rule ID is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noterulemanager.cpp" line="157"/>
+        <location filename="../libanykeep/noterulemanager.cpp" line="185"/>
+        <location filename="../libanykeep/noterulemanager.cpp" line="204"/>
+        <location filename="../libanykeep/noterulemanager.cpp" line="233"/>
+        <source>The rule was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noterulemanager.cpp" line="206"/>
+        <source>The insertion rule was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noterulemanager.cpp" line="279"/>
+        <location filename="../libanykeep/noterulemanager.cpp" line="322"/>
+        <source>A storage and note ID are required for rule tracking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noterulemanager.cpp" line="475"/>
+        <source>The rule store is unavailable</source>
+        <translation type="unfinished">Kural deposuna erişilemiyor</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteStorage</name>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="131"/>
+        <source>Failed to initialize storage %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="148"/>
+        <source>Storage %1 is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="165"/>
+        <source>Note was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="170"/>
+        <source>Failed to load note from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="207"/>
+        <source>Failed to save note to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="217"/>
+        <source>This storage does not support folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="226"/>
+        <source>This storage does not support a native folder catalog</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="257"/>
+        <location filename="../libanykeep/notestorage.cpp" line="380"/>
+        <source>This storage does not support manual note ordering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="270"/>
+        <source>A note cannot be reordered relative to itself</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="284"/>
+        <location filename="../libanykeep/notestorage.cpp" line="411"/>
+        <source>A note selected for reordering is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="299"/>
+        <source>The note used as the reorder boundary is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notestorage.cpp" line="393"/>
+        <source>The neighboring notes are too close in time for this storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteWidget</name>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="130"/>
+        <location filename="../libanykeep/notewidget.cpp" line="132"/>
         <source>Copy</source>
         <translation>Kopyala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="130"/>
+        <location filename="../libanykeep/notewidget.cpp" line="132"/>
         <source>Copy note to clipboard</source>
         <translation>Notu panoya kopyala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="166"/>
+        <location filename="../libanykeep/notewidget.cpp" line="168"/>
         <source>Print</source>
         <translation>Yazdır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="166"/>
+        <location filename="../libanykeep/notewidget.cpp" line="168"/>
         <source>Print note</source>
         <translation>Notu yazdır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="103"/>
+        <location filename="../libanykeep/notewidget.cpp" line="105"/>
         <source>Export</source>
         <translation>Dışa aktar</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="103"/>
+        <location filename="../libanykeep/notewidget.cpp" line="105"/>
         <source>Export note to file</source>
         <translation>Notu dosyaya aktar</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="113"/>
+        <location filename="../libanykeep/notewidget.cpp" line="115"/>
         <source>Mic</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="113"/>
-        <location filename="../libanykeep/notewidget.cpp" line="605"/>
+        <location filename="../libanykeep/notewidget.cpp" line="115"/>
+        <location filename="../libanykeep/notewidget.cpp" line="607"/>
         <source>Hold to dictate text</source>
         <translation>Metin dikte etmek için basılı tutun</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="141"/>
+        <location filename="../libanykeep/notewidget.cpp" line="143"/>
         <source>Pin</source>
-        <extracomment>Pin the note as a sticky desktop note or keep its window on top.</extracomment>
         <translation>Sabitle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="142"/>
+        <location filename="../libanykeep/notewidget.cpp" line="144"/>
         <source>Choose how to pin this note</source>
         <translation>Bu notun nasıl sabitleneceğini seçin</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="146"/>
+        <location filename="../libanykeep/notewidget.cpp" line="148"/>
         <source>Pin to desktop</source>
         <translation>Masaüstüne sabitle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="147"/>
+        <location filename="../libanykeep/notewidget.cpp" line="149"/>
         <source>Create a desktop note using the active sticky-notes plugin</source>
         <translation>Etkin yapışkan not eklentisiyle bir masaüstü notu oluştur</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="151"/>
+        <location filename="../libanykeep/notewidget.cpp" line="153"/>
         <source>Always on top</source>
         <translation>Her zaman üstte</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="153"/>
+        <location filename="../libanykeep/notewidget.cpp" line="155"/>
         <source>Keep this window above normal windows</source>
         <translation>Bu pencereyi normal pencerelerin üzerinde tut</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="158"/>
+        <location filename="../libanykeep/notewidget.cpp" line="160"/>
         <source>Delete</source>
         <translation>Sil</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="158"/>
+        <location filename="../libanykeep/notewidget.cpp" line="160"/>
         <source>Delete note</source>
         <translation>Notu sil</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="401"/>
+        <location filename="../libanykeep/notewidget.cpp" line="405"/>
         <source>Speech recognition provider did not start a recognition job</source>
         <translation>Konuşma tanıma sağlayıcısı bir tanıma işlemi başlatmadı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="407"/>
-        <location filename="../libanykeep/notewidget.cpp" line="600"/>
+        <location filename="../libanykeep/notewidget.cpp" line="411"/>
+        <location filename="../libanykeep/notewidget.cpp" line="602"/>
         <source>Recognizing speech...</source>
         <translation>Konuşma tanınıyor…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../libanykeep/notewidget.cpp" line="454"/>
+        <location filename="../libanykeep/notewidget.cpp" line="458"/>
         <source>%n second(s) left</source>
         <translation>
             <numerusform>%n saniye kaldı</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="508"/>
+        <location filename="../libanykeep/notewidget.cpp" line="512"/>
         <source>Text files (*.txt)</source>
         <translation>Metin dosyaları (*.txt)</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="509"/>
+        <location filename="../libanykeep/notewidget.cpp" line="513"/>
         <source>HTML files (*.html)</source>
         <translation>HTML dosyaları (*.html)</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="517"/>
+        <location filename="../libanykeep/notewidget.cpp" line="521"/>
         <source>Save Note As</source>
         <translation>Notu farklı kaydet</translation>
     </message>
     <message>
-        <location filename="../libanykeep/notewidget.cpp" line="606"/>
+        <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation>Metin dikte etmek için basılı tutun (%1)</translation>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NotesIndex</name>
+    <message>
+        <location filename="../libanykeep/notesindex.cpp" line="140"/>
+        <source>Failed to initialize storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notesindex.cpp" line="291"/>
+        <source>Failed to load notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NotesManagerWindow</name>
     <message>
-        <location filename="../libanykeep/notesmanagerwindow.cpp" line="61"/>
+        <location filename="../libanykeep/notesmanagerwindow.cpp" line="72"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notesmanagerwindow.cpp" line="228"/>
+        <source>Choose backup destination folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notesmanagerwindow.cpp" line="228"/>
+        <source>Choose backup directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notesmanagerwindow.cpp" line="236"/>
+        <source>Choose backup archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notesmanagerwindow.cpp" line="238"/>
+        <source>Backup archives (*.zip *.akbackup);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesModel</name>
+    <message>
+        <location filename="../libanykeep/notesmodel.cpp" line="822"/>
+        <source>Drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesWorkspaceController</name>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="121"/>
+        <source>Failed to load the note for moving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="137"/>
+        <source>The source storage is unavailable</source>
+        <translation>Kaynak depoya erişilemiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="222"/>
+        <source>Failed to load the note for copying</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="260"/>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="556"/>
+        <source>The destination storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="301"/>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="405"/>
+        <source>The note used as the drop boundary is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../libanykeep/workspace/transfer.cpp" line="382"/>
+        <source>%n selected note(s) could not be queued for moving</source>
+        <translation>
+            <numerusform>Seçili %n not taşıma kuyruğuna eklenemedi</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="414"/>
+        <source>Select notes from one storage to reorder them together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="422"/>
+        <source>This storage does not support manual note ordering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="449"/>
+        <source>Only saved notes with the same favorite status can be reordered together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="464"/>
+        <source>The notes used for reordering are no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="475"/>
+        <source>Notes can only be reordered within their favorite group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="506"/>
+        <source>Failed to reorder the note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="570"/>
+        <source>The destination storage does not support this note format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="576"/>
+        <source>The destination storage does not support note attachments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="582"/>
+        <source>Could not create the destination note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="61"/>
+        <location filename="../libanykeep/workspace/notes.cpp" line="288"/>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="55"/>
+        <source>The draft identifier is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="68"/>
+        <source>The draft is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="72"/>
+        <source>The draft could not be opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="90"/>
+        <location filename="../libanykeep/workspace/notes.cpp" line="95"/>
+        <source>The pending draft could not be opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="119"/>
+        <source>Failed to load note</source>
+        <translation type="unfinished">Not yüklenemedi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="128"/>
+        <source>Could not switch to the selected note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="144"/>
+        <source>Could not acquire the shared note model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="168"/>
+        <source>No writable note storage is available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="173"/>
+        <source>Could not create a note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="232"/>
+        <source>Close the current note before changing another note&apos;s attachments</source>
+        <translation>Başka bir notun eklerini değiştirmeden önce geçerli notu kapatın</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp" line="256"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation>Ek artık notta yok. Medya dosyalarını kullanan notların listesini yenileyin.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="45"/>
+        <source>The parent folder no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="75"/>
+        <location filename="../libanykeep/workspace/folders.cpp" line="91"/>
+        <location filename="../libanykeep/workspace/folders.cpp" line="108"/>
+        <location filename="../libanykeep/workspace/folders.cpp" line="121"/>
+        <location filename="../libanykeep/workspace/folders.cpp" line="146"/>
+        <source>A folder is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="159"/>
+        <source>A deletable folder is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="165"/>
+        <source>The folder no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="187"/>
+        <source>A note in this folder is open in another editor and the folder cannot be moved to the Recycle Bin yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="376"/>
+        <location filename="../libanykeep/workspace/folders.cpp" line="431"/>
+        <location filename="../libanykeep/workspace/notes.cpp" line="161"/>
+        <source>The selected folder no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="422"/>
+        <source>No note is open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="480"/>
+        <source>The encrypted folder catalog is unavailable</source>
+        <translation type="unfinished">Şifreli klasör kataloğuna erişilemiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="497"/>
+        <source>The folder identifier is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="529"/>
+        <source>New folder</source>
+        <translation type="unfinished">Yeni klasör</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/folders.cpp" line="538"/>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="20"/>
+        <source>Invalid tag name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="34"/>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="247"/>
+        <source>Another bulk note operation is still running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="38"/>
+        <source>Select notes first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../libanykeep/workspace/metadata.cpp" line="64"/>
+        <source>%n selected note(s) could not be updated</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="116"/>
+        <source>Invalid or duplicate note selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="121"/>
+        <source>Restore this note before changing its metadata</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="128"/>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="426"/>
+        <source>The note storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="132"/>
+        <source>The note storage is read-only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="136"/>
+        <source>Favorites are not supported by this storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="155"/>
+        <source>The selected draft no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="161"/>
+        <location filename="../libanykeep/workspace/transfer.cpp" line="109"/>
+        <source>Could not start loading the selected note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="169"/>
+        <source>Could not load note</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::OpenAIWhisperPlugin</name>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="24"/>
+        <source>Transcribe this speech to text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="28"/>
+        <source>OpenAI API usage is paid. Transcription requests are billed to the OpenAI account that owns this API key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="289"/>
+        <source>&lt;b&gt;Speech:&lt;/b&gt; ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="289"/>
+        <source>&lt;b&gt;Speech:&lt;/b&gt; API key is not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="331"/>
+        <source>&lt;b&gt;Used:&lt;/b&gt; %1 seconds, %2 bytes sent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="53"/>
+        <source>OpenAI speech recognition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="54"/>
+        <source>Transcribes live and recorded audio with the OpenAI API</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::OpenAIWhisperSettingsController</name>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="249"/>
+        <source>API key</source>
+        <translation type="unfinished">API anahtarı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="250"/>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="251"/>
+        <source>Transcription prompt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="253"/>
+        <source>Usage</source>
+        <translation type="unfinished">Kullanım</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::OpenAIWhisperSpeechJob</name>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="138"/>
+        <source>OpenAI API key is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="157"/>
+        <source>Audio is too large for OpenAI transcription request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="221"/>
+        <source>OpenAI response did not contain recognized text</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>AnyKeep::OptionsDlg</name>
     <message>
-        <location filename="../libanykeep/optionsdlg.cpp" line="91"/>
+        <location filename="../libanykeep/optionsdlg.cpp" line="152"/>
         <source>Rules</source>
         <translation>Kurallar</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsdlg.cpp" line="174"/>
+        <location filename="../libanykeep/optionsdlg.cpp" line="278"/>
         <source>Failed to update shortcut for &quot;%1&quot;</source>
         <translation>&quot;%1&quot; kısayolu güncellenemedi</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsdlg.cpp" line="202"/>
+        <location filename="../libanykeep/optionsdlg.cpp" line="339"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location filename="../libanykeep/optionsdlg.cpp"/>
+        <location filename="../libanykeep/optionsdlg.cpp" line="79"/>
+        <location filename="../libanykeep/optionsdlg.cpp" line="83"/>
         <source>Media storage</source>
         <translation>Medya deposu</translation>
     </message>
@@ -752,32 +3052,270 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>AnyKeep::OptionsPlugins</name>
     <message>
-        <location filename="../libanykeep/optionsplugins.cpp" line="126"/>
+        <location filename="../libanykeep/optionsplugins.cpp" line="81"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
 </context>
 <context>
+    <name>AnyKeep::PTFStorage</name>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="497"/>
+        <source>The configured local notes directory or its media manifests could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="500"/>
+        <source>The local notes or their media manifests could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="581"/>
+        <source>Plain Text Storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="678"/>
+        <source>Invalid portable note identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="683"/>
+        <source>Portable note file is missing or unsafe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="691"/>
+        <source>Could not read portable note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="794"/>
+        <source>Untitled note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="882"/>
+        <source>Attachment failed its integrity check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="972"/>
+        <source>Failed to update PTF note metadata. The note content was saved, but its folder or favorite state may need recovery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1044"/>
+        <source>The note file used for reordering was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1045"/>
+        <source>Failed to update the note order: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1084"/>
+        <source>Failed to update PTF note metadata after removing a note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1110"/>
+        <source>The note used for the folder change was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1114"/>
+        <source>The note used for the folder change no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1119"/>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1237"/>
+        <location filename="../libanykeep/ptfstorage.cpp" line="1270"/>
+        <source>The PTF folder index is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::PluginHost</name>
+    <message>
+        <location filename="../libanykeep/pluginhost.cpp" line="33"/>
+        <source>Not initialized because %1 is the active spell checker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::PluginListModel</name>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="259"/>
+        <source>ABI mismatch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="261"/>
+        <source>Incompatible metadata</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="263"/>
+        <source>Incompatible version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="265"/>
+        <source>Loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="267"/>
+        <source>Initialized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="269"/>
+        <source>Not a plugin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="272"/>
+        <source>Not loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/pluginlistmodel.cpp" line="276"/>
+        <source>Unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::PluginManager</name>
     <message>
-        <location filename="../libanykeep/pluginmanager.cpp" line="288"/>
+        <location filename="../libanykeep/pluginmanager.cpp" line="299"/>
         <source>Spell checker selected</source>
         <translation>Yazım denetleyicisi seçildi</translation>
     </message>
     <message>
-        <location filename="../libanykeep/pluginmanager.cpp" line="289"/>
+        <location filename="../libanykeep/pluginmanager.cpp" line="300"/>
         <source>AnyKeep is using %1. %2 is also enabled, but is not being used.</source>
         <translation>AnyKeep %1 kullanıyor. %2 de etkin ancak kullanılmıyor.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/pluginmanager.cpp" line="290"/>
+        <location filename="../libanykeep/pluginmanager.cpp" line="301"/>
         <source>Configure plugins</source>
         <translation>Eklentileri yapılandır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/pluginmanager.cpp" line="650"/>
+        <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;Dosya adı:&lt;/b&gt; %1</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::RulesController</name>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="144"/>
+        <source>Unsorted</source>
+        <translation type="unfinished">Klasörsüz</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="173"/>
+        <location filename="../libanykeep/rulescontroller.cpp" line="250"/>
+        <source>The rule store is unavailable</source>
+        <translation type="unfinished">Kural deposuna erişilemiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="178"/>
+        <source>New rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="255"/>
+        <source>The rule was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="295"/>
+        <source>Title matches pattern</source>
+        <translation type="unfinished">Başlık kalıpla eşleşiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="297"/>
+        <source>Has tag</source>
+        <translation type="unfinished">Etiket içeriyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="299"/>
+        <source>Text contains</source>
+        <translation type="unfinished">Metin içeriyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="301"/>
+        <source>Storage is</source>
+        <translation type="unfinished">Depo şu ise</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="303"/>
+        <source>Unknown condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="310"/>
+        <source>Assign folder</source>
+        <translation type="unfinished">Klasör ata</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="312"/>
+        <source>Save to storage</source>
+        <translation type="unfinished">Depoya kaydet</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="314"/>
+        <source>Require encryption (planned)</source>
+        <translation type="unfinished">Şifrelemeyi zorunlu kıl (planlanıyor)</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="316"/>
+        <source>Unknown action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="343"/>
+        <source>The folder catalog is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="347"/>
+        <source>The selected folder no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="375"/>
+        <source>A rule condition could not be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="381"/>
+        <source>A rule condition is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="394"/>
+        <source>A rule action could not be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="400"/>
+        <source>A rule action is invalid</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::SettingsController</name>
+    <message>
+        <location filename="../libanykeep/settingscontroller.cpp" line="100"/>
+        <source>Failed to apply settings</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -792,23 +3330,22 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>AnyKeep::SpeechAudioRecorder</name>
     <message>
-        <location filename="../libanykeep/speechaudiorecorder.cpp" line="66"/>
+        <location filename="../libanykeep/speechaudiorecorder.cpp" line="56"/>
         <source>Audio recording support is not available in this build.</source>
         <translation>Bu derlemede ses kaydı desteği yok.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/speechaudiorecorder.cpp" line="70"/>
+        <location filename="../libanykeep/speechaudiorecorder.cpp" line="60"/>
         <source>No audio input device is available.</source>
         <translation>Kullanılabilir ses giriş aygıtı yok.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/speechaudiorecorder.cpp" line="76"/>
+        <location filename="../libanykeep/speechaudiorecorder.cpp" line="66"/>
         <source>Failed to open audio buffer for recording.</source>
         <translation>Kayıt için ses arabelleği açılamadı.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/speechaudiorecorder.cpp" line="89"/>
-        <location filename="../libanykeep/speechaudiorecorder.cpp" line="100"/>
+        <location filename="../libanykeep/speechaudiorecorder.cpp" line="78"/>
         <source>Audio recording failed.</source>
         <translation>Ses kaydı başarısız oldu.</translation>
     </message>
@@ -816,52 +3353,119 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>AnyKeep::SpeechRecognitionController</name>
     <message numerus="yes">
-        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="23"/>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="34"/>
         <source>%n second(s) left</source>
         <translation>
             <numerusform>%n saniye kaldı</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="73"/>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="43"/>
+        <source>Recording %1:%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="50"/>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="167"/>
+        <source>Initializing microphone…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="74"/>
+        <source>Audio recording</source>
+        <translation type="unfinished">Ses kaydı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="75"/>
+        <source>Could not insert the audio recording into this note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="188"/>
+        <source>Recording…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="207"/>
         <source>Listening…</source>
         <translation>Dinleniyor…</translation>
     </message>
     <message>
-        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="95"/>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="252"/>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="359"/>
         <source>Speech recognition provider did not start a recognition job.</source>
         <translation>Konuşma tanıma sağlayıcısı bir tanıma işlemi başlatmadı.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="101"/>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="258"/>
         <source>Recognizing speech…</source>
         <translation>Konuşma tanınıyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="312"/>
+        <source>The selected media block is no longer available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="322"/>
+        <source>The audio recording is not available locally.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="332"/>
+        <source>The selected speech recognition provider does not accept this audio format.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="337"/>
+        <source>Could not read the audio recording: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="365"/>
+        <source>Transcribing audio…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="382"/>
+        <source>Could not attach the transcript to the audio recording.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="463"/>
+        <source>Finishing audio recording…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="472"/>
+        <source>Saving audio recording…</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>AnyKeep::SpellCheckPlugin</name>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="323"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="319"/>
         <source>Plugin host is unavailable</source>
         <translation>Eklenti ana sistemi kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="379"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="375"/>
         <source>Spell checker is disabled.</source>
         <translation>Yazım denetimi devre dışı.</translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="400"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="392"/>
         <source>&lt;b&gt;Loaded dictionaries:&lt;/b&gt; </source>
         <translation>&lt;b&gt;Yüklenen sözlükler:&lt;/b&gt; </translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="400"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="392"/>
         <source>none</source>
         <translation>yok</translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="402"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="394"/>
         <source>Diagnostics</source>
         <translation>Tanılama</translation>
     </message>
@@ -869,12 +3473,12 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>AnyKeep::SpellcheckDictionaryModel</name>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="114"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="110"/>
         <source>Remove</source>
         <translation>Kaldır</translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="114"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="110"/>
         <source>Download</source>
         <translation>İndir</translation>
     </message>
@@ -882,7 +3486,7 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>AnyKeep::SpellcheckSettingsController</name>
     <message>
-        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="231"/>
+        <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="227"/>
         <source>The dictionary cannot be downloaded.</source>
         <translation>Sözlük indirilemiyor.</translation>
     </message>
@@ -908,12 +3512,12 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>AnyKeep::StickyNotesManager</name>
     <message>
-        <location filename="../libanykeep/stickynotesmanager.cpp" line="93"/>
+        <location filename="../libanykeep/stickynotesmanager.cpp" line="92"/>
         <source>Start AnyKeep automatically?</source>
         <translation>AnyKeep otomatik başlatılsın mı?</translation>
     </message>
     <message>
-        <location filename="../libanykeep/stickynotesmanager.cpp" line="94"/>
+        <location filename="../libanykeep/stickynotesmanager.cpp" line="93"/>
         <source>AnyKeep must be running to restore sticky notes after sign-in. Start it automatically with the system?</source>
         <translation>Oturum açıldığında yapışkan notların geri yüklenmesi için AnyKeep&apos;in çalışması gerekir. Sistemle birlikte otomatik başlatılsın mı?</translation>
     </message>
@@ -924,1034 +3528,2497 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
     </message>
 </context>
 <context>
+    <name>AnyKeep::StorageJob</name>
+    <message>
+        <location filename="../libanykeep/storagejob.cpp" line="21"/>
+        <source>Operation cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::StoragePriorityModel</name>
+    <message>
+        <location filename="../libanykeep/storageprioritymodel.cpp" line="83"/>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storageprioritymodel.cpp" line="84"/>
+        <source>Reconnecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storageprioritymodel.cpp" line="85"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storageprioritymodel.cpp" line="86"/>
+        <source>Needs attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::StoreUpdateBackend</name>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="209"/>
+        <source>No Microsoft Store update is available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="214"/>
+        <source>Microsoft Store cannot download this update silently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="278"/>
+        <source>The Microsoft Store update has not been downloaded yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="283"/>
+        <source>Microsoft Store cannot install this update silently</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::TomboyStorage</name>
     <message>
-        <location filename="../plugins/tomboy/tomboystorage.cpp" line="184"/>
+        <location filename="../plugins/tomboy/tomboystorage.cpp" line="272"/>
         <source>Tomboy Storage</source>
         <translation>Tomboy deposu</translation>
     </message>
 </context>
 <context>
-    <name>main</name>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="32"/>
-        <source>Notes</source>
-        <translation>Notlar</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="35"/>
-        <source>1 recent note</source>
-        <translation>1 son not</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="37"/>
-        <source>%1+ recent notes</source>
-        <translation>%1+ son not</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="38"/>
-        <source>%1 recent notes</source>
-        <translation>%1 son not</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="39"/>
-        <source>AnyKeep is not running</source>
-        <translation>AnyKeep çalışmıyor</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="77"/>
-        <source>New Note</source>
-        <translation>Yeni not</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="93"/>
-        <source>Note Manager</source>
-        <translation>Not yöneticisi</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="103"/>
-        <source>Close AnyKeep</source>
-        <translation>AnyKeep&apos;i kapat</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="87"/>
-        <source>Configure AnyKeep...</source>
-        <translation>AnyKeep&apos;i yapılandır…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="98"/>
-        <source>About AnyKeep</source>
-        <translation>AnyKeep hakkında</translation>
-    </message>
-</context>
-<context>
-    <name>AnyKeep::YandexSettingsController</name>
-    <message>
-        <source>API key</source>
-        <translation>API anahtarı</translation>
-    </message>
-    <message>
-        <source>Create the key in Yandex AI Studio and paste its secret value here. Keep it private.</source>
-        <translation>Yandex AI Studio&apos;da bir anahtar oluşturup gizli değerini buraya yapıştırın. Anahtarı kimseyle paylaşmayın.</translation>
-    </message>
-    <message>
-        <source>Paste API key</source>
-        <translation>API anahtarını yapıştırın</translation>
-    </message>
-    <message>
-        <source>Use deferred recognition</source>
-        <translation>Ertelenmiş konuşma tanımayı kullan</translation>
-    </message>
-    <message>
-        <source>Uses the lower-cost deferred-general model. Results can take much longer; keep AnyKeep running until the transcript arrives.</source>
-        <translation>Daha düşük maliyetli deferred-general modelini kullanır. Sonuçların gelmesi çok daha uzun sürebilir; metin dökümü gelene kadar AnyKeep&apos;i açık tutun.</translation>
-    </message>
-    <message>
-        <source>Normalize numbers and dates</source>
-        <translation>Sayıları ve tarihleri normalleştir</translation>
-    </message>
-    <message>
-        <source>Converts spoken numbers, dates, and times to their written numeric form.</source>
-        <translation>Söylenen sayıları, tarihleri ve saatleri rakamlarla yazılan biçime dönüştürür.</translation>
-    </message>
-    <message>
-        <source>Literary text formatting</source>
-        <translation>Metni edebî biçimde düzenle</translation>
-    </message>
-    <message>
-        <source>Lets SpeechKit add punctuation and rewrite the transcript into a more literary form.</source>
-        <translation>SpeechKit&apos;in noktalama işaretleri eklemesini ve metin dökümünü daha doğal bir yazı diline dönüştürmesini sağlar.</translation>
-    </message>
-    <message>
-        <source>Usage</source>
-        <translation>Kullanım</translation>
-    </message>
-    <message>
-        <source>Yandex bills every accepted asynchronous recognition session for at least 15 seconds. For longer mono audio, the duration is rounded up to whole seconds. The estimate shown here does not replace the Yandex Cloud billing report.</source>
-        <translation>Yandex, kabul edilen her eşzamansız tanıma oturumunu en az 15 saniye üzerinden ücretlendirir. Daha uzun mono seslerde süre bir üst tam saniyeye yuvarlanır. Buradaki tahmin Yandex Cloud faturalandırma raporunun yerine geçmez.</translation>
-    </message>
-    <message>
-        <source>Enter an API key first.</source>
-        <translation>Önce bir API anahtarı girin.</translation>
-    </message>
-    <message>
-        <source>API key is accepted by Yandex SpeechKit.</source>
-        <translation>API anahtarı Yandex SpeechKit tarafından kabul edildi.</translation>
-    </message>
-</context>
-<context>
-    <name>AnyKeep::YandexPlugin</name>
-    <message>
-        <source>&lt;b&gt;Tracked audio sessions:&lt;/b&gt; %1&lt;br/&gt;&lt;b&gt;Actual audio:&lt;/b&gt; %2&lt;br/&gt;&lt;b&gt;Estimated billable audio:&lt;/b&gt; %3&lt;br/&gt;&lt;b&gt;Uploaded:&lt;/b&gt; %4</source>
-        <translation>&lt;b&gt;İzlenen ses oturumları:&lt;/b&gt; %1&lt;br/&gt;&lt;b&gt;Gerçek ses süresi:&lt;/b&gt; %2&lt;br/&gt;&lt;b&gt;Tahmini ücretlendirilecek ses süresi:&lt;/b&gt; %3&lt;br/&gt;&lt;b&gt;Yüklenen:&lt;/b&gt; %4</translation>
-    </message>
-    <message>
-        <source>%1 s</source>
-        <translation>%1 sn</translation>
-    </message>
-    <message>
-        <source>%1 B</source>
-        <translation>%1 B</translation>
-    </message>
-    <message>
-        <source>%1 KiB</source>
-        <translation>%1 KiB</translation>
-    </message>
-    <message>
-        <source>%1 MiB</source>
-        <translation>%1 MiB</translation>
-    </message>
-</context>
-<context>
-    <name>AnyKeep::YandexApi</name>
-    <message>
-        <source>The Yandex API key is invalid or has expired. Create a new key in Yandex AI Studio.</source>
-        <translation>Yandex API anahtarı geçersiz veya süresi dolmuş. Yandex AI Studio&apos;da yeni bir anahtar oluşturun.</translation>
-    </message>
-    <message>
-        <source>Yandex Cloud denied access to the project. Check that the billing account is active and that the API key has SpeechKit access.</source>
-        <translation>Yandex Cloud projeye erişimi reddetti. Faturalandırma hesabının etkin ve API anahtarının SpeechKit erişimine sahip olduğunu doğrulayın.</translation>
-    </message>
-    <message>
-        <source>This Yandex API key is not allowed to use SpeechKit. Check the key permissions and the Yandex Cloud billing status.</source>
-        <translation>Bu Yandex API anahtarının SpeechKit kullanmasına izin verilmiyor. Anahtar izinlerini ve Yandex Cloud faturalandırma durumunu denetleyin.</translation>
-    </message>
-    <message>
-        <source>Yandex SpeechKit request failed</source>
-        <translation>Yandex SpeechKit isteği başarısız oldu</translation>
-    </message>
-</context>
-<context>
-    <name>YandexSettings</name>
-    <message>
-        <source>Open Yandex AI Studio, sign in, and click “Create API key” in the top-right corner. Copy the secret key before closing the dialog.</source>
-        <translation>Yandex AI Studio&apos;yu açın, oturum açın ve sağ üst köşedeki “Create API key” düğmesine tıklayın. İletişim kutusunu kapatmadan önce gizli anahtarı kopyalayın.</translation>
-    </message>
-    <message>
-        <source>Get API key</source>
-        <translation>API anahtarı al</translation>
-    </message>
-    <message>
-        <source>Checking…</source>
-        <translation>Denetleniyor…</translation>
-    </message>
-    <message>
-        <source>Check key</source>
-        <translation>Anahtarı denetle</translation>
-    </message>
-    <message>
-        <source>Manual setup: &lt;a href=&quot;https://aistudio.yandex.ru/platform&quot;&gt;aistudio.yandex.ru/platform&lt;/a&gt;</source>
-        <translation>Elle kurulum: &lt;a href=&quot;https://aistudio.yandex.ru/platform&quot;&gt;aistudio.yandex.ru/platform&lt;/a&gt;</translation>
-    </message>
-    <message>
-        <source>Applied after restarting AnyKeep.</source>
-        <translation>AnyKeep yeniden başlatıldıktan sonra uygulanır.</translation>
-    </message>
-</context>
-<context>
-    <name>NotesManagerPageImpl</name>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="300"/>
-        <source>Recent</source>
-        <translation>Son kullanılanlar</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="315"/>
-        <source>By storage</source>
-        <translation>Depoya göre</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="330"/>
-        <source>Folders</source>
-        <translation>Klasörler</translation>
-    </message>
-    <message>
-        <source>AnyKeep %1 is ready. The update is already downloaded and prepared.</source>
-        <translation>AnyKeep %1 hazır. Güncelleme indirildi ve hazırlandı.</translation>
-    </message>
-    <message>
-        <source>Update and restart</source>
-        <translation>Güncelle ve yeniden başlat</translation>
-    </message>
-    <message>
-        <source>%1 selected</source>
-        <translation>%1 öğe seçildi</translation>
-    </message>
-    <message>
-        <source>%1 notes selected</source>
-        <translation>%1 not seçildi</translation>
-    </message>
-    <message>
-        <source>Clear selection</source>
-        <translation>Seçimi temizle</translation>
-    </message>
-    <message>
-        <source>More actions for selected notes</source>
-        <translation>Seçili notlar için diğer işlemler</translation>
-    </message>
-    <message>
-        <source>Move to folder…</source>
-        <translation>Klasöre taşı…</translation>
-    </message>
-    <message>
-        <source>Move to storage…</source>
-        <translation>Depoya taşı…</translation>
-    </message>
-    <message>
-        <source>Archive…</source>
-        <translation>Arşivle…</translation>
-    </message>
-    <message>
-        <source>Delete permanently</source>
-        <translation>Kalıcı olarak sil</translation>
-    </message>
-    <message>
-        <source>Delete selected notes</source>
-        <translation>Seçili notları sil</translation>
-    </message>
-    <message>
-        <source>Move to Recycle Bin</source>
-        <translation>Çöp kutusuna taşı</translation>
-    </message>
-    <message>
-        <source>New note in this storage</source>
-        <translation>Bu depoda yeni not oluştur</translation>
-    </message>
-    <message>
-        <source>Select all notes in this storage</source>
-        <translation>Bu depodaki tüm notları seç</translation>
-    </message>
-    <message>
-        <source>Select all matching notes</source>
-        <translation>Eşleşen tüm notları seç</translation>
-    </message>
-    <message>
-        <source>Raise storage priority</source>
-        <translation>Depo önceliğini artır</translation>
-    </message>
-    <message>
-        <source>Storage settings…</source>
-        <translation>Depo ayarları…</translation>
-    </message>
-    <message>
-        <source>Add tag…</source>
-        <translation>Etiket ekle…</translation>
-    </message>
-    <message>
-        <source>Toggle favorites</source>
-        <extracomment>Toggle the favorite flag for the selected notes, not open the favorites list.</extracomment>
-        <translation>Favori durumunu değiştir</translation>
-    </message>
-    <message>
-        <source>Move to storage</source>
-        <translation>Depoya taşı</translation>
-    </message>
-    <message>
-        <source>Move to folder</source>
-        <translation>Klasöre taşı</translation>
-    </message>
-    <message>
-        <source>Archive in folder</source>
-        <translation>Klasörde arşivle</translation>
-    </message>
-    <message>
-        <source>Unsorted</source>
-        <extracomment>Notes that do not belong to a folder.</extracomment>
-        <translation>Klasörsüz</translation>
-    </message>
-    <message>
-        <source>Create archived folder…</source>
-        <translation>Arşivlenmiş klasör oluştur…</translation>
-    </message>
-    <message>
-        <source>No destinations available</source>
-        <translation>Kullanılabilir hedef yok</translation>
-    </message>
-    <message>
-        <source>Current storage</source>
-        <translation>Geçerli depo</translation>
-    </message>
-    <message>
-        <source>Preparing selected notes for moving…</source>
-        <translation>Seçili notlar taşınmak üzere hazırlanıyor…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="190"/>
-        <source>AnyKeep %1 is available in Microsoft Store.</source>
-        <translation>AnyKeep %1 Microsoft Store&apos;da mevcut.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="202"/>
-        <source>Download</source>
-        <translation>İndir</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="270"/>
-        <source>Search notes</source>
-        <translation>Notlarda ara</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="292"/>
-        <source>New note</source>
-        <translation>Yeni not</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="315"/>
-        <source>Undo deleting “%1”</source>
-        <translation>“%1” notunun silinmesini geri al</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="318"/>
-        <source>Undo delete</source>
-        <translation>Silmeyi geri al</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="336"/>
-        <source>Search in text</source>
-        <translation>Metinde ara</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="355"/>
-        <source>Notes view</source>
-        <translation>Not görünümü</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="425"/>
-        <source>Close search</source>
-        <translation>Aramayı kapat</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="577"/>
-        <source>No notes yet. Create the first note with the + button.</source>
-        <translation>Henüz not yok. + düğmesiyle ilk notunuzu oluşturun.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="651"/>
-        <source>Loading note…</source>
-        <translation>Not yükleniyor…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="651"/>
-        <source>Select a note to edit</source>
-        <translation>Düzenlemek için bir not seçin</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="674"/>
-        <source>Open</source>
-        <translation>Aç</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="681"/>
-        <source>Open in separate window</source>
-        <translation>Ayrı pencerede aç</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="687"/>
-        <source>Send notes to storage…</source>
-        <translation>Notları depoya gönder…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="688"/>
-        <source>Send to storage…</source>
-        <translation>Depoya gönder…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="694"/>
-        <source>Move notes…</source>
-        <translation>Notları taşı…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="694"/>
-        <source>Move…</source>
-        <translation>Taşı…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="712"/>
-        <source>Restore notes from Recycle Bin</source>
-        <translation>Notları çöp kutusundan geri yükle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="713"/>
-        <source>Restore from Recycle Bin</source>
-        <translation>Çöp kutusundan geri yükle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="719"/>
-        <source>Delete notes permanently</source>
-        <translation>Notları kalıcı olarak sil</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="723"/>
-        <source>Move notes to Recycle Bin</source>
-        <translation>Notları çöp kutusuna taşı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="760"/>
-        <source>Delete note permanently</source>
-        <translation>Notu kalıcı olarak sil</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="771"/>
-        <source>Permanently delete the selected recycled notes? The other selected notes will be moved to the Recycle Bin.</source>
-        <translation>Çöp kutusundaki seçili notlar kalıcı olarak silinsin mi? Diğer seçili notlar çöp kutusuna taşınacak.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="773"/>
-        <source>Permanently delete “%1”? This cannot be undone.</source>
-        <translation>“%1” kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="775"/>
-        <source>Permanently delete %1 notes? This cannot be undone.</source>
-        <translation>%1 not kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="781"/>
-        <source>Don&apos;t ask again</source>
-        <translation>Bir daha sorma</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="810"/>
-        <source>Move notes</source>
-        <translation>Notları taşı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="810"/>
-        <source>Move note</source>
-        <translation>Notu taşı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="819"/>
-        <source>Move %1 selected notes to:</source>
-        <translation>Seçili %1 notun taşınacağı yer:</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="820"/>
-        <source>Move “%1” to:</source>
-        <translation>“%1” notunun taşınacağı yer:</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="844"/>
-        <source>Send notes to storage</source>
-        <translation>Notları depoya gönder</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="845"/>
-        <source>Send note to storage</source>
-        <translation>Notu depoya gönder</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="854"/>
-        <source>Copy %1 selected notes to:</source>
-        <translation>Seçili %1 notun kopyalanacağı yer:</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="855"/>
-        <source>Copy “%1” to:</source>
-        <translation>“%1” notunun kopyalanacağı yer:</translation>
-    </message>
-</context>
-<context>
     <name>AnyKeep::UpdateController</name>
     <message>
-        <source>Updates are managed by Microsoft Store</source>
-        <translation>Güncellemeler Microsoft Store tarafından yönetilir</translation>
-    </message>
-    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="195"/>
         <source>Automatic updates are unavailable</source>
         <translation>Otomatik güncellemeler kullanılamıyor</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="197"/>
         <source>Up to date</source>
         <translation>Güncel</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="199"/>
         <source>Checking for updates…</source>
         <translation>Güncellemeler denetleniyor…</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="201"/>
+        <source>Downloading AnyKeep %1 from Microsoft Store…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="202"/>
         <source>Downloading AnyKeep %1…</source>
         <translation>AnyKeep %1 indiriliyor…</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="204"/>
         <source>Preparing AnyKeep %1…</source>
         <translation>AnyKeep %1 hazırlanıyor…</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="207"/>
+        <source>AnyKeep %1 is available in Microsoft Store</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="208"/>
         <source>AnyKeep %1 is ready to install</source>
         <translation>AnyKeep %1 kuruluma hazır</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="210"/>
+        <source>Installing AnyKeep %1 from Microsoft Store…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="211"/>
         <source>Restarting into AnyKeep %1…</source>
         <translation>AnyKeep %1 ile yeniden başlatılıyor…</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="213"/>
         <source>Update failed</source>
         <translation>Güncelleme başarısız oldu</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="331"/>
         <source>No prepared update is available</source>
         <translation>Hazırlanmış güncelleme yok</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="339"/>
         <source>The prepared update does not contain AnyKeepUpdater.exe</source>
         <translation>Hazırlanmış güncelleme AnyKeepUpdater.exe dosyasını içermiyor</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="350"/>
         <source>Could not start the AnyKeep updater</source>
         <translation>AnyKeep güncelleyicisi başlatılamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="359"/>
         <source>Automatic updates are available only on Windows</source>
         <translation>Otomatik güncellemeler yalnızca Windows&apos;ta kullanılabilir</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="369"/>
+        <source>This build is not managed by Microsoft Store</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="374"/>
+        <source>The Microsoft Store update is not ready to install</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="387"/>
+        <source>Microsoft Store updates are available only on Windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="428"/>
         <source>The update manifest URL is invalid</source>
         <translation>Güncelleme bildirim dosyasının URL&apos;si geçersiz</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="459"/>
+        <source>Could not check Microsoft Store for updates: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="497"/>
+        <source>No Microsoft Store update is available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="538"/>
+        <source>Microsoft Store could not download the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="581"/>
+        <source>Microsoft Store could not install the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="612"/>
         <source>Could not check for updates: %1</source>
         <translation>Güncellemeler denetlenemedi: %1</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="629"/>
+        <location filename="../libanykeep/updatecontroller.cpp" line="1083"/>
+        <source>AnyKeep %1 was rolled back because it did not start correctly. The previous version is running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="656"/>
         <source>The update manifest is not valid JSON: %1</source>
         <translation>Güncelleme bildirim dosyası geçerli JSON içermiyor: %1</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="663"/>
         <source>The update manifest schema is not supported</source>
         <translation>Güncelleme bildirim dosyasının şeması desteklenmiyor</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="670"/>
         <source>This update requires a newer AnyKeep installer</source>
         <translation>Bu güncelleme daha yeni bir AnyKeep kurulum programı gerektiriyor</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="677"/>
         <source>The update manifest contains an invalid version</source>
         <translation>Güncelleme bildirim dosyasında geçersiz bir sürüm var</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="690"/>
         <source>The Windows update package description is incomplete</source>
         <translation>Windows güncelleme paketinin açıklaması eksik</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="698"/>
         <source>The update package URL is invalid</source>
         <translation>Güncelleme paketinin URL&apos;si geçersiz</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="721"/>
         <source>Could not create the update download file</source>
         <translation>Güncellemenin indirileceği dosya oluşturulamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="753"/>
         <source>Could not write the downloaded update</source>
         <translation>İndirilen güncelleme yazılamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="785"/>
         <source>Could not download the update: %1</source>
         <translation>Güncelleme indirilemedi: %1</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="797"/>
         <source>Could not finalize the downloaded update</source>
         <translation>İndirilen güncelleme tamamlanamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="810"/>
         <source>Could not read the downloaded update</source>
         <translation>İndirilen güncelleme okunamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="758"/>
+        <location filename="../libanykeep/updatecontroller.cpp" line="815"/>
         <source>The downloaded update has an unexpected size</source>
         <translation>İndirilen güncellemenin boyutu beklenenden farklı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="821"/>
         <source>Could not verify the downloaded update</source>
         <translation>İndirilen güncelleme doğrulanamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="826"/>
         <source>The downloaded update failed its SHA-256 check</source>
         <translation>İndirilen güncellemenin SHA-256 sağlama toplamı eşleşmiyor</translation>
     </message>
     <message>
-        <source>Could not create the temporary update directory</source>
-        <translation>Geçici güncelleme dizini oluşturulamadı</translation>
-    </message>
-    <message>
-        <source>Windows PowerShell is required to unpack the update</source>
-        <translation>Güncellemeyi açmak için Windows PowerShell gerekiyor</translation>
-    </message>
-    <message>
-        <source>Could not start Windows PowerShell to unpack the update</source>
-        <translation>Güncellemeyi açmak için Windows PowerShell başlatılamadı</translation>
-    </message>
-    <message>
-        <source>Could not unpack the downloaded update</source>
-        <translation>İndirilen güncelleme paketinden dosyalar çıkarılamadı</translation>
-    </message>
-    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="977"/>
         <source>The update package does not contain the required executables</source>
         <translation>Güncelleme paketi gerekli yürütülebilir dosyaları içermiyor</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="990"/>
         <source>Could not replace an incomplete prepared update</source>
         <translation>Eksik hazırlanmış güncelleme değiştirilemedi</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="919"/>
+        <location filename="../libanykeep/updatecontroller.cpp" line="997"/>
         <source>Could not create the versions directory</source>
         <translation>Sürümler dizini oluşturulamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="846"/>
+        <source>Could not create the temporary MSI extraction directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="852"/>
+        <source>Could not locate Windows Installer to prepare the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="879"/>
+        <source>Could not start Windows Installer to prepare the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="898"/>
+        <source>Could not extract the downloaded MSI update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="905"/>
+        <source>The MSI update does not contain the expected version payload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="915"/>
+        <source>Could not replace an incomplete temporary update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="928"/>
+        <source>Could not prepare the extracted MSI update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="1002"/>
         <source>Could not finalize the prepared update directory</source>
         <translation>Hazırlanan güncelleme dizini tamamlanamadı</translation>
     </message>
     <message>
+        <location filename="../libanykeep/updatecontroller.cpp" line="1014"/>
+        <location filename="../libanykeep/updatecontroller.cpp" line="1025"/>
         <source>Could not save the prepared update state</source>
         <translation>Hazırlanan güncellemenin durumu kaydedilemedi</translation>
     </message>
 </context>
 <context>
-    <name>AnyKeep::NotesWorkspaceController</name>
+    <name>AnyKeep::XmppDeviceSelectionModel</name>
     <message>
-        <source>The source storage is unavailable</source>
-        <translation>Kaynak depoya erişilemiyor</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n selected note(s) could not be queued for moving</source>
-        <translation>
-            <numerusform>Seçili %n not taşıma kuyruğuna eklenemedi</numerusform>
-        </translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="65"/>
+        <source>Unnamed device</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/workspace/notes.cpp"/>
-        <source>Close the current note before changing another note's attachments</source>
-        <translation>Başka bir notun eklerini değiştirmeden önce geçerli notu kapatın</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="69"/>
+        <source>Cannot be trusted yet</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/workspace/notes.cpp"/>
-        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
-        <translation>Ek artık notta yok. Medya dosyalarını kullanan notların listesini yenileyin.</translation>
-    </message>
-</context>
-<context>
-    <name>ActivityLogView</name>
-    <message>
-        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
-        <source>Clear</source>
-        <translation>Temizle</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="70"/>
+        <source>Trusted</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
-        <source>Clear displayed log</source>
-        <translation>Görüntülenen günlüğü temizle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
-        <source>Search</source>
-        <translation>Ara</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
-        <source>Find next</source>
-        <translation>Sonrakini bul</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
-        <source>Filter</source>
-        <translation>Filtre</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="71"/>
+        <source>Needs confirmation</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>MediaStorageSettings</name>
+    <name>AnyKeep::XmppDialogPresenter</name>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Downloads</source>
-        <translation>İndirmeler</translation>
+        <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="211"/>
+        <source>Approve AnyKeep device — AnyKeep</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
-        <translation>İndirme hızı sınırı (bayt/sn). Sıfır, sınırsız anlamına gelir. Etkin akışlara değil, yeni planlanan aktarımlara uygulanır.</translation>
+        <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="212"/>
+        <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="256"/>
+        <source>Repair XMPP note synchronization — AnyKeep</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::XmppKeyResolutionController</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="23"/>
+        <source>Fingerprint unavailable</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Apply</source>
-        <translation>Uygula</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="233"/>
+        <source>Found %1 OMEMO device(s) for this account.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Download settings are saved immediately.</source>
-        <translation>İndirme ayarları hemen kaydedilir.</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="234"/>
+        <source>Found %1 OMEMO device(s). %2</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Local media cleanup</source>
-        <translation>Yerel medya temizliği</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="278"/>
+        <source>Continue</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
-        <translation>Kullanılmayan yerel medya dosyaları otomatik olarak denetlenir. 24 saatten yeni dosyalar korunur.</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="278"/>
+        <source>Sync notes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Clean up unused media</source>
-        <translation>Kullanılmayan medyayı temizle</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="280"/>
+        <source>Finish</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Hide cleanup log</source>
-        <translation>Temizlik günlüğünü gizle</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="281"/>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>View cleanup log</source>
-        <translation>Temizlik günlüğünü göster</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="298"/>
+        <source>Removing OMEMO device %1…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Hide media owners</source>
-        <extracomment>Owners are notes, drafts, or internal references that keep a media file in use; not filesystem user accounts.</extracomment>
-        <translation>Medya kullanım kayıtlarını gizle</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="301"/>
+        <source>Timed out while removing OMEMO device %1. Check the connection and retry.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>View media owners</source>
-        <extracomment>Owners are notes, drafts, or internal references that keep a media file in use; not filesystem user accounts.</extracomment>
-        <translation>Medya kullanım kayıtlarını göster</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="308"/>
+        <source>Could not remove OMEMO device %1: %2</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Refresh</source>
-        <translation>Yenile</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="312"/>
+        <source>OMEMO device %1 was removed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Live media reference</source>
-        <extracomment>A currently used in-memory reference that prevents media garbage collection.</extracomment>
-        <translation>Etkin medya başvurusu</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="347"/>
+        <source>Select a known device and request storage keys again.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Draft</source>
-        <translation>Taslak</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="357"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="393"/>
+        <source>Creating a new storage key…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Recovery draft</source>
-        <translation>Kurtarma taslağı</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="365"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="401"/>
+        <source>Could not create a new storage key.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>PTF note</source>
-        <translation>PTF notu</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="369"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="405"/>
+        <source>This device (new key)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Jingle publication</source>
-        <extracomment>A Jingle file publication keeps the associated local media available for transfer.</extracomment>
-        <translation>Jingle yayını</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="375"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="409"/>
+        <source>A new storage key is ready. Existing encrypted notes will be left unchanged.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>External attachment locator</source>
-        <extracomment>A stored descriptor locating an attachment outside the encrypted media store.</extracomment>
-        <translation>Harici ek konum bilgisi</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="376"/>
+        <source>No published notes were found. A new storage key is ready to use.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Protected external file</source>
-        <extracomment>External file protected from automatic media cleanup, not necessarily encrypted.</extracomment>
-        <translation>Korunan harici dosya</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="468"/>
+        <source>No other AnyKeep XMPP devices are online. Waiting for one to connect. Open AnyKeep on the device that has your notes.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Unknown remote media source</source>
-        <translation>Bilinmeyen uzak medya kaynağı</translation>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="471"/>
+        <source>Select an AnyKeep device whose fingerprint you recognize before requesting its storage key.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="477"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="528"/>
+        <source>The XMPP recovery backend is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="481"/>
+        <source>Establishing trusted OMEMO sessions…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="485"/>
+        <source>Timed out while establishing OMEMO trust. Check the XMPP connection and retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="492"/>
+        <source>Could not trust the selected device: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="501"/>
+        <source>Select an available key before continuing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="513"/>
+        <source>A new local storage key is ready. Existing XMPP notes, if any, remain encrypted with their original key and have not been changed. Save your new recovery key from settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="515"/>
+        <source>A new empty storage was created. %1 existing encrypted note(s) were left unchanged in XMPP because their old key is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="536"/>
+        <source>Preparing note synchronization…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="545"/>
+        <source>Synchronization completed. %1 of %2 note(s) use the selected key.
+Verified without changes: %3
+Re-encrypted: %4
+
+The local storage key will be updated when you finish this flow.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="553"/>
+        <source>Recovery is incomplete: %1
+
+Verified without changes: %2
+Re-encrypted: %3
+Notes found: %4
+
+The local storage key has not been changed. You can safely run this recovery flow again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="567"/>
+        <source>Note synchronization completed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="568"/>
+        <source>Note synchronization stopped: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="600"/>
+        <source>Checking online resources for an available storage key…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="603"/>
+        <source>The key request timed out. Waiting for an available device; check AnyKeep on the other device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="611"/>
+        <source>The last key request failed: %1. Waiting for a device to reconnect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="630"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="721"/>
+        <source>No other AnyKeep XMPP resources are online.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="631"/>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="722"/>
+        <source>Online AnyKeep XMPP resources:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="651"/>
+        <source>No other AnyKeep XMPP device is online. Waiting; open AnyKeep on another device to automatically retry key synchronization.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="653"/>
+        <source>No online resource provided a trusted key. Waiting for another device or a resource to reconnect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="694"/>
+        <source>Could not check XMPP presence; retrying…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="707"/>
+        <source>Could not determine all online resources: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="730"/>
+        <source>An AnyKeep XMPP resource is online. Select a known OMEMO identity above to approve key synchronization.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="898"/>
+        <source>No storage key and no published notes were found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="900"/>
+        <source>No storage key was received from the responding AnyKeep devices.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="902"/>
+        <source>All responding AnyKeep devices were queried successfully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="903"/>
+        <source>Some devices could not provide a key:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="914"/>
+        <source>No available canonical key is selected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="916"/>
+        <source>New local key: %1
+
+AnyKeep will start with a new empty storage without searching other devices. Existing XMPP notes, if any, remain encrypted with their original key and will NOT be deleted or overwritten. The new key cannot read them.
+
+After finishing, save your new recovery key in XMPP settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="923"/>
+        <source>New key: %1
+Encrypted notes left unchanged: %2
+
+The old key is unavailable. AnyKeep will start with an empty storage and will not overwrite or delete the encrypted notes already in XMPP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="935"/>
+        <source>Canonical key: %1
+Notes found: %2
+Notes whose key is unavailable: %3
+
+AnyKeep will download and verify accessible notes. Records already encrypted with the selected key will remain unchanged. Only records using another key will be re-encrypted and published, content before index when both need updating. Inaccessible notes are never overwritten or deleted. The operation can be safely resumed after interruption.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="957"/>
+        <source>Saving the selected storage key…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="964"/>
+        <source>Could not install the selected local storage key: %1
+
+Retry Finish to save the selected key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="969"/>
+        <source>Could not save the selected storage key</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::XmppPlugin</name>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="78"/>
+        <source>XMPP Private Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="79"/>
+        <source>Synchronizes end-to-end encrypted notes through the account&apos;s XMPP PEP service</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::XmppSettingsController</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="496"/>
+        <source>OMEMO device repaired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="525"/>
+        <source>OMEMO device trusted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="556"/>
+        <source>OMEMO device %1 removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="17"/>
+        <source>JID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="24"/>
+        <source>Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="31"/>
+        <source>Host override</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="33"/>
+        <source>leave empty to use DNS SRV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="38"/>
+        <source>Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="47"/>
+        <source>Device name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="54"/>
+        <source>PEP node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="61"/>
+        <source>Operation timeout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="92"/>
+        <source>Not configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="131"/>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="144"/>
+        <source>fingerprint unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="132"/>
+        <source>unnamed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="134"/>
+        <source>%1 (OMEMO label) — ID %2
+Identity key: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="136"/>
+        <source>Not initialized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="143"/>
+        <source>Unnamed device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="146"/>
+        <source>OMEMO ID %1 — client label/resource: %2 — %3 — trust %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="188"/>
+        <source>No obsolete items found. %1 unsupported or authentication-protected items were left untouched.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="190"/>
+        <source>No obsolete items found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="192"/>
+        <source>Found %1 obsolete items. %2 valid items were checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="196"/>
+        <source> %1 unsupported or authentication-protected items will not be deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="208"/>
+        <source>Removed %1 obsolete PubSub items.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="211"/>
+        <source> %1 items changed or were protected and were left untouched.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="222"/>
+        <source>Scanning PubSub nodes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="232"/>
+        <source>Deleting obsolete PubSub items…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="242"/>
+        <source>The XMPP storage is no longer available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::XmppStorage</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="99"/>
+        <source>The folder catalog is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="106"/>
+        <source>The selected folder no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="191"/>
+        <source>Could not merge XMPP folders: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="273"/>
+        <source>Could not resolve the XMPP folder path for a note: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="319"/>
+        <source>Could not prepare an XMPP folder update: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="361"/>
+        <source>Could not synchronize an XMPP folder change: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="398"/>
+        <source>The local note cache could not be opened: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="412"/>
+        <source>The local note cache could not be read: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="472"/>
+        <source>The local note cache could not be written: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="190"/>
+        <source>New XMPP storage key created on this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="191"/>
+        <source>Storage key received from a trusted device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="225"/>
+        <source>Apply the XMPP account settings before synchronizing its key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="241"/>
+        <source>The local OMEMO key is unavailable. XMPP key synchronization cannot start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="431"/>
+        <source>The XMPP configuration changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="437"/>
+        <source>The selected key could not be saved in the system keychain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="467"/>
+        <source>New empty storage created; old encrypted notes were left unchanged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="468"/>
+        <source>Recovery complete: %1 notes use the canonical key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="658"/>
+        <source>Enter a valid XMPP JID such as user@example.org.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="663"/>
+        <source>Enter the XMPP account password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="668"/>
+        <source>Enter an XMPP resource name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="673"/>
+        <source>Enter a PubSub node name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="685"/>
+        <source>Create, import, or synchronize the XMPP storage encryption key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="690"/>
+        <source>The local OMEMO state cannot be protected by the system keychain.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="743"/>
+        <source>XMPP connected; ready to synchronize notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="746"/>
+        <source>XMPP authenticated; encrypted notes need attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="747"/>
+        <source>XMPP connection failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="750"/>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="754"/>
+        <source>XMPP connection cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="755"/>
+        <source>Connecting to the XMPP server…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/core.cpp" line="860"/>
+        <source>XMPP Private Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="54"/>
+        <source>Could not prepare the reordered note index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="60"/>
+        <source>The note selected for reordering is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="115"/>
+        <source>The XMPP server returned a different note while reordering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="195"/>
+        <source>Retrieving the XMPP note index…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="221"/>
+        <source>Could not synchronize the note index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="234"/>
+        <source>Received %1 notes; updating local index…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="264"/>
+        <source>Saving %1 notes in the encrypted local cache…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="284"/>
+        <source>Synchronized index for %1 notes; content loads when opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="304"/>
+        <source>XMPP note index synchronization cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="335"/>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="746"/>
+        <source>Note was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="349"/>
+        <source>The remote note body is not available offline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="544"/>
+        <source>The note cannot be saved in its current state.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="616"/>
+        <source>The XMPP storage is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="634"/>
+        <source>Attempted to move a note owned by another storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="638"/>
+        <source>The note must be saved before it can be moved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="646"/>
+        <source>Another folder update for this note is already in progress.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="71"/>
+        <source>Parallel XMPP note revisions were detected after publication.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="94"/>
+        <source>Parallel XMPP note revisions were detected. The latest server item is displayed; an automatic merge is not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="181"/>
+        <source>XMPP private notes error: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="351"/>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="384"/>
+        <source>Enter the XMPP JID first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="360"/>
+        <source>A key already exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="399"/>
+        <source>A different key already exists; it was not replaced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="432"/>
+        <source>Apply the account settings before synchronizing the storage key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="439"/>
+        <source>Enter the XMPP JID before querying OMEMO devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="443"/>
+        <source>Apply the account settings before querying OMEMO devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="478"/>
+        <source>Apply the account settings before repairing the OMEMO device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="508"/>
+        <source>Apply the account settings before changing OMEMO trust</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="536"/>
+        <source>Apply the account settings before removing an OMEMO device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="569"/>
+        <source>Apply the account settings before scanning PubSub data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="596"/>
+        <source>Apply the account settings before deleting PubSub data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="631"/>
+        <source>XMPP private notes is stopped after an error:
+%1
+
+Open storage settings and apply the configuration to retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="639"/>
+        <source>XMPP private notes is not configured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="644"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="646"/>
+        <source>Reconnecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="646"/>
+        <source>Connecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="648"/>
+        <source>Needs attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="650"/>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="652"/>
+        <source>Not applicable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="654"/>
+        <source>Unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="656"/>
+        <source>Status: %1
+Account: %2
+PEP nodes: %3
+Encryption: end-to-end, key %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::XmppStorageKeyModel</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="165"/>
+        <source>Key not received</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="169"/>
+        <source>Unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="170"/>
+        <source>Current device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="171"/>
+        <source>Available</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::XmppWorker</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="175"/>
+        <source>Connecting and preparing note synchronization…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="194"/>
+        <source>Retrieving the note index…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="203"/>
+        <source>Found %1 notes to synchronize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="209"/>
+        <source>Reading note %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="214"/>
+        <source>Downloading note %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="263"/>
+        <source>Verified note %1 of %2 (selected key already in use)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="268"/>
+        <source>Publishing re-encrypted note %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="294"/>
+        <source>Re-encrypted note %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="366"/>
+        <source>Preparing OMEMO key discovery…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="384"/>
+        <source>Discovering online AnyKeep devices…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="405"/>
+        <source>Requesting a storage key from device %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="424"/>
+        <source>Waiting for device %1 of %2 to return its key…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="444"/>
+        <source>Retrieving the note index for key verification…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="453"/>
+        <source>Verifying keys for %1 notes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="481"/>
+        <source>Verified note keys: %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::YandexPlugin</name>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="103"/>
+        <source>&lt;b&gt;Tracked audio sessions:&lt;/b&gt; %1&lt;br/&gt;&lt;b&gt;Actual audio:&lt;/b&gt; %2&lt;br/&gt;&lt;b&gt;Estimated billable audio:&lt;/b&gt; %3&lt;br/&gt;&lt;b&gt;Uploaded:&lt;/b&gt; %4</source>
+        <translation>&lt;b&gt;İzlenen ses oturumları:&lt;/b&gt; %1&lt;br/&gt;&lt;b&gt;Gerçek ses süresi:&lt;/b&gt; %2&lt;br/&gt;&lt;b&gt;Tahmini ücretlendirilecek ses süresi:&lt;/b&gt; %3&lt;br/&gt;&lt;b&gt;Yüklenen:&lt;/b&gt; %4</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="22"/>
+        <source>%1 s</source>
+        <translation>%1 sn</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="29"/>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="32"/>
+        <source>%1 KiB</source>
+        <translation>%1 KiB</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="33"/>
+        <source>%1 MiB</source>
+        <translation>%1 MiB</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="50"/>
+        <source>&lt;b&gt;SpeechKit STT:&lt;/b&gt; ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="51"/>
+        <source>&lt;b&gt;Mode:&lt;/b&gt; deferred</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="51"/>
+        <source>&lt;b&gt;Mode:&lt;/b&gt; standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexplugin.cpp" line="53"/>
+        <source>&lt;b&gt;SpeechKit STT:&lt;/b&gt; API key is not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="64"/>
+        <source>Yandex</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/mobilebundledplugins.cpp" line="65"/>
+        <source>Yandex cloud services, starting with SpeechKit speech recognition</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::YandexSettingsController</name>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="23"/>
+        <source>API key</source>
+        <translation>API anahtarı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="24"/>
+        <source>Create the key in Yandex AI Studio and paste its secret value here. Keep it private.</source>
+        <translation>Yandex AI Studio&apos;da bir anahtar oluşturup gizli değerini buraya yapıştırın. Anahtarı kimseyle paylaşmayın.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="26"/>
+        <source>Paste API key</source>
+        <translation>API anahtarını yapıştırın</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="28"/>
+        <source>Use deferred recognition</source>
+        <translation>Ertelenmiş konuşma tanımayı kullan</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="29"/>
+        <source>Uses the lower-cost deferred-general model. Results can take much longer; keep AnyKeep running until the transcript arrives.</source>
+        <translation>Daha düşük maliyetli deferred-general modelini kullanır. Sonuçların gelmesi çok daha uzun sürebilir; metin dökümü gelene kadar AnyKeep&apos;i açık tutun.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="32"/>
+        <source>Normalize numbers and dates</source>
+        <translation>Sayıları ve tarihleri normalleştir</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="33"/>
+        <source>Converts spoken numbers, dates, and times to their written numeric form.</source>
+        <translation>Söylenen sayıları, tarihleri ve saatleri rakamlarla yazılan biçime dönüştürür.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="35"/>
+        <source>Literary text formatting</source>
+        <translation>Metni edebî biçimde düzenle</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="36"/>
+        <source>Lets SpeechKit add punctuation and rewrite the transcript into a more literary form.</source>
+        <translation>SpeechKit&apos;in noktalama işaretleri eklemesini ve metin dökümünü daha doğal bir yazı diline dönüştürmesini sağlar.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="38"/>
+        <source>Usage</source>
+        <translation>Kullanım</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="39"/>
+        <source>Yandex bills every accepted asynchronous recognition session for at least 15 seconds. For longer mono audio, the duration is rounded up to whole seconds. The estimate shown here does not replace the Yandex Cloud billing report.</source>
+        <translation>Yandex, kabul edilen her eşzamansız tanıma oturumunu en az 15 saniye üzerinden ücretlendirir. Daha uzun mono seslerde süre bir üst tam saniyeye yuvarlanır. Buradaki tahmin Yandex Cloud faturalandırma raporunun yerine geçmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="74"/>
+        <source>Enter an API key first.</source>
+        <translation>Önce bir API anahtarı girin.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="103"/>
+        <source>API key is accepted by Yandex SpeechKit.</source>
+        <translation>API anahtarı Yandex SpeechKit tarafından kabul edildi.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::YandexSpeechJob</name>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="95"/>
+        <source>Yandex API key is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="99"/>
+        <source>Audio data is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="103"/>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="387"/>
+        <source>Audio is longer than the four-hour SpeechKit asynchronous recognition limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="135"/>
+        <source>Yandex live transcription requires mono PCM S16LE at 16 kHz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="139"/>
+        <source>Live Yandex transcription received an incomplete PCM sample</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="144"/>
+        <source>Live Yandex transcription is limited to two minutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="169"/>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="302"/>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="474"/>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="553"/>
+        <source>Audio is too large for an inline SpeechKit request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="186"/>
+        <source>This Qt Multimedia backend cannot encode Ogg Opus or MP3. Refusing to upload a large uncompressed audio stream.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="198"/>
+        <source>Audio decoding is not supported by this Qt Multimedia backend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="202"/>
+        <source>Could not open the recorded audio for decoding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="229"/>
+        <source>Decoded audio has an invalid format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="233"/>
+        <source>The decoded audio sample format is unsupported</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="254"/>
+        <source>The decoded audio changed sample rate unexpectedly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="257"/>
+        <source>Audio conversion used too much memory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="260"/>
+        <source>The audio could not be converted to SpeechKit input format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="298"/>
+        <source>The audio could not be converted to SpeechKit PCM format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="312"/>
+        <source>Could not decode the recorded audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="382"/>
+        <source>Could not prepare decoded audio for compact encoding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="428"/>
+        <source>Qt Multimedia selected an audio format that SpeechKit does not accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="459"/>
+        <source>Could not encode compact audio for SpeechKit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="470"/>
+        <source>Compact audio encoding produced no data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="549"/>
+        <source>No prepared audio is available for SpeechKit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="625"/>
+        <source>SpeechKit did not return a recognition operation ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="707"/>
+        <source>SpeechKit returned no recognized text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/yandexspeechjob.cpp" line="761"/>
+        <source>Yandex SpeechKit recognition failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AppSettingsPage</name>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="12"/>
+        <source>‹</source>
+        <translation type="unfinished">‹</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="13"/>
+        <source>General</source>
+        <translation type="unfinished">Genel</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="31"/>
+        <source>Confirm permanent deletion</source>
+        <translation type="unfinished">Kalıcı silmeden önce onay iste</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="36"/>
+        <source>Color theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
+        <source>Follow system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="51"/>
+        <source>Use Android speech recognition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="60"/>
+        <source>When enabled, AnyKeep shows a microphone button and asks Android for microphone permission. Recognition is provided by the speech service installed on the device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="64"/>
+        <source>Notes loaded per page: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/AppSettingsPage.qml" line="75"/>
+        <source>Editor font size: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AttachmentBlock</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="16"/>
+        <source>File</source>
+        <translation>Dosya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="57"/>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="59"/>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="61"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="62"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="129"/>
+        <source>Attached file</source>
+        <translation>Ekli dosya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="166"/>
+        <source>Open attached file</source>
+        <translation>Ekli dosyayı aç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="191"/>
+        <source>Save attached file to…</source>
+        <translation>Ekli dosyayı şuraya kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="216"/>
+        <source>Show attached file in folder</source>
+        <translation>Ekli dosyayı klasörde göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="230"/>
+        <source>Remove attached file</source>
+        <translation>Ekli dosyayı kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="256"/>
+        <source>Open</source>
+        <translation>Aç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="261"/>
+        <source>Save To…</source>
+        <translation>Şuraya kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="266"/>
+        <source>Show in Folder</source>
+        <translation>Klasörde göster</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="272"/>
+        <source>Remove Attached File</source>
+        <translation>Ekli dosyayı kaldır</translation>
+    </message>
+</context>
+<context>
+    <name>BackupDialog</name>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="20"/>
+        <source>Backup and restore</source>
+        <translation>Yedekleme ve geri yükleme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="64"/>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="344"/>
+        <source>Export</source>
+        <translation>Dışa aktar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="65"/>
+        <source>Restore</source>
+        <translation>Geri yükle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="85"/>
+        <source>Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.</source>
+        <translation>Yapılandırılmış depolarınızdaki notları, taslakları, erişilebilir ekleri ve klasörleri dışa aktarın. Çöp kutusundaki notlar dahil edilmez.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="89"/>
+        <source>Choose destination folder…</source>
+        <translation>Hedef klasörü seç…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="98"/>
+        <source>Backup name</source>
+        <translation>Yedek adı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="108"/>
+        <source>Encrypt</source>
+        <translation>Şifrele</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="119"/>
+        <source>Archive</source>
+        <translation>Arşivle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="126"/>
+        <source>Encrypt the entire ZIP archive.</source>
+        <translation>ZIP arşivinin tamamını şifrele.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="127"/>
+        <source>Create a standard ZIP file.</source>
+        <translation>Standart bir ZIP dosyası oluştur.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="128"/>
+        <source>Create an encrypted PTF directory.</source>
+        <translation>Şifreli bir PTF dizini oluştur.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="129"/>
+        <source>Create a readable PTF directory.</source>
+        <translation>Okunabilir bir PTF dizini oluştur.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="134"/>
+        <source>Output: %1</source>
+        <translation>Çıktı: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="142"/>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="195"/>
+        <source>Backup password</source>
+        <translation>Yedek parolası</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="151"/>
+        <source>Confirm password</source>
+        <translation>Parolayı doğrula</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="159"/>
+        <source>Keep this password safe. It is required to restore the backup.</source>
+        <translation>Bu parolayı güvenli bir yerde saklayın. Yedeği geri yüklemek için gereklidir.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="169"/>
+        <source>Choose a backup file or directory. Its format is detected automatically.</source>
+        <translation>Bir yedek dosyası veya dizini seçin. Biçimi otomatik olarak algılanır.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="173"/>
+        <source>Choose file…</source>
+        <translation>Dosya seç…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="177"/>
+        <source>Choose directory…</source>
+        <translation>Dizin seç…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="202"/>
+        <source>Recovery creates local drafts for your review. It does not overwrite or publish existing notes.</source>
+        <translation>Kurtarma, gözden geçirmeniz için yerel taslaklar oluşturur. Mevcut notların üzerine yazmaz veya onları yayımlamaz.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="212"/>
+        <source>Choose what to recover. All notes are initially skipped; recovered notes remain drafts.</source>
+        <translation>Kurtarılacak öğeleri seçin. Başlangıçta tüm notlar atlanır; kurtarılan notlar taslak olarak kalır.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="215"/>
+        <source>Recover all as drafts</source>
+        <translation>Tümünü taslak olarak kurtar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="240"/>
+        <source>Untitled</source>
+        <translation>Başlıksız</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
+        <source>Skip</source>
+        <translation>Atla</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
+        <source>Keep draft</source>
+        <translation>Taslağı koru</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
+        <source>Create copy</source>
+        <translation>Kopya oluştur</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="283"/>
+        <source>Import folder structure</source>
+        <translation>Klasör yapısını içe aktar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="289"/>
+        <source>I accept that this backup is incomplete</source>
+        <translation>Bu yedeğin eksik olduğunu kabul ediyorum</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="310"/>
+        <source>Backup activity</source>
+        <translation>Yedekleme günlüğü</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="342"/>
+        <source>Recover</source>
+        <translation>Kurtar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="343"/>
+        <source>New backup</source>
+        <translation>Yeni yedek</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/BackupDialog.qml" line="344"/>
+        <source>Inspect backup</source>
+        <translation>Yedeği incele</translation>
+    </message>
+</context>
+<context>
+    <name>CodeBlock</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="105"/>
+        <source>Disable code line wrapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="106"/>
+        <source>Enable code line wrapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="132"/>
+        <source>Copy code</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CopyConflictResolver</name>
+    <message>
+        <location filename="../libanykeep/conflictresolver.cpp" line="15"/>
+        <source>%1 (conflict %2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/conflictresolver.cpp" line="18"/>
+        <source>The note was changed on another device. Your version will be saved as a separate copy: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CustomDictionaryDialog</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml" line="17"/>
+        <source>Custom Dictionary</source>
+        <translation>Özel sözlük</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml" line="32"/>
+        <source>One word per line</source>
+        <translation>Her satıra bir sözcük</translation>
+    </message>
+</context>
+<context>
+    <name>DraftsPage</name>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="19"/>
+        <location filename="../src/mobile/DraftsPage.qml" line="115"/>
+        <source>Discard draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="20"/>
+        <source>Discard the draft “%1”? This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="21"/>
+        <source>Discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="21"/>
+        <source>Cancel</source>
+        <translation type="unfinished">İptal</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="29"/>
+        <source>‹</source>
+        <translation type="unfinished">‹</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="31"/>
+        <source>Back</source>
+        <translation type="unfinished">Geri</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="37"/>
+        <source>Drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="87"/>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/DraftsPage.qml" line="131"/>
+        <source>No recoverable drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditorContextMenu</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="22"/>
+        <source>Insert row above</source>
+        <translation>Üste satır ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="23"/>
+        <source>Insert row below</source>
+        <translation>Alta satır ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="27"/>
+        <source>Delete row</source>
+        <translation>Satırı sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="32"/>
+        <source>Insert column left</source>
+        <translation>Sola sütun ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="33"/>
+        <source>Insert column right</source>
+        <translation>Sağa sütun ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="37"/>
+        <source>Delete column</source>
+        <translation>Sütunu sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="44"/>
+        <source>Delete table</source>
+        <translation>Tabloyu sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="51"/>
+        <source>Add to dictionary</source>
+        <translation>Sözlüğe ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="59"/>
+        <source>Spell Check</source>
+        <translation>Yazım denetimi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="67"/>
+        <source>Edit Custom Dictionary…</source>
+        <translation>Özel sözlüğü düzenle…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="76"/>
+        <source>Undo %1</source>
+        <translation>Geri al: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="76"/>
+        <source>Undo</source>
+        <translation>Geri al</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="85"/>
+        <source>Redo %1</source>
+        <translation>Yinele: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="85"/>
+        <source>Redo</source>
+        <translation>Yinele</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="96"/>
+        <source>Copy Link</source>
+        <translation>Bağlantıyı kopyala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="100"/>
+        <source>Cut</source>
+        <translation>Kes</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="101"/>
         <source>Copy</source>
         <translation>Kopyala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Open note</source>
-        <translation>Notu aç</translation>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="107"/>
+        <source>Copy Markdown</source>
+        <translation>Markdown olarak kopyala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Remove attachment</source>
-        <translation>Eki kaldır</translation>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="113"/>
+        <source>Paste</source>
+        <translation>Yapıştır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Delete note and attachments</source>
-        <translation>Notu ve eklerini sil</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Permanently delete this note and all its attachments?</source>
-        <translation>Bu not ve tüm ekleri kalıcı olarak silinsin mi?</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
-        <translation>Bu ek nottan kaldırılsın mı? Ortak dosyalar, başka notlar tarafından kullanıldıkları sürece korunur.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Actions</source>
-        <translation>İşlemler</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>View file</source>
-        <translation>Dosyayı görüntüle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
-        <source>Save As…</source>
-        <translation>Farklı kaydet…</translation>
+        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="130"/>
+        <source>Select All</source>
+        <translation>Tümünü seç</translation>
     </message>
 </context>
 <context>
-    <name>AnyKeep::MediaGarbageCollector</name>
+    <name>EditorToolbarImpl</name>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>A local publication or recovery manifest could not be read.</source>
-        <translation>Yerel yayın veya kurtarma bildirim dosyası okunamadı.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="59"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="704"/>
+        <source>Keyboard shortcuts</source>
+        <translation>Klavye kısayolları</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Checking local media…</source>
-        <translation>Yerel medya denetleniyor…</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="78"/>
+        <source>Editing</source>
+        <translation>Düzenleme</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Starting media cleanup.</source>
-        <translation>Medya temizliği başlatılıyor.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="79"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="692"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="793"/>
+        <source>Undo</source>
+        <translation>Geri al</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>The local media key is unavailable.</source>
-        <translation>Yerel medya deposunun anahtarı kullanılamıyor.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="80"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="698"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="799"/>
+        <source>Redo</source>
+        <translation>Yinele</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Preparing local provider manifests.</source>
-        <translation>Yerel sağlayıcıların bildirim dosyaları hazırlanıyor.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="81"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="642"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="703"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="804"/>
+        <source>Find in note</source>
+        <translation>Notta bul</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Pass reclaimed %1.</source>
-        <extracomment>%1 is a formatted amount of disk space reclaimed by one garbage collection pass.</extracomment>
-        <translation>Bu turda %1 alan boşaltıldı.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="82"/>
+        <source>Select all</source>
+        <translation>Tümünü seç</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Local media changed during cleanup.</source>
-        <translation>Yerel medya temizlik sırasında değişti.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="83"/>
+        <source>Copy / Cut / Paste</source>
+        <translation>Kopyala / Kes / Yapıştır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Local media changed. Cleanup will retry.</source>
-        <translation>Yerel medya değişti. Temizlik yeniden denenecek.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="86"/>
+        <source>Inline formatting</source>
+        <translation>Satır içi biçimlendirme</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Freed %1.</source>
-        <translation>%1 alan boşaltıldı.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="87"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="489"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="743"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="843"/>
+        <source>Bold</source>
+        <translation>Kalın</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Inspecting media ownership…</source>
-        <translation>Medya kullanım kayıtları inceleniyor…</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="88"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="506"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="744"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="844"/>
+        <source>Italic</source>
+        <translation>İtalik</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Media changed during inspection. Refresh to try again.</source>
-        <translation>Medya inceleme sırasında değişti. Yeniden denemek için listeyi yenileyin.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="89"/>
+        <source>Underline</source>
+        <translation>Altı çizili</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
-        <extracomment>%1 identifies the inspected snapshot; %2 is the number of media ownership records.</extracomment>
-        <translation>Anlık görüntü: %1 — %2 sahiplik kaydı.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="90"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="523"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="745"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="845"/>
+        <source>Strikethrough</source>
+        <translation>Üstü çizili</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Some files were kept for safety. See the cleanup log for details.</source>
-        <translation>Bazı dosyalar güvenlik nedeniyle korundu. Ayrıntılar için temizlik günlüğüne bakın.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="91"/>
+        <source>Inline code</source>
+        <translation>Satır içi kod</translation>
     </message>
     <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
-        <translation>Medya kullanım kayıtları incelenemedi. Ayrıntılar için temizlik günlüğüne bakın.</translation>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="92"/>
+        <source>Link</source>
+        <translation>Bağlantı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="95"/>
+        <source>Paragraphs and blocks</source>
+        <translation>Paragraflar ve bloklar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="96"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="468"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="733"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="833"/>
+        <source>Normal paragraph</source>
+        <translation>Normal paragraf</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="97"/>
+        <source>Heading 1…6</source>
+        <translation>Başlık 1…6</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="100"/>
+        <source>Lists</source>
+        <translation>Listeler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="101"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="409"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="719"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="819"/>
+        <source>Numbered list</source>
+        <translation>Numaralı liste</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="102"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="408"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="718"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="818"/>
+        <source>Bullet list</source>
+        <translation>Madde işaretli liste</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="103"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="410"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="720"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="820"/>
+        <source>Task list</source>
+        <translation>Görev listesi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="104"/>
+        <source>Indent / outdent list item</source>
+        <translation>Liste öğesinin girintisini artır / azalt</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="107"/>
+        <source>Code blocks</source>
+        <translation>Kod blokları</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="108"/>
+        <source>Indent / outdent</source>
+        <translation>Girintiyi artır / azalt</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="171"/>
+        <source>H%1</source>
+        <translation>B%1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="171"/>
+        <source>P</source>
+        <translation>P</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="228"/>
+        <source>‹</source>
+        <translation>‹</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="231"/>
+        <source>Back</source>
+        <translation>Geri</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="303"/>
+        <source>Stop audio recording</source>
+        <translation>Ses kaydını durdur</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="305"/>
+        <source>Hold to record audio</source>
+        <translation>Ses kaydetmek için basılı tutun</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="306"/>
+        <source>Record audio</source>
+        <translation>Ses kaydet</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="307"/>
+        <source>Hold to dictate text</source>
+        <translation>Metin dikte etmek için basılı tutun</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="308"/>
+        <source>Voice input</source>
+        <translation>Sesli giriş</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="336"/>
+        <source>Microphone mode</source>
+        <translation>Mikrofon modu</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="346"/>
+        <source>Speech to text</source>
+        <translation>Konuşmayı metne dönüştür</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="353"/>
+        <source>Audio recording</source>
+        <translation>Ses kaydı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="712"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="812"/>
+        <source>Switch to plain text</source>
+        <translation>Düz metne geç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="712"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="812"/>
+        <source>Switch to Markdown</source>
+        <translation>Markdown&apos;a geç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="398"/>
+        <source>Insert list</source>
+        <translation>Liste ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="427"/>
+        <source>Insert table</source>
+        <translation>Tablo ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="446"/>
+        <source>Insert media</source>
+        <translation>Medya ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="458"/>
+        <source> ▾</source>
+        <translation> ▾</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="461"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="731"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="831"/>
+        <source>Paragraph style</source>
+        <translation>Paragraf biçimi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="469"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="734"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="834"/>
+        <source>Heading 1</source>
+        <translation>Başlık 1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="470"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="735"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="835"/>
+        <source>Heading 2</source>
+        <translation>Başlık 2</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="471"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="736"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="836"/>
+        <source>Heading 3</source>
+        <translation>Başlık 3</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="472"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="737"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="837"/>
+        <source>Heading 4</source>
+        <translation>Başlık 4</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="473"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="721"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="738"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="821"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="838"/>
+        <source>Block quote</source>
+        <translation>Alıntı bloğu</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="481"/>
+        <source>B</source>
+        <translation>K</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="498"/>
+        <source>I</source>
+        <translation>İ</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="515"/>
+        <source>S</source>
+        <translation>Ü</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="543"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="746"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="846"/>
+        <source>Code</source>
+        <translation>Kod</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="563"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="747"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="847"/>
+        <source>Edit link</source>
+        <translation>Bağlantıyı düzenle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="590"/>
+        <source>Move to folder</source>
+        <translation>Klasöre taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="622"/>
+        <source>Remove from favorites</source>
+        <translation>Favorilerden kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="622"/>
+        <source>Add to favorites</source>
+        <translation>Favorilere ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="660"/>
+        <source>Delete note</source>
+        <translation>Notu sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="670"/>
+        <source>⋮</source>
+        <translation>⋮</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="675"/>
+        <source>More actions</source>
+        <translation>Diğer işlemler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="692"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="793"/>
+        <source>Undo %1</source>
+        <translation>Geri al: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="698"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="799"/>
+        <source>Redo %1</source>
+        <translation>Yinele: %1</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="702"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="803"/>
+        <source>Copy note</source>
+        <translation>Notu kopyala</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="706"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="806"/>
+        <source>Check spelling in note</source>
+        <translation>Notun yazımını denetle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="717"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="817"/>
+        <source>Insert</source>
+        <translation>Ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="722"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="822"/>
+        <source>Code block</source>
+        <translation>Kod bloğu</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="723"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="823"/>
+        <source>Table</source>
+        <translation>Tablo</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="725"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="825"/>
+        <source>Media</source>
+        <translation>Medya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="741"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="841"/>
+        <source>Formatting</source>
+        <translation>Biçimlendirme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="753"/>
+        <source>Print</source>
+        <translation>Yazdır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="758"/>
+        <source>Export</source>
+        <translation>Dışa aktar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="764"/>
+        <source>Pin</source>
+        <extracomment>Pin the note to the desktop or keep its window above other windows.</extracomment>
+        <translation>Sabitle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="766"/>
+        <source>Pin to desktop</source>
+        <translation>Masaüstüne sabitle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="771"/>
+        <source>Keep on top</source>
+        <translation>Her zaman üstte tut</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="781"/>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="861"/>
+        <source>Delete</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="851"/>
+        <source>Share</source>
+        <translation>Paylaş</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="855"/>
+        <source>Add to Home screen</source>
+        <translation>Ana ekrana ekle</translation>
     </message>
 </context>
 <context>
-    <name>LocalMediaStore</name>
+    <name>FolderPickerMenuImpl</name>
     <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Exclusive access to the media profile is unavailable.</source>
-        <translation>Medya profiline özel erişim sağlanamadı.</translation>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
+        <source>Archive in folder</source>
+        <translation>Klasörde arşivle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>The local media key is unavailable.</source>
-        <translation>Yerel medya deposunun anahtarı kullanılamıyor.</translation>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
+        <source>Move to folder</source>
+        <translation>Klasöre taşı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>The media directory is unavailable or unsafe.</source>
-        <translation>Medya dizinine erişilemiyor veya dizin güvenli değil.</translation>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="56"/>
+        <source>Unsorted</source>
+        <translation>Klasörsüz</translation>
     </message>
     <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>An active attachment has invalid media metadata.</source>
-        <translation>Etkin bir ek geçersiz medya üst verileri içeriyor.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Reading note, draft and provider ownership manifests.</source>
-        <translation>Notların, taslakların ve sağlayıcıların sahiplik bildirim dosyaları okunuyor.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Could not read external media locator %1: %2</source>
-        <translation>Harici medya konum bilgisi %1 okunamadı: %2</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Invalid locator identity.</source>
-        <translation>Geçersiz konum bilgisi kimliği.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Unexpected locator path or file type.</source>
-        <translation>Beklenmeyen konum bilgisi yolu veya dosya türü.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Invalid authenticated locator metadata.</source>
-        <translation>Kimliği doğrulanmış konum bilgisi üst verileri geçersiz.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Reading authenticated external media locators.</source>
-        <translation>Kimliği doğrulanmış harici medya konum bilgileri okunuyor.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>An external media locator directory could not be scanned.</source>
-        <translation>Harici medya konum bilgileri dizini taranamadı.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Checking unused media: %1 live blobs, %2 attachment identities.</source>
-        <translation>Kullanılmayan medya denetleniyor: %1 etkin veri bloğu, %2 ek kimliği.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Checked %1 unused entries; reclaimed %2 bytes.</source>
-        <translation>%1 kullanılmayan öğe denetlendi; %2 bayt alan boşaltıldı.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source> (ordinary legacy reader)</source>
-        <extracomment>Diagnostic suffix for the reader of a legacy media file format; retain leading space.</extracomment>
-        <translation> (standart eski biçim okuyucusu)</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Blob %1 (%2 bytes, magic %3): %4</source>
-        <extracomment>Magic refers to a binary file signature.</extracomment>
-        <translation>Veri bloğu %1 (%2 bayt, imza %3): %4</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Some unused media files could not be removed.</source>
-        <translation>Kullanılmayan bazı medya dosyaları silinemedi.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Some media directories could not be scanned.</source>
-        <translation>Bazı medya dizinleri taranamadı.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/localmediastore.cpp"/>
-        <source>Could not authenticate %1 unused media blobs. %2</source>
-        <translation>Kullanılmayan %1 medya veri bloğunun kimliği doğrulanamadı. %2</translation>
-    </message>
-</context>
-<context>
-    <name>AnyKeep::NoteEditor</name>
-    <message>
-        <location filename="../libanykeep/noteeditor.cpp"/>
-        <source>The attachment is no longer in the note</source>
-        <translation>Ek artık notta yok</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/noteeditor.cpp"/>
-        <source>Open the note to remove this attachment manually</source>
-        <translation>Bu eki elle kaldırmak için notu açın</translation>
+        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="91"/>
+        <source>Create archived folder…</source>
+        <translation>Arşivlenmiş klasör oluştur…</translation>
     </message>
 </context>
 <context>
@@ -2003,6 +6070,7 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="636"/>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="721"/>
         <source>Add to favorites</source>
         <translation>Favorilere ekle</translation>
     </message>
@@ -2068,6 +6136,7 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="751"/>
+        <location filename="../libanykeep/qml/FoldersPage.qml" line="766"/>
         <source>Empty Recycle Bin</source>
         <translation>Çöp kutusunu boşalt</translation>
     </message>
@@ -2078,1076 +6147,641 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
     </message>
 </context>
 <context>
-    <name>AnimatedSettingsList</name>
+    <name>FullRepresentation</name>
     <message>
-        <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="274"/>
-        <source>Configure %1</source>
-        <translation>%1 yapılandır</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="133"/>
+        <source>Search notes</source>
+        <translation>Notlarda ara</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="293"/>
-        <source>Plugin load policy for %1</source>
-        <translation>%1 için eklenti yükleme ilkesi</translation>
-    </message>
-</context>
-<context>
-    <name>MediaPlayerWindow</name>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Video</source>
-        <translation>Video</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="187"/>
+        <source>Untitled Note</source>
+        <translation>Başlıksız not</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Image unavailable</source>
-        <translation>Görüntü kullanılamıyor</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="190"/>
+        <source>Stored in %1</source>
+        <translation>Depo: %1</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Previous file</source>
-        <translation>Önceki dosya</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="219"/>
+        <source>No notes match the search</source>
+        <translation>Aramayla eşleşen not yok</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Next file</source>
-        <translation>Sonraki dosya</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="220"/>
+        <source>No notes yet</source>
+        <translation>Henüz not yok</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Saving…</source>
-        <translation>Kaydediliyor…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Save As…</source>
-        <translation>Farklı kaydet…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Pause</source>
-        <translation>Duraklat</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Play</source>
-        <translation>Oynat</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml"/>
-        <source>Close player</source>
-        <translation>Oynatıcıyı kapat</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="221"/>
+        <source>AnyKeep is not running</source>
+        <translation>AnyKeep çalışmıyor</translation>
     </message>
 </context>
 <context>
-    <name>BackupDialog</name>
+    <name>LinkEditorPopup</name>
     <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Backup and restore</source>
-        <translation>Yedekleme ve geri yükleme</translation>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml" line="109"/>
+        <source>Paste or type a link</source>
+        <translation>Bağlantı yapıştırın veya yazın</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Export</source>
-        <translation>Dışa aktar</translation>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml" line="121"/>
+        <source>Apply</source>
+        <translation>Uygula</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Restore</source>
-        <translation>Geri yükle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.</source>
-        <translation>Yapılandırılmış depolarınızdaki notları, taslakları, erişilebilir ekleri ve klasörleri dışa aktarın. Çöp kutusundaki notlar dahil edilmez.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Choose destination folder…</source>
-        <translation>Hedef klasörü seç…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Backup name</source>
-        <translation>Yedek adı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Encrypt</source>
-        <translation>Şifrele</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Archive</source>
-        <translation>Arşivle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Encrypt the entire ZIP archive.</source>
-        <translation>ZIP arşivinin tamamını şifrele.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Create a standard ZIP file.</source>
-        <translation>Standart bir ZIP dosyası oluştur.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Create an encrypted PTF directory.</source>
-        <translation>Şifreli bir PTF dizini oluştur.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Create a readable PTF directory.</source>
-        <translation>Okunabilir bir PTF dizini oluştur.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Output: %1</source>
-        <translation>Çıktı: %1</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Backup password</source>
-        <translation>Yedek parolası</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Confirm password</source>
-        <translation>Parolayı doğrula</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Keep this password safe. It is required to restore the backup.</source>
-        <translation>Bu parolayı güvenli bir yerde saklayın. Yedeği geri yüklemek için gereklidir.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Choose a backup file or directory. Its format is detected automatically.</source>
-        <translation>Bir yedek dosyası veya dizini seçin. Biçimi otomatik olarak algılanır.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Choose file…</source>
-        <translation>Dosya seç…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Choose directory…</source>
-        <translation>Dizin seç…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Recovery creates local drafts for your review. It does not overwrite or publish existing notes.</source>
-        <translation>Kurtarma, gözden geçirmeniz için yerel taslaklar oluşturur. Mevcut notların üzerine yazmaz veya onları yayımlamaz.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Choose what to recover. All notes are initially skipped; recovered notes remain drafts.</source>
-        <translation>Kurtarılacak öğeleri seçin. Başlangıçta tüm notlar atlanır; kurtarılan notlar taslak olarak kalır.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Recover all as drafts</source>
-        <translation>Tümünü taslak olarak kurtar</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Untitled</source>
-        <translation>Başlıksız</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Skip</source>
-        <translation>Atla</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Keep draft</source>
-        <extracomment>Retain the existing local draft instead of replacing it with backup data.</extracomment>
-        <translation>Taslağı koru</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Create copy</source>
-        <translation>Kopya oluştur</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Import folder structure</source>
-        <translation>Klasör yapısını içe aktar</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>I accept that this backup is incomplete</source>
-        <translation>Bu yedeğin eksik olduğunu kabul ediyorum</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Backup activity</source>
-        <translation>Yedekleme günlüğü</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Cancel</source>
-        <translation>İptal</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Close</source>
-        <translation>Kapat</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Recover</source>
-        <translation>Kurtar</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>New backup</source>
-        <translation>Yeni yedek</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/BackupDialog.qml"/>
-        <source>Inspect backup</source>
-        <translation>Yedeği incele</translation>
+        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml" line="127"/>
+        <source>Remove</source>
+        <translation>Kaldır</translation>
     </message>
 </context>
 <context>
-    <name>EditorToolbarImpl</name>
+    <name>ListBlockEditor</name>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Keyboard shortcuts</source>
-        <translation>Klavye kısayolları</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Editing</source>
-        <translation>Düzenleme</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Undo</source>
-        <translation>Geri al</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Redo</source>
-        <translation>Yinele</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Find in note</source>
-        <translation>Notta bul</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Select all</source>
-        <translation>Tümünü seç</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Copy / Cut / Paste</source>
-        <translation>Kopyala / Kes / Yapıştır</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Inline formatting</source>
-        <translation>Satır içi biçimlendirme</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Bold</source>
-        <translation>Kalın</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Italic</source>
-        <translation>İtalik</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Underline</source>
-        <translation>Altı çizili</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Strikethrough</source>
-        <translation>Üstü çizili</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Inline code</source>
-        <translation>Satır içi kod</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Link</source>
-        <translation>Bağlantı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Paragraphs and blocks</source>
-        <translation>Paragraflar ve bloklar</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Normal paragraph</source>
-        <translation>Normal paragraf</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Heading 1…6</source>
-        <translation>Başlık 1…6</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Lists</source>
-        <translation>Listeler</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Numbered list</source>
-        <translation>Numaralı liste</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Bullet list</source>
-        <translation>Madde işaretli liste</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Task list</source>
-        <translation>Görev listesi</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Indent / outdent list item</source>
-        <extracomment>Increase or decrease nesting level of a structured list item.</extracomment>
-        <translation>Liste öğesinin girintisini artır / azalt</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Code blocks</source>
-        <translation>Kod blokları</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Indent / outdent</source>
-        <translation>Girintiyi artır / azalt</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>H%1</source>
-        <extracomment>Compact toolbar label for heading level %1.</extracomment>
-        <translation>B%1</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>P</source>
-        <extracomment>Compact toolbar label for a normal paragraph.</extracomment>
-        <translation>P</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>‹</source>
-        <translation>‹</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Back</source>
-        <translation>Geri</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Stop audio recording</source>
-        <translation>Ses kaydını durdur</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Hold to record audio</source>
-        <translation>Ses kaydetmek için basılı tutun</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Record audio</source>
-        <translation>Ses kaydet</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Hold to dictate text</source>
-        <translation>Metin dikte etmek için basılı tutun</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Voice input</source>
-        <translation>Sesli giriş</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Microphone mode</source>
-        <translation>Mikrofon modu</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Speech to text</source>
-        <translation>Konuşmayı metne dönüştür</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Audio recording</source>
-        <translation>Ses kaydı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Switch to plain text</source>
-        <translation>Düz metne geç</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Switch to Markdown</source>
-        <translation>Markdown&apos;a geç</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Insert list</source>
-        <translation>Liste ekle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Insert table</source>
-        <translation>Tablo ekle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Insert media</source>
-        <translation>Medya ekle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source> ▾</source>
-        <translation> ▾</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Paragraph style</source>
-        <translation>Paragraf biçimi</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Heading 1</source>
-        <translation>Başlık 1</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Heading 2</source>
-        <translation>Başlık 2</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Heading 3</source>
-        <translation>Başlık 3</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Heading 4</source>
-        <translation>Başlık 4</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Block quote</source>
-        <translation>Alıntı bloğu</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>B</source>
-        <extracomment>Compact toolbar label for bold text.</extracomment>
-        <translation>K</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>I</source>
-        <extracomment>Compact toolbar label for italic text.</extracomment>
-        <translation>İ</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>S</source>
-        <extracomment>Compact toolbar label for strikethrough text.</extracomment>
-        <translation>Ü</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Code</source>
-        <translation>Kod</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Edit link</source>
-        <translation>Bağlantıyı düzenle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Move to folder</source>
-        <translation>Klasöre taşı</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Remove from favorites</source>
-        <translation>Favorilerden kaldır</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Add to favorites</source>
-        <translation>Favorilere ekle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Delete note</source>
-        <translation>Notu sil</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>⋮</source>
-        <translation>⋮</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>More actions</source>
-        <translation>Diğer işlemler</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Undo %1</source>
-        <translation>Geri al: %1</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Redo %1</source>
-        <translation>Yinele: %1</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Copy note</source>
-        <translation>Notu kopyala</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Check spelling in note</source>
-        <translation>Notun yazımını denetle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Insert</source>
-        <translation>Ekle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Code block</source>
-        <translation>Kod bloğu</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Table</source>
-        <translation>Tablo</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Media</source>
-        <translation>Medya</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Formatting</source>
-        <translation>Biçimlendirme</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Print</source>
-        <translation>Yazdır</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Export</source>
-        <translation>Dışa aktar</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Pin</source>
-        <translation>Sabitle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Pin to desktop</source>
-        <translation>Masaüstüne sabitle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Keep on top</source>
-        <translation>Her zaman üstte tut</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
+        <location filename="../libanykeep/qml/editor/components/ListBlockEditor.qml" line="520"/>
         <source>Delete</source>
-        <translation>Sil</translation>
+        <translation type="unfinished">Sil</translation>
+    </message>
+</context>
+<context>
+    <name>LocalDataKeyStore</name>
+    <message>
+        <location filename="../libanykeep/localdatakeystore.cpp" line="30"/>
+        <source>Local note saving is unavailable. Previously saved notes have not been changed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Share</source>
-        <translation>Paylaş</translation>
+        <location filename="../libanykeep/localdatakeystore.cpp" line="34"/>
+        <source>Failed to access the secure keychain: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml"/>
-        <source>Add to Home screen</source>
-        <translation>Ana ekrana ekle</translation>
+        <location filename="../libanykeep/localdatakeystore.cpp" line="59"/>
+        <source> The backup of previous local data could not be restored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localdatakeystore.cpp" line="137"/>
+        <source>The local encryption key must be initialized on the application thread.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localdatakeystore.cpp" line="186"/>
+        <source>No secure system keychain is available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localdatakeystore.cpp" line="211"/>
+        <source>A secure local data key could not be generated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localdatakeystore.cpp" line="244"/>
+        <source>The local data encryption key is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LocalMediaStore</name>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="843"/>
+        <source>Exclusive access to the media profile is unavailable.</source>
+        <translation>Medya profiline özel erişim sağlanamadı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="852"/>
+        <source>The local media key is unavailable.</source>
+        <translation>Yerel medya deposunun anahtarı kullanılamıyor.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="860"/>
+        <source>The media directory is unavailable or unsafe.</source>
+        <translation>Medya dizinine erişilemiyor veya dizin güvenli değil.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="885"/>
+        <source>An active attachment has invalid media metadata.</source>
+        <translation>Etkin bir ek geçersiz medya üst verileri içeriyor.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="891"/>
+        <source>Reading note, draft and provider ownership manifests.</source>
+        <translation>Notların, taslakların ve sağlayıcıların sahiplik bildirim dosyaları okunuyor.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="907"/>
+        <source>Could not read external media locator %1: %2</source>
+        <translation>Harici medya konum bilgisi %1 okunamadı: %2</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="916"/>
+        <source>Invalid locator identity.</source>
+        <translation>Geçersiz konum bilgisi kimliği.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="920"/>
+        <source>Unexpected locator path or file type.</source>
+        <translation>Beklenmeyen konum bilgisi yolu veya dosya türü.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="933"/>
+        <source>Invalid authenticated locator metadata.</source>
+        <translation>Kimliği doğrulanmış konum bilgisi üst verileri geçersiz.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="970"/>
+        <source>Reading authenticated external media locators.</source>
+        <translation>Kimliği doğrulanmış harici medya konum bilgileri okunuyor.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="975"/>
+        <source>An external media locator directory could not be scanned.</source>
+        <translation>Harici medya konum bilgileri dizini taranamadı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="995"/>
+        <source>Checking unused media: %1 live blobs, %2 attachment identities.</source>
+        <translation>Kullanılmayan medya denetleniyor: %1 etkin veri bloğu, %2 ek kimliği.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="1010"/>
+        <location filename="../libanykeep/localmediastore.cpp" line="1125"/>
+        <source>Checked %1 unused entries; reclaimed %2 bytes.</source>
+        <translation>%1 kullanılmayan öğe denetlendi; %2 bayt alan boşaltıldı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="1149"/>
+        <location filename="../libanykeep/localmediastore.cpp" line="1194"/>
+        <source>The local media store must be initialized on the application thread.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="1048"/>
+        <source>Blob %1 (%2 bytes, magic %3): %4</source>
+        <translation>Veri bloğu %1 (%2 bayt, imza %3): %4</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="1080"/>
+        <source>Some unused media files could not be removed.</source>
+        <translation>Kullanılmayan bazı medya dosyaları silinemedi.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="1124"/>
+        <source>Some media directories could not be scanned.</source>
+        <translation>Bazı medya dizinleri taranamadı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp" line="1129"/>
+        <source>Could not authenticate %1 unused media blobs. %2</source>
+        <translation>Kullanılmayan %1 medya veri bloğunun kimliği doğrulanamadı. %2</translation>
+    </message>
+</context>
+<context>
+    <name>Main</name>
+    <message>
+        <location filename="../src/mobile/Main.qml" line="14"/>
+        <location filename="../src/mobile/Main.qml" line="117"/>
+        <source>AnyKeep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/Main.qml" line="120"/>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/Main.qml" line="198"/>
+        <source>‹</source>
+        <translation type="unfinished">‹</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/Main.qml" line="198"/>
+        <source>Back</source>
+        <translation type="unfinished">Geri</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/Main.qml" line="199"/>
+        <source>Media storage</source>
+        <translation type="unfinished">Medya deposu</translation>
     </message>
 </context>
 <context>
     <name>MediaBlock</name>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Media title</source>
         <translation>Medya başlığı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Alt text</source>
-        <extracomment>Alternative text associated with an image, not a visible title.</extracomment>
         <translation>Alternatif metin</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="341"/>
         <source>Waiting for the source device…</source>
         <translation>Kaynak cihaz bekleniyor…</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="343"/>
         <source>Synchronizing image…</source>
         <translation>Görüntü eşitleniyor…</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="344"/>
         <source>Image unavailable</source>
         <translation>Görüntü kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="536"/>
         <source>Align left</source>
         <translation>Sola hizala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="537"/>
         <source>Align right</source>
         <translation>Sağa hizala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="538"/>
         <source>Align center</source>
         <translation>Ortala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="566"/>
         <source>Reset media size and alignment</source>
         <translation>Medya boyutunu ve hizalamasını sıfırla</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="611"/>
         <source>Media transcript</source>
         <translation>Medya metin dökümü</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="644"/>
         <source>Move out of encrypted storage…</source>
         <translation>Şifreli depodan dışarı taşı…</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="646"/>
         <source>Copy into encrypted storage</source>
         <translation>Şifreli depoya kopyala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="651"/>
         <source>Save To…</source>
         <translation>Şuraya kaydet…</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="653"/>
         <source>Show in Folder</source>
         <translation>Klasörde göster</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="656"/>
         <source>View file</source>
         <translation>Dosyayı görüntüle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="659"/>
         <source>Align Left</source>
         <translation>Sola hizala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="660"/>
         <source>Align Center</source>
         <translation>Ortala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="661"/>
         <source>Align Right</source>
         <translation>Sağa hizala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="662"/>
         <source>Reset Size and Alignment</source>
         <translation>Boyutu ve hizalamayı sıfırla</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Show transcript</source>
         <translation>Metin dökümünü göster</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Transcribe audio</source>
         <translation>Sesi metne dönüştür</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="669"/>
         <source>Transcribe again</source>
         <translation>Yeniden metne dönüştür</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="673"/>
         <source>Remove Media</source>
         <translation>Medyayı kaldır</translation>
     </message>
 </context>
 <context>
-    <name>AttachmentBlock</name>
+    <name>MediaPlayerWindow</name>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>File</source>
-        <translation>Dosya</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="23"/>
+        <source>Video</source>
+        <translation>Video</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>%1 B</source>
-        <translation>%1 B</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="241"/>
+        <source>Image unavailable</source>
+        <translation>Görüntü kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>%1 KB</source>
-        <translation>%1 KB</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="266"/>
+        <source>Previous file</source>
+        <translation>Önceki dosya</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="277"/>
+        <source>Next file</source>
+        <translation>Sonraki dosya</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>%1 GB</source>
-        <translation>%1 GB</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
+        <source>Saving…</source>
+        <translation>Kaydediliyor…</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Attached file</source>
-        <translation>Ekli dosya</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
+        <source>Save As…</source>
+        <translation>Farklı kaydet…</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Open attached file</source>
-        <translation>Ekli dosyayı aç</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
+        <source>Pause</source>
+        <translation>Duraklat</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Save attached file to…</source>
-        <translation>Ekli dosyayı şuraya kaydet…</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
+        <source>Play</source>
+        <translation>Oynat</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Show attached file in folder</source>
-        <translation>Ekli dosyayı klasörde göster</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Remove attached file</source>
-        <translation>Ekli dosyayı kaldır</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Open</source>
-        <translation>Aç</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Save To…</source>
-        <translation>Şuraya kaydet…</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Show in Folder</source>
-        <translation>Klasörde göster</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml"/>
-        <source>Remove Attached File</source>
-        <translation>Ekli dosyayı kaldır</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="298"/>
+        <source>Close player</source>
+        <translation>Oynatıcıyı kapat</translation>
     </message>
 </context>
 <context>
-    <name>RulesPage</name>
+    <name>MediaStorageSettings</name>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Title matches pattern</source>
-        <translation>Başlık kalıpla eşleşiyor</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="63"/>
+        <source>Downloads</source>
+        <translation>İndirmeler</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Has tag</source>
-        <translation>Etiket içeriyor</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="67"/>
+        <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
+        <translation>İndirme hızı sınırı (bayt/sn). Sıfır, sınırsız anlamına gelir. Etkin akışlara değil, yeni planlanan aktarımlara uygulanır.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Text contains</source>
-        <translation>Metin içeriyor</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="80"/>
+        <source>Apply</source>
+        <translation>Uygula</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Storage is</source>
-        <translation>Depo şu ise</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="89"/>
+        <source>Download settings are saved immediately.</source>
+        <translation>İndirme ayarları hemen kaydedilir.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Assign folder</source>
-        <translation>Klasör ata</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="92"/>
+        <source>Local media cleanup</source>
+        <translation>Yerel medya temizliği</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Save to storage</source>
-        <translation>Depoya kaydet</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="96"/>
+        <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
+        <translation>Kullanılmayan yerel medya dosyaları otomatik olarak denetlenir. 24 saatten yeni dosyalar korunur.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Require encryption (planned)</source>
-        <translation>Şifrelemeyi zorunlu kıl (planlanıyor)</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="116"/>
+        <source>Clean up unused media</source>
+        <translation>Kullanılmayan medyayı temizle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Could not save the rule</source>
-        <translation>Kural kaydedilemedi</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
+        <source>Hide cleanup log</source>
+        <translation>Temizlik günlüğünü gizle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Could not create the rule</source>
-        <translation>Kural oluşturulamadı</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
+        <source>View cleanup log</source>
+        <translation>Temizlik günlüğünü göster</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Could not remove the rule</source>
-        <translation>Kural kaldırılamadı</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
+        <source>Hide media owners</source>
+        <extracomment>Owners are notes, drafts or internal references retaining a media file, not filesystem users.</extracomment>
+        <translation>Medya kullanım kayıtlarını gizle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Rules</source>
-        <translation>Kurallar</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
+        <source>View media owners</source>
+        <translation>Medya kullanım kayıtlarını göster</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Add rule</source>
-        <translation>Kural ekle</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="180"/>
+        <source>Refresh</source>
+        <translation>Yenile</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>The rule store is unavailable</source>
-        <translation>Kural deposuna erişilemiyor</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="280"/>
+        <source>Live media reference</source>
+        <extracomment>An in-memory reference that prevents media garbage collection.</extracomment>
+        <translation>Etkin medya başvurusu</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Enable %1</source>
-        <translation>%1 etkinleştir</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="281"/>
+        <source>Draft</source>
+        <translation>Taslak</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>No rules yet. Add one to route notes automatically.</source>
-        <translation>Henüz kural yok. Notları otomatik yönlendirmek için bir kural ekleyin.</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="282"/>
+        <source>Recovery draft</source>
+        <translation>Kurtarma taslağı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Select a rule, or add a new one.</source>
-        <translation>Bir kural seçin veya yeni bir kural ekleyin.</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="283"/>
+        <source>PTF note</source>
+        <translation>PTF notu</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Name</source>
-        <translation>Ad</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="284"/>
+        <source>Jingle publication</source>
+        <translation>Jingle yayını</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Rule name</source>
-        <translation>Kural adı</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="286"/>
+        <source>External attachment locator</source>
+        <extracomment>Stored descriptor locating an attachment outside the encrypted media store.</extracomment>
+        <translation>Harici ek konum bilgisi</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Match</source>
-        <extracomment>Whether all conditions or any condition must match.</extracomment>
-        <translation>Eşleşme</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="288"/>
+        <source>Protected external file</source>
+        <extracomment>Protected from automatic garbage collection, not necessarily encrypted.</extracomment>
+        <translation>Korunan harici dosya</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>All conditions</source>
-        <translation>Tüm koşullar</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="289"/>
+        <source>Unknown remote media source</source>
+        <translation>Bilinmeyen uzak medya kaynağı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Any condition</source>
-        <translation>Herhangi bir koşul</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="259"/>
+        <source>Copy</source>
+        <translation>Kopyala</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Stop after this rule</source>
-        <translation>Bu kuraldan sonra dur</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="229"/>
+        <source>Open note</source>
+        <translation>Notu aç</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Conditions</source>
-        <translation>Koşullar</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="248"/>
+        <source>Remove attachment</source>
+        <translation>Eki kaldır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Value</source>
-        <translation>Değer</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="253"/>
+        <source>Delete note and attachments</source>
+        <translation>Notu ve eklerini sil</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Not</source>
-        <extracomment>Boolean negation of a rule condition, not a note.</extracomment>
-        <translation>Değil</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="35"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation>Bu not ve tüm ekleri kalıcı olarak silinsin mi?</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Remove condition</source>
-        <translation>Koşulu kaldır</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="36"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation>Bu ek nottan kaldırılsın mı? Ortak dosyalar, başka notlar tarafından kullanıldıkları sürece korunur.</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Add condition</source>
-        <translation>Koşul ekle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="310"/>
         <source>Actions</source>
         <translation>İşlemler</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Remove action</source>
-        <translation>İşlemi kaldır</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="235"/>
+        <source>View file</source>
+        <translation>Dosyayı görüntüle</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Encryption enforcement will be added with the encryption policy.</source>
-        <translation>Şifreleme zorunluluğu, şifreleme ilkesiyle birlikte eklenecek.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Add action</source>
-        <translation>İşlem ekle</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Save rule</source>
-        <translation>Kuralı kaydet</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Revert</source>
-        <translation>Değişiklikleri geri al</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/RulesPage.qml"/>
-        <source>Remove rule</source>
-        <translation>Kuralı kaldır</translation>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="242"/>
+        <source>Save As…</source>
+        <translation>Farklı kaydet…</translation>
     </message>
 </context>
 <context>
-    <name>NoteBlockEditorImpl</name>
+    <name>MediaSyncIndicator</name>
     <message>
-        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml"/>
-        <source>Move selected list items</source>
-        <translation>Seçili liste öğelerini taşı</translation>
+        <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
+        <source>Note media</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml"/>
-        <source>Move selected blocks</source>
-        <translation>Seçili blokları taşı</translation>
+        <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
+        <source>Media</source>
+        <translation type="unfinished">Medya</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
+        <source>: available offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="20"/>
+        <source>: synchronization failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="22"/>
+        <source>: downloading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="23"/>
+        <source>: waiting for connection or paused</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>NoteEditorPaneImpl</name>
+    <name>MediaTitleField</name>
     <message>
-        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml"/>
-        <source>Could not save note.</source>
-        <translation>Not kaydedilemedi.</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml"/>
-        <source>Could not insert recognized text into the note.</source>
-        <translation>Tanınan metin nota eklenemedi.</translation>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTitleField.qml" line="120"/>
+        <source>Video title</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>MediaTransportControls</name>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="127"/>
         <source>Loading media</source>
         <translation>Medya yükleniyor</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Pause media</source>
         <translation>Medyayı duraklat</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Play media</source>
         <translation>Medyayı oynat</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Show transcript</source>
         <translation>Metin dökümünü göster</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Transcribe audio</source>
         <translation>Sesi metne dönüştür</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Exit full screen</source>
         <translation>Tam ekrandan çık</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Full screen</source>
         <translation>Tam ekran</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="210"/>
         <source>Exit full screen video</source>
         <translation>Video tam ekranından çık</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="211"/>
         <source>Show video full screen</source>
         <translation>Videoyu tam ekranda göster</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="238"/>
         <source>Open video in a separate window</source>
         <translation>Videoyu ayrı pencerede aç</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="265"/>
         <source>Media actions</source>
         <translation>Medya işlemleri</translation>
     </message>
@@ -3155,564 +6789,2035 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>MediaVideoSurface</name>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Seeking video</source>
         <translation>Video sarılıyor</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Loading video</source>
         <translation>Video yükleniyor</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="109"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="267"/>
         <source>Exit full screen</source>
         <translation>Tam ekrandan çık</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml"/>
+        <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="268"/>
         <source>Exit full screen video</source>
         <translation>Video tam ekranından çık</translation>
     </message>
 </context>
 <context>
-    <name>EditorContextMenu</name>
+    <name>MobileNoteActionBar</name>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Insert row above</source>
-        <translation>Üste satır ekle</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="82"/>
+        <source>File</source>
+        <translation type="unfinished">Dosya</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Insert row below</source>
-        <translation>Alta satır ekle</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="84"/>
+        <source>Attach file</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Delete row</source>
-        <translation>Satırı sil</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="90"/>
+        <source>Tasks</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Insert column left</source>
-        <translation>Sola sütun ekle</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="91"/>
+        <source>Insert task list</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Insert column right</source>
-        <translation>Sağa sütun ekle</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="97"/>
+        <source>Record</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Delete column</source>
-        <translation>Sütunu sil</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="97"/>
+        <source>Dictate</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Delete table</source>
-        <translation>Tabloyu sil</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="99"/>
+        <source>Record audio</source>
+        <translation type="unfinished">Ses kaydet</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Add to dictionary</source>
-        <translation>Sözlüğe ekle</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="99"/>
+        <source>Speech to text</source>
+        <translation type="unfinished">Konuşmayı metne dönüştür</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Spell Check</source>
-        <translation>Yazım denetimi</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="105"/>
+        <source>Media</source>
+        <translation type="unfinished">Medya</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Edit Custom Dictionary…</source>
-        <translation>Özel sözlüğü düzenle…</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="107"/>
+        <source>Insert media or take photo</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Undo %1</source>
-        <translation>Geri al: %1</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="115"/>
+        <source>Choose media</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Undo</source>
-        <translation>Geri al</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="117"/>
+        <source>Take photo</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Redo %1</source>
-        <translation>Yinele: %1</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="126"/>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="213"/>
+        <source>More</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Redo</source>
-        <translation>Yinele</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="127"/>
+        <source>More insert actions</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Copy Link</source>
-        <translation>Bağlantıyı kopyala</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="137"/>
+        <source>Voice input: Audio recording</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Cut</source>
-        <translation>Kes</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="145"/>
+        <source>Voice input: Speech to text</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Copy</source>
-        <translation>Kopyala</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="152"/>
+        <source>Bullet list</source>
+        <translation type="unfinished">Madde işaretli liste</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Copy Markdown</source>
-        <translation>Markdown olarak kopyala</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="153"/>
+        <source>Numbered list</source>
+        <translation type="unfinished">Numaralı liste</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="154"/>
+        <source>Block quote</source>
+        <translation type="unfinished">Alıntı bloğu</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="155"/>
+        <source>Code block</source>
+        <translation type="unfinished">Kod bloğu</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="156"/>
+        <source>Table</source>
+        <translation type="unfinished">Tablo</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="158"/>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="230"/>
         <source>Paste</source>
-        <translation>Yapıştır</translation>
+        <translation type="unfinished">Yapıştır</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/EditorContextMenu.qml"/>
-        <source>Select All</source>
-        <translation>Tümünü seç</translation>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="162"/>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="235"/>
+        <source>Select all</source>
+        <translation type="unfinished">Tümünü seç</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="179"/>
+        <source>Bold</source>
+        <translation type="unfinished">Kalın</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="190"/>
+        <source>Italic</source>
+        <translation type="unfinished">İtalik</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="201"/>
+        <source>Strikethrough</source>
+        <translation type="unfinished">Üstü çizili</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="206"/>
+        <source>Copy</source>
+        <translation type="unfinished">Kopyala</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="215"/>
+        <source>Selection actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="225"/>
+        <source>Cut</source>
+        <translation type="unfinished">Kes</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="237"/>
+        <source>Select line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="242"/>
+        <source>Select block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="246"/>
+        <source>Clear selection</source>
+        <translation type="unfinished">Seçimi temizle</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="261"/>
+        <source>Cancel</source>
+        <translation type="unfinished">İptal</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="270"/>
+        <source>Recording…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="270"/>
+        <source>Saving…</source>
+        <translation type="unfinished">Kaydediliyor…</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteActionBar.qml" line="277"/>
+        <source>Stop recording</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>CustomDictionaryDialog</name>
+    <name>MobileNoteTopBar</name>
     <message>
-        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml"/>
-        <source>Custom Dictionary</source>
-        <translation>Özel sözlük</translation>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="52"/>
+        <source>Back</source>
+        <translation type="unfinished">Geri</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml"/>
-        <source>One word per line</source>
-        <translation>Her satıra bir sözcük</translation>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="82"/>
+        <source>Share</source>
+        <translation type="unfinished">Paylaş</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="99"/>
+        <source>Undo %1</source>
+        <translation type="unfinished">Geri al: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="99"/>
+        <source>Undo</source>
+        <translation type="unfinished">Geri al</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="116"/>
+        <source>Redo %1</source>
+        <translation type="unfinished">Yinele: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="116"/>
+        <source>Redo</source>
+        <translation type="unfinished">Yinele</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="131"/>
+        <source>More note actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="144"/>
+        <source>Find in note</source>
+        <translation type="unfinished">Notta bul</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="145"/>
+        <source>Copy note</source>
+        <translation type="unfinished">Notu kopyala</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="146"/>
+        <source>Export</source>
+        <translation type="unfinished">Dışa aktar</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="150"/>
+        <source>Add to Home screen</source>
+        <translation type="unfinished">Ana ekrana ekle</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="155"/>
+        <source>Switch to plain text</source>
+        <translation type="unfinished">Düz metne geç</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="155"/>
+        <source>Switch to Markdown</source>
+        <translation type="unfinished">Markdown&apos;a geç</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/MobileNoteTopBar.qml" line="160"/>
+        <source>Delete note</source>
+        <translation type="unfinished">Notu sil</translation>
     </message>
 </context>
 <context>
-    <name>LinkEditorPopup</name>
+    <name>NoteBlockEditorImpl</name>
     <message>
-        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
-        <source>Paste or type a link</source>
-        <translation>Bağlantı yapıştırın veya yazın</translation>
+        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml" line="427"/>
+        <source>Move selected list items</source>
+        <translation>Seçili liste öğelerini taşı</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
-        <source>Apply</source>
-        <translation>Uygula</translation>
+        <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml" line="427"/>
+        <source>Move selected blocks</source>
+        <translation>Seçili blokları taşı</translation>
+    </message>
+</context>
+<context>
+    <name>NoteCollectionView</name>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteCollectionView.qml" line="422"/>
+        <source>%1 — loading…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml"/>
-        <source>Remove</source>
-        <translation>Kaldır</translation>
+        <location filename="../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
+        <source>%1 (%2)</source>
+        <translation type="unfinished">%1 (%2)</translation>
+    </message>
+</context>
+<context>
+    <name>NoteDocumentHistory</name>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="46"/>
+        <source>Typing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="48"/>
+        <source>Delete</source>
+        <translation type="unfinished">Sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="50"/>
+        <source>Paste</source>
+        <translation type="unfinished">Yapıştır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="52"/>
+        <source>Cut</source>
+        <translation type="unfinished">Kes</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="54"/>
+        <source>Insert text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="56"/>
+        <source>Insert media</source>
+        <translation type="unfinished">Medya ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="58"/>
+        <source>Rename media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="61"/>
+        <source>Remove media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="63"/>
+        <source>Resize media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="65"/>
+        <source>Align media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="67"/>
+        <source>Reset media size and alignment</source>
+        <translation type="unfinished">Medya boyutunu ve hizalamasını sıfırla</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="69"/>
+        <source>Insert table</source>
+        <translation type="unfinished">Tablo ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="71"/>
+        <source>Insert code block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="73"/>
+        <source>Remove table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="75"/>
+        <source>Insert table row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="77"/>
+        <source>Remove table row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="79"/>
+        <source>Insert table column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="81"/>
+        <source>Remove table column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="83"/>
+        <source>Insert or convert list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="85"/>
+        <source>Split list item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="87"/>
+        <source>Merge list items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="89"/>
+        <source>Remove list item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="91"/>
+        <source>Change list indentation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="93"/>
+        <source>Change list type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="95"/>
+        <source>Change heading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="97"/>
+        <source>Format text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="99"/>
+        <source>Edit link</source>
+        <translation type="unfinished">Bağlantıyı düzenle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="101"/>
+        <source>Correct spelling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="103"/>
+        <source>Toggle task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="106"/>
+        <source>Move block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="108"/>
+        <source>Add text block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="110"/>
+        <source>Leave table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="112"/>
+        <source>Change note format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notedocumenthistory.cpp" line="114"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditorPage</name>
+    <message>
+        <location filename="../src/mobile/NoteEditorPage.qml" line="43"/>
+        <source>The note could not be moved to the Recycle Bin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/NoteEditorPage.qml" line="44"/>
+        <location filename="../src/mobile/NoteEditorPage.qml" line="53"/>
+        <source>Delete note</source>
+        <translation type="unfinished">Notu sil</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/NoteEditorPage.qml" line="54"/>
+        <source>Move this note to Trash?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
+        <source>Delete</source>
+        <translation type="unfinished">Sil</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
+        <source>Cancel</source>
+        <translation type="unfinished">İptal</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/NoteEditorPage.qml" line="135"/>
+        <source>AnyKeep</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NoteEditorPaneImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml" line="61"/>
+        <source>Could not save note.</source>
+        <translation>Not kaydedilemedi.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml" line="124"/>
+        <source>Could not insert recognized text into the note.</source>
+        <translation>Tanınan metin nota eklenemedi.</translation>
     </message>
 </context>
 <context>
     <name>NoteFindBar</name>
     <message>
-        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="45"/>
         <source>Find in note</source>
         <translation>Notta bul</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="58"/>
         <source>Previous match</source>
         <translation>Önceki eşleşme</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="65"/>
         <source>Next match</source>
         <translation>Sonraki eşleşme</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/editor/NoteFindBar.qml"/>
+        <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="71"/>
         <source>Close find</source>
         <translation>Aramayı kapat</translation>
     </message>
 </context>
 <context>
+    <name>NoteListRow</name>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="235"/>
+        <source>Reorder %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="236"/>
+        <source>Reorder group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="321"/>
+        <source>Opening note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="337"/>
+        <source>Collapse %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="338"/>
+        <source>Expand %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
+        <source>Favorite group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
+        <source>Favorite note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="428"/>
+        <source>Select %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
+        <source>Delete</source>
+        <translation type="unfinished">Sil</translation>
+    </message>
+</context>
+<context>
+    <name>NoteTitleResolver</name>
+    <message>
+        <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
+        <source>%1 code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notetitleresolver.cpp" line="157"/>
+        <source>Code snippet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotesManagerPageImpl</name>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="496"/>
+        <source>Recent</source>
+        <translation>Son kullanılanlar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="511"/>
+        <source>By storage</source>
+        <translation>Depoya göre</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="526"/>
+        <source>Folders</source>
+        <translation>Klasörler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="304"/>
+        <source>AnyKeep %1 is ready. The update is already downloaded and prepared.</source>
+        <translation>AnyKeep %1 hazır. Güncelleme indirildi ve hazırlandı.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="315"/>
+        <source>Update and restart</source>
+        <translation>Güncelle ve yeniden başlat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="743"/>
+        <source>%1 notes selected</source>
+        <translation>%1 not seçildi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="116"/>
+        <source>Clear selection</source>
+        <translation>Seçimi temizle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="784"/>
+        <source>More actions for selected notes</source>
+        <translation>Seçili notlar için diğer işlemler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="150"/>
+        <source>Move to folder…</source>
+        <translation>Klasöre taşı…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="162"/>
+        <source>Move to storage…</source>
+        <translation>Depoya taşı…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="173"/>
+        <source>Archive…</source>
+        <translation>Arşivle…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="844"/>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="995"/>
+        <source>Delete permanently</source>
+        <translation>Kalıcı olarak sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="845"/>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="996"/>
+        <source>Delete selected notes</source>
+        <translation>Seçili notları sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="846"/>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="999"/>
+        <source>Move to Recycle Bin</source>
+        <translation>Çöp kutusuna taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1019"/>
+        <source>New note in this storage</source>
+        <translation>Bu depoda yeni not oluştur</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1027"/>
+        <source>Select all notes in this storage</source>
+        <translation>Bu depodaki tüm notları seç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1026"/>
+        <source>Select all matching notes</source>
+        <translation>Eşleşen tüm notları seç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1034"/>
+        <source>Raise storage priority</source>
+        <translation>Depo önceliğini artır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1049"/>
+        <source>Storage settings…</source>
+        <translation>Depo ayarları…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="125"/>
+        <source>Add tag…</source>
+        <translation>Etiket ekle…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="139"/>
+        <source>Toggle favorites</source>
+        <translation>Favori durumunu değiştir</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1272"/>
+        <source>Move to storage</source>
+        <translation>Depoya taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
+        <source>Move to folder</source>
+        <translation>Klasöre taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
+        <source>Archive in folder</source>
+        <translation>Klasörde arşivle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1235"/>
+        <source>Unsorted</source>
+        <translation>Klasörsüz</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1243"/>
+        <source>Create archived folder…</source>
+        <translation>Arşivlenmiş klasör oluştur…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1289"/>
+        <source>No destinations available</source>
+        <translation>Kullanılabilir hedef yok</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1304"/>
+        <source>Current storage</source>
+        <translation>Geçerli depo</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="861"/>
+        <source>Preparing selected notes for moving…</source>
+        <translation>Seçili notlar taşınmak üzere hazırlanıyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="302"/>
+        <source>AnyKeep %1 is available in Microsoft Store.</source>
+        <translation>AnyKeep %1 Microsoft Store&apos;da mevcut.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="314"/>
+        <source>Download</source>
+        <translation>İndir</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="382"/>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="557"/>
+        <source>Search notes</source>
+        <translation>Notlarda ara</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="404"/>
+        <source>New note</source>
+        <translation>Yeni not</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="424"/>
+        <source>Backup and restore</source>
+        <translation type="unfinished">Yedekleme ve geri yükleme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="447"/>
+        <source>Undo deleting “%1”</source>
+        <translation>“%1” notunun silinmesini geri al</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="450"/>
+        <source>Undo delete</source>
+        <translation>Silmeyi geri al</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="468"/>
+        <source>Search in text</source>
+        <translation>Metinde ara</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="487"/>
+        <source>Notes view</source>
+        <translation>Not görünümü</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="557"/>
+        <source>Close search</source>
+        <translation>Aramayı kapat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="715"/>
+        <source>No notes yet. Create the first note with the + button.</source>
+        <translation>Henüz not yok. + düğmesiyle ilk notunuzu oluşturun.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="921"/>
+        <source>Loading note…</source>
+        <translation>Not yükleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="921"/>
+        <source>Select a note to edit</source>
+        <translation>Düzenlemek için bir not seçin</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="944"/>
+        <source>Open</source>
+        <translation>Aç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="951"/>
+        <source>Open in separate window</source>
+        <translation>Ayrı pencerede aç</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="957"/>
+        <source>Send notes to storage…</source>
+        <translation>Notları depoya gönder…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="958"/>
+        <source>Send to storage…</source>
+        <translation>Depoya gönder…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="964"/>
+        <source>Move notes…</source>
+        <translation>Notları taşı…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="964"/>
+        <source>Move…</source>
+        <translation>Taşı…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="809"/>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="987"/>
+        <source>Restore notes from Recycle Bin</source>
+        <translation>Notları çöp kutusundan geri yükle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="810"/>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="988"/>
+        <source>Restore from Recycle Bin</source>
+        <translation>Çöp kutusundan geri yükle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="994"/>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1065"/>
+        <source>Delete notes permanently</source>
+        <translation>Notları kalıcı olarak sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="998"/>
+        <source>Move notes to Recycle Bin</source>
+        <translation>Notları çöp kutusuna taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1041"/>
+        <source>Backup and restore…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1065"/>
+        <source>Delete note permanently</source>
+        <translation>Notu kalıcı olarak sil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1076"/>
+        <source>Permanently delete the selected recycled notes? The other selected notes will be moved to the Recycle Bin.</source>
+        <translation>Çöp kutusundaki seçili notlar kalıcı olarak silinsin mi? Diğer seçili notlar çöp kutusuna taşınacak.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1078"/>
+        <source>Permanently delete “%1”? This cannot be undone.</source>
+        <translation>“%1” kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1080"/>
+        <source>Permanently delete %1 notes? This cannot be undone.</source>
+        <translation>%1 not kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1086"/>
+        <source>Don&apos;t ask again</source>
+        <translation>Bir daha sorma</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1113"/>
+        <source>Could not add tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1121"/>
+        <source>Add tag to selected notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1132"/>
+        <source>Tag name (without #)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1147"/>
+        <source>Add tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
+        <source>Could not create folder</source>
+        <translation type="unfinished">Klasör oluşturulamadı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
+        <source>New archived folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
+        <source>Folder name</source>
+        <translation type="unfinished">Klasör adı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
+        <source>Create and archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1354"/>
+        <source>Move notes</source>
+        <translation>Notları taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1354"/>
+        <source>Move note</source>
+        <translation>Notu taşı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1363"/>
+        <source>Move %1 selected notes to:</source>
+        <translation>Seçili %1 notun taşınacağı yer:</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1364"/>
+        <source>Move “%1” to:</source>
+        <translation>“%1” notunun taşınacağı yer:</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1388"/>
+        <source>Send notes to storage</source>
+        <translation>Notları depoya gönder</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1389"/>
+        <source>Send note to storage</source>
+        <translation>Notu depoya gönder</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1398"/>
+        <source>Copy %1 selected notes to:</source>
+        <translation>Seçili %1 notun kopyalanacağı yer:</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1399"/>
+        <source>Copy “%1” to:</source>
+        <translation>“%1” notunun kopyalanacağı yer:</translation>
+    </message>
+</context>
+<context>
+    <name>NotesManagerWindow</name>
+    <message>
+        <location filename="../libanykeep/qml/NotesManagerWindow.qml" line="12"/>
+        <source>Note Manager (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotesPage</name>
+    <message>
+        <location filename="../src/mobile/NotesPage.qml" line="38"/>
+        <source>+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/NotesPage.qml" line="40"/>
+        <source>Add note</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>OptionsDlg</name>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="14"/>
+        <source>AnyKeep Options</source>
+        <translation>AnyKeep ayarları</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="28"/>
+        <source>General</source>
+        <translation>Genel</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="40"/>
+        <source>Storage Priority</source>
+        <translation>Depo önceliği</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="65"/>
+        <source>Confirm permanent deletion</source>
+        <translation>Kalıcı silmeden önce onay iste</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="72"/>
+        <source>Start with system</source>
+        <translation>Sistemle birlikte başlat</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="79"/>
+        <source>Updates</source>
+        <translation>Güncellemeler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="87"/>
+        <source>Automatically check for updates</source>
+        <translation>Güncellemeleri otomatik olarak denetle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="107"/>
+        <source>Check for updates</source>
+        <translation>Güncellemeleri denetle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="131"/>
+        <source>Title highlight color</source>
+        <translation>Başlık vurgu rengi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="158"/>
+        <source>Visible note rows in the tray menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="185"/>
+        <source>Default font</source>
+        <translation>Varsayılan yazı tipi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="195"/>
+        <source>Size</source>
+        <translation>Boyut</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="270"/>
+        <location filename="../libanykeep/optionsdlg.ui" line="276"/>
+        <source>Shortcuts</source>
+        <translation>Kısayollar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.ui" line="289"/>
+        <source>Plugins</source>
+        <translation>Eklentiler</translation>
+    </message>
+</context>
+<context>
+    <name>OptionsPlugins</name>
+    <message>
+        <location filename="../libanykeep/optionsplugins.ui" line="14"/>
+        <source>Plugins Settings</source>
+        <translation>Eklenti ayarları</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsplugins.ui" line="22"/>
+        <source>Legend:</source>
+        <translation>Simgelerin anlamı:</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsplugins.ui" line="32"/>
+        <source>Enabled</source>
+        <translation>Etkin</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsplugins.ui" line="45"/>
+        <source>Disabled</source>
+        <translation>Devre dışı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/optionsplugins.ui" line="55"/>
+        <source>Auto</source>
+        <translation>Otomatik</translation>
+    </message>
+</context>
+<context>
+    <name>PluginSettingsPage</name>
+    <message>
+        <location filename="../src/mobile/PluginSettingsPage.qml" line="32"/>
+        <source>Back</source>
+        <translation type="unfinished">Geri</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/PluginSettingsPage.qml" line="45"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/PluginSettingsPage.qml" line="66"/>
+        <source>This plugin does not expose settings on this platform.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginsPage</name>
+    <message>
+        <location filename="../src/mobile/PluginsPage.qml" line="16"/>
+        <source>‹</source>
+        <translation type="unfinished">‹</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/PluginsPage.qml" line="17"/>
+        <source>Plugins</source>
+        <translation type="unfinished">Eklentiler</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/PluginsPage.qml" line="89"/>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/PluginsPage.qml" line="115"/>
+        <source>No Android-compatible bundled plugins are registered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <location filename="../libanykeep/anykeep.cpp" line="374"/>
+        <source>no one of note storages is accessible. can&apos;t continue..</source>
+        <translation>Hiçbir not deposuna erişilemiyor. Devam edilemiyor.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="60"/>
+        <source>%1 is not readable</source>
+        <translation>%1 okunamıyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="148"/>
+        <source>Directory %1 doesn&apos;t exist</source>
+        <translation>%1 dizini mevcut değil</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="151"/>
+        <source>Checking if %1 has dictionaries</source>
+        <translation>%1 içinde sözlük aranıyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="165"/>
+        <source>Found %1 dictionary</source>
+        <translation>%1 sözlüğü bulundu</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/hunspellengine.cpp" line="167"/>
+        <source>Ignore %1 dictionary as C locale</source>
+        <translation>%1 sözlüğü C yerel ayarı nedeniyle atlanıyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/anykeepdbus.cpp" line="91"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="69"/>
+        <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="207"/>
+        <source>Untitled Note</source>
+        <translation>Başlıksız not</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/notesmodel.cpp" line="82"/>
+        <location filename="../libanykeep/notesmodel.cpp" line="94"/>
+        <source>Untitled note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="40"/>
+        <source>title matches %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="43"/>
+        <source>has tag %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="46"/>
+        <source>text contains %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="49"/>
+        <source>storage is %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="52"/>
+        <source>not %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="55"/>
+        <source> and </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="55"/>
+        <source> or </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="60"/>
+        <source>assign Unsorted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="61"/>
+        <source>assign a folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="64"/>
+        <source>save to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="67"/>
+        <source>require encryption (planned)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="71"/>
+        <source>always</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="72"/>
+        <source>When %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/rulescontroller.cpp" line="72"/>
+        <source>, </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="37"/>
+        <source>Microsoft Store operation failed (0x%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="54"/>
+        <source>The Microsoft Store update was canceled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="56"/>
+        <source>Microsoft Store postponed the update because the battery is too low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="58"/>
+        <source>Microsoft Store recommends Wi-Fi before downloading this update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="60"/>
+        <source>Microsoft Store requires Wi-Fi to download this update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="62"/>
+        <source>Microsoft Store could not complete the update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="64"/>
+        <source>Microsoft Store returned update state %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="131"/>
+        <source>Could not register AnyKeep to restart after a Microsoft Store update (0x%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="177"/>
+        <source>Microsoft Store update check was canceled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="179"/>
+        <source>Microsoft Store update check failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="251"/>
+        <source>Microsoft Store download failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/storeupdatebackend_win.cpp" line="328"/>
+        <source>Microsoft Store installation failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/trayiconutils.cpp" line="62"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/trayiconutils.cpp" line="65"/>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/trayiconutils.cpp" line="68"/>
+        <source>Reconnecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/trayiconutils.cpp" line="71"/>
+        <source>Needs attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/trayiconutils.cpp" line="76"/>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/trayiconutils.cpp" line="90"/>
+        <source>AnyKeep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/trayiconutils.cpp" line="90"/>
+        <source>AnyKeep
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="73"/>
+        <source>The note is unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="76"/>
+        <source>Favorites are not supported by this storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="80"/>
+        <source>Could not add tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="82"/>
+        <source>Could not save note draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="100"/>
+        <source>Could not load note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/metadata.cpp" line="105"/>
+        <source>Could not queue note publication</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RootPage</name>
+    <message>
+        <location filename="../src/mobile/RootPage.qml" line="24"/>
+        <source>Notes</source>
+        <translation type="unfinished">Notlar</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/RootPage.qml" line="44"/>
+        <source>Settings</source>
+        <translation type="unfinished">Ayarlar</translation>
+    </message>
+</context>
+<context>
+    <name>RulesPage</name>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="22"/>
+        <source>Title matches pattern</source>
+        <translation>Başlık kalıpla eşleşiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="23"/>
+        <source>Has tag</source>
+        <translation>Etiket içeriyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="24"/>
+        <source>Text contains</source>
+        <translation>Metin içeriyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="25"/>
+        <source>Storage is</source>
+        <translation>Depo şu ise</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="28"/>
+        <source>Assign folder</source>
+        <translation>Klasör ata</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="29"/>
+        <source>Save to storage</source>
+        <translation>Depoya kaydet</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="30"/>
+        <source>Require encryption (planned)</source>
+        <translation>Şifrelemeyi zorunlu kıl (planlanıyor)</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="90"/>
+        <source>Could not save the rule</source>
+        <translation>Kural kaydedilemedi</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="119"/>
+        <source>Could not create the rule</source>
+        <translation>Kural oluşturulamadı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="130"/>
+        <source>Could not remove the rule</source>
+        <translation>Kural kaldırılamadı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="277"/>
+        <source>Rules</source>
+        <translation>Kurallar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="284"/>
+        <source>Add rule</source>
+        <translation>Kural ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="296"/>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="297"/>
+        <source>The rule store is unavailable</source>
+        <translation>Kural deposuna erişilemiyor</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="403"/>
+        <source>Enable %1</source>
+        <translation>%1 etkinleştir</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="444"/>
+        <source>No rules yet. Add one to route notes automatically.</source>
+        <translation>Henüz kural yok. Notları otomatik yönlendirmek için bir kural ekleyin.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="477"/>
+        <source>Select a rule, or add a new one.</source>
+        <translation>Bir kural seçin veya yeni bir kural ekleyin.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="491"/>
+        <source>Name</source>
+        <translation>Ad</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="497"/>
+        <source>Rule name</source>
+        <translation>Kural adı</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="508"/>
+        <source>Match</source>
+        <translation>Eşleşme</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="514"/>
+        <source>All conditions</source>
+        <translation>Tüm koşullar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="515"/>
+        <source>Any condition</source>
+        <translation>Herhangi bir koşul</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="529"/>
+        <source>Stop after this rule</source>
+        <translation>Bu kuraldan sonra dur</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="539"/>
+        <source>Conditions</source>
+        <translation>Koşullar</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="574"/>
+        <source>Value</source>
+        <translation>Değer</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="579"/>
+        <source>Not</source>
+        <extracomment>Negates this rule condition (boolean NOT).</extracomment>
+        <translation>Değil</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="586"/>
+        <source>Remove condition</source>
+        <translation>Koşulu kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="593"/>
+        <source>Add condition</source>
+        <translation>Koşul ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="600"/>
+        <source>Actions</source>
+        <translation>İşlemler</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="637"/>
+        <source>Remove action</source>
+        <translation>İşlemi kaldır</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="675"/>
+        <source>Encryption enforcement will be added with the encryption policy.</source>
+        <translation>Şifreleme zorunluluğu, şifreleme ilkesiyle birlikte eklenecek.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="683"/>
+        <source>Add action</source>
+        <translation>İşlem ekle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="702"/>
+        <source>Save rule</source>
+        <translation>Kuralı kaydet</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="707"/>
+        <source>Revert</source>
+        <translation>Değişiklikleri geri al</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/RulesPage.qml" line="714"/>
+        <source>Remove rule</source>
+        <translation>Kuralı kaldır</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsForm</name>
+    <message>
+        <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
+        <source>Applied after restarting AnyKeep.</source>
+        <translation type="unfinished">AnyKeep yeniden başlatıldıktan sonra uygulanır.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsHubPage</name>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="20"/>
+        <source>‹</source>
+        <translation type="unfinished">‹</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="22"/>
+        <source>Back</source>
+        <translation type="unfinished">Geri</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="27"/>
+        <source>Settings</source>
+        <translation type="unfinished">Ayarlar</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="43"/>
+        <source>General</source>
+        <translation type="unfinished">Genel</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="48"/>
+        <source>Drafts (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="53"/>
+        <source>Backup and restore</source>
+        <translation type="unfinished">Yedekleme ve geri yükleme</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="58"/>
+        <source>Media storage</source>
+        <translation type="unfinished">Medya deposu</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="63"/>
+        <source>Storages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/SettingsHubPage.qml" line="68"/>
+        <source>Plugins</source>
+        <translation type="unfinished">Eklentiler</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsWindow</name>
+    <message>
+        <location filename="../libanykeep/qml/SettingsWindow.qml" line="65"/>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/SettingsWindow.qml" line="73"/>
+        <source>Cancel</source>
+        <translation type="unfinished">İptal</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/SettingsWindow.qml" line="82"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SpellcheckSettings</name>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="23"/>
+        <source>Using the system language preferences</source>
+        <translation>Sistemin dil tercihleri kullanılıyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="24"/>
+        <source>Using a custom language selection</source>
+        <translation>Özel dil seçimi kullanılıyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="29"/>
+        <source>Use system languages</source>
+        <translation>Sistem dillerini kullan</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="84"/>
+        <source>Selected by the operating system</source>
+        <translation>İşletim sistemi tarafından seçildi</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="100"/>
+        <source>Working…</source>
+        <translation>İşleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="108"/>
+        <source>No dictionaries are available.</source>
+        <translation>Kullanılabilir sözlük yok.</translation>
+    </message>
+</context>
+<context>
+    <name>StorageSettingsPage</name>
+    <message>
+        <location filename="../src/mobile/StorageSettingsPage.qml" line="32"/>
+        <source>Back</source>
+        <translation type="unfinished">Geri</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StorageSettingsPage.qml" line="46"/>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StorageSettingsPage.qml" line="46"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StorageSettingsPage.qml" line="67"/>
+        <source>This storage does not expose settings on this platform.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StoragesPage</name>
+    <message>
+        <location filename="../src/mobile/StoragesPage.qml" line="16"/>
+        <source>‹</source>
+        <translation type="unfinished">‹</translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StoragesPage.qml" line="17"/>
+        <source>Storages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StoragesPage.qml" line="123"/>
+        <source>Not accessible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StoragesPage.qml" line="150"/>
+        <source>Move %1 up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StoragesPage.qml" line="164"/>
+        <source>Move %1 down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mobile/StoragesPage.qml" line="181"/>
+        <source>No note storages are available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TagLineEditor</name>
     <message>
-        <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml"/>
+        <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
-        <extracomment>Placeholder for a hashtag; keep the leading #.</extracomment>
         <translation>#etiket</translation>
     </message>
 </context>
 <context>
-    <name>XmppSettings</name>
+    <name>WindowsTaskbarIntegration</name>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Advanced settings ▾</source>
-        <translation>Gelişmiş ayarlar ▾</translation>
+        <location filename="../src/win/windowstaskbarintegration.cpp" line="566"/>
+        <source>New note</source>
+        <translation type="unfinished">Yeni not</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Advanced settings ▸</source>
-        <translation>Gelişmiş ayarlar ▸</translation>
+        <location filename="../src/win/windowstaskbarintegration.cpp" line="573"/>
+        <source>Note manager</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Storage encryption key</source>
-        <translation>Depo şifreleme anahtarı</translation>
+        <location filename="../src/win/windowstaskbarintegration.cpp" line="605"/>
+        <source>Untitled note</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Create key</source>
-        <translation>Anahtar oluştur</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Import</source>
-        <translation>İçe aktar</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Export</source>
-        <translation>Dışa aktar</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Sync via OMEMO</source>
-        <translation>OMEMO ile eşitle</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>OMEMO devices</source>
-        <translation>OMEMO cihazları</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>The client label is published by the OMEMO client; AnyKeep normally uses its XMPP resource. OMEMO does not publish a reliable last-used time or guarantee that the label equals the resource.</source>
-        <translation>İstemci etiketi OMEMO istemcisi tarafından yayımlanır; AnyKeep normalde kendi XMPP kaynağını kullanır. OMEMO güvenilir bir son kullanım zamanı yayımlamaz ve etiketin kaynakla aynı olduğunu garanti etmez.</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Refresh devices</source>
-        <translation>Cihazları yenile</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Trust selected device</source>
-        <translation>Seçili cihaza güven</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Remove selected device</source>
-        <translation>Seçili cihazı kaldır</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Repair OMEMO device</source>
-        <translation>OMEMO cihazını onar</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>PubSub maintenance</source>
-        <translation>PubSub bakımı</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Scan for obsolete pre-XML or malformed private-note items. Records using an unknown future version or a different encryption key are reported but never deleted.</source>
-        <translation>XML öncesi eski veya bozuk özel not öğelerini tara. Bilinmeyen bir gelecek sürümü ya da farklı bir şifreleme anahtarı kullanan kayıtlar bildirilir ancak asla silinmez.</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Scan obsolete items</source>
-        <translation>Eski öğeleri tara</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Delete %1 obsolete items</source>
-        <translation>%1 eski öğeyi sil</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Index metadata and note contents are end-to-end encrypted with independent derived keys. The recovery key grants access to the complete XMPP storage.</source>
-        <translation>Dizin üst verileri ve not içerikleri, birbirinden bağımsız türetilmiş anahtarlarla uçtan uca şifrelenir. Kurtarma anahtarı XMPP deposunun tamamına erişim sağlar.</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>TLS is mandatory. Host and port should normally remain automatic.</source>
-        <translation>TLS zorunludur. Sunucu adresi ve bağlantı noktası normalde otomatik olarak bırakılmalıdır.</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>The published bundle for this OMEMO device is incomplete. Repairing it creates a new OMEMO device ID and identity key, resets OMEMO sessions and trust decisions, and requires the new device to be trusted again on your other clients. The private-notes storage key is not changed.</source>
-        <translation>Bu OMEMO cihazının yayımlanmış anahtar paketi eksik. Onarma işlemi yeni bir OMEMO cihaz kimliği ve kimlik anahtarı oluşturur, OMEMO oturumlarını ve güven kararlarını sıfırlar. Diğer istemcilerinizde yeni cihaza yeniden güvenmeniz gerekir. Özel not deposunun anahtarı değişmez.</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Remove OMEMO device</source>
-        <translation>OMEMO cihazını kaldır</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Remove the selected OMEMO device from the account and delete its published bundle? Do this only for an old or lost client. This does not delete notes or rotate the private-notes storage key.</source>
-        <translation>Seçili OMEMO cihazı hesaptan kaldırılsın ve yayımlanmış anahtar paketi silinsin mi? Bunu yalnızca eski veya kayıp istemciler için yapın. Bu işlem notları silmez ve özel not deposunun anahtarını değiştirmez.</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Delete obsolete PubSub items</source>
-        <translation>Eski PubSub öğelerini sil</translation>
-    </message>
-    <message>
-        <location filename="../plugins/xmpppubsub/XmppSettings.qml"/>
-        <source>Delete %1 obsolete or malformed encrypted items from the XMPP PubSub nodes? The records are fetched and checked again immediately before deletion. Unsupported future formats and records protected by another key are left untouched.</source>
-        <translation>XMPP PubSub düğümlerindeki %1 eski veya bozuk şifreli öğe silinsin mi? Kayıtlar silinmeden hemen önce yeniden alınır ve denetlenir. Desteklenmeyen gelecek biçimlerine ve başka bir anahtarla korunan kayıtlara dokunulmaz.</translation>
+        <location filename="../src/win/windowstaskbarintegration.cpp" line="614"/>
+        <source>Recent notes</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>XmppKeyResolutionHost</name>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="24"/>
         <source>Set up encrypted XMPP notes</source>
         <translation>Şifreli XMPP notlarını kur</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="24"/>
         <source>AnyKeep found incompatible storage keys</source>
         <translation>AnyKeep uyumsuz depo anahtarları buldu</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="26"/>
         <source>Verify your AnyKeep devices</source>
         <translation>AnyKeep cihazlarınızı doğrulayın</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="28"/>
         <source>Choose the key to keep</source>
         <translation>Korunacak anahtarı seçin</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="30"/>
         <source>Review new storage</source>
         <translation>Yeni depoyu gözden geçirin</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="30"/>
         <source>Review synchronization</source>
         <translation>Eşitlemeyi gözden geçirin</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="32"/>
         <source>Synchronization result</source>
         <translation>Eşitleme sonucu</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="41"/>
         <source>Choose whether to use existing encrypted notes or start with a new key.</source>
         <translation>Mevcut şifreli notları mı kullanacağınızı, yeni bir anahtarla mı başlayacağınızı seçin.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="41"/>
         <source>Notes or another AnyKeep device use a different encryption key.</source>
         <translation>Notlar veya başka bir AnyKeep cihazı farklı bir şifreleme anahtarı kullanıyor.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="43"/>
         <source>Select devices you recognize. Their fingerprints are used only to establish encrypted OMEMO sessions.</source>
         <translation>Tanıdığınız cihazları seçin. Parmak izleri yalnızca şifreli OMEMO oturumları kurmak için kullanılır.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="45"/>
         <source>AnyKeep grouped existing notes and online devices by their storage-key fingerprint.</source>
         <translation>AnyKeep mevcut notları ve çevrimiçi cihazları depo anahtarlarının parmak izine göre gruplandırdı.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="47"/>
         <source>AnyKeep will start with a new empty storage without changing the old encrypted notes.</source>
         <translation>AnyKeep eski şifreli notları değiştirmeden yeni, boş bir depoyla başlayacak.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="47"/>
         <source>AnyKeep will verify accessible notes and re-encrypt only records using another key.</source>
         <translation>AnyKeep erişilebilir notları doğrulayacak ve yalnızca başka bir anahtar kullanan kayıtları yeniden şifreleyecek.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="64"/>
         <source>Set up XMPP notes</source>
         <translation>XMPP notlarını kur</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="64"/>
         <source>Sync XMPP notes</source>
         <translation>XMPP notlarını eşitle</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="129"/>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="173"/>
         <source>Is this your first AnyKeep device? Start with a new key. If you already used AnyKeep with this XMPP account, you can recover your existing notes instead.</source>
         <translation>Bu ilk AnyKeep cihazınız mı? Yeni bir anahtarla başlayın. Bu XMPP hesabıyla daha önce AnyKeep kullandıysanız mevcut notlarınızı kurtarabilirsiniz.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="173"/>
         <source>This recovery flow locates other AnyKeep devices, collects their keys, and safely moves accessible notes to one key you choose.</source>
         <translation>Bu kurtarma işlemi diğer AnyKeep cihazlarını bulur, anahtarlarını toplar ve erişilebilir notları seçtiğiniz tek bir anahtara güvenli biçimde geçirir.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="185"/>
         <source>Use existing notes</source>
         <translation>Mevcut notları kullan</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="193"/>
         <source>Find a key from another device where AnyKeep is already set up.</source>
         <translation>AnyKeep&apos;in daha önce kurulduğu başka bir cihazdan anahtar bulun.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="201"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="394"/>
         <source>Start with a new key</source>
         <translation>Yeni anahtarla başla</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="208"/>
         <source>Use a new empty storage on this device. Existing encrypted notes, if any, cannot be read without their original key.</source>
         <translation>Bu cihazda yeni, boş bir depo kullanın. Varsa mevcut şifreli notlar özgün anahtarları olmadan okunamaz.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="223"/>
         <source>No existing notes are deleted or overwritten while you choose. You can cancel and return to setup later.</source>
         <translation>Seçim yaparken mevcut notlar silinmez veya üzerlerine yazılmaz. İptal edip kuruluma daha sonra dönebilirsiniz.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="283"/>
         <source>%1 — OMEMO ID %2</source>
         <translation>%1 — OMEMO kimliği %2</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="310"/>
         <source>Remove</source>
         <translation>Kaldır</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="327"/>
         <source>No previously published OMEMO device identities found. This list is separate from online XMPP resources; bring an existing AnyKeep device online.</source>
         <translation>Daha önce yayımlanmış OMEMO cihaz kimliği bulunamadı. Bu liste çevrimiçi XMPP kaynaklarından ayrıdır; mevcut bir AnyKeep cihazını çevrimiçi duruma getirin.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="353"/>
         <source>%1 — online</source>
         <translation>%1 — çevrimiçi</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="367"/>
         <source>Waiting for another AnyKeep device</source>
         <translation>Başka bir AnyKeep cihazı bekleniyor</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="373"/>
         <source>Open AnyKeep on a device that already has your notes. When a new XMPP resource appears online, AnyKeep will request the key automatically. A resource that stays online will not receive repeated requests. You can also leave setup without changing the key.</source>
         <translation>Notlarınızın zaten bulunduğu bir cihazda AnyKeep&apos;i açın. Yeni bir XMPP kaynağı çevrimiçi olduğunda AnyKeep otomatik olarak anahtarı isteyecek. Çevrimiçi kalmaya devam eden bir kaynağa yinelenen istekler gönderilmez. Anahtarı değiştirmeden kurulumdan da çıkabilirsiniz.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="385"/>
         <source>Check again</source>
         <translation>Yeniden denetle</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="405"/>
         <source>Disable XMPP storage and continue</source>
         <translation>XMPP deposunu devre dışı bırak ve devam et</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="406"/>
         <source>Close setup without changing XMPP</source>
         <translation>XMPP&apos;yi değiştirmeden kurulumu kapat</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="420"/>
         <source>When you request the storage key, check another AnyKeep device logged into the same XMPP account. Approve the device-trust prompt there to allow key synchronization.</source>
         <translation>Depo anahtarını istediğinizde aynı XMPP hesabında oturum açmış başka bir AnyKeep cihazını denetleyin. Anahtar eşitlemesine izin vermek için oradaki cihaz güveni isteğini onaylayın.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="427"/>
         <source>OMEMO identities may be offline. Online status is shown only for XMPP resources advertising AnyKeep key synchronization; XMPP does not reliably map a resource to an OMEMO device ID.</source>
         <translation>OMEMO kimlikleri çevrimdışı olabilir. Çevrimiçi durumu yalnızca AnyKeep anahtar eşitleme desteğini duyuran XMPP kaynakları için gösterilir; XMPP bir kaynağı OMEMO cihaz kimliğiyle güvenilir biçimde eşleştirmez.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="499"/>
         <source>Available from: %1</source>
         <translation>Şuradan erişilebilir: %1</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="506"/>
         <source>Notes: %1 — %2</source>
         <translation>Notlar: %1 — %2</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="528"/>
         <source>No storage key was found</source>
         <translation>Depo anahtarı bulunamadı</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="536"/>
         <source>No notes are published in XMPP yet, so it is safe to create a new key for this account.</source>
         <translation>XMPP&apos;de henüz not yayımlanmadığı için bu hesapta yeni bir anahtar oluşturmak güvenlidir.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="536"/>
         <source>Start AnyKeep on a device that still has access to your notes, then try again. If you saved a recovery key, return to XMPP settings and import it on this device. If the old key is permanently lost, you can start with an empty storage instead.</source>
         <translation>Notlarınıza hâlâ erişebilen bir cihazda AnyKeep&apos;i başlatıp yeniden deneyin. Kurtarma anahtarınızı kaydettiyseniz XMPP ayarlarına dönüp bu cihaza içe aktarın. Eski anahtar kalıcı olarak kaybolduysa boş bir depoyla başlayabilirsiniz.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="547"/>
         <source>Try again</source>
         <translation>Yeniden dene</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="554"/>
         <source>Create a new storage key</source>
         <translation>Yeni depo anahtarı oluştur</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="564"/>
         <source>I no longer have the old key</source>
         <translation>Eski anahtar artık bende yok</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="583"/>
         <source>Usually you should keep the key that owns the most notes. A key marked unavailable cannot be selected; bring one of its devices online or import its recovery key first.</source>
         <translation>Genellikle en fazla notu koruyan anahtarı tutmalısınız. Erişilemez olarak işaretlenen bir anahtar seçilemez; önce bu anahtarı kullanan cihazlardan birini çevrimiçi duruma getirin veya kurtarma anahtarını içe aktarın.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="647"/>
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="655"/>
         <source>Back</source>
         <translation>Geri</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="698"/>
         <source>Remove OMEMO device</source>
         <translation>OMEMO cihazını kaldır</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="703"/>
         <source>Remove %1 (OMEMO ID %2) from this XMPP account and delete its published bundle? Do this only for an old or lost client. Notes and the storage key are not deleted.</source>
         <translation>%1 (OMEMO kimliği %2) bu XMPP hesabından kaldırılsın ve yayımlanmış anahtar paketi silinsin mi? Bunu yalnızca eski veya kayıp istemciler için yapın. Notlar ve depo anahtarı silinmez.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="720"/>
         <source>Create a new XMPP storage key?</source>
         <translation>Yeni bir XMPP depo anahtarı oluşturulsun mu?</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="725"/>
         <source>A new key will be created for this device. Any existing encrypted XMPP notes will remain untouched but cannot be read with the new key. If you already have AnyKeep notes on another device, choose &apos;Use existing notes&apos; instead. You can recover the old notes later if you still have their original key. Save your new recovery key after setup. Continue?</source>
         <translation>Bu cihaz için yeni bir anahtar oluşturulacak. Mevcut şifreli XMPP notlarına dokunulmayacak ancak yeni anahtarla okunamayacaklar. Başka bir cihazda AnyKeep notlarınız varsa bunun yerine “Mevcut notları kullan” seçeneğini seçin. Özgün anahtar hâlâ elinizdeyse eski notları daha sonra kurtarabilirsiniz. Kurulumdan sonra yeni kurtarma anahtarınızı kaydedin. Devam edilsin mi?</translation>
     </message>
@@ -3720,118 +8825,319 @@ Notlar otomatik olarak ayrı bir depoya kaydedilir; bunun için endişelenmenize
 <context>
     <name>XmppKeySyncTrustHost</name>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="25"/>
         <source>Trust an own AnyKeep device?</source>
         <translation>Kendi AnyKeep cihazınıza güvenilsin mi?</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="32"/>
         <source>Another device on your XMPP account wants to synchronize the AnyKeep storage key.</source>
         <translation>XMPP hesabınızdaki başka bir cihaz AnyKeep depo anahtarını eşitlemek istiyor.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="38"/>
         <source>OMEMO fingerprint:</source>
         <translation>OMEMO parmak izi:</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="51"/>
         <source>Only approve this request if you recognize the device or can compare this fingerprint on both devices.</source>
         <translation>Bu isteği yalnızca cihazı tanıyorsanız veya bu parmak izini iki cihazda karşılaştırabiliyorsanız onaylayın.</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="64"/>
         <source>Reject</source>
         <translation>Reddet</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="70"/>
         <source>Trust and send key</source>
         <translation>Güven ve anahtarı gönder</translation>
     </message>
 </context>
 <context>
+    <name>XmppSettings</name>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="49"/>
+        <source>Advanced settings ▾</source>
+        <translation>Gelişmiş ayarlar ▾</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="49"/>
+        <source>Advanced settings ▸</source>
+        <translation>Gelişmiş ayarlar ▸</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="74"/>
+        <source>Storage encryption key</source>
+        <translation>Depo şifreleme anahtarı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="100"/>
+        <source>Create key</source>
+        <translation>Anahtar oluştur</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="101"/>
+        <source>Import</source>
+        <translation>İçe aktar</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="103"/>
+        <source>Export</source>
+        <translation>Dışa aktar</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="111"/>
+        <source>Sync via OMEMO</source>
+        <translation>OMEMO ile eşitle</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="117"/>
+        <source>OMEMO devices</source>
+        <translation>OMEMO cihazları</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="146"/>
+        <source>The client label is published by the OMEMO client; AnyKeep normally uses its XMPP resource. OMEMO does not publish a reliable last-used time or guarantee that the label equals the resource.</source>
+        <translation>İstemci etiketi OMEMO istemcisi tarafından yayımlanır; AnyKeep normalde kendi XMPP kaynağını kullanır. OMEMO güvenilir bir son kullanım zamanı yayımlamaz ve etiketin kaynakla aynı olduğunu garanti etmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="155"/>
+        <source>Refresh devices</source>
+        <translation>Cihazları yenile</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="157"/>
+        <source>Trust selected device</source>
+        <translation>Seçili cihaza güven</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="162"/>
+        <source>Remove selected device</source>
+        <translation>Seçili cihazı kaldır</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="168"/>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="238"/>
+        <source>Repair OMEMO device</source>
+        <translation>OMEMO cihazını onar</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="176"/>
+        <source>PubSub maintenance</source>
+        <translation>PubSub bakımı</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="185"/>
+        <source>Scan for obsolete pre-XML or malformed private-note items. Records using an unknown future version or a different encryption key are reported but never deleted.</source>
+        <translation>XML öncesi eski veya bozuk özel not öğelerini tara. Bilinmeyen bir gelecek sürümü ya da farklı bir şifreleme anahtarı kullanan kayıtlar bildirilir ancak asla silinmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="193"/>
+        <source>Scan obsolete items</source>
+        <translation>Eski öğeleri tara</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="198"/>
+        <source>Delete %1 obsolete items</source>
+        <translation>%1 eski öğeyi sil</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="222"/>
+        <source>Index metadata and note contents are end-to-end encrypted with independent derived keys. The recovery key grants access to the complete XMPP storage.</source>
+        <translation>Dizin üst verileri ve not içerikleri, birbirinden bağımsız türetilmiş anahtarlarla uçtan uca şifrelenir. Kurtarma anahtarı XMPP deposunun tamamına erişim sağlar.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="229"/>
+        <source>TLS is mandatory. Host and port should normally remain automatic.</source>
+        <translation>TLS zorunludur. Sunucu adresi ve bağlantı noktası normalde otomatik olarak bırakılmalıdır.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="245"/>
+        <source>The published bundle for this OMEMO device is incomplete. Repairing it creates a new OMEMO device ID and identity key, resets OMEMO sessions and trust decisions, and requires the new device to be trusted again on your other clients. The private-notes storage key is not changed.</source>
+        <translation>Bu OMEMO cihazının yayımlanmış anahtar paketi eksik. Onarma işlemi yeni bir OMEMO cihaz kimliği ve kimlik anahtarı oluşturur, OMEMO oturumlarını ve güven kararlarını sıfırlar. Diğer istemcilerinizde yeni cihaza yeniden güvenmeniz gerekir. Özel not deposunun anahtarı değişmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="254"/>
+        <source>Remove OMEMO device</source>
+        <translation>OMEMO cihazını kaldır</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="261"/>
+        <source>Remove the selected OMEMO device from the account and delete its published bundle? Do this only for an old or lost client. This does not delete notes or rotate the private-notes storage key.</source>
+        <translation>Seçili OMEMO cihazı hesaptan kaldırılsın ve yayımlanmış anahtar paketi silinsin mi? Bunu yalnızca eski veya kayıp istemciler için yapın. Bu işlem notları silmez ve özel not deposunun anahtarını değiştirmez.</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="270"/>
+        <source>Delete obsolete PubSub items</source>
+        <translation>Eski PubSub öğelerini sil</translation>
+    </message>
+    <message>
+        <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="277"/>
+        <source>Delete %1 obsolete or malformed encrypted items from the XMPP PubSub nodes? The records are fetched and checked again immediately before deletion. Unsupported future formats and records protected by another key are left untouched.</source>
+        <translation>XMPP PubSub düğümlerindeki %1 eski veya bozuk şifreli öğe silinsin mi? Kayıtlar silinmeden hemen önce yeniden alınır ve denetlenir. Desteklenmeyen gelecek biçimlerine ve başka bir anahtarla korunan kayıtlara dokunulmaz.</translation>
+    </message>
+</context>
+<context>
     <name>XmppSyncProgress</name>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="19"/>
         <source>Synchronization</source>
         <translation>Eşitleme</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Hide log</source>
         <translation>Günlüğü gizle</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Show log</source>
         <translation>Günlüğü göster</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="70"/>
         <source>%1 / %2 notes</source>
         <translation>%1 / %2 not</translation>
     </message>
     <message>
-        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml"/>
+        <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="78"/>
         <source>Elapsed: %1 s</source>
         <translation>Geçen süre: %1 sn</translation>
     </message>
 </context>
 <context>
-    <name>SpellcheckSettings</name>
+    <name>YandexSettings</name>
     <message>
-        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
-        <source>Using the system language preferences</source>
-        <translation>Sistemin dil tercihleri kullanılıyor</translation>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="34"/>
+        <source>Reset usage statistics?</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
-        <source>Using a custom language selection</source>
-        <translation>Özel dil seçimi kullanılıyor</translation>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="39"/>
+        <source>This clears AnyKeep’s local SpeechKit counters only. Yandex Cloud billing history and charges are not changed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
-        <source>Use system languages</source>
-        <translation>Sistem dillerini kullan</translation>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="95"/>
+        <source>Open Yandex AI Studio, sign in, and click “Create API key” in the top-right corner. Copy the secret key before closing the dialog.</source>
+        <translation>Yandex AI Studio&apos;yu açın, oturum açın ve sağ üst köşedeki “Create API key” düğmesine tıklayın. İletişim kutusunu kapatmadan önce gizli anahtarı kopyalayın.</translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
-        <source>Selected by the operating system</source>
-        <translation>İşletim sistemi tarafından seçildi</translation>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="106"/>
+        <source>Get API key</source>
+        <translation>API anahtarı al</translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
-        <source>Working…</source>
-        <translation>İşleniyor…</translation>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="111"/>
+        <source>Checking…</source>
+        <translation>Denetleniyor…</translation>
     </message>
     <message>
-        <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml"/>
-        <source>No dictionaries are available.</source>
-        <translation>Kullanılabilir sözlük yok.</translation>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="111"/>
+        <source>Check key</source>
+        <translation>Anahtarı denetle</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="129"/>
+        <source>Manual setup: &lt;a href=&quot;https://aistudio.yandex.ru/platform&quot;&gt;aistudio.yandex.ru/platform&lt;/a&gt;</source>
+        <translation>Elle kurulum: &lt;a href=&quot;https://aistudio.yandex.ru/platform&quot;&gt;aistudio.yandex.ru/platform&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="210"/>
+        <source>Reset statistics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="216"/>
+        <source>Resets only AnyKeep’s local estimate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/yandex/YandexSettings.qml" line="230"/>
+        <source>Applied after restarting AnyKeep.</source>
+        <translation>AnyKeep yeniden başlatıldıktan sonra uygulanır.</translation>
     </message>
 </context>
 <context>
-    <name>FolderPickerMenuImpl</name>
+    <name>main</name>
     <message>
-        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
-        <source>Archive in folder</source>
-        <translation>Klasörde arşivle</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="32"/>
+        <source>Notes</source>
+        <translation>Notlar</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
-        <source>Move to folder</source>
-        <translation>Klasöre taşı</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="37"/>
+        <source>1 recent note</source>
+        <translation>1 son not</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
-        <source>Unsorted</source>
-        <translation>Klasörsüz</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="39"/>
+        <source>%1+ recent notes</source>
+        <translation>%1+ son not</translation>
     </message>
     <message>
-        <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml"/>
-        <source>Create archived folder…</source>
-        <translation>Arşivlenmiş klasör oluştur…</translation>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="40"/>
+        <source>%1 recent notes</source>
+        <translation>%1 son not</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="35"/>
+        <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="25"/>
+        <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="72"/>
+        <source>AnyKeep is not running</source>
+        <translation>AnyKeep çalışmıyor</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="81"/>
+        <source>New Note</source>
+        <translation>Yeni not</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="97"/>
+        <source>Note Manager</source>
+        <translation>Not yöneticisi</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="107"/>
+        <source>Close AnyKeep</source>
+        <translation>AnyKeep&apos;i kapat</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="91"/>
+        <source>Configure AnyKeep...</source>
+        <translation>AnyKeep&apos;i yapılandır…</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="102"/>
+        <source>About AnyKeep</source>
+        <translation>AnyKeep hakkında</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="22"/>
+        <source>AnyKeep Sticky Note</source>
+        <translation type="unfinished">AnyKeep yapışkan notu</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="24"/>
+        <source>Double-click to edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="61"/>
+        <source>[No Title]</source>
+        <translation type="unfinished">[Başlıksız]</translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="82"/>
+        <source>Edit Note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="88"/>
+        <source>Unpin</source>
+        <translation type="unfinished">Sabitlemeyi kaldır</translation>
     </message>
 </context>
 </TS>
