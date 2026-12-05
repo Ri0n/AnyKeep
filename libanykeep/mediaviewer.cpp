@@ -114,7 +114,8 @@ bool MediaViewer::select(int row)
         preview_ = remoteImage_.isEmpty()
             ? QUrl(QStringLiteral("image://anykeep-media/gallery/%1").arg(row)) : remoteImage_;
     } else {
-        session_ = MediaPlaybackSession::acquire(reference_, this, std::move(factory));
+        session_ = MediaPlaybackSession::acquire(reference_, this,
+            model_.factories().isEmpty() ? MediaSourceFactory() : std::move(factory));
         if (!session_ || !session_->available())
             error_ = tr("Media playback is unavailable.");
         if (reference_.mediaType.startsWith(QLatin1String("video/"))) {
