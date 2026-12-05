@@ -33,7 +33,11 @@ MediaViewer::~MediaViewer()
 }
 
 QObject *MediaViewer::playback() const { return session_.data(); }
-QString MediaViewer::mediaTitle() const { return MediaListModel::fileName(reference_); }
+QString MediaViewer::mediaTitle() const
+{
+    const auto title = model_.entry(index_).title;
+    return title.isEmpty() ? MediaListModel::fileName(reference_) : title;
+}
 
 bool MediaViewer::open(const MediaListModel &source, int row, const QUrl &componentUrl,
                        QObject *fileActions, const QUrl &initialPreview)
@@ -122,7 +126,7 @@ bool MediaViewer::select(int row)
         }
     }
     emit currentChanged();
-    if (previous && previous != session_)
+    if (previous && previous.data() != session_.data())
         previous->release(this);
     if (!oldImage.isEmpty())
         MediaRangeService::releaseUrl(oldImage);
