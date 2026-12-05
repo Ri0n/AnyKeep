@@ -82,6 +82,32 @@ Editor.NoteBlockTextArea {
                                  .replace(/[\r\u2028\u2029]/g, "\n")
     }
 
+    function completionToken() {
+        if (!activeFocus || syncingSourceText || inputMethodComposing || !editorView.blockModel
+                || !editorView.blockModel.markdown || block.index !== 1
+                || editorView.blockModel.blockTypeAt(0) !== 0 || selectionStart !== selectionEnd)
+            return ""
+        const firstLine = normalizedTagLinePlainText().split("\n")[0]
+        return cursorPosition === firstLine.length ? firstLine : ""
+    }
+
+    function updateTagCompletion() {
+        editorView.updateTagCompletion(textCell, completionToken(), [], function(name) {
+            const token = completionToken()
+            if (!/^[#*][^\s#*]*$/.test(token))
+                return
+            editorView.runEditTransaction("complete-tag", function() {
+                const end = editorView.editorBackend.insertPlainText(textDocument, 0, token.length, "#" + name)
+                if (end < 0)
+                    return false
+                cursorPosition = end
+                return tryPromoteTagLine(true, false)
+            }, false)
+        })
+    }
+
+    onCursorPositionChanged: updateTagCompletion()
+
     function tagLineCandidate(force) {
         if (!activeFocus || syncingSourceText || (androidImeWorkaround && inputMethodComposing)
                 || !editorView.blockModel || !editorView.blockModel.markdown
@@ -187,6 +213,7 @@ Editor.NoteBlockTextArea {
             scheduleTagLinePromotion(false)
         else
             commitChangedText(activeFocus)
+        updateTagCompletion()
     }
     onLinkActivated: link => Qt.openUrlExternally(link)
 }

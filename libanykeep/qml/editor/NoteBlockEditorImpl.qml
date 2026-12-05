@@ -1134,6 +1134,121 @@ ListView {
         editorView: root
     }
 
+    function updateTagCompletion(field, token, excluded, accept) {
+        if (!field.activeFocus || !/^[#*][^\s#*]*$/.test(token)) {
+            if (tagCompletion.owner === field)
+                tagCompletion.dismiss()
+            return
+        }
+        if (tagCompletion.owner !== field) {
+            tagCompletion.dismiss()
+            tagCompletion.owner = field
+            tagCompletion.names = editorBackend.availableTagNames()
+        }
+        if (tagCompletion.token === token)
+            return
+        tagCompletion.token = token
+        tagCompletion.acceptTag = accept
+        const prefix = token.substring(1).toLowerCase()
+        tagCompletion.matches = Array.from(tagCompletion.names).filter(name =>
+                name.toLowerCase().startsWith(prefix) && excluded.indexOf(name) < 0)
+        tagSuggestions.currentIndex = -1
+        if (tagCompletion.matches.length > 0)
+            tagCompletion.open()
+        else
+            tagCompletion.close()
+    }
+
+    function handleTagCompletionKey(field, event) {
+        if (tagCompletion.owner !== field || !tagCompletion.opened
+                || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier | Qt.ShiftModifier))
+            return false
+        if (event.key === Qt.Key_Escape) {
+            tagCompletion.dismiss()
+            return true
+        }
+        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+            const last = tagCompletion.matches.length - 1
+            tagSuggestions.currentIndex = tagSuggestions.currentIndex < 0
+                    ? (event.key === Qt.Key_Down ? 0 : last)
+                    : Math.max(0, Math.min(last, tagSuggestions.currentIndex + (event.key === Qt.Key_Down ? 1 : -1)))
+            tagSuggestions.positionViewAtIndex(tagSuggestions.currentIndex, ListView.Contain)
+            return true
+        }
+        if (event.key === Qt.Key_Tab
+                || ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && tagSuggestions.currentIndex >= 0)) {
+            tagCompletion.choose(Math.max(0, tagSuggestions.currentIndex))
+            return true
+        }
+        return false
+    }
+
+    Popup {
+        id: tagCompletion
+        objectName: "tagCompletionPopup"
+        property Item owner: null
+        property var names: []
+        property var matches: []
+        property string token: ""
+        property var acceptTag: null
+        readonly property int rowHeight: root.touchMode ? 42 : 30
+        parent: owner || root
+        x: owner ? owner.cursorRectangle.x : 0
+        y: owner ? owner.cursorRectangle.y + owner.cursorRectangle.height : 0
+        width: Math.min(260, root.width)
+        height: Math.min(6, matches.length) * rowHeight + verticalPadding * 2
+        padding: 4
+        margins: 4
+        focus: false
+        closePolicy: Popup.CloseOnPressOutside
+        onOwnerChanged: if (!owner) close()
+
+        function dismiss() {
+            close()
+            owner = null
+            names = []
+            matches = []
+            token = ""
+            acceptTag = null
+        }
+
+        function choose(index) {
+            if (index < 0 || index >= matches.length || !owner || !owner.activeFocus || !acceptTag)
+                return
+            const name = matches[index]
+            const accept = acceptTag
+            dismiss()
+            accept(name)
+            dismiss()
+        }
+
+        Connections {
+            target: tagCompletion.owner
+            function onActiveFocusChanged() {
+                if (tagCompletion.owner && !tagCompletion.owner.activeFocus)
+                    tagCompletion.dismiss()
+            }
+        }
+
+        contentItem: ListView {
+            id: tagSuggestions
+            clip: true
+            model: tagCompletion.matches
+            currentIndex: -1
+            delegate: ItemDelegate {
+                required property int index
+                required property string modelData
+                width: tagSuggestions.width
+                height: tagCompletion.rowHeight
+                text: "#" + modelData
+                highlighted: index === tagSuggestions.currentIndex
+                focusPolicy: Qt.NoFocus
+                onClicked: tagCompletion.choose(index)
+            }
+            ScrollBar.vertical: ScrollBar {}
+        }
+    }
+
     function trailingViewportTop() {
         // mapToItem() is not itself a bindable property. Reading contentY and
         // contentHeight makes the geometry below update while scrolling or
