@@ -61,7 +61,7 @@ struct ANYKEEP_EXPORT LocalMediaCollectionResult {
     QString error;
     bool    interrupted { false };
     qint64  nextEligibleMs { -1 };
-    QHash<QString, MediaReference> ownerMedia;
+    QHash<QString, MediaReference> ownerMedia {};
 };
 
 struct ANYKEEP_EXPORT LocalMediaResult {
