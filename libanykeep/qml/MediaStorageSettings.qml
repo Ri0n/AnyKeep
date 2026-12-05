@@ -114,39 +114,28 @@ Item {
             clip: true
             model: root.ownersVisible && root.cleanup ? root.cleanup.ownership : []
             spacing: 4
-            delegate: ItemDelegate {
+            delegate: Pane {
                 required property var modelData
                 width: ListView.view.width
-                contentItem: ColumnLayout {
-                    spacing: 2
-                    Label {
-                        Layout.fillWidth: true
-                        font.bold: true
-                        wrapMode: Text.WrapAnywhere
-                        textFormat: Text.PlainText
-                        text: {
-                            const source = modelData.source
-                            switch (source) {
-                            case "live": return qsTr("Live media reference")
-                            case "draft": return qsTr("Draft")
-                            case "recovered-draft": return qsTr("Recovery draft")
-                            case "ptf": return qsTr("PTF note")
-                            case "jingle": return qsTr("Jingle publication")
-                            case "locator": return qsTr("External attachment locator")
-                            case "external": return qsTr("Protected external file")
-                            case "remote": return qsTr("Unknown remote media source")
-                            default: return source
-                            }
-                        }
+                padding: 6
+                readonly property string sourceLabel: {
+                    const source = modelData.source
+                    switch (source) {
+                    case "live": return qsTr("Live media reference")
+                    case "draft": return qsTr("Draft")
+                    case "recovered-draft": return qsTr("Recovery draft")
+                    case "ptf": return qsTr("PTF note")
+                    case "jingle": return qsTr("Jingle publication")
+                    case "locator": return qsTr("External attachment locator")
+                    case "external": return qsTr("Protected external file")
+                    case "remote": return qsTr("Unknown remote media source")
+                    default: return source
                     }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: text.length > 0
-                        wrapMode: Text.WrapAnywhere
-                        textFormat: Text.PlainText
-                        text: [modelData.title, modelData.note, modelData.name].filter(value => value.length).join("\n")
-                    }
+                }
+
+                contentItem: RowLayout {
                     TextArea {
+                        id: details
                         Layout.fillWidth: true
                         readOnly: true
                         selectByMouse: true
@@ -154,7 +143,21 @@ Item {
                         wrapMode: TextEdit.WrapAnywhere
                         background: null
                         padding: 0
-                        text: modelData.kind + ": " + modelData.identity
+                        text: [sourceLabel, modelData.title, modelData.note, modelData.name,
+                               modelData.kind + ": " + modelData.identity].filter(value => value.length).join("\n")
+                    }
+                    ToolButton {
+                        Layout.alignment: Qt.AlignTop
+                        icon.name: "edit-copy"
+                        text: qsTr("Copy")
+                        display: AbstractButton.IconOnly
+                        ToolTip.visible: hovered
+                        ToolTip.text: text
+                        onClicked: {
+                            details.selectAll()
+                            details.copy()
+                            details.deselect()
+                        }
                     }
                 }
             }
