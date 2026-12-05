@@ -38,6 +38,7 @@ public:
 
     // Existing XMPP cache files retain their numeric names and ciphertext.
     QStringList storedChunkNames() const;
+    bool hasAllChunks(quint64 count) const;
 
     // Restore and authenticate on the caller's worker thread. Only sealed
     // records have known plaintext chunk geometry; no remote fetch occurs.
