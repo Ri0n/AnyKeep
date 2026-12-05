@@ -89,7 +89,7 @@ ColumnLayout {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            anchors.right: logScrollBar.left
+            width: Math.max(0, logFrame.width - logScrollBar.implicitWidth)
             property real previousContentHeight: 0
             clip: true
             flickableDirection: Flickable.VerticalFlick
@@ -98,9 +98,10 @@ ColumnLayout {
                 id: logScrollBar
                 objectName: "activityLogScrollBar"
                 parent: logFrame
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
+                x: viewport.width
+                y: 0
+                width: implicitWidth
+                height: logFrame.height
             }
 
             TextArea.flickable: TextArea {
