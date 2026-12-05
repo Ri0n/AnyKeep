@@ -129,9 +129,38 @@ void MediaGarbageCollector::schedule()
 
 void MediaGarbageCollector::clean()
 {
-    if (busy_)
+    if (busy_) {
+        if (inspecting_)
+            pending_ = true;
         return;
+    }
     timer_.stop();
+    begin(false);
+}
+
+void MediaGarbageCollector::inspectOwnership()
+{
+    if (!busy_)
+        begin(true);
+}
+
+void MediaGarbageCollector::begin(bool inspection)
+{
+    inspecting_ = inspection;
+    if (inspection) {
+        busy_ = true;
+        ownership_.clear();
+        ownershipStatus_ = tr("Inspecting media ownership…");
+        emit ownershipChanged();
+        emit changed();
+        auto key = LocalDataKeyStore::cachedMasterKey();
+        if (key.isEmpty()) {
+            finishInspection({ 0, tr("The local media key is unavailable.") }, {});
+            return;
+        }
+        prepare(std::move(key), providers_.values(), {});
+        return;
+    }
     if (!retries_ && activityLog_.clear())
         emit activityLogChanged();
     busy_   = true;
@@ -162,12 +191,17 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
     }
 
     auto result = std::make_shared<LocalMediaCollectionResult>();
-    worker_     = QThread::create([this, result, profile, key = std::move(key), providers = std::move(providers)] {
+    auto rows = std::make_shared<QVariantList>();
+    const bool inspection = inspecting_;
+    worker_ = QThread::create([this, result, rows, inspection, profile, key = std::move(key), providers = std::move(providers)] {
         const auto activity = [this](const QString &message) {
             const auto timestamp = ActivityLog::timestamp();
             QMetaObject::invokeMethod(this, [this, message, timestamp] { appendActivity(message, timestamp); },
                                       Qt::QueuedConnection);
         };
+        std::function<void(QVariantList)> inspect;
+        if (inspection)
+            inspect = [rows](QVariantList value) { *rows = std::move(value); };
         *result = LocalMediaStore::instance()->collectGarbage(
             [&](LocalMediaReachability &marked) { return markProfile(profile, key, providers, marked); },
             LocalMediaStore::GarbageGracePeriod,
@@ -175,18 +209,40 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
                 return std::any_of(providers.cbegin(), providers.cend(), [&](const Provider &provider) {
                     return provider.markRemote && provider.markRemote(reference, marked);
                 });
-            }, activity);
+            }, inspection ? std::function<void(const QString &)>{} : activity, std::move(inspect));
     });
     worker_->setParent(this);
     connect(
         worker_, &QThread::finished, this,
-        [this, result] {
+        [this, result, rows, inspection] {
             worker_->wait();
             delete std::exchange(worker_, nullptr);
-            finish(*result);
+            if (inspection)
+                finishInspection(*result, std::move(*rows));
+            else
+                finish(*result);
         },
         Qt::QueuedConnection);
     worker_->start();
+}
+
+void MediaGarbageCollector::finishInspection(const LocalMediaCollectionResult &result, QVariantList rows)
+{
+    busy_ = false;
+    inspecting_ = false;
+    if (result.interrupted)
+        ownershipStatus_ = tr("Media changed during inspection. Refresh to try again.");
+    else if (!result.error.isEmpty())
+        ownershipStatus_ = tr("Ownership inspection failed: %1").arg(result.error);
+    else {
+        ownership_ = std::move(rows);
+        ownershipStatus_ = tr("Snapshot: %1 — %2 ownership entries.")
+                               .arg(ActivityLog::timestamp()).arg(ownership_.size());
+    }
+    emit ownershipChanged();
+    emit changed();
+    if (std::exchange(pending_, false))
+        schedule();
 }
 
 void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)

@@ -380,6 +380,27 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QCOMPARE(sealed->read(0, 4), QByteArray("http"));
     sealed.reset();
 
+    QVariantList owners;
+    const auto inspected = store.collectGarbage([&](LocalMediaReachability &marked) {
+        marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"));
+        marked.addAttachmentUris(alias.uri());
+        return QString();
+    }, LocalMediaStore::GarbageGracePeriod, {}, {}, [&](QVariantList rows) { owners = std::move(rows); });
+    QVERIFY2(inspected.error.isEmpty(), qPrintable(inspected.error));
+    QVERIFY(!inspected.interrupted);
+    QCOMPARE(inspected.reclaimedBytes, 0);
+    QVERIFY(store.containsManagedBlob(blobId));
+    QVERIFY(std::any_of(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
+        const auto value = row.toMap();
+        return value.value(QStringLiteral("source")).toString() == QStringLiteral("test-draft")
+            && value.value(QStringLiteral("note")).toString() == QStringLiteral("note-1");
+    }));
+    QVERIFY(std::any_of(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
+        const auto value = row.toMap();
+        return value.value(QStringLiteral("source")).toString() == QStringLiteral("locator")
+            && value.value(QStringLiteral("identity")).toString() == QString::fromLatin1(blobId.toHex());
+    }));
+
     const auto released = store.collectGarbage(noManifests);
     QVERIFY2(released.error.isEmpty(), qPrintable(released.error));
     QVERIFY(released.reclaimedBytes > 0);

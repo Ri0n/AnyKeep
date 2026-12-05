@@ -662,8 +662,9 @@ void LocalMediaReachability::recordOwner(const QString &kind, const QString &id,
                       { QStringLiteral("source"), owner_ }, { QStringLiteral("note"), note_ },
                       { QStringLiteral("title"), title_ }, { QStringLiteral("name"), name } };
     // Keep all distinct owners, including a second owner of an already marked blob.
-    const auto key = QStringList { kind, id, owner_, note_, title_, name }.join(QChar(0));
-    owners_.insert(key, row);
+    const auto key = QStringList { kind, id, owner_, note_, title_ }.join(QChar(0));
+    if (!owners_.contains(key) || !name.isEmpty())
+        owners_.insert(key, row);
 }
 
 QVariantList LocalMediaReachability::ownershipRows() const

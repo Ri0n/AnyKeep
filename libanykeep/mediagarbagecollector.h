@@ -20,6 +20,8 @@ class ANYKEEP_EXPORT MediaGarbageCollector final : public QObject {
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
     Q_PROPERTY(QString activityLog READ activityLog NOTIFY activityLogChanged)
+    Q_PROPERTY(QVariantList ownership READ ownership NOTIFY ownershipChanged)
+    Q_PROPERTY(QString ownershipStatus READ ownershipStatus NOTIFY ownershipChanged)
 
 public:
     struct Provider {
@@ -37,6 +39,9 @@ public:
     void             registerProvider(const QString &id, PrepareProvider prepare);
     void             schedule();
     Q_INVOKABLE void clean();
+    Q_INVOKABLE void inspectOwnership();
+    QVariantList ownership() const { return ownership_; }
+    QString ownershipStatus() const { return ownershipStatus_; }
     bool             busy() const { return busy_; }
     QString          status() const { return status_; }
     QString          activityLog() const { return activityLog_.text(); }
@@ -44,12 +49,15 @@ public:
 signals:
     void changed();
     void activityLogChanged();
+    void ownershipChanged();
 
 private:
     explicit MediaGarbageCollector(QObject *parent);
     void observeStorage(NoteStorage *storage);
+    void begin(bool inspection);
     void prepare(QByteArray key, QList<PrepareProvider> pending, QList<Provider> providers);
     void finish(const LocalMediaCollectionResult &result);
+    void finishInspection(const LocalMediaCollectionResult &result, QVariantList rows);
     void appendActivity(const QString &message, const QString &timestamp = {});
 
     QHash<QString, PrepareProvider> providers_;
@@ -62,6 +70,9 @@ private:
     qint64                          reclaimed_ { 0 };
     QString                         status_;
     ActivityLog                     activityLog_;
+    bool                            inspecting_ { false };
+    QVariantList                    ownership_;
+    QString                         ownershipStatus_;
 };
 
 } // namespace AnyKeep
