@@ -27,7 +27,10 @@ Item {
         property bool deleteWholeNote: false
         title: deleteWholeNote ? qsTr("Delete note and attachments") : qsTr("Remove attachment")
         standardButtons: Dialog.Yes | Dialog.Cancel
+        contentHeight: confirmationLabel.implicitHeight
         contentItem: Label {
+            id: confirmationLabel
+            width: confirmOwnerAction.availableWidth
             text: confirmOwnerAction.deleteWholeNote
                   ? qsTr("Permanently delete this note and all its attachments?")
                   : qsTr("Remove this attachment from the note? Shared files are kept until no notes use them.")
