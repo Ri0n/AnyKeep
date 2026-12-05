@@ -1819,6 +1819,16 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Actions</source>
         <translation>Действия</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View file</source>
+        <translation>Просмотреть файл</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Save As…</source>
+        <translation>Сохранить как…</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaGarbageCollector</name>
