@@ -49,6 +49,7 @@ private:
     QString actionNoteId_;
     QMap<QString, QVariantMap> owners_;
     QHash<QString, MediaReference> ownerMedia_;
+    QMultiHash<QUuid, QString> mediaTokens_;
     QSet<QByteArray> blobs_;
     QSet<QUuid>      attachments_;
     QSet<QByteArray> partials_;
