@@ -11,7 +11,6 @@
 #include "utils.h"
 
 #include <QCoreApplication>
-#include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QThreadPool>
@@ -97,8 +96,6 @@ namespace {
         }
         return {};
     }
-
-
 } // namespace
 
 MediaGarbageCollector::MediaGarbageCollector(QObject *parent) : QObject(parent)
@@ -242,11 +239,15 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
                 });
             }, inspection ? std::function<void(const QString &)>{} : activity, std::move(inspect));
         if (inspection && !result->interrupted && result->error.isEmpty()) {
+            QHash<QString, bool> localAvailability;
             for (auto &value : *rows) {
                 auto row = value.toMap();
-                const auto it = result->ownerMedia.constFind(row.value(QStringLiteral("mediaToken")).toString());
+                const auto token = row.value(QStringLiteral("mediaToken")).toString();
+                const auto it = result->ownerMedia.constFind(token);
                 const bool valid = it != result->ownerMedia.cend();
-                const bool local = valid && bool(localSource(*it, cachedFactories));
+                if (valid && !localAvailability.contains(token))
+                    localAvailability.insert(token, bool(localSource(*it, cachedFactories)));
+                const bool local = localAvailability.value(token);
                 const bool inlineMedia = valid && (it->mediaType.startsWith(QLatin1String("image/"))
                     || it->mediaType.startsWith(QLatin1String("audio/"))
                     || it->mediaType.startsWith(QLatin1String("video/")));
