@@ -77,8 +77,16 @@ Window {
         anchors.fill: parent
         focus: true
         Keys.onSpacePressed: if (playback) playback.toggle(sourceUri)
-        Keys.onLeftPressed: if (hasPrevious) viewer.select(viewer.currentIndex - 1)
-        Keys.onRightPressed: if (hasNext) viewer.select(viewer.currentIndex + 1)
+        Keys.onLeftPressed: {
+            if (viewer.model.count > 1) {
+                if (hasPrevious) viewer.select(viewer.currentIndex - 1)
+            } else if (playback) playback.seek(sourceUri, Math.max(0, playback.position - 5000))
+        }
+        Keys.onRightPressed: {
+            if (viewer.model.count > 1) {
+                if (hasNext) viewer.select(viewer.currentIndex + 1)
+            } else if (playback) playback.seek(sourceUri, playback.position + 5000)
+        }
         Keys.onPressed: function(event) {
             if (playerWindow.video && event.key === Qt.Key_F && !event.modifiers) {
                 if (!event.isAutoRepeat)
