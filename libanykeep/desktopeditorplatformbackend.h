@@ -29,8 +29,7 @@ public:
     Q_INVOKABLE bool insertAttachment(int row = -1) override;
     Q_INVOKABLE void openAttachment(const QString &url);
     Q_INVOKABLE void saveAttachmentAs(const QString &url);
-    Q_INVOKABLE void saveOwnerMedia(const QString &token);
-    Q_INVOKABLE void openOwnerAttachment(const QString &token);
+    void saveMediaAs(QObject *model, const QString &token) override;
     // Whether the attachment is a file kept in place on this device, rather
     // than a copy in encrypted storage or a file only another device has.
     Q_INVOKABLE bool isAttachmentKeptInPlace(const QString &url) const;
@@ -50,7 +49,7 @@ signals:
     void attachmentStorageChanged(const QString &url);
 
 private:
-    void openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource = {});
+    void openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource = {}) override;
     bool    findAttachment(const QString &url, MediaReference *reference) const;
     bool    chooseFileImportMode(const QString &fileName, MediaFileImportMode *mode);
     bool    chooseSaveMode(const QString &fileName, bool *keepOnlySavedFile);
