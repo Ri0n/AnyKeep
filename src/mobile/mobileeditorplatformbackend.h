@@ -2,6 +2,7 @@
 #define ANYKEEP_MOBILEEDITORPLATFORMBACKEND_H
 
 #include "editorplatformbackend.h"
+#include "mediasource.h"
 
 #include <QPointer>
 #include <QTemporaryDir>
@@ -24,8 +25,10 @@ public:
     Q_INVOKABLE void openAttachment(const QString &url);
     Q_INVOKABLE void saveAttachmentAs(const QString &url);
     Q_INVOKABLE void saveOwnerMedia(const QString &token);
+    Q_INVOKABLE void openOwnerAttachment(const QString &token);
 
 private:
+    void openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource = {});
     AndroidPlatformServices       *services_ { nullptr };
     QPointer<NoteEditor>           pendingPhotoEditor_;
     int                            pendingPhotoRow_ { -1 };
