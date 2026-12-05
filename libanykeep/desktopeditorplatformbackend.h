@@ -2,6 +2,7 @@
 #define DESKTOPEDITORPLATFORMBACKEND_H
 
 #include "editorplatformbackend.h"
+#include "mediasource.h"
 
 #include <QPointer>
 #include <memory>
@@ -29,6 +30,7 @@ public:
     Q_INVOKABLE void openAttachment(const QString &url);
     Q_INVOKABLE void saveAttachmentAs(const QString &url);
     Q_INVOKABLE void saveOwnerMedia(const QString &token);
+    Q_INVOKABLE void openOwnerAttachment(const QString &token);
     // Whether the attachment is a file kept in place on this device, rather
     // than a copy in encrypted storage or a file only another device has.
     Q_INVOKABLE bool isAttachmentKeptInPlace(const QString &url) const;
@@ -48,6 +50,7 @@ signals:
     void attachmentStorageChanged(const QString &url);
 
 private:
+    void openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource = {});
     bool    findAttachment(const QString &url, MediaReference *reference) const;
     bool    chooseFileImportMode(const QString &fileName, MediaFileImportMode *mode);
     bool    chooseSaveMode(const QString &fileName, bool *keepOnlySavedFile);
