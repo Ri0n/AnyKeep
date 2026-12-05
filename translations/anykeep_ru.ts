@@ -890,6 +890,11 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.cpp"/>
+        <source>Media storage</source>
+        <translation>Медиахранилище</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::OptionsPlugins</name>
@@ -1637,6 +1642,228 @@ Notes will be automatically saved to special storage, so you should not worry ab
             <numerusform>Не удалось поставить в очередь на перенос %n заметки</numerusform>
             <numerusform>Не удалось поставить в очередь на перенос %n заметок</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>ActivityLogView</name>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Clear</source>
+        <translation>Очистить</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Clear displayed log</source>
+        <translation>Очистить отображаемый журнал</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Search</source>
+        <translation>Поиск</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Find next</source>
+        <translation>Найти далее</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Filter</source>
+        <translation>Фильтр</translation>
+    </message>
+</context>
+<context>
+    <name>MediaStorageSettings</name>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Downloads</source>
+        <translation>Загрузки</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
+        <translation>Ограничение скорости загрузки (байт/с). Ноль — без ограничений. Применяется к новым запланированным загрузкам, а не активным потокам.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Apply</source>
+        <translation>Применить</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Download settings are saved immediately.</source>
+        <translation>Настройки загрузки сохраняются сразу.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Local media cleanup</source>
+        <translation>Очистка локальных медиафайлов</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
+        <translation>Неиспользуемые локальные медиафайлы проверяются автоматически. Файлы младше 24 часов сохраняются.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Clean up unused media</source>
+        <translation>Очистить неиспользуемые медиафайлы</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Hide cleanup log</source>
+        <translation>Скрыть журнал очистки</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View cleanup log</source>
+        <translation>Показать журнал очистки</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MediaGarbageCollector</name>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>A local publication or recovery manifest could not be read.</source>
+        <translation>Не удалось прочитать локальный манифест публикации или восстановления.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Checking local media…</source>
+        <translation>Проверка локальных медиафайлов…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Starting media cleanup.</source>
+        <translation>Начало очистки медиафайлов.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>The local media key is unavailable.</source>
+        <translation>Ключ локального медиахранилища недоступен.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Preparing local provider manifests.</source>
+        <translation>Подготовка локальных манифестов провайдеров.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Pass reclaimed %1.</source>
+        <translation>За проход освобождено: %1.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Local media changed during cleanup.</source>
+        <translation>Локальные медиафайлы изменились во время очистки.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Local media changed. Cleanup will retry.</source>
+        <translation>Локальные медиафайлы изменились. Очистка будет повторена.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Freed %1.</source>
+        <translation>Освобождено: %1.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Cleanup was incomplete. %1</source>
+        <translation>Очистка не завершена. %1</translation>
+    </message>
+</context>
+<context>
+    <name>LocalMediaStore</name>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Exclusive access to the media profile is unavailable.</source>
+        <translation>Не удалось получить эксклюзивный доступ к профилю медиахранилища.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>The local media key is unavailable.</source>
+        <translation>Ключ локального медиахранилища недоступен.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>The media directory is unavailable or unsafe.</source>
+        <translation>Каталог медиафайлов недоступен или небезопасен.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>An active attachment has invalid media metadata.</source>
+        <translation>Активное вложение содержит некорректные метаданные.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Reading note, draft and provider ownership manifests.</source>
+        <translation>Чтение манифестов заметок, черновиков и провайдеров.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Could not read external media locator %1: %2</source>
+        <translation>Не удалось прочитать внешний локатор %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Invalid locator identity.</source>
+        <translation>Некорректный идентификатор локатора.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Unexpected locator path or file type.</source>
+        <translation>Неожиданный путь или тип файла локатора.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Invalid authenticated locator metadata.</source>
+        <translation>Некорректные аутентифицированные метаданные локатора.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Reading authenticated external media locators.</source>
+        <translation>Чтение аутентифицированных внешних локаторов.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>An external media locator directory could not be scanned.</source>
+        <translation>Не удалось просканировать каталог внешних локаторов.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Checking unused media: %1 live blobs, %2 attachment identities.</source>
+        <translation>Проверка неиспользуемых медиафайлов: %1 используемых blob, %2 идентификаторов вложений.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Checked %1 unused entries; reclaimed %2 bytes.</source>
+        <translation>Проверено неиспользуемых объектов: %1; освобождено байт: %2.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source> (ordinary legacy reader)</source>
+        <translation> (обычный обработчик старого формата)</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Blob %1 (%2 bytes, magic %3): %4</source>
+        <translation>Blob %1 (%2 байт, сигнатура %3): %4</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Some unused media files could not be removed.</source>
+        <translation>Не удалось удалить некоторые неиспользуемые медиафайлы.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Some media directories could not be scanned.</source>
+        <translation>Не удалось просканировать некоторые каталоги медиафайлов.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Could not authenticate %1 unused media blobs. %2</source>
+        <translation>Не удалось аутентифицировать неиспользуемые blob (%1). %2</translation>
     </message>
 </context>
 </TS>

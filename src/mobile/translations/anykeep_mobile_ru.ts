@@ -13,6 +13,11 @@
         <source>Done</source>
         <translation>Готово</translation>
     </message>
+    <message>
+        <location filename="../Main.qml"/>
+        <source>Media storage</source>
+        <translation>Медиахранилище</translation>
+    </message>
 </context>
 <context>
     <name>RootPage</name>
@@ -331,6 +336,11 @@
         <location filename="../SettingsHubPage.qml" line="56"/>
         <source>Plugins</source>
         <translation>Плагины</translation>
+    </message>
+    <message>
+        <location filename="../SettingsHubPage.qml"/>
+        <source>Media storage</source>
+        <translation>Медиахранилище</translation>
     </message>
 </context>
 <context>

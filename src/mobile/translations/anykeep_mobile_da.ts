@@ -55,6 +55,11 @@
         <source>Plugins</source>
         <translation>Udvidelser</translation>
     </message>
+    <message>
+        <location filename="../SettingsHubPage.qml"/>
+        <source>Media storage</source>
+        <translation>Medielager</translation>
+    </message>
 </context>
 <context>
     <name>AppSettingsPage</name>
@@ -79,4 +84,12 @@
 
 
 
+<context>
+    <name>Main</name>
+    <message>
+        <location filename="../Main.qml"/>
+        <source>Media storage</source>
+        <translation>Medielager</translation>
+    </message>
+</context>
 </TS>
