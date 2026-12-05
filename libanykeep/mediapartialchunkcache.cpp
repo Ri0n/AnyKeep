@@ -122,7 +122,8 @@ QByteArray MediaPartialChunkCache::readImpl(quint64 index, qint64 expectedBytes,
 
     QFile file(path(index));
     if (!file.exists()) {
-        track(index, expectedBytes, false);
+        if (discardCorrupt)
+            track(index, expectedBytes, false);
         return {};
     }
     const qint64 limit = expectedBytes + (format_ == Format::LocallySealed ? MaxEnvelopeOverhead : 0);
@@ -131,7 +132,8 @@ QByteArray MediaPartialChunkCache::readImpl(quint64 index, qint64 expectedBytes,
         file.close();
         if (discardCorrupt)
             QFile::remove(path(index));
-        track(index, expectedBytes, false);
+        if (discardCorrupt)
+            track(index, expectedBytes, false);
         if (error)
             *error = QStringLiteral("Unusable partial-media cache record");
         return {};
@@ -150,7 +152,8 @@ QByteArray MediaPartialChunkCache::readImpl(quint64 index, qint64 expectedBytes,
         plain = stored;
     }
     if (plain.size() == expectedBytes && (!verify || verify(index, plain))) {
-        track(index, expectedBytes, true);
+        if (discardCorrupt)
+            track(index, expectedBytes, true);
         return plain;
     }
 
