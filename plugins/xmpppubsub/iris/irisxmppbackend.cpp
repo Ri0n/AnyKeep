@@ -3083,6 +3083,8 @@ void IrisXmppBackend::reconcilePublishedMediaAsync(const QString &noteId)
         // alone is not proof of a deleted note.
         requestIndexAsync(noteId, generation, [reconcile](XmppNoteResult index) mutable {
             const bool absent = !index.ok && index.notFound;
+            // An index-only response cannot establish attachment ownership.
+            index.ok = false;
             reconcile(std::move(index), absent);
         });
     });
@@ -3102,17 +3104,10 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
         return;
     }
 
-    auto *provider = jinglePublicationProvider_;
-    for (const auto &id : std::as_const(publicationIds)) {
-        if (provider->retracting_.contains(id)) {
-            callback(mediaFailure(QStringLiteral("Jingle media retraction is already in progress"),
-                                  XmppErrorKind::Transient));
-            return;
-        }
-    }
-    for (const auto &id : std::as_const(publicationIds)) {
-        provider->retracting_.insert(id);
-        ++provider->publicationEpochs_[id];
+    if (!jinglePublicationProvider_->beginRetraction(publicationIds)) {
+        callback(mediaFailure(QStringLiteral("Jingle media retraction is already in progress"),
+                              XmppErrorKind::Transient));
+        return;
     }
 
     struct State {
@@ -3128,10 +3123,8 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
     state->generation     = generation_;
     state->callback = [this, generation = generation_, ids = state->publicationIds,
                        callback = std::move(callback)](XmppStatusResult result) mutable {
-        if (generation == generation_ && jinglePublicationProvider_) {
-            for (const auto &id : ids)
-                jinglePublicationProvider_->retracting_.remove(id);
-        }
+        if (generation == generation_ && jinglePublicationProvider_)
+            jinglePublicationProvider_->endRetraction(ids);
         callback(std::move(result));
     };
 
@@ -3152,8 +3145,8 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
         }
 
         const auto publicationId = state->publicationIds.at(state->index++);
-        auto *provider = backend->jinglePublicationProvider_;
-        if (!provider->capabilities_.contains(publicationId)) {
+        const auto itemId = backend->jinglePublicationProvider_->publicationItemId(publicationId);
+        if (itemId.isEmpty()) {
             (*next)();
             return;
         }
@@ -3180,8 +3173,7 @@ void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, 
         if (!task) {
             // A restored local capability need not have an active registry
             // entry. Retract its durable PubSub item directly in that case.
-            backend->retractItemAsync(backend->config_.jinglePubNodeName(),
-                                      provider->capabilities_.value(publicationId).itemId, completed);
+            backend->retractItemAsync(backend->config_.jinglePubNodeName(), itemId, completed);
             return;
         }
         runIrisTask(task, backend, backend->config_.timeoutMs,
