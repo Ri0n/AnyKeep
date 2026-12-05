@@ -37,8 +37,19 @@ QString diagnosticNoteId(const QString &noteId)
 
 bool NotesWorkspaceController::openNote(const QString &storageId, const QString &noteId)
 {
+    return openNote(storageId, noteId, {});
+}
+
+bool NotesWorkspaceController::openNote(const QString &storageId, const QString &noteId,
+                                        std::function<void(bool)> completion)
+{
+    const auto done = [completion](bool ok) {
+        if (completion)
+            completion(ok);
+        return ok;
+    };
     if (storageId.isEmpty() || noteId.isEmpty())
-        return false;
+        return done(false);
 
     QUuid   draftId;
     QString effectiveStorageId = storageId;
@@ -48,23 +59,23 @@ bool NotesWorkspaceController::openNote(const QString &storageId, const QString 
         draftId = QUuid(noteId);
         if (draftId.isNull()) {
             setError(tr("The draft identifier is invalid"));
-            return false;
+            return done(false);
         }
         if (currentEditor_ && currentEditor_->draftId() == draftId)
-            return true;
+            return done(true);
         const auto resumed = draftManager_->resumeNoteForEditingDraft(draftId);
         if (!resumed) {
             setError(resumed.error.message.isEmpty() ? tr("The draft is no longer available") : resumed.error.message);
-            return false;
+            return done(false);
         }
         if (!openNote(resumed.value, draftId)) {
             setError(tr("The draft could not be opened"));
-            return false;
+            return done(false);
         }
-        return true;
+        return done(true);
     } else {
         if (currentEditor_ && currentEditor_->storageId() == storageId && currentEditor_->noteId() == noteId)
-            return true;
+            return done(true);
         auto pending = draftManager_->pendingDraftForNote(storageId, noteId);
         if (!pending) {
             const QUuid presentedDraftId(noteId);
@@ -78,13 +89,13 @@ bool NotesWorkspaceController::openNote(const QString &storageId, const QString 
             if (!resumed) {
                 setError(resumed.error.message.isEmpty() ? tr("The pending draft could not be opened")
                                                          : resumed.error.message);
-                return false;
+                return done(false);
             }
             if (!openNote(resumed.value, draftId)) {
                 setError(tr("The pending draft could not be opened"));
-                return false;
+                return done(false);
             }
-            return true;
+            return done(true);
         }
     }
 
@@ -95,9 +106,10 @@ bool NotesWorkspaceController::openNote(const QString &storageId, const QString 
     setLoading(true);
     auto *job = NoteManager::instance()->loadNoteAsync(effectiveStorageId, effectiveNoteId, this);
     loadJob_  = job;
-    connect(job, &StorageJob::finished, this, [this, job, draftId]() {
+    connect(job, &StorageJob::finished, this, [this, job, draftId, done]() {
         if (loadJob_ != job) {
             job->deleteLater();
+            done(false);
             return;
         }
         loadJob_.clear();
@@ -106,12 +118,15 @@ bool NotesWorkspaceController::openNote(const QString &storageId, const QString 
             if (job->state() != StorageJob::Cancelled)
                 setError(job->error().message.isEmpty() ? tr("Failed to load note") : job->error().message);
             job->deleteLater();
+            done(false);
             return;
         }
         const Note loaded = job->result();
         job->deleteLater();
-        if (!openNote(loaded, draftId))
+        const bool opened = openNote(loaded, draftId);
+        if (!opened)
             setError(errorString_.isEmpty() ? tr("Could not switch to the selected note") : errorString_);
+        done(opened);
     });
     return true;
 }
@@ -201,6 +216,52 @@ bool NotesWorkspaceController::reloadCurrentNote()
         return false;
     emit currentTitleChanged();
     return true;
+}
+
+bool NotesWorkspaceController::changeMediaOwner(const QString &storageId, const QString &noteId,
+                                                const QString &attachmentId, const QString &kind,
+                                                const QString &identity, bool deleteWholeNote)
+{
+    const QUuid attachment(attachmentId);
+    if (busy() || storageId.isEmpty() || noteId.isEmpty() || attachment.isNull())
+        return false;
+    const bool alreadyOpen = currentEditor_ && (storageId == DraftManager::draftsStorageId()
+        ? currentEditor_->draftId() == QUuid(noteId)
+        : currentEditor_->storageId() == storageId && currentEditor_->noteId() == noteId);
+    if (currentEditor_ && !alreadyOpen) {
+        setError(tr("Close the current note before changing another note's attachments"));
+        return false;
+    }
+    setError({});
+    beginOperation();
+    return openNote(storageId, noteId, [this, storageId, noteId, attachment, kind, identity, deleteWholeNote,
+                                        alreadyOpen](bool opened) {
+        if (opened && currentEditor_) {
+            const auto note = currentEditor_->note();
+            const auto media = currentEditor_->media();
+            const bool matches = note.text().contains(attachment.toString(QUuid::WithoutBraces), Qt::CaseInsensitive)
+                && std::any_of(media.cbegin(), media.cend(), [&](const MediaReference &reference) {
+                    if (reference.id != attachment)
+                        return false;
+                    const auto blob = kind == QLatin1String("poster") ? reference.posterBlobId : reference.blobId;
+                    return (kind != QLatin1String("blob") && kind != QLatin1String("poster"))
+                        || blob.isEmpty() || QString::fromLatin1(blob.toHex()) == identity;
+                });
+            if (!matches) {
+                setError(tr("The attachment is no longer in the note. Refresh the media owners list."));
+            } else if (deleteWholeNote) {
+                deleteNote(storageId, noteId);
+            } else if (!currentEditor_->removeAttachmentById(attachment) || !currentEditor_->save()) {
+                setError(currentEditor_->errorString());
+            }
+            if (!alreadyOpen && currentEditor_) {
+                const auto error = errorString_;
+                if (closeCurrentNote() && !error.isEmpty())
+                    setError(error);
+            }
+        }
+        endOperation();
+    });
 }
 
 bool NotesWorkspaceController::deleteNote(const QString &storageId, const QString &noteId)

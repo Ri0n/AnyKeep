@@ -204,6 +204,11 @@ ApplicationWindow {
                 anchors.fill: parent
                 cleanup: mobileApp.mediaCleanup
                 scheduler: mobileApp.mediaScheduler
+                workspace: mobileApp.workspace
+                onOpenOwnerNoteRequested: (storageId, noteId) => {
+                    navigation.pop(null, StackView.Immediate)
+                    mobileApp.workspace.openNote(storageId, noteId)
+                }
             }
         }
     }

@@ -8,6 +8,35 @@ Item {
     property var scheduler: typeof mediaDownloadScheduler !== "undefined" ? mediaDownloadScheduler : null
     property bool logVisible: false
     property bool ownersVisible: false
+    property var workspace: typeof mediaOwnerWorkspace !== "undefined" ? mediaOwnerWorkspace : null
+    signal openOwnerNoteRequested(string storageId, string noteId)
+    onOpenOwnerNoteRequested: (storageId, noteId) => {
+        if (typeof mediaOwnerDesktopHost !== "undefined")
+            mediaOwnerDesktopHost.openNoteDialog(storageId, noteId)
+    }
+
+    Dialog {
+        id: confirmOwnerAction
+        anchors.centerIn: parent
+        width: Math.min(root.width - 24, 420)
+        modal: true
+        property var owner: null
+        property bool deleteWholeNote: false
+        title: deleteWholeNote ? qsTr("Delete note and attachments") : qsTr("Remove attachment")
+        standardButtons: Dialog.Yes | Dialog.Cancel
+        contentItem: Label {
+            text: confirmOwnerAction.deleteWholeNote
+                  ? qsTr("Permanently delete this note and all its attachments?")
+                  : qsTr("Remove this attachment from the note? Shared files are kept until no notes use them.")
+            wrapMode: Text.WordWrap
+        }
+        onAccepted: {
+            const row = owner
+            if (row && root.workspace)
+                root.workspace.changeMediaOwner(row.storageId, row.actionNoteId, row.attachmentId,
+                                                row.kind, row.identity, deleteWholeNote)
+        }
+    }
     implicitWidth: 560
     // The host can reserve enough space for the actual controls plus a useful
     // viewport, independently of the number of log entries.
@@ -125,8 +154,16 @@ Item {
                 Button {
                     text: qsTr("Refresh")
                     enabled: root.cleanup !== null && !root.cleanup.busy
+                             && (!root.workspace || !root.workspace.busy)
                     onClicked: root.cleanup.inspectOwnership()
                 }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: root.ownersVisible && root.workspace && root.workspace.errorString.length > 0
+                text: root.workspace ? root.workspace.errorString : ""
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
         }
         ListView {
@@ -141,7 +178,52 @@ Item {
             model: root.ownersVisible && root.cleanup ? root.cleanup.ownership : []
             spacing: 4
             delegate: Pane {
+                id: ownerRow
                 required property var modelData
+                readonly property bool canOpen: root.workspace && !root.workspace.busy
+                    && !!modelData.storageId && !!modelData.actionNoteId
+                readonly property bool canModify: canOpen && !!modelData.attachmentId
+
+                function confirmRemoval(wholeNote) {
+                    confirmOwnerAction.owner = modelData
+                    confirmOwnerAction.deleteWholeNote = wholeNote
+                    confirmOwnerAction.open()
+                }
+
+                Menu {
+                    id: ownerMenu
+                    MenuItem {
+                        text: qsTr("Open note")
+                        enabled: ownerRow.canOpen
+                        onTriggered: root.openOwnerNoteRequested(ownerRow.modelData.storageId, ownerRow.modelData.actionNoteId)
+                    }
+                    MenuItem {
+                        text: qsTr("Remove attachment")
+                        enabled: ownerRow.canModify
+                        onTriggered: ownerRow.confirmRemoval(false)
+                    }
+                    MenuItem {
+                        text: qsTr("Delete note and attachments")
+                        enabled: ownerRow.canModify
+                        onTriggered: ownerRow.confirmRemoval(true)
+                    }
+                    MenuSeparator {}
+                    MenuItem {
+                        text: qsTr("Copy")
+                        onTriggered: {
+                            details.selectAll()
+                            details.copy()
+                            details.deselect()
+                        }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    z: 2
+                    onClicked: ownerMenu.popup()
+                }
                 width: Math.max(0, ownersList.width - ownersScrollBar.width)
                 padding: 6
                 readonly property string sourceLabel: {
@@ -174,16 +256,12 @@ Item {
                     }
                     ToolButton {
                         Layout.alignment: Qt.AlignTop
-                        icon.name: "edit-copy"
-                        text: qsTr("Copy")
+                        icon.name: "application-menu"
+                        text: qsTr("Actions")
                         display: AbstractButton.IconOnly
                         ToolTip.visible: hovered
                         ToolTip.text: text
-                        onClicked: {
-                            details.selectAll()
-                            details.copy()
-                            details.deselect()
-                        }
+                        onClicked: ownerMenu.popup()
                     }
                 }
             }

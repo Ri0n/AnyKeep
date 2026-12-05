@@ -40,6 +40,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include "mediagarbagecollector.h"
 #include "mediachunkscheduler.h"
 #include "notemanager.h"
+#include "notesworkspacecontroller.h"
 #include "optionsdlg.h"
 #include "optionsplugins.h"
 #include "pluginmanager.h"
@@ -67,6 +68,9 @@ OptionsDlg::OptionsDlg(Main *anykeep) : QDialog(0), ui(new Ui::OptionsDlg), anyk
                                                  MediaGarbageCollector::instance());
     mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaDownloadScheduler"),
                                                  MediaChunkScheduler::instance());
+    auto *mediaWorkspace = new NotesWorkspaceController(mediaPage);
+    mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerWorkspace"), mediaWorkspace);
+    mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerDesktopHost"), anykeep);
     mediaPage->setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
     ui->tabGeneral->addTab(mediaPage, tr("Media storage"));
     if (mediaPage->status() != QQuickWidget::Ready) {
