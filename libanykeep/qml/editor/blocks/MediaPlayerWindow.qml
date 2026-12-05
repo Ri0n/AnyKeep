@@ -17,6 +17,8 @@ Window {
     readonly property bool image: mediaType.startsWith("image/")
     readonly property bool audio: mediaType.startsWith("audio/")
     readonly property bool video: !image && !audio
+    property real imageZoom: 1.0
+    property point imagePan: Qt.point(0, 0)
     objectName: "detachedMediaWindow"
     title: mediaTitle.length > 0 ? mediaTitle : qsTr("Video")
     width: 800
@@ -25,6 +27,21 @@ Window {
     minimumHeight: 260
     color: colors.window
     SystemPalette { id: colors }
+
+    function panImage(x, y) {
+        const limitX = Math.max(0, (poster.paintedWidth * imageZoom - poster.width) / 2)
+        const limitY = Math.max(0, (poster.paintedHeight * imageZoom - poster.height) / 2)
+        imagePan = Qt.point(Math.max(-limitX, Math.min(limitX, x)),
+                            Math.max(-limitY, Math.min(limitY, y)))
+    }
+    Connections {
+        target: viewer
+        function onCurrentChanged() {
+            playerWindow.imageZoom = 1
+            playerWindow.imagePan = Qt.point(0, 0)
+        }
+        ignoreUnknownSignals: true
+    }
 
     Shortcut {
         sequences: [StandardKey.Cancel, "Back"]
@@ -99,10 +116,55 @@ Window {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: transport.top
+            clip: true
+
+            WheelHandler {
+                id: galleryWheel
+                target: null
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                enabled: !surface.fullScreen
+                property real remainder: 0
+                property bool controlMode: false
+                onWheel: function(event) {
+                    const control = (event.modifiers & Qt.ControlModifier) !== 0
+                    const delta = event.angleDelta.y || event.pixelDelta.y * 3
+                    if (!delta || (event.modifiers & ~Qt.ControlModifier))
+                        return
+                    event.accepted = true
+                    if (controlMode !== control || (remainder && Math.sign(remainder) !== Math.sign(delta)))
+                        remainder = 0
+                    controlMode = control
+                    if (control && playerWindow.image) {
+                        playerWindow.imageZoom = Math.max(1, Math.min(8, playerWindow.imageZoom * Math.pow(1.2, delta / 120)))
+                        playerWindow.panImage(playerWindow.imagePan.x, playerWindow.imagePan.y)
+                        return
+                    }
+                    remainder += delta
+                    const steps = Math.trunc(remainder / 120)
+                    remainder -= steps * 120
+                    if (!steps)
+                        return
+                    if (control) {
+                        if (playback && playback.duration > 0)
+                            playback.seek(sourceUri, Math.max(0, Math.min(playback.duration, playback.position + steps * 5000)))
+                    } else {
+                        const row = Math.max(0, Math.min(viewer.model.count - 1, viewer.currentIndex - steps))
+                        if (row !== viewer.currentIndex)
+                            viewer.select(row)
+                    }
+                }
+            }
             Image {
                 id: poster
                 objectName: "detachedMediaPreview"
-                anchors.fill: parent
+                width: parent.width
+                height: parent.height
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: playerWindow.image ? playerWindow.imagePan.x : 0
+                anchors.verticalCenterOffset: playerWindow.image ? playerWindow.imagePan.y : 0
+                scale: playerWindow.image ? playerWindow.imageZoom : 1
+                onWidthChanged: playerWindow.panImage(playerWindow.imagePan.x, playerWindow.imagePan.y)
+                onHeightChanged: playerWindow.panImage(playerWindow.imagePan.x, playerWindow.imagePan.y)
                 source: playerWindow.image || String(playerWindow.previewUrl).startsWith("image://anykeep-media/")
                         || String(playerWindow.previewUrl).startsWith("data:image/jpeg;base64,")
                         ? playerWindow.previewUrl : ""
@@ -146,13 +208,21 @@ Window {
                 background: Rectangle { radius: 4; color: "#a0000000" }
             }
             DragHandler {
-                enabled: viewer.model.count > 1 && !surface.fullScreen
+                readonly property bool panning: playerWindow.image && playerWindow.imageZoom > 1
+                property point startPan: Qt.point(0, 0)
+                enabled: !surface.fullScreen && (panning || viewer.model.count > 1)
                 target: null
                 xAxis.enabled: true
-                yAxis.enabled: false
+                yAxis.enabled: panning
                 onActiveChanged: {
-                    if (!active && Math.abs(translation.x) > 60)
+                    if (active)
+                        startPan = playerWindow.imagePan
+                    else if (!panning && Math.abs(translation.x) > 60)
                         viewer.select(viewer.currentIndex + (translation.x < 0 ? 1 : -1))
+                }
+                onTranslationChanged: {
+                    if (active && panning)
+                        playerWindow.panImage(startPan.x + translation.x, startPan.y + translation.y)
                 }
             }
             VideoTapHandler {
