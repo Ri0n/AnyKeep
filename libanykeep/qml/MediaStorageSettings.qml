@@ -145,7 +145,7 @@ Item {
             }
             Label {
                 Layout.fillWidth: true
-                visible: root.ownersVisible && !!root.cleanup && root.cleanup.mediaActionError.length > 0
+                visible: root.ownersVisible && !!root.cleanup && text.length > 0
                 text: root.cleanup ? root.cleanup.mediaActionError : ""
                 textFormat: Text.PlainText
                 wrapMode: Text.WordWrap
