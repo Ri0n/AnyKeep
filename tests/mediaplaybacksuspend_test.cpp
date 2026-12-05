@@ -204,7 +204,8 @@ private slots:
         reference.portableName = QStringLiteral("independent.png");
         reference.mediaType = QStringLiteral("image/png");
         reference.size = png.size();
-        MediaRangeService::registerResolver(&provider, [reference](const auto &item) { return item.id == reference.id; },
+        QObject imageProvider;
+        MediaRangeService::registerResolver(&imageProvider, [reference](const auto &item) { return item.id == reference.id; },
             [&png](MediaReference, qint64 offset, qint64 length, MediaRangeService::Completion done) {
                 done(png.mid(offset, length), {});
             });
