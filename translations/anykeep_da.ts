@@ -1334,11 +1334,6 @@ Noter vil automatisk blive gemt i et specielt lager, så det behøver du ikke be
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Cleanup was incomplete. %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
         <translation>Undersøger medieejerskab…</translation>
     </message>
@@ -1349,13 +1344,18 @@ Noter vil automatisk blive gemt i et specielt lager, så det behøver du ikke be
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection failed: %1</source>
-        <translation>Kontrol af ejerskab mislykkedes: %1</translation>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Øjebliksbillede: %1 — %2 ejerskabsposter.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
-        <translation>Øjebliksbillede: %1 — %2 ejerskabsposter.</translation>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Nogle filer blev bevaret af sikkerhedshensyn. Se oprydningsloggen for detaljer.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>Kontrollen af ejerskab kunne ikke fuldføres. Se oprydningsloggen for detaljer.</translation>
     </message>
 </context>
 <context>

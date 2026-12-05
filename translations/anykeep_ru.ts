@@ -1829,11 +1829,6 @@ Notes will be automatically saved to special storage, so you should not worry ab
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Cleanup was incomplete. %1</source>
-        <translation>Очистка не завершена. %1</translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
         <translation>Проверка владельцев медиа…</translation>
     </message>
@@ -1844,13 +1839,18 @@ Notes will be automatically saved to special storage, so you should not worry ab
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection failed: %1</source>
-        <translation>Не удалось проверить владельцев: %1</translation>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Снимок: %1 — записей о владельцах: %2.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
-        <translation>Снимок: %1 — записей о владельцах: %2.</translation>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Некоторые файлы сохранены из соображений безопасности. Подробности в журнале очистки.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>Не удалось завершить проверку владельцев. Подробности в журнале очистки.</translation>
     </message>
 </context>
 <context>

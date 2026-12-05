@@ -1121,11 +1121,6 @@ Notes will be automatically saved to special storage, so you should not worry ab
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Cleanup was incomplete. %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
         <source>Inspecting media ownership…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1136,12 +1131,17 @@ Notes will be automatically saved to special storage, so you should not worry ab
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Ownership inspection failed: %1</source>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp"/>
-        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
