@@ -899,6 +899,11 @@ Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt
         <source>%1: Settings</source>
         <translation type="vanished">%1: Cài đặt</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/optionsdlg.cpp"/>
+        <source>Media storage</source>
+        <translation>Kho đa phương tiện</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::OptionsPlugins</name>
@@ -1221,6 +1226,364 @@ Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="103"/>
         <source>Close AnyKeep</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ActivityLogView</name>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Clear</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Clear displayed log</source>
+        <translation>Xóa nhật ký đang hiển thị</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Search</source>
+        <translation>Tìm kiếm</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Find next</source>
+        <translation>Tìm tiếp</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/ActivityLogView.qml"/>
+        <source>Filter</source>
+        <translation>Lọc</translation>
+    </message>
+</context>
+<context>
+    <name>MediaStorageSettings</name>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Downloads</source>
+        <translation>Tải xuống</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
+        <translation>Giới hạn tốc độ tải xuống (byte/s). Không nghĩa là không giới hạn. Áp dụng cho các lượt truyền mới được lên lịch, không áp dụng cho luồng đang hoạt động.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Apply</source>
+        <translation>Áp dụng</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Download settings are saved immediately.</source>
+        <translation>Cài đặt tải xuống được lưu ngay lập tức.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Local media cleanup</source>
+        <translation>Dọn dẹp tệp đa phương tiện cục bộ</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
+        <translation>Các tệp đa phương tiện cục bộ không sử dụng được kiểm tra tự động. Tệp chưa đủ 24 giờ được giữ lại.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Clean up unused media</source>
+        <translation>Dọn dẹp tệp đa phương tiện không sử dụng</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Hide cleanup log</source>
+        <translation>Ẩn nhật ký dọn dẹp</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View cleanup log</source>
+        <translation>Xem nhật ký dọn dẹp</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Hide media owners</source>
+        <translation>Ẩn chủ sở hữu tệp đa phương tiện</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>View media owners</source>
+        <translation>Xem chủ sở hữu tệp đa phương tiện</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Refresh</source>
+        <translation>Làm mới</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Live media reference</source>
+        <translation>Tham chiếu đa phương tiện đang hoạt động</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Draft</source>
+        <translation>Bản nháp</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Recovery draft</source>
+        <translation>Bản nháp khôi phục</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>PTF note</source>
+        <translation>Ghi chú PTF</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Jingle publication</source>
+        <translation>Bản công bố Jingle</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>External attachment locator</source>
+        <translation>Bộ định vị tệp đính kèm bên ngoài</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Protected external file</source>
+        <translation>Tệp bên ngoài được bảo vệ</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Unknown remote media source</source>
+        <translation>Nguồn đa phương tiện từ xa không xác định</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Copy</source>
+        <translation>Sao chép</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Open note</source>
+        <translation>Mở ghi chú</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove attachment</source>
+        <translation>Xóa tệp đính kèm</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Delete note and attachments</source>
+        <translation>Xóa ghi chú và tệp đính kèm</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Permanently delete this note and all its attachments?</source>
+        <translation>Xóa vĩnh viễn ghi chú này và tất cả tệp đính kèm?</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
+        <translation>Xóa tệp đính kèm này khỏi ghi chú? Tệp dùng chung được giữ lại cho đến khi không còn ghi chú nào sử dụng.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/qml/MediaStorageSettings.qml"/>
+        <source>Actions</source>
+        <translation>Thao tác</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MediaGarbageCollector</name>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>A local publication or recovery manifest could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Checking local media…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Starting media cleanup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>The local media key is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Preparing local provider manifests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Pass reclaimed %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Local media changed during cleanup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Local media changed. Cleanup will retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Freed %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Inspecting media ownership…</source>
+        <translation>Đang kiểm tra chủ sở hữu tệp đa phương tiện…</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Media changed during inspection. Refresh to try again.</source>
+        <translation>Tệp đa phương tiện đã thay đổi trong khi kiểm tra. Làm mới để thử lại.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Snapshot: %1 — %2 ownership entries.</source>
+        <translation>Ảnh chụp: %1 — %2 mục chủ sở hữu.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Some files were kept for safety. See the cleanup log for details.</source>
+        <translation>Một số tệp được giữ lại vì lý do an toàn. Xem nhật ký dọn dẹp để biết chi tiết.</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/mediagarbagecollector.cpp"/>
+        <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
+        <translation>Không thể hoàn tất kiểm tra chủ sở hữu. Xem nhật ký dọn dẹp để biết chi tiết.</translation>
+    </message>
+</context>
+<context>
+    <name>LocalMediaStore</name>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Exclusive access to the media profile is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>The local media key is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>The media directory is unavailable or unsafe.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>An active attachment has invalid media metadata.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Reading note, draft and provider ownership manifests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Could not read external media locator %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Invalid locator identity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Unexpected locator path or file type.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Invalid authenticated locator metadata.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Reading authenticated external media locators.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>An external media locator directory could not be scanned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Checking unused media: %1 live blobs, %2 attachment identities.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Checked %1 unused entries; reclaimed %2 bytes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source> (ordinary legacy reader)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Blob %1 (%2 bytes, magic %3): %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Some unused media files could not be removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Some media directories could not be scanned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/localmediastore.cpp"/>
+        <source>Could not authenticate %1 unused media blobs. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteEditor</name>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>The attachment is no longer in the note</source>
+        <translation>Tệp đính kèm không còn trong ghi chú</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/noteeditor.cpp"/>
+        <source>Open the note to remove this attachment manually</source>
+        <translation>Mở ghi chú để xóa tệp đính kèm này theo cách thủ công</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NotesWorkspaceController</name>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>Close the current note before changing another note's attachments</source>
+        <translation>Đóng ghi chú hiện tại trước khi sửa tệp đính kèm của ghi chú khác</translation>
+    </message>
+    <message>
+        <location filename="../libanykeep/workspace/notes.cpp"/>
+        <source>The attachment is no longer in the note. Refresh the media owners list.</source>
+        <translation>Tệp đính kèm không còn trong ghi chú. Làm mới danh sách chủ sở hữu tệp đa phương tiện.</translation>
     </message>
 </context>
 </TS>

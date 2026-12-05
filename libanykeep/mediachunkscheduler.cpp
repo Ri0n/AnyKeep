@@ -235,9 +235,17 @@ void MediaChunkScheduler::setBandwidthLimitBytesPerSecond(qint64 bytesPerSecond)
     else
         bandwidthCredit_ = std::min(bandwidthCredit_, double(next));
     bandwidthLimitBytesPerSecond_ = next;
+    emit bandwidthLimitChanged();
     lastBudgetUpdateMs_ = monotonicClock_.elapsed();
     admissionTimer_.stop();
     schedule();
+}
+
+void MediaChunkScheduler::saveBandwidthLimit(qint64 bytesPerSecond)
+{
+    const auto value = std::max<qint64>(0, bytesPerSecond);
+    QSettings().setValue(QStringLiteral("media/download-bytes-per-second"), value);
+    setBandwidthLimitBytesPerSecond(value);
 }
 
 void MediaChunkScheduler::replenishBandwidth()

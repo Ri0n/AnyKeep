@@ -9,6 +9,7 @@ Page {
     signal openGeneral()
     signal openDrafts()
     signal openBackup()
+    signal openMediaStorage()
     signal openStorages()
     signal openPlugins()
 
@@ -51,6 +52,11 @@ Page {
             Layout.fillWidth: true
             text: qsTr("Backup and restore")
             onClicked: root.openBackup()
+        }
+        ItemDelegate {
+            Layout.fillWidth: true
+            text: qsTr("Media storage")
+            onClicked: root.openMediaStorage()
         }
         ItemDelegate {
             Layout.fillWidth: true

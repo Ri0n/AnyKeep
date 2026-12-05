@@ -89,30 +89,16 @@ GroupBox {
             value: root.total > 0 ? Math.max(0, root.completed) / root.total : 0
         }
 
-        ScrollView {
-            id: logScroll
+        ActivityLogView {
             objectName: "xmppSyncLogViewport"
-
             Layout.fillWidth: true
             Layout.minimumHeight: 0
             Layout.preferredHeight: root.logHeight
             Layout.maximumHeight: root.logHeight
             visible: root.expanded && root.events.length > 0
-            clip: true
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-
-            TextArea {
-                objectName: "xmppSyncEvents"
-                width: logScroll.availableWidth
-                text: root.events.join("\n")
-                textFormat: TextEdit.PlainText
-                readOnly: true
-                selectByMouse: true
-                wrapMode: TextEdit.Wrap
-                font.pixelSize: 12
-                color: palette.text
-                onTextChanged: cursorPosition = length
-            }
+            textObjectName: "xmppSyncEvents"
+            logText: root.events.join("\n")
+            logFont.pixelSize: 12
         }
     }
 }

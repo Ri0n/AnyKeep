@@ -206,15 +206,16 @@ namespace {
     // Immutable revision identity for the local encrypted partial cache.
     // Category is part of WebDAV's native path and the ETag is part of the
     // remote revision: a moved/replaced object must not reuse old bytes.
-    QString mediaCacheIdentity(const MediaReference &reference, const NextcloudConfig &config)
+    QString mediaCacheIdentity(const MediaReference &reference, const QString &account)
     {
         const auto &data = reference.remoteData;
-        const QByteArray parts = (mediaInstanceKey(config) + QLatin1Char('\n')
-            + data.value(QStringLiteral("nextcloud.noteId")).toString() + QLatin1Char('\n')
-            + data.value(QStringLiteral("nextcloud.category")).toString() + QLatin1Char('\n')
-            + data.value(QStringLiteral("nextcloud.path")).toString() + QLatin1Char('\n')
-            + data.value(QStringLiteral("nextcloud.etag")).toString() + QLatin1Char('\n')
-            + QString::number(reference.size)).toUtf8();
+        const QByteArray parts
+            = (account + QLatin1Char('\n') + data.value(QStringLiteral("nextcloud.noteId")).toString()
+               + QLatin1Char('\n') + data.value(QStringLiteral("nextcloud.category")).toString() + QLatin1Char('\n')
+               + data.value(QStringLiteral("nextcloud.path")).toString() + QLatin1Char('\n')
+               + data.value(QStringLiteral("nextcloud.etag")).toString() + QLatin1Char('\n')
+               + QString::number(reference.size))
+                  .toUtf8();
         return QString::fromLatin1(QCryptographicHash::hash(parts, QCryptographicHash::Sha256).toHex());
     }
 
@@ -627,7 +628,7 @@ void NextcloudStorage::startMediaReadChunk(
     // Shared immutable source identity includes the configured account,
     // server, remote path, ETag and size. Only one missing record can be
     // fetched for a given source/index; duplicate player GETs become waiters.
-    const QString identity = QStringLiteral("nextcloud:") + mediaCacheIdentity(reference, config);
+    const QString identity = QStringLiteral("nextcloud:") + mediaCacheIdentity(reference, mediaInstanceKey(config));
     const QString lane = QStringLiteral("nextcloud:") + mediaInstanceKey(config);
     QPointer<NextcloudStorage> owner(this);
     auto fetch = [owner, config, cache, category, remotePath, pinnedEtag,
@@ -831,7 +832,7 @@ std::shared_ptr<MediaPartialChunkCache> NextcloudStorage::partialCacheFor(
             *error = QStringLiteral("Invalid or stale remote media source");
         return {};
     }
-    const QString identity = mediaCacheIdentity(reference, config);
+    const QString identity = mediaCacheIdentity(reference, mediaInstanceKey(config));
     const auto current = partialCaches_.constFind(identity);
     if (current != partialCaches_.cend())
         return current.value();
@@ -839,6 +840,20 @@ std::shared_ptr<MediaPartialChunkCache> NextcloudStorage::partialCacheFor(
     if (cache)
         partialCaches_.insert(identity, cache);
     return cache;
+}
+
+bool NextcloudStorage::markPartialMedia(const MediaReference &reference, LocalMediaReachability &marked)
+{
+    const auto &data = reference.remoteData;
+    if (!data.contains(QStringLiteral("nextcloud.path")))
+        return false;
+    if (!data.value(QStringLiteral("nextcloud.remoteOnly")).toBool())
+        return true;
+    const auto account = data.value(QStringLiteral("nextcloud.instance")).toString();
+    if (account.isEmpty() || data.value(QStringLiteral("nextcloud.etag")).toString().isEmpty())
+        return false;
+    marked.addPartial(QStringLiteral("nextcloud"), mediaCacheIdentity(reference, account), false);
+    return true;
 }
 
 NextcloudConfig NextcloudStorage::readConfig() const
@@ -2099,7 +2114,7 @@ NoteRemoveJob *NextcloudStorage::removeNoteAsync(const QString &noteId, QObject 
             const auto result = worker_->deleteNote(noteId);
             QMetaObject::invokeMethod(
                 this,
-                [this, guard, result, noteId, removed]() {
+                [this, guard, result, config, noteId, removed]() {
                     if (!guard || guard->isFinished())
                         return;
                     if (!result.ok && result.httpStatus != 404) {
@@ -2109,6 +2124,10 @@ NoteRemoveJob *NextcloudStorage::removeNoteAsync(const QString &noteId, QObject 
                     cache_.remove(noteId);
                     locallySaved_.remove(noteId);
                     locallyRemoved_.insert(noteId);
+                    for (const auto &reference : removed.media()) {
+                        if (matchesRemoteMedia(reference, config))
+                            partialCaches_.remove(mediaCacheIdentity(reference, mediaInstanceKey(config)));
+                    }
                     if (!removed.isNull())
                         emit noteRemoved(removed);
                     guard->complete();
@@ -2142,6 +2161,7 @@ void NextcloudStorage::applyConfig(const NextcloudConfig &config)
     cache_.clear();
     locallySaved_.clear();
     locallyRemoved_.clear();
+    partialCaches_.clear();
     cacheValid_ = false;
     accessible_ = false;
     config_     = config;

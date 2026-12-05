@@ -40,6 +40,7 @@
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "globalshortcutsinterface.h"
+#include "mediagarbagecollector.h"
 #include "notedata.h"
 #include "notedialog.h"
 #include "noteeditor.h"
@@ -511,6 +512,7 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
         // Release image-loading infrastructure before the event loop stops.
         NoteDialog::shutdownQmlEngine();
     });
+    MediaGarbageCollector::instance()->start();
 }
 
 Main::~Main() {}

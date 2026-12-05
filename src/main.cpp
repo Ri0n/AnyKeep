@@ -50,6 +50,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #endif
 
 #include "anykeep.h"
+#include "localmediastore.h"
 #include "qcainitializer.h"
 #ifdef Q_OS_WIN
 #include "win/windowstaskbarintegration.h"
@@ -205,6 +206,10 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName("AnyKeep");
     QGuiApplication::setApplicationDisplayName("AnyKeep");
     QGuiApplication::setDesktopFileName("anykeep");
+    if (!AnyKeep::LocalMediaStore::lockProfile()) {
+        qCritical("Could not lock the AnyKeep data directory.");
+        return 1;
+    }
     qca.configureProviders();
 
     QApplication::setQuitOnLastWindowClosed(false);

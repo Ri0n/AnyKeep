@@ -1,5 +1,6 @@
 #include "notetransfercontroller.h"
 
+#include "localmediastore.h"
 #include "noteblockmodel.h"
 
 #include <QBuffer>
@@ -17,6 +18,21 @@
 
 namespace AnyKeep {
 namespace {
+
+    class FragmentMimeData final : public QMimeData {
+    public:
+        explicit FragmentMimeData(const QList<NoteFragmentMedia> &media)
+        {
+            for (const auto &item : media) {
+                auto reference = item.reference;
+                LocalMediaStore::retain(reference);
+                references_.append(std::move(reference));
+            }
+        }
+
+    private:
+        QList<MediaReference> references_;
+    };
 
     QString normalizePlainText(QString text)
     {
@@ -437,7 +453,7 @@ NoteTransferController::ExportResult NoteTransferController::createMimeData(cons
 
     QString error;
 
-    auto mime = std::make_unique<QMimeData>();
+    auto mime = std::make_unique<FragmentMimeData>(fragment.media);
     mime->setData(QString::fromLatin1(FragmentMimeType), encoded);
 
     if (fragment.sourceFormat == NoteFragmentSourceFormat::Markdown) {

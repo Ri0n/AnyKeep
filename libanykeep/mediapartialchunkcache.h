@@ -4,13 +4,16 @@
 #include "anykeep_export.h"
 
 #include <QByteArray>
+#include <QSet>
 #include <QString>
 #include <QStringList>
-#include <QSet>
 #include <QtGlobal>
 #include <functional>
+#include <memory>
 
 namespace AnyKeep {
+
+class LocalMediaUse;
 
 // Provider-neutral, individually verifiable persistent media records.
 //
@@ -43,6 +46,8 @@ public:
     qint64 expectedPlainSize(quint64 index) const;
 
 private:
+    friend class LocalMediaStore;
+    static bool isChunkName(const QString &name);
     QString path(quint64 index) const;
     bool requestValid(quint64 index, qint64 expectedBytes) const;
     void track(quint64 index, qint64 size, bool available) const;
@@ -57,6 +62,7 @@ private:
     mutable QSet<quint64> verified_;
     mutable qint64 verifiedBytes_ { 0 };
     mutable bool restored_ { false };
+    std::shared_ptr<const LocalMediaUse> localUse_;
 };
 
 } // namespace AnyKeep

@@ -99,6 +99,7 @@
         <file alias="FoldersPage.qml">qml/FoldersPage.qml</file>
         <file alias="NotesManagerWindow.qml">qml/NotesManagerWindow.qml</file>
         <file alias="BackupDialog.qml">qml/BackupDialog.qml</file>
+        <file alias="MediaStorageSettings.qml">qml/MediaStorageSettings.qml</file>
         <file alias="SettingsWindow.qml">qml/SettingsWindow.qml</file>
         <file alias="AnimatedSettingsList.qml">qml/AnimatedSettingsList.qml</file>
         <file alias="RulesPage.qml">qml/RulesPage.qml</file>

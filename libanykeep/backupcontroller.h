@@ -1,6 +1,7 @@
 #ifndef BACKUPCONTROLLER_H
 #define BACKUPCONTROLLER_H
 
+#include "activitylog.h"
 #include "backuprestorejob.h"
 #include <QAbstractListModel>
 #include <QStringList>
@@ -32,7 +33,7 @@ public:
     bool incomplete() const;
     QString message() const { return message_; }
     QString phaseText() const;
-    QString exportLog() const { return exportLog_.join(QLatin1Char('\n')); }
+    QString exportLog() const { return exportLog_.text(); }
     double progress() const { return progress_; }
     QVariantList destinations() const { return destinations_; }
 
@@ -82,7 +83,7 @@ private:
     QList<BackupRestoreJob::Choice> choices_;
     QVariantList destinations_;
     QString message_;
-    QStringList exportLog_;
+    ActivityLog exportLog_;
     double progress_ { -1 };
 };
 

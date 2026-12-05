@@ -29,7 +29,7 @@ public:
 
 } // namespace AnyKeep
 
-#define ANYKEEP_PLUGIN_INTERFACE_IID "com.rion-soft.AnyKeep.PluginInterface/4.0"
+#define ANYKEEP_PLUGIN_INTERFACE_IID "com.rion-soft.AnyKeep.PluginInterface/4.1"
 Q_DECLARE_INTERFACE(AnyKeep::PluginInterface, ANYKEEP_PLUGIN_INTERFACE_IID)
 Q_DECLARE_INTERFACE(AnyKeep::RegularPluginInterface, "com.rion-soft.AnyKeep.RegularPluginInterface/2.0")
 Q_DECLARE_INTERFACE(AnyKeep::PluginOptionsTooltipInterface, "com.rion-soft.AnyKeep.PluginOptionsTooltipInterface/2.0")

@@ -2,15 +2,27 @@
 
 #include <memory>
 
+#include "mediagarbagecollector.h"
 #include "nextcloudstorage.h"
 #include "notemanager.h"
 #include "pluginhostinterface.h"
 
 namespace AnyKeep {
 
-NextcloudPlugin::NextcloudPlugin(QObject *parent) : QObject(parent) {}
+NextcloudPlugin::NextcloudPlugin(QObject *parent) : QObject(parent) { registerMediaRoots(); }
 
 NextcloudPlugin::~NextcloudPlugin() { shutdown(); }
+
+void NextcloudPlugin::registerMediaRoots()
+{
+    MediaGarbageCollector::instance()->registerProvider(
+        QStringLiteral("nextcloud"),
+        [](QObject *, const QString &, std::function<void(MediaGarbageCollector::Provider)> ready) {
+            MediaGarbageCollector::Provider provider;
+            provider.markRemote = NextcloudStorage::markPartialMedia;
+            ready(std::move(provider));
+        });
+}
 
 void NextcloudPlugin::setHost(PluginHostInterface *host) { host_ = host; }
 

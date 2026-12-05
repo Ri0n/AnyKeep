@@ -1,4 +1,5 @@
 #include "draftmanager.h"
+#include "mediagarbagecollector.h"
 
 #include "private.h"
 
@@ -882,7 +883,8 @@ void DraftManager::remove(const DraftRecord &record)
         publishing_.remove(id);
         publishJobs_.remove(id);
         if (job->state() == StorageJob::Succeeded) {
-            store_->remove(id);
+            if (!store_->remove(id))
+                MediaGarbageCollector::instance()->schedule();
         } else if (!(shuttingDown_ && job->state() == StorageJob::Cancelled)) {
             auto pending = store_->load(id);
             if (pending)

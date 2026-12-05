@@ -60,6 +60,11 @@
         <source>Plugins</source>
         <translation>Плагіни</translation>
     </message>
+    <message>
+        <location filename="../SettingsHubPage.qml"/>
+        <source>Media storage</source>
+        <translation>Медіасховище</translation>
+    </message>
 </context>
 <context>
     <name>AppSettingsPage</name>
@@ -101,4 +106,12 @@
 </context>
 
 
+<context>
+    <name>Main</name>
+    <message>
+        <location filename="../Main.qml"/>
+        <source>Media storage</source>
+        <translation>Медіасховище</translation>
+    </message>
+</context>
 </TS>

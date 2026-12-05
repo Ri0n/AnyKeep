@@ -31,12 +31,16 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QSettings>
 #include <QSlider>
 #include <QVBoxLayout>
+#include <QtMath>
 
 #include "anykeep.h"
 #include "anykeep_config.h"
 #include "defaults.h"
 #include "filestorage.h"
+#include "mediagarbagecollector.h"
+#include "mediachunkscheduler.h"
 #include "notemanager.h"
+#include "notesworkspacecontroller.h"
 #include "optionsdlg.h"
 #include "optionsplugins.h"
 #include "pluginmanager.h"
@@ -56,6 +60,29 @@ namespace AnyKeep {
 OptionsDlg::OptionsDlg(Main *anykeep) : QDialog(0), ui(new Ui::OptionsDlg), anykeep(anykeep)
 {
     ui->setupUi(this);
+    auto *mediaPage = new QQuickWidget(this);
+    mediaPage->setObjectName(QStringLiteral("mediaStorageSettings"));
+    mediaPage->setResizeMode(QQuickWidget::SizeRootObjectToView);
+    mediaPage->setClearColor(palette().color(QPalette::Base));
+    mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaCleanupController"),
+                                                 MediaGarbageCollector::instance());
+    mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaDownloadScheduler"),
+                                                 MediaChunkScheduler::instance());
+    auto *mediaWorkspace = new NotesWorkspaceController(mediaPage);
+    mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerWorkspace"), mediaWorkspace);
+    mediaPage->rootContext()->setContextProperty(QStringLiteral("mediaOwnerDesktopHost"), anykeep);
+    mediaPage->setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
+    ui->tabGeneral->addTab(mediaPage, tr("Media storage"));
+    if (mediaPage->status() != QQuickWidget::Ready) {
+        qWarning() << "Failed to create media storage settings:" << mediaPage->errors();
+    } else {
+        auto *page = mediaPage->rootObject();
+        const auto updateMinimum = [mediaPage, page] {
+            mediaPage->setMinimumHeight(qCeil(page->implicitHeight()));
+        };
+        connect(page, &QQuickItem::implicitHeightChanged, mediaPage, updateMinimum);
+        updateMinimum();
+    }
 
 #if defined(Q_OS_LINUX) || defined(Q_OS_WIN) || defined(Q_OS_MACOS) || defined(Q_OS_MAC)
     ui->ckAutostart->setChecked(Utils::isAutostartEnabled());

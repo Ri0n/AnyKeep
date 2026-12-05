@@ -18,6 +18,7 @@ struct IrisChunkedMediaSourceResult;
 class MediaPartialChunkCache;
 
 QString irisMediaChunkIdentity(const MediaChunkWireParameters &parameters);
+std::optional<XMPP::StatelessFileSharing::FileSharing> parseIrisFileSharing(const QByteArray &xml);
 
 // Serve a verified replica without decrypting/re-encrypting the whole file or
 // fetching missing bytes from another device. Every record is reauthenticated.

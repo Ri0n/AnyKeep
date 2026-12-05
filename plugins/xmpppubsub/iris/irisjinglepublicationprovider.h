@@ -16,6 +16,8 @@ Q_DECLARE_LOGGING_CATEGORY(lcIrisJingleMedia)
 
 namespace AnyKeep {
 
+class LocalMediaReachability;
+
 class IrisXmppBackend;
 struct IrisChunkedMediaSource;
 
@@ -63,12 +65,19 @@ public:
                                   QObject *parent = nullptr);
 
     QString                        errorString() const { return error_; }
+    static void                    registerMediaRoots();
+    static QString                 markStoredMedia(const QString &path, const XmppConfig &config, const QByteArray &key,
+                                                   LocalMediaReachability &marked);
     PrepareResult                  prepare(IrisJingleCapability capability);
     void                           ensurePublishedAsync(IrisJingleCapability capability);
     QList<XMPP::Jingle::JinglePub> matchingPublications(const QByteArray &cipherHash, quint64 wireSize) const;
     QList<XMPP::Jingle::JinglePub> matchingPublications(const IrisChunkedMediaSource &source,
                                                         const QUuid                  &attachmentId) const;
     QStringList                    publicationIdsForNote(const QString &noteId) const;
+    QSet<QString>                  publishedNoteIds() const;
+    QStringList                    obsoletePublicationIds(const XmppRemoteNote &note,
+                                                          const QHash<QString, QString> &snapshot) const;
+    QHash<QString, QString>        publicationRevisions(const QString &noteId) const;
     bool                           removePublication(const QString &publicationId);
     void                           traceIncomingStart(const QString &xml) const;
 
@@ -87,6 +96,7 @@ protected:
 
 private:
     friend class IrisJinglePublicationProviderTest;
+    friend class IrisXmppBackend;
 
     XMPP::Jingle::JinglePub publication(const IrisJingleCapability &capability) const;
     bool                    cacheCapability(const IrisJingleCapability &capability);
@@ -102,6 +112,7 @@ private:
     bool                                    writable_ { true };
     quint64                                 checkGeneration_ { 0 };
     QSet<QString>                           publicationChecks_;
+    QSet<QString>                           retracting_;
     QHash<QString, quint64>                 publicationEpochs_;
     QHash<QString, IrisJingleCapability>    capabilities_;
     QHash<QString, XMPP::Jingle::JinglePub> observed_;

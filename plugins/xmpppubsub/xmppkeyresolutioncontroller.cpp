@@ -3,7 +3,6 @@
 #include <QAbstractListModel>
 #include <QPointer>
 #include <QStringList>
-#include <QTime>
 
 #include <algorithm>
 #include <utility>
@@ -867,11 +866,7 @@ void XmppKeyResolutionController::recordSyncProgress(const XmppSyncProgress &pro
     syncSummary_   = progress.message;
     syncTotal_     = progress.total < 0 ? -1 : progress.total;
     syncCompleted_ = syncTotal_ < 0 ? -1 : qBound(0, progress.completed, syncTotal_);
-    syncEvents_.append(QTime::currentTime().toString(QStringLiteral("HH:mm:ss")) + QStringLiteral("  ")
-                       + progress.message);
-    constexpr int MaximumSyncEvents = 40;
-    while (syncEvents_.size() > MaximumSyncEvents)
-        syncEvents_.removeFirst();
+    syncEvents_.append(progress.message);
     emit syncProgressChanged();
 }
 

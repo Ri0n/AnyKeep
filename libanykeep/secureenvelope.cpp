@@ -4,6 +4,8 @@
 
 #include <QCryptographicHash>
 #include <QDataStream>
+#include <QIODevice>
+#include <QThread>
 #include <QtPlugin>
 
 #ifdef QCA_STATIC
@@ -293,6 +295,85 @@ CryptoResult<QByteArray> SecureEnvelope::open(const QByteArray &envelope, const 
     if (framed.status() != QDataStream::Ok || embeddedContext != associatedData(context))
         return { {}, error(CryptoError::AuthenticationFailed, QStringLiteral("Encryption context mismatch")) };
     return { plainText, {} };
+}
+
+bool SecureEnvelope::verify(QIODevice &device, const QByteArray &masterKey, const AeadContext &context,
+                            QString *errorText)
+{
+    const auto fail = [&](const QString &reason) {
+        if (errorText)
+            *errorText = reason;
+        return false;
+    };
+    if (errorText)
+        errorText->clear();
+    if (masterKey.size() != MasterKeySize)
+        return fail(QStringLiteral("Invalid encryption key"));
+    if (!isAvailable())
+        return fail(QStringLiteral("AES-256-GCM is unavailable"));
+    if (device.isSequential())
+        return fail(QStringLiteral("Encrypted envelope requires a seekable device"));
+    QDataStream in(&device);
+    in.setVersion(QDataStream::Qt_5_10);
+    const auto readFixed = [&](int size) {
+        quint32 stored = 0;
+        in >> stored;
+        if (stored != quint32(size))
+            return QByteArray();
+        QByteArray bytes(size, Qt::Uninitialized);
+        return in.readRawData(bytes.data(), size) == size ? bytes : QByteArray();
+    };
+    quint32 magic = 0, cipherSize = 0;
+    quint16 version = 0;
+    in >> magic >> version;
+    if (in.status() != QDataStream::Ok || magic != EnvelopeMagic || version != EnvelopeVersion)
+        return fail(QStringLiteral("Invalid encrypted envelope header"));
+    const auto nonce = readFixed(NonceSize);
+    const auto tag   = readFixed(TagSize);
+    in >> cipherSize;
+    if (in.status() != QDataStream::Ok || nonce.isEmpty() || tag.isEmpty())
+        return fail(QStringLiteral("Invalid encrypted envelope framing"));
+    if (cipherSize != device.size() - device.pos())
+        return fail(QStringLiteral("Encrypted envelope length mismatch"));
+
+    QByteArray  prefix;
+    QDataStream frame(&prefix, QIODevice::WriteOnly);
+    frame.setVersion(QDataStream::Qt_5_10);
+    frame << associatedData(context);
+    const auto payloadSize = qint64(cipherSize) - prefix.size() - qint64(sizeof(quint32));
+    if (payloadSize < 0)
+        return fail(QStringLiteral("Encrypted envelope payload is too short"));
+    frame << quint32(payloadSize);
+    auto nullPayloadPrefix = prefix;
+    if (payloadSize == 0)
+        nullPayloadPrefix.replace(prefix.size() - 4, 4, QByteArray(4, '\xff'));
+
+    const auto  key = deriveKey(masterKey, context.domain);
+    QCA::Cipher cipher(QStringLiteral("aes256"), QCA::Cipher::GCM, QCA::Cipher::NoPadding, QCA::Decode,
+                       QCA::SymmetricKey(key), QCA::InitializationVector(nonce), QCA::AuthTag(tag));
+    QByteArray  decodedPrefix;
+    const auto  capturePrefix = [&](const QCA::MemoryRegion &decoded) {
+        const auto needed = prefix.size() - decodedPrefix.size();
+        if (needed > 0)
+            decodedPrefix.append(decoded.toByteArray().first(qMin<qsizetype>(decoded.size(), needed)));
+    };
+    for (qint64 remaining = cipherSize; remaining > 0;) {
+        if (QThread::currentThread()->isInterruptionRequested())
+            return fail(QStringLiteral("Verification interrupted"));
+        const auto chunk = device.read(qMin(remaining, qint64(1024 * 1024)));
+        if (chunk.isEmpty())
+            return fail(QStringLiteral("Could not read encrypted envelope payload"));
+        capturePrefix(cipher.update(QCA::SecureArray(chunk)));
+        if (!cipher.ok())
+            return fail(QStringLiteral("AES-256-GCM streaming update failed"));
+        remaining -= chunk.size();
+    }
+    capturePrefix(cipher.final());
+    if (!cipher.ok())
+        return fail(QStringLiteral("Authentication failed"));
+    if (decodedPrefix != prefix && decodedPrefix != nullPayloadPrefix)
+        return fail(QStringLiteral("Encryption context or payload framing mismatch"));
+    return true;
 }
 
 } // namespace AnyKeep

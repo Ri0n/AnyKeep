@@ -14,10 +14,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
 include(AnyKeepMacro)
 set(APP_NAME anykeep)
-# Public desktop editor/manager classes were replaced during the shared QML editor migration. Keep the product version
-# independent, but make the ABI break explicit in the libanykeep soname.
+# Shared media references now carry an in-process lifetime lease.
 set(ANYKEEP_ABI_VERSION
-    3
+    4
     CACHE STRING "libanykeep ABI version")
 message(STATUS "Version: ${APP_NAME}-${ANYKEEP_VERSION}")
 message(STATUS "libanykeep ABI version: ${ANYKEEP_ABI_VERSION}")

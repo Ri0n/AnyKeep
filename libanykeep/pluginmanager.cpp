@@ -547,6 +547,17 @@ void PluginManager::loadPlugins()
     foreach (PluginData::Ptr pd, regularPlugins) {
         initRegularPlugin(pd);
     }
+    if (!safeMode_) {
+        // Some providers own durable media even when disabled. Their
+        // constructors register offline readers without initializing storage.
+        for (const auto &pd : std::as_const(plugins)) {
+            if (!pd->instance && pd->metadata.extra.value(QStringLiteral("offlineMediaRoots")).toBool()) {
+                QPluginLoader loader(pd->fileName);
+                loader.setLoadHints(QLibrary::PreventUnloadHint);
+                loader.instance();
+            }
+        }
+    }
     emit pluginsReset();
 }
 

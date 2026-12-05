@@ -1,13 +1,15 @@
 #include "mobileapplication.h"
 
 #include "androidplatformservices.h"
-#include "backupstaging.h"
 #include "backupcontroller.h"
+#include "backupstaging.h"
 #include "corestorageregistry.h"
 #include "dialogservice.h"
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "localdatakeystore.h"
+#include "mediagarbagecollector.h"
+#include "mediachunkscheduler.h"
 #include "mediaplaybackcontroller.h"
 #include "mobilebundledplugins.h"
 #include "mobileeditorplatformbackend.h"
@@ -226,6 +228,7 @@ MobileApplication::MobileApplication(QObject *parent) :
                          tr("Some unsaved edits or local attachments could not be restored. "
                             "Your saved notes are still available for editing."));
     }
+    MediaGarbageCollector::instance()->start();
 }
 
 QAbstractItemModel *MobileApplication::notesModel() { return workspace_->recentNotesModel(); }
@@ -236,6 +239,8 @@ QObject            *MobileApplication::editorPlatformBackend() const { return ed
 QObject            *MobileApplication::speechController() const { return speechController_; }
 QObject            *MobileApplication::workspace() { return workspace_; }
 QObject            *MobileApplication::dialogs() const { return dialogs_; }
+QObject            *MobileApplication::mediaCleanup() const { return MediaGarbageCollector::instance(); }
+QObject            *MobileApplication::mediaScheduler() const { return MediaChunkScheduler::instance(); }
 
 bool  MobileApplication::askBeforeDelete() const { return askBeforeDelete_; }
 int   MobileApplication::notesPerPage() const { return notesPerPage_; }

@@ -1,6 +1,8 @@
 #include "fileremotecachestore.h"
 
+#include "localmediastore.h"
 #include "secureenvelope.h"
+#include "storagefiles.h"
 
 #include <QDataStream>
 #include <QDir>
@@ -116,16 +118,25 @@ FileRemoteCacheStore::FileRemoteCacheStore(QString filePath, QString instanceId,
 {
 }
 
-RemoteCacheResult<QList<RemoteCacheRecord>> FileRemoteCacheStore::records() const
+RemoteCacheResult<QList<RemoteCacheRecord>> FileRemoteCacheStore::records() const { return readRecords(true); }
+
+RemoteCacheResult<QList<RemoteCacheRecord>> FileRemoteCacheStore::readRecords(bool allowMissing) const
 {
     if (instanceId_.isEmpty() || masterKey_.size() != SecureEnvelope::MasterKeySize)
         return { {}, error(RemoteCacheError::Locked, QStringLiteral("Remote cache key is unavailable")) };
-    QFile file(filePath_);
-    if (!file.exists())
+    std::error_code statusError;
+    const auto status = std::filesystem::symlink_status(StorageFiles::nativePath(filePath_), statusError);
+    if (allowMissing && status.type() == std::filesystem::file_type::not_found)
         return { {}, {} };
+    if (statusError || !std::filesystem::is_regular_file(status))
+        return { {}, error(RemoteCacheError::Io, QStringLiteral("Remote cache file is unavailable or unsafe")) };
+    QFile file(filePath_);
     if (!file.open(QIODevice::ReadOnly))
         return { {}, error(RemoteCacheError::Io, file.errorString()) };
-    const auto opened = SecureEnvelope::open(file.readAll(), masterKey_, context(instanceId_));
+    const auto sealed = file.readAll();
+    if (file.error() != QFileDevice::NoError)
+        return { {}, error(RemoteCacheError::Io, file.errorString()) };
+    const auto opened = SecureEnvelope::open(sealed, masterKey_, context(instanceId_));
     if (!opened)
         return { {}, error(RemoteCacheError::Corrupt, opened.error.message) };
     return deserialize(opened.value);
@@ -133,6 +144,7 @@ RemoteCacheResult<QList<RemoteCacheRecord>> FileRemoteCacheStore::records() cons
 
 RemoteCacheError FileRemoteCacheStore::replaceRecords(const QList<RemoteCacheRecord> &source)
 {
+    const auto change = LocalMediaStore::beginManifestChange();
     if (instanceId_.isEmpty() || masterKey_.size() != SecureEnvelope::MasterKeySize)
         return error(RemoteCacheError::Locked, QStringLiteral("Remote cache key is unavailable"));
     QSet<QString> ids;
@@ -160,6 +172,61 @@ RemoteCacheError FileRemoteCacheStore::replaceRecords(const QList<RemoteCacheRec
     if (file.write(sealed.value) != sealed.value.size() || !file.commit())
         return error(RemoteCacheError::Io, file.errorString());
     return {};
+}
+
+QString FileRemoteCacheStore::profileCachePath(const QString &profile, const QString &provider,
+                                               const QString &instanceId)
+{
+    auto       fileName  = instanceId;
+    const auto separator = fileName.lastIndexOf(QLatin1Char(':'));
+    if (separator <= 0)
+        return {};
+    fileName[separator] = QLatin1Char('-');
+    return QDir(profile).filePath(QStringLiteral("remote-cache/") + provider + QLatin1Char('/') + fileName
+                                  + QStringLiteral(".cache"));
+}
+
+RemoteCacheError FileRemoteCacheStore::markProfileMedia(const QString &profile, const QByteArray &key,
+                                                        LocalMediaReachability &marked,
+                                                        const QHash<QString, QString> &activeCaches)
+{
+    RemoteCacheError failure;
+    const bool       scanned = StorageFiles::visit(
+        QDir(profile).filePath(QStringLiteral("remote-cache")), true, [&](const QFileInfo &provider) {
+            return StorageFiles::visit(provider.absoluteFilePath(), false, [&](const QFileInfo &entry) {
+                if (!entry.fileName().endsWith(QLatin1String(".cache"), Qt::CaseInsensitive))
+                    return !entry.isDir() && !entry.isSymLink();
+                auto scope = entry.completeBaseName();
+                // The last component is the node digest. Account instance
+                // IDs may themselves contain dashes.
+                const auto separator = scope.lastIndexOf(QLatin1Char('-'));
+                if (!entry.isFile() || entry.isSymLink() || separator <= 0 || scope.size() - separator != 17)
+                    return false;
+                scope[separator]   = QLatin1Char(':');
+                const auto records = FileRemoteCacheStore(entry.absoluteFilePath(), scope, key).readRecords(false);
+                if (!records) {
+                    failure = records.error;
+                    return false;
+                }
+                for (const auto &record : records.value) {
+                    if (marked.inspecting()) {
+                        const auto storage = activeCaches.value(entry.absoluteFilePath());
+                        marked.setOwner(QStringLiteral("cache:") + provider.fileName() + QLatin1Char('/') + scope,
+                                        record.id, record.title, storage, storage.isEmpty() ? QString() : record.id);
+                    }
+                    marked.addAttachmentUris(record.body);
+                    for (const auto &reference : record.media) {
+                        if (!marked.add(reference))
+                            return false;
+                    }
+                }
+                return true;
+            });
+        });
+    if (scanned)
+        return {};
+    return failure ? failure
+                   : error(RemoteCacheError::Corrupt, QStringLiteral("Could not scan remote cache media manifests"));
 }
 
 RemoteCacheError FileRemoteCacheStore::put(const RemoteCacheRecord &record)

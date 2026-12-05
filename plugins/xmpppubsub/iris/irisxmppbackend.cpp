@@ -239,23 +239,6 @@ namespace {
         return QStringLiteral("Unknown XMPP error");
     }
 
-    std::optional<XMPP::StatelessFileSharing::FileSharing> parseFileSharing(const QByteArray &xml)
-    {
-        if (xml.isEmpty())
-            return std::nullopt;
-        QDomDocument document;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-        if (!document.setContent(xml, QDomDocument::ParseOption::UseNamespaceProcessing))
-#else
-        if (!document.setContent(xml, true))
-#endif
-            return std::nullopt;
-        XMPP::StatelessFileSharing::FileSharing sharing(document.documentElement());
-        if (!sharing.isValid())
-            return std::nullopt;
-        return sharing;
-    }
-
     QByteArray serializeFileSharing(const XMPP::StatelessFileSharing::FileSharing &sharing)
     {
         QDomDocument document;
@@ -480,6 +463,9 @@ void IrisXmppBackend::destroyClientObjects()
     jinglePublicationProvider_ = nullptr;
     mediaReplicaWatches_.clear();
     pendingMediaPublicationNotes_.clear();
+    reconcilingMediaNotes_.clear();
+    pendingMediaReconciliations_.clear();
+    publishingMediaNotes_.clear();
     keySyncTask_ = nullptr;
     pubSub_      = nullptr;
     omemo_       = nullptr;
@@ -776,20 +762,16 @@ void IrisXmppBackend::createClient()
                     return;
                 }
                 auto note = XmppNoteCodec::decodeIndex(parsed.payload, config_.masterKey, config_.indexNodeName());
-                if (note)
+                if (note) {
+                    reconcilePublishedMediaAsync(note.value.id);
                     emit remoteNotePublished(note.value);
-                else
+                } else
                     emit remoteNodeInvalidated();
             });
     connect(pubSub_, &XMPP::PubSubManager::itemRetracted, this,
             [this](const XMPP::Jid &service, const QString &node, const QString &id) {
                 if (service.bare() == bareJid(config_).bare() && node == config_.indexNodeName()) {
-                    retractPublishedMediaForNoteAsync(id, [id](XmppStatusResult status) {
-                        if (!status.ok)
-                            qCWarning(lcIrisXmpp).noquote()
-                                << "Could not retract local Jingle offers for remotely deleted note" << id << ':'
-                                << status.error;
-                    });
+                    reconcilePublishedMediaAsync(id);
                     emit remoteNoteRetracted(id);
                 }
             });
@@ -1311,8 +1293,9 @@ void IrisXmppBackend::fetchPayloadAsync(
                         return;
                     }
                     const auto parsed = parsePubSubItem(items.constFirst());
-                    if (!parsed.valid) {
-                        callback({}, { false, false, false, parsed.error, {}, XmppErrorKind::Protocol });
+                    if (!parsed.valid || parsed.payload.id != id || items.constFirst().id() != id) {
+                        callback({}, { false, false, false, parsed.valid ? QStringLiteral("Unexpected XMPP PubSub item identity")
+                                                                     : parsed.error, {}, XmppErrorKind::Protocol });
                         return;
                     }
                     callback(parsed.payload, { true });
@@ -1396,6 +1379,7 @@ void IrisXmppBackend::listNotesAsync(ListCallback callback)
                                     }
                                     decode(task->items(), output);
                                     completeIndexList(config_, output);
+                                    reconcilePublishedMediaAfterList(output);
                                     callback(std::move(output));
                                 });
                     return;
@@ -1414,6 +1398,7 @@ void IrisXmppBackend::listNotesAsync(ListCallback callback)
                     }
                     if (*offset >= ids.size()) {
                         completeIndexList(config_, *output);
+                        reconcilePublishedMediaAfterList(*output);
                         callback(std::move(*output));
                         return;
                     }
@@ -1569,7 +1554,7 @@ void IrisXmppBackend::prepareMediaAsync(XmppRemoteNote note, quint64 generation,
         // this device has not downloaded its payload. Text publication never
         // requires hydrating unchanged attachments.
         if (!managed && !external && reference.checksum.size() == 32) {
-            const auto existing = parseFileSharing(media.fileSharingXml);
+            const auto existing = parseIrisFileSharing(media.fileSharingXml);
             if (existing && existing->id() == reference.id.toString(QUuid::WithoutBraces) && existing->file().size()
                 && *existing->file().size() == quint64(reference.size)
                 && sha256Hash(existing->file().computedHashes()).data() == reference.checksum) {
@@ -1635,7 +1620,7 @@ void IrisXmppBackend::prepareMediaAsync(XmppRemoteNote note, quint64 generation,
         // Reuse an immutable representation across retries. The wire hash is
         // optional: Iris computes the transfer checksum while sending bytes.
         IrisChunkedMediaSource descriptor;
-        if (const auto existing = parseFileSharing(media.fileSharingXml)) {
+        if (const auto existing = parseIrisFileSharing(media.fileSharingXml)) {
             for (const auto &source : existing->sources().items()) {
                 if (source.type() != XMPP::StatelessFileSharing::Source::Type::Other)
                     continue;
@@ -1771,7 +1756,7 @@ void IrisXmppBackend::checkMediaPublicationsAsync(XmppRemoteNote note)
     }
     for (const auto &media : note.media) {
         const auto reference = media.reference;
-        const auto sharing   = parseFileSharing(media.fileSharingXml);
+        const auto sharing   = parseIrisFileSharing(media.fileSharingXml);
         if (!sharing || !reference.isValid() || reference.size < 0 || reference.checksum.size() != 32)
             continue;
         IrisChunkedMediaSource descriptor;
@@ -1820,19 +1805,20 @@ void IrisXmppBackend::checkMediaPublicationsAsync(XmppRemoteNote note)
         if (mediaReplicaWatches_.contains(watchKey))
             continue;
         mediaReplicaWatches_.insert(watchKey);
-        const auto publish
-            = [provider = QPointer<IrisJinglePublicationProvider>(jinglePublicationProvider_), capability] {
-                  if (provider)
-                      QMetaObject::invokeMethod(
-                          provider,
-                          [provider, capability] {
-                              if (provider)
-                                  provider->ensurePublishedAsync(capability);
-                          },
-                          Qt::QueuedConnection);
-              };
+        const auto publish = [this, generation = generation_, capability] {
+            if (generation != generation_ || !jinglePublicationProvider_ || !connected_ || !prepared_)
+                return;
+            requestIndexAsync(capability.noteId, generation, [this, generation, capability](XmppNoteResult index) {
+                if (generation == generation_ && jinglePublicationProvider_ && index.ok
+                    && index.note.contentRevision == capability.contentRevision)
+                    jinglePublicationProvider_->ensurePublishedAsync(capability);
+            });
+        };
         if (job) {
-            connect(job, &IrisMediaSync::cacheComplete, job, publish);
+            connect(job, &IrisMediaSync::cacheComplete, this, [this, publish, watchKey] {
+                mediaReplicaWatches_.remove(watchKey);
+                publish();
+            }, Qt::SingleShotConnection);
         } else {
             auto cache = LocalMediaStore::instance()->opaqueMediaCache(QStringLiteral("xmpp"), cacheId);
             if (!cache || cache->storedChunkNames().size() != qsizetype(descriptor.parameters.chunkCount())) {
@@ -1856,7 +1842,7 @@ void IrisXmppBackend::checkMediaPublicationsAsync(XmppRemoteNote note)
 void IrisXmppBackend::observeMedia(const MediaReference &reference)
 {
 #ifdef IRIS_FT_DEFERRED_RECEIPTS
-    const auto sharing = parseFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
+    const auto sharing = parseIrisFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
     if (!sharing || reference.size < 0)
         return;
     IrisChunkedMediaSource descriptor;
@@ -1878,7 +1864,7 @@ void IrisXmppBackend::observeMedia(const MediaReference &reference)
 void IrisXmppBackend::readMediaRangeAsync(MediaReference reference, qint64 offset, qint64 length,
                                           MediaRangeService::Completion callback, bool prioritize)
 {
-    const auto sharing = parseFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
+    const auto sharing = parseIrisFileSharing(reference.remoteData.value(QStringLiteral("xmpp.sfs")).toByteArray());
     if (!sharing || offset < 0 || length <= 0 || offset >= reference.size) {
         callback({}, QStringLiteral("Invalid remote media range"));
         return;
@@ -2355,7 +2341,7 @@ void IrisXmppBackend::startPublishedRangeAsync(XMPP::Jid publisher, QString publ
 void IrisXmppBackend::downloadMediaAsync(XmppRemoteMedia media, quint64 generation,
                                          std::function<void(XmppRemoteMedia, XmppStatusResult)> callback)
 {
-    const auto sharing = parseFileSharing(media.fileSharingXml);
+    const auto sharing = parseIrisFileSharing(media.fileSharingXml);
     if (!sharing || sharing->id() != media.reference.id.toString(QUuid::WithoutBraces)) {
         callback(std::move(media), mediaFailure(QStringLiteral("Invalid media file-sharing descriptor")));
         return;
@@ -2797,7 +2783,7 @@ void IrisXmppBackend::requestNoteAsync(QString id, quint64 generation, NoteCallb
                                   }
                                   output.note = std::move(content.value);
                                   for (auto &media : output.note.media) {
-                                      const auto sharing = parseFileSharing(media.fileSharingXml);
+                                      const auto sharing = parseIrisFileSharing(media.fileSharingXml);
                                       if (!sharing || !sharing->file().size()
                                           || *sharing->file().size() > quint64(std::numeric_limits<qint64>::max())) {
                                           output.error = QStringLiteral("Invalid media metadata");
@@ -2835,6 +2821,17 @@ void IrisXmppBackend::getNoteAsync(QString id, NoteCallback callback)
 
 void IrisXmppBackend::publishNoteAsync(XmppRemoteNote note, quint64 generation, NoteCallback callback)
 {
+    const auto noteId = note.id;
+    publishingMediaNotes_.insert(noteId);
+    auto completion = std::move(callback);
+    callback = [this, generation, noteId, completion = std::move(completion)](XmppNoteResult result) mutable {
+        if (generation == generation_) {
+            publishingMediaNotes_.remove(noteId);
+            if (result.ok || pendingMediaReconciliations_.remove(noteId))
+                reconcilePublishedMediaAsync(noteId);
+        }
+        completion(std::move(result));
+    };
     note.parentRevision  = note.revision;
     note.revision        = newUuid();
     note.contentRevision = note.revision;
@@ -3017,11 +3014,103 @@ void IrisXmppBackend::updateNoteIndexAsync(XmppRemoteNote note, NoteCallback cal
     });
 }
 
+void IrisXmppBackend::reconcilePublishedMediaAfterList(const XmppListResult &result)
+{
+    if (!result.ok || result.partial || result.foreignKeyNotes || !jinglePublicationProvider_)
+        return;
+    // Confirm each owner independently, rather than treating an omission
+    // in an index or cache listing as deletion.
+    QHash<QString, QString> revisions;
+    for (const auto &note : result.notes)
+        revisions.insert(note.id, note.contentRevision);
+    for (const auto &id : jinglePublicationProvider_->publishedNoteIds()) {
+        const auto offers = jinglePublicationProvider_->publicationRevisions(id);
+        if (!revisions.contains(id) || std::any_of(offers.cbegin(), offers.cend(), [&](const QString &revision) {
+                return revision != revisions.value(id);
+            }))
+            reconcilePublishedMediaAsync(id);
+    }
+}
+
+void IrisXmppBackend::reconcilePublishedMediaAsync(const QString &noteId)
+{
+    if (!connected_ || !prepared_ || !client_ || !jinglePublicationProvider_)
+        return;
+    if (publishingMediaNotes_.contains(noteId) || reconcilingMediaNotes_.contains(noteId)) {
+        pendingMediaReconciliations_.insert(noteId);
+        return;
+    }
+    pendingMediaReconciliations_.remove(noteId);
+    const auto snapshot = jinglePublicationProvider_->publicationRevisions(noteId);
+    if (snapshot.isEmpty())
+        return;
+    reconcilingMediaNotes_.insert(noteId);
+    const auto generation = generation_;
+    auto reconcile = [this, generation, noteId, snapshot](XmppNoteResult result, bool absent) {
+        if (generation != generation_ || !jinglePublicationProvider_)
+            return;
+        reconcilingMediaNotes_.remove(noteId);
+        if (publishingMediaNotes_.contains(noteId)) {
+            pendingMediaReconciliations_.insert(noteId);
+            return;
+        }
+        if (pendingMediaReconciliations_.remove(noteId)) {
+            reconcilePublishedMediaAsync(noteId);
+            return;
+        }
+        if (!result.ok && !absent)
+            return;
+        if (absent) {
+            result.note.id = noteId;
+            result.note.contentPresent = true;
+        }
+        const auto ids = jinglePublicationProvider_->obsoletePublicationIds(result.note, snapshot);
+        retractMediaPublicationsAsync(ids, [noteId](XmppStatusResult status) {
+            if (!status.ok)
+                qCWarning(lcIrisXmpp).noquote() << "Could not reconcile Jingle media offers for note" << noteId
+                                               << ':' << status.error;
+        });
+    };
+    requestIndexAsync(noteId, generation, [this, generation, noteId, reconcile](XmppNoteResult index) mutable {
+        if (generation != generation_)
+            return;
+        if (!index.ok) {
+            const bool absent = index.notFound;
+            reconcile(std::move(index), absent);
+            return;
+        }
+        requestNoteAsync(noteId, generation, [reconcile](XmppNoteResult note) mutable {
+            // A missing body is not proof of a missing note.
+            reconcile(std::move(note), false);
+        });
+    });
+}
+
 void IrisXmppBackend::retractPublishedMediaForNoteAsync(QString noteId, StatusCallback callback)
 {
-    if (!jinglePublicationProvider_) {
+    retractMediaPublicationsAsync(jinglePublicationProvider_
+                                     ? jinglePublicationProvider_->publicationIdsForNote(noteId) : QStringList(),
+                                 std::move(callback));
+}
+
+void IrisXmppBackend::retractMediaPublicationsAsync(QStringList publicationIds, StatusCallback callback)
+{
+    if (!jinglePublicationProvider_ || publicationIds.isEmpty()) {
         callback({ true });
         return;
+    }
+
+    auto *provider = jinglePublicationProvider_;
+    for (const auto &id : std::as_const(publicationIds)) {
+        if (provider->retracting_.contains(id)) {
+            callback(mediaFailure(QStringLiteral("Jingle media retraction is already in progress"),
+                                  XmppErrorKind::Transient));
+            return;
+        }
+    }
+    for (const auto &id : std::as_const(publicationIds)) {
+        provider->retracting_.insert(id);
+        ++provider->publicationEpochs_[id];
     }
 
     struct State {
@@ -3033,9 +3122,16 @@ void IrisXmppBackend::retractPublishedMediaForNoteAsync(QString noteId, StatusCa
     };
     auto state            = std::make_shared<State>();
     state->backend        = this;
-    state->publicationIds = jinglePublicationProvider_->publicationIdsForNote(noteId);
+    state->publicationIds = std::move(publicationIds);
     state->generation     = generation_;
-    state->callback       = std::move(callback);
+    state->callback = [this, generation = generation_, ids = state->publicationIds,
+                       callback = std::move(callback)](XmppStatusResult result) mutable {
+        if (generation == generation_ && jinglePublicationProvider_) {
+            for (const auto &id : ids)
+                jinglePublicationProvider_->retracting_.remove(id);
+        }
+        callback(std::move(result));
+    };
 
     auto                                       next     = std::make_shared<std::function<void()>>();
     const std::weak_ptr<std::function<void()>> weakNext = next;
@@ -3054,32 +3150,44 @@ void IrisXmppBackend::retractPublishedMediaForNoteAsync(QString noteId, StatusCa
         }
 
         const auto publicationId = state->publicationIds.at(state->index++);
+        auto *provider = backend->jinglePublicationProvider_;
+        if (!provider->capabilities_.contains(publicationId)) {
+            (*next)();
+            return;
+        }
         auto      *jingleManager = backend->client_->jingleManager();
         auto      *manager       = jingleManager ? jingleManager->publicationManager() : nullptr;
         auto      *task          = manager ? manager->retractSession(publicationId, true) : nullptr;
+        const auto completed = [state, next, publicationId](XmppStatusResult status) {
+            auto *backend = state->backend;
+            if (state->generation != backend->generation_ || !backend->jinglePublicationProvider_) {
+                state->callback(backend->cancelledResult());
+                return;
+            }
+            if (!status.ok) {
+                state->callback(std::move(status));
+                return;
+            }
+            if (!backend->jinglePublicationProvider_->removePublication(publicationId)) {
+                state->callback(mediaFailure(QStringLiteral("Could not update the Jingle capability store"),
+                                             XmppErrorKind::Security));
+                return;
+            }
+            (*next)();
+        };
         if (!task) {
-            state->callback(mediaFailure(QStringLiteral("Could not start retracting a Jingle media offer"),
-                                         XmppErrorKind::Transient));
+            // A restored local capability need not have an active registry
+            // entry. Retract its durable PubSub item directly in that case.
+            backend->retractItemAsync(backend->config_.jinglePubNodeName(),
+                                      provider->capabilities_.value(publicationId).itemId, completed);
             return;
         }
         runIrisTask(task, backend, backend->config_.timeoutMs,
-                    [state, next, publicationId](XMPP::PubSubRetractTask *task) mutable {
-                        auto *backend = state->backend;
-                        if (state->generation != backend->generation_ || !backend->jinglePublicationProvider_) {
-                            state->callback(backend->cancelledResult());
-                            return;
-                        }
-                        if ((!task || !task->success()) && !isItemNotFound(task)) {
-                            state->callback(
-                                backend->taskFailure(task, QStringLiteral("Could not retract the Jingle media offer")));
-                            return;
-                        }
-                        if (!backend->jinglePublicationProvider_->removePublication(publicationId)) {
-                            state->callback(mediaFailure(QStringLiteral("Could not update the Jingle capability store"),
-                                                         XmppErrorKind::Security));
-                            return;
-                        }
-                        (*next)();
+                    [backend, completed](XMPP::PubSubRetractTask *task) mutable {
+                        if (task && (task->success() || isItemNotFound(task)))
+                            completed({ true });
+                        else
+                            completed(backend->taskFailure(task, QStringLiteral("Could not retract the Jingle media offer")));
                     });
     };
     (*next)();
