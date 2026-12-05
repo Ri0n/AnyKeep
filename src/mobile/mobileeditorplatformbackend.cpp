@@ -2,6 +2,7 @@
 
 #include "androidplatformservices.h"
 #include "localmediastore.h"
+#include "mediagarbagecollector.h"
 #include "noteeditor.h"
 
 #include <QDesktopServices>
@@ -170,6 +171,21 @@ void MobileEditorPlatformBackend::saveAttachmentAs(const QString &url)
         = reference->mediaType.isEmpty() ? QStringLiteral("application/octet-stream") : reference->mediaType;
     if (!services_->exportData(name, mime, loaded.value))
         emit operationFailed(tr("Could not open the system file export picker."));
+}
+
+void MobileEditorPlatformBackend::saveOwnerMedia(const QString &token)
+{
+    if (!services_)
+        return;
+    auto *collector = MediaGarbageCollector::instance();
+    const auto name = collector->ownerMediaName(token);
+    if (name.isEmpty())
+        return;
+    if (!services_->requestMediaExport(name, collector->ownerMediaType(token), [token](QUrl destination) {
+            MediaGarbageCollector::instance()->saveOwnerMedia(token, destination);
+        })) {
+        emit operationFailed(tr("Could not open the system file export picker."));
+    }
 }
 
 } // namespace AnyKeep
