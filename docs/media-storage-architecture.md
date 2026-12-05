@@ -335,16 +335,18 @@ unavailable keys and unrecognized publication stores block collection. If a
 partial-download identity cannot be interpreted, the partial cache is retained.
 The store leaves external files and paths reached through symbolic links alone.
 
-The ownership inspector can open or export a complete local attachment without
-opening its note or contacting a storage provider. A private snapshot maps UI
-tokens to media descriptors; it does not retain live leases. Local blob and
-complete range-cache readers acquire leases only when used. Cache completeness
-is checked by record inventory; all bytes are authenticated and, when available,
-the plaintext checksum is checked before publishing an export. An incomplete
-or corrupt cache fails without network requests or deleting records.
-Opening a file uses the platform's associated application and a private
-temporary plaintext copy; Save As writes an independent copy, using verified
-SAF transfer on Android. Neither action changes the note or media ownership.
+The ownership inspector passes its attachment descriptor to the same
+`MediaPlayerWindow`, `MediaPlaybackSession` and image provider used by notes.
+Images and audio/video can use existing remote range resolvers even when only
+some chunks have arrived. A complete offline cache is a fallback when no live
+resolver is available. No plaintext preview file is created for these media.
+Other attachment types use the existing platform open action.
+A private snapshot maps UI tokens to media descriptors without retaining live
+leases. Save As remains a local-only independent copy: completeness is checked
+by record inventory and every exported byte is authenticated, with a final
+checksum where available. Missing or corrupt records fail without fetching or
+deleting records. The local file writer is shared with attachment actions, and
+Android exports use the SAF document picker. Neither action changes ownership.
 
 ## Filenames and export
 
