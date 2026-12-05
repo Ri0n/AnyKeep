@@ -121,7 +121,8 @@ public:
     static CryptoResult<QByteArray> open(const QByteArray &envelope, const QByteArray &masterKey,
                                          const AeadContext &context);
     // Authenticate a v1 envelope without materializing or returning its payload.
-    static bool verify(QIODevice &device, const QByteArray &masterKey, const AeadContext &context);
+    static bool verify(QIODevice &device, const QByteArray &masterKey, const AeadContext &context,
+                       QString *errorText = nullptr);
 };
 
 } // namespace AnyKeep

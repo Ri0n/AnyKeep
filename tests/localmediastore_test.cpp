@@ -576,7 +576,14 @@ void LocalMediaStoreTest::legacyManagedEnvelopeRemainsReadable()
     QVERIFY(file.open(QIODevice::ReadOnly));
     QVERIFY(SecureEnvelope::verify(file, masterKey, context));
     QVERIFY(file.seek(0));
-    QVERIFY(!SecureEnvelope::verify(file, SecureEnvelope::generateMasterKey(), context));
+    QString verificationError;
+    QVERIFY(!SecureEnvelope::verify(file, SecureEnvelope::generateMasterKey(), context, &verificationError));
+    QVERIFY(!verificationError.isEmpty());
+    QVERIFY(file.seek(0));
+    auto differentContext = context;
+    differentContext.itemId += QStringLiteral("-other");
+    QVERIFY(!SecureEnvelope::verify(file, masterKey, differentContext, &verificationError));
+    QCOMPARE(verificationError, QStringLiteral("Encryption context or payload framing mismatch"));
     file.close();
 
     QVERIFY(store.containsManagedBlob(blobId));

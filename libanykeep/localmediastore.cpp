@@ -11,6 +11,7 @@
 #include <QCryptographicHash>
 #include <QDataStream>
 #include <QDateTime>
+#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -823,6 +824,8 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
                                           : locatorError };
 
     LocalMediaCollectionResult result;
+    qsizetype failedBlobs = 0;
+    QString firstBlobError;
     const auto                 now          = QDateTime::currentDateTimeUtc();
     const auto                 graceSeconds = qMax<qint64>(0, grace.count());
     const auto                 cutoff       = now.addSecs(-graceSeconds);
@@ -842,14 +845,31 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
             // Verify owned containers before deleting them. A recreated key
             // or unrelated file with a matching name must never authorize
             // deletion. Modern containers only need their small header.
-            QFile              file(path);
-            ManagedChunkHeader header;
-            const bool         opened        = file.open(QIODevice::ReadOnly);
-            const bool         authenticated = opened
-                && (file.peek(4) == "AKMC" ? readManagedHeader(file, key, managedId, &header, nullptr)
-                                           : SecureEnvelope::verify(file, key, legacyManagedContext(managedId)));
+            QFile file(path);
+            QString reason;
+            QByteArray magic;
+            bool authenticated = false;
+            if (file.open(QIODevice::ReadOnly)) {
+                magic = file.peek(4);
+                ManagedChunkHeader header;
+                authenticated = magic == "AKMC" ? readManagedHeader(file, key, managedId, &header, &reason)
+                                                : SecureEnvelope::verify(file, key, legacyManagedContext(managedId), &reason);
+            } else {
+                reason = file.errorString();
+            }
             if (!authenticated) {
-                result.error = message("Some old media blobs could not be authenticated for cleanup.");
+                if (QThread::currentThread()->isInterruptionRequested()) {
+                    result.interrupted = true;
+                    return false;
+                }
+                ++failedBlobs;
+                const auto detail = message("Blob %1 (%2 bytes, magic %3): %4")
+                                        .arg(QString::fromLatin1(managedId.toHex())).arg(entry.size())
+                                        .arg(QString::fromLatin1(magic.toHex()), reason);
+                if (firstBlobError.isEmpty())
+                    firstBlobError = detail;
+                if (failedBlobs <= 10)
+                    qWarning().noquote() << "Media cleanup:" << detail;
                 return true;
             }
         }
@@ -918,6 +938,12 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         result.interrupted = true;
     if (!swept && !result.interrupted && result.error.isEmpty())
         result.error = message("Some media directories could not be scanned.");
+    if (failedBlobs) {
+        if (!result.error.isEmpty())
+            result.error += QLatin1Char(' ');
+        result.error += message("Could not authenticate %1 unused media blobs. %2")
+                            .arg(failedBlobs).arg(firstBlobError);
+    }
     return result;
 }
 
