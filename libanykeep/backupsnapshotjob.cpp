@@ -336,17 +336,16 @@ void BackupSnapshotJob::finishCollection()
                 }
             }
         }
-        storage.notes.removeIf([&](PortableBackupNote &entry) {
+        excludedRecycled_ += storage.notes.removeIf([&](const PortableBackupNote &entry) {
+            return entry.draftId.isNull()
+                && isRecycled(catalog, storage.storageId, entry.sourceNoteId, entry.snapshot.folderId());
+        });
+        for (auto &entry : storage.notes) {
             if (!entry.draftId.isNull())
-                return false;
-            if (isRecycled(catalog, storage.storageId, entry.sourceNoteId, entry.snapshot.folderId())) {
-                ++excludedRecycled_;
-                return true;
-            }
+                continue;
             if (const auto *assignment = catalog.assignment(storage.storageId, entry.sourceNoteId))
                 entry.snapshot.setFolderId(assignment->tombstone ? QUuid{} : assignment->folderId);
-            return false;
-        });
+        }
     }
     emit activity(tr("Excluded %1 recycled note and draft versions").arg(excludedRecycled_));
     emit activity(tr("Note and folder collection finished"));
