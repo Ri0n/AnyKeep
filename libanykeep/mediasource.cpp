@@ -394,7 +394,8 @@ QString exportMediaSource(MediaSource &source, const MediaReference &reference, 
             return error.isEmpty() ? QStringLiteral("Local media is incomplete") : error;
         if (file.write(buffer.constData(), count) != count)
             return file.errorString();
-        digest.addData(QByteArrayView(buffer.constData(), count));
+        if (!reference.checksum.isEmpty())
+            digest.addData(QByteArrayView(buffer.constData(), count));
         position += count;
     }
     if (!reference.checksum.isEmpty() && digest.result() != reference.checksum)
