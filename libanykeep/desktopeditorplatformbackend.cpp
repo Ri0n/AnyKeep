@@ -592,6 +592,21 @@ void DesktopEditorPlatformBackend::openAttachment(const QString &url)
         return;
     }
 
+    openAttachmentReference(reference);
+}
+
+void DesktopEditorPlatformBackend::openOwnerAttachment(const QString &token)
+{
+    auto *collector = MediaGarbageCollector::instance();
+    openAttachmentReference(collector->ownerMediaReference(token), collector->ownerMediaSourceFactory(token));
+}
+
+void DesktopEditorPlatformBackend::openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource)
+{
+    if (!reference.isValid()) {
+        emit operationFailed(tr("The attached file is not available locally."));
+        return;
+    }
     const QString existing = existingAttachmentFile(reference);
     if (!existing.isEmpty()) {
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(existing)))
@@ -605,22 +620,17 @@ void DesktopEditorPlatformBackend::openAttachment(const QString &url)
         return;
     }
 
-    if (!LocalMediaStore::instance()->contains(reference)) {
+    auto source = LocalMediaStore::instance()->contains(reference) ? createLocalMediaSource(reference)
+                                                                  : (offlineSource ? offlineSource() : nullptr);
+    if (!source) {
         exportRemoteAttachment(reference, path, true);
         return;
     }
-    const auto loaded = LocalMediaStore::instance()->data(reference);
-    if (!loaded) {
-        emit operationFailed(loaded.error);
+    if (const auto error = exportMediaSource(*source, reference, path); !error.isEmpty()) {
+        emit operationFailed(tr("Could not save the attached file: %1").arg(error));
         return;
     }
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(loaded.value) != loaded.value.size() || !file.commit()) {
-        emit operationFailed(tr("Could not save the attached file: %1").arg(file.errorString()));
-        return;
-    }
-    QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-    emit attachmentStorageChanged(url);
+    emit attachmentStorageChanged(reference.uri());
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
         emit operationFailed(tr("No application could open the attached file."));
 }
@@ -652,14 +662,9 @@ void DesktopEditorPlatformBackend::saveAttachmentAs(const QString &url)
             return;
         }
     }
-    const auto loaded = LocalMediaStore::instance()->data(*reference);
-    if (!loaded) {
-        emit operationFailed(loaded.error);
-        return;
-    }
-    QSaveFile file(fileName);
-    if (!file.open(QIODevice::WriteOnly) || file.write(loaded.value) != loaded.value.size() || !file.commit()) {
-        emit operationFailed(tr("Could not save the attached file: %1").arg(file.errorString()));
+    auto source = createLocalMediaSource(*reference);
+    if (const auto error = exportMediaSource(*source, *reference, fileName); !error.isEmpty()) {
+        emit operationFailed(tr("Could not save the attached file: %1").arg(error));
         return;
     }
     rememberAttachmentPath(*reference, fileName);
