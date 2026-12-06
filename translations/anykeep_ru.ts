@@ -678,17 +678,17 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="167"/>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="173"/>
         <source>Add AnyKeep Cinnamon Applet</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить апплет AnyKeep для Cinnamon</translation>
     </message>
     <message>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="168"/>
         <source>AnyKeep can add a native applet to the Cinnamon panel. It provides Wayland-friendly access to recent notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep может добавить встроенный апплет на панель Cinnamon. Он обеспечивает доступ к недавним заметкам и совместим с Wayland.</translation>
     </message>
     <message>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="174"/>
         <source>Failed to add the AnyKeep applet. You can add it manually in Cinnamon Applets settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось добавить апплет AnyKeep. Его можно добавить вручную в настройках апплетов Cinnamon.</translation>
     </message>
     <message>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="182"/>
@@ -702,17 +702,17 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="294"/>
         <source>Store file</source>
-        <translation type="unfinished"></translation>
+        <translation>Поместить файл в хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="295"/>
         <source>How should AnyKeep use %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>Как AnyKeep должен использовать файл %1?</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="297"/>
         <source>Copying into encrypted storage makes the note independent of the original file. Keeping the file in place avoids another full copy, but the note will depend on that file remaining available and unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Копирование в зашифрованное хранилище делает заметку независимой от исходного файла. Если оставить файл на месте, дополнительная полная копия не потребуется, но заметка будет зависеть от доступности и неизменности файла.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="300"/>
@@ -722,37 +722,37 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="301"/>
         <source>Keep file in place</source>
-        <translation type="unfinished"></translation>
+        <translation>Оставить файл на месте</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="323"/>
         <source>Save file</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="324"/>
         <source>Keep %1 only at the new location?</source>
-        <translation type="unfinished"></translation>
+        <translation>Оставить %1 только в новом месте?</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="326"/>
         <source>AnyKeep can keep its encrypted copy as well. Without it, notes use the saved file, which then has to remain available and unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep также может сохранить зашифрованную копию. Без неё заметки используют сохранённый файл, который должен оставаться доступным и неизменным.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="328"/>
         <source>Keep encrypted copy too</source>
-        <translation type="unfinished"></translation>
+        <translation>Оставить также зашифрованную копию</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="329"/>
         <source>Keep only the saved file</source>
-        <translation type="unfinished"></translation>
+        <translation>Оставить только сохранённый файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="364"/>
         <source>Could not move the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось переместить вложенный файл: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="483"/>
@@ -762,7 +762,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="484"/>
         <source>Media files (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg *.mp3 *.wav *.ogg *.flac *.m4a *.aac *.mp4 *.m4v *.webm *.mov *.mkv *.avi);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Медиафайлы (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg *.mp3 *.wav *.ogg *.flac *.m4a *.aac *.mp4 *.m4v *.webm *.mov *.mkv *.avi);;Все файлы (*)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="498"/>
@@ -787,34 +787,34 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="605"/>
         <source>Could not create the AnyKeep Downloads directory in Documents.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать каталог AnyKeep Downloads в папке документов.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="616"/>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="653"/>
         <source>Could not save the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить вложенный файл: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="635"/>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="679"/>
         <source>Save Attached File As</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить вложенный файл как</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="711"/>
         <source>Move File out of Encrypted Storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить файл из зашифрованного хранилища</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="805"/>
         <source>Open or save the attached file before showing it in the file manager.</source>
-        <translation type="unfinished"></translation>
+        <translation>Откройте или сохраните вложенный файл, прежде чем показывать его в файловом менеджере.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="818"/>
         <source>Could not verify or save the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось проверить или сохранить вложенный файл: %1</translation>
     </message>
 </context>
 <context>
@@ -852,7 +852,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/dialogservice.cpp" line="22"/>
         <location filename="../libanykeep/dialogservice.cpp" line="33"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>ОК</translation>
     </message>
     <message>
         <location filename="../libanykeep/dialogservice.cpp" line="23"/>
@@ -865,27 +865,27 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="179"/>
         <source>A note was removed remotely and its local recovery copy could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка удалена удалённо, и сохранить её локальную копию для восстановления не удалось.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="184"/>
         <source>A note was removed from its storage while open. The local editing copy was preserved for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Открытая заметка удалена из хранилища. Локальная редактируемая копия сохранена для восстановления.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="205"/>
         <source>Failed to preserve the unreadable draft store for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить нечитаемое хранилище черновиков для восстановления.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="175"/>
         <source>A cancelled publication completed remotely, but cleanup could not be queued: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Отменённая публикация завершилась в удалённом хранилище, но не удалось поставить очистку в очередь: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="236"/>
         <source>A late publication acknowledgement could not be recorded safely: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось безопасно сохранить запоздалое подтверждение публикации: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="273"/>
@@ -901,288 +901,288 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/drafts/transfer.cpp" line="151"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="189"/>
         <source>Draft store is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище черновиков заблокировано</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="275"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="728"/>
         <source>Draft identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Пустой идентификатор черновика</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="280"/>
         <source>No note draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновик заметки не найден</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="289"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="699"/>
         <source>Storage or note identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Пустой идентификатор хранилища или заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="302"/>
         <source>No pending draft was found for this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Для этой заметки не найден ожидающий публикации черновик</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="440"/>
         <source>The pre-publication handler changed the draft identity</source>
-        <translation type="unfinished"></translation>
+        <translation>Обработчик перед публикацией изменил идентификатор черновика</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="549"/>
         <source>The previous remote note no longer exists; the recovered draft will be routed again</source>
-        <translation type="unfinished"></translation>
+        <translation>Предыдущая удалённая заметка больше не существует; для восстановленного черновика будет заново определено место назначения</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="586"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="629"/>
         <source>Failed to preserve a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить конфликтующий черновик: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="597"/>
         <source>Failed to load a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить конфликтующий черновик: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="607"/>
         <source>%1 (conflict copy)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (конфликтующая копия)</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="635"/>
         <source>Failed to discard a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось удалить конфликтующий черновик: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="657"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="864"/>
         <source>Target storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="662"/>
         <source>The target storage does not support a compatible note format</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище не поддерживает совместимый формат заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="674"/>
         <source>Target note could not be created or loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать или загрузить целевую заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="947"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Операция отменена</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="957"/>
         <source>The storage plugin was disabled; deletion is still pending</source>
-        <translation type="unfinished"></translation>
+        <translation>Плагин хранилища отключён; удаление по-прежнему ожидает выполнения</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="976"/>
         <source>The storage plugin was disabled; the remote original was left unchanged</source>
-        <translation type="unfinished"></translation>
+        <translation>Плагин хранилища отключён; исходная заметка в удалённом хранилище не изменена</translation>
     </message>
     <message numerus="yes">
         <location filename="../libanykeep/drafts/publication.cpp" line="986"/>
         <source>%n note(s) could not be published because storage “%1” was disabled. The remote originals were left unchanged; local drafts will be routed as new notes.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Не удалось опубликовать %n заметку, поскольку хранилище «%1» было отключено. Исходные заметки в удалённом хранилище не изменены; локальные черновики будут направлены как новые заметки.</numerusform>
+            <numerusform>Не удалось опубликовать %n заметки, поскольку хранилище «%1» было отключено. Исходные заметки в удалённом хранилище не изменены; локальные черновики будут направлены как новые заметки.</numerusform>
+            <numerusform>Не удалось опубликовать %n заметок, поскольку хранилище «%1» было отключено. Исходные заметки в удалённом хранилище не изменены; локальные черновики будут направлены как новые заметки.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="55"/>
         <source>Could not capture an active note editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось зафиксировать состояние активного редактора заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="62"/>
         <source>An active editor has an unresolved deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>В активном редакторе есть незавершённая операция удаления</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="143"/>
         <source>Invalid metadata update</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимое обновление метаданных</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="145"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимое имя тега</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="151"/>
         <source>Cannot modify a deletion draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Нельзя изменять черновик удаления</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="153"/>
         <source>The note is still being edited</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка всё ещё редактируется</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="447"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="450"/>
         <source>Could not close all editors for the note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось закрыть все редакторы заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="460"/>
         <source>Could not close all editors for the draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось закрыть все редакторы черновика</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="512"/>
         <source>No active editing draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>Не найден активный черновик редактирования</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="524"/>
         <source>Only publish drafts can be resumed for editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Возобновить редактирование можно только для черновиков публикации</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="531"/>
         <source>A draft being permanently deleted cannot be resumed</source>
-        <translation type="unfinished"></translation>
+        <translation>Нельзя возобновить редактирование черновика, который удаляется безвозвратно</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="576"/>
         <source>Failed to preserve a conflicting note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить конфликтующую заметку: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="617"/>
         <source>This draft cannot be made publishable</source>
-        <translation type="unfinished"></translation>
+        <translation>Нельзя подготовить этот черновик к публикации</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="658"/>
         <source>Only note drafts can be assigned to folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Только черновики заметок можно назначать папкам</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="677"/>
         <source>Only note drafts can be published</source>
-        <translation type="unfinished"></translation>
+        <translation>Публиковать можно только черновики заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="679"/>
         <source>A draft being permanently deleted cannot be published</source>
-        <translation type="unfinished"></translation>
+        <translation>Нельзя опубликовать черновик, который удаляется безвозвратно</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="734"/>
         <source>Only note drafts can be deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалять можно только черновики заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="797"/>
         <source>Recycle folder identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Пустой идентификатор папки корзины</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="809"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый идентификатор черновика</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="985"/>
         <source>The remote note was removed while this local copy was open</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка в удалённом хранилище была удалена, пока эта локальная копия была открыта</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="50"/>
         <source>A source note and destination storage are required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуются исходная заметка и целевое хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="53"/>
         <source>The source and destination storage are the same</source>
-        <translation type="unfinished"></translation>
+        <translation>Исходное и целевое хранилища совпадают</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="57"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="300"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="63"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="302"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище не поддерживает вложения заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="68"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать целевую заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="109"/>
         <source>Only a live editing draft can change storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить хранилище можно только у активного черновика редактирования</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="135"/>
         <source>Only note drafts can be moved between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Между хранилищами можно перемещать только черновики заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="158"/>
         <source>Only note drafts can be copied between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Между хранилищами можно копировать только черновики заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="205"/>
         <source>A detached loaded recovery snapshot is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется загруженный независимый снимок для восстановления</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="211"/>
         <source>The recovery destination is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Место назначения для восстановления не настроено</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="216"/>
         <source>The recovery destination does not support attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Место назначения для восстановления не поддерживает вложения</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="251"/>
         <source>Recovery draft write failed and some new drafts could not be rolled back: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать черновик восстановления и отменить создание некоторых новых черновиков: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="293"/>
         <source>A draft is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется черновик</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="296"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется целевое хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="305"/>
         <source>The draft transfer source is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>Неполный источник переноса черновика</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="314"/>
         <source>The transfer destination was already published and cannot be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Место назначения переноса уже опубликовано и не может быть изменено</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="354"/>
         <source>The draft source storage is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Отсутствует исходное хранилище черновика</translation>
     </message>
 </context>
 <context>
@@ -1195,47 +1195,47 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="442"/>
         <source>Plain text</source>
-        <translation type="unfinished"></translation>
+        <translation>Простой текст</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="649"/>
         <source>The selected file is not supported inline media.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранный файл не является поддерживаемым встраиваемым медиафайлом.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="701"/>
         <source>Could not encode the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось закодировать изображение.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="716"/>
         <source>The selected file is not supported inline media: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранный файл не является поддерживаемым встраиваемым медиафайлом: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="933"/>
         <source>The media viewer is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Просмотрщик медиафайлов недоступен.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="941"/>
         <source>Opening attachments is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Открытие вложений недоступно.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="946"/>
         <source>Saving attachments is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранение вложений недоступно.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="963"/>
         <source>The media or export destination is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Медиафайл или место назначения экспорта больше недоступны.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="983"/>
         <source>Choose a destination outside the private media store.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите место назначения вне закрытого хранилища медиафайлов.</translation>
     </message>
 </context>
 <context>
@@ -1256,22 +1256,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="53"/>
         <source>Use a custom storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать собственный каталог хранилища</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="60"/>
         <source>Storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог хранилища</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="61"/>
         <source>Enter an existing writable directory. Disable the custom directory option to use the platform default.</source>
-        <translation type="unfinished"></translation>
+        <translation>Укажите существующий каталог, доступный для записи. Отключите собственный каталог, чтобы использовать каталог по умолчанию.</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="78"/>
         <source>The selected directory does not exist or is not writable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранный каталог не существует или недоступен для записи.</translation>
     </message>
 </context>
 <context>
@@ -1279,17 +1279,17 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="224"/>
         <source>Storage id is required for a folder catalog import</source>
-        <translation type="unfinished"></translation>
+        <translation>Для импорта каталога папок требуется идентификатор хранилища</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="228"/>
         <source>A storage submitted a folder assignment owned by another storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище передало назначение папки, принадлежащее другому хранилищу</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="234"/>
         <source>A storage submitted a folder path hint owned by another storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище передало подсказку пути к папке, принадлежащую другому хранилищу</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="411"/>
@@ -1300,7 +1300,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="431"/>
         <source>The storage folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок хранилища недоступен</translation>
     </message>
 </context>
 <context>
@@ -1324,7 +1324,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="598"/>
         <source>Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Корзина</translation>
     </message>
 </context>
 <context>
@@ -1333,7 +1333,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="61"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="132"/>
         <source>A storage and note are required to assign a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Для назначения папки требуются хранилище и заметка</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="66"/>
@@ -1346,45 +1346,45 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="389"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="431"/>
         <source>The note storage is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище заметок больше недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="87"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="312"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="323"/>
         <source>The note used for the folder change was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка, для которой меняется папка, не найдена</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="140"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранная папка больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="215"/>
         <source>The storage folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок хранилища недоступен</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="295"/>
         <source>The note storage did not create a note load operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище заметок не создало операцию загрузки заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="363"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="464"/>
         <source>The note storage did not create a folder operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище заметок не создало операцию с папкой</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="414"/>
         <source>The note storage did not create a folder catalog operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище заметок не создало операцию с каталогом папок</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="490"/>
         <source>The folder move is pending</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемещение папки ожидает выполнения</translation>
     </message>
 </context>
 <context>
@@ -1392,22 +1392,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="25"/>
         <source>Transcribe this speech to text. Return only the transcript without comments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Преобразуй эту речь в текст. Верни только расшифровку без комментариев.</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="311"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; ready</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Речь:&lt;/b&gt; готово</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="311"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; API key is not set</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Речь:&lt;/b&gt; ключ API не задан</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="351"/>
         <source>&lt;b&gt;Used:&lt;/b&gt; %1 seconds, about %2 audio input tokens, %3 bytes sent</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Использовано:&lt;/b&gt; %1 с, около %2 токенов аудиовхода, отправлено %3 байт</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="42"/>
@@ -1430,12 +1430,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="277"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="278"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>Инструкция для распознавания речи</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="280"/>
@@ -1448,22 +1448,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="182"/>
         <source>Gemini API key is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Пустой ключ Gemini API</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="192"/>
         <source>Audio is too large for inline Gemini request</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудиоданные слишком велики для встроенного запроса Gemini</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="199"/>
         <source>Expected speech language: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ожидаемый язык речи: %1.</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="251"/>
         <source>Gemini response did not contain recognized text</source>
-        <translation type="unfinished"></translation>
+        <translation>Ответ Gemini не содержит распознанного текста</translation>
     </message>
 </context>
 <context>
@@ -1471,17 +1471,17 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="50"/>
         <source>The note storage is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище заметок больше недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="67"/>
         <source>Failed to load a note for reordering</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку для изменения порядка</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="84"/>
         <source>Failed to save a reordered note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить заметку с изменённым порядком</translation>
     </message>
 </context>
 <context>
@@ -1514,82 +1514,82 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
         <source>Preparing OMEMO key discovery…</source>
-        <translation type="unfinished"></translation>
+        <translation>Подготовка к обнаружению ключей OMEMO…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3617"/>
         <source>Discovering online AnyKeep devices…</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск устройств AnyKeep в сети…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3640"/>
         <source>Retrieving the note index for key verification…</source>
-        <translation type="unfinished"></translation>
+        <translation>Получение индекса заметок для проверки ключей…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3652"/>
         <source>Verifying keys for %1 notes…</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка ключей заметок: %1…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3698"/>
         <source>Verified note keys: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверено ключей заметок: %1 из %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3713"/>
         <source>Requesting a storage key from device %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Запрос ключа хранилища у устройства %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3742"/>
         <source>Received a key from device %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Получен ключ от устройства %1 из %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3743"/>
         <source>Device %1 of %2 did not provide a key</source>
-        <translation type="unfinished"></translation>
+        <translation>Устройство %1 из %2 не предоставило ключ</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3954"/>
         <source>Connecting and preparing note synchronization…</source>
-        <translation type="unfinished"></translation>
+        <translation>Подключение и подготовка синхронизации заметок…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3977"/>
         <source>Retrieving the note index…</source>
-        <translation type="unfinished"></translation>
+        <translation>Получение индекса заметок…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3990"/>
         <source>Found %1 notes to synchronize</source>
-        <translation type="unfinished"></translation>
+        <translation>Найдено заметок для синхронизации: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4006"/>
         <source>Reading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Чтение заметки %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4029"/>
         <source>Downloading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка заметки %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4079"/>
         <source>Verified note %1 of %2 (selected key already in use)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверена заметка %1 из %2 (выбранный ключ уже используется)</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4087"/>
         <source>Publishing re-encrypted note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Публикация перешифрованной заметки %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4101"/>
         <source>Re-encrypted note %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Перешифрована заметка %1 из %2</translation>
     </message>
 </context>
 <context>
@@ -1613,13 +1613,13 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="449"/>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="481"/>
         <source>The shortcut %1 is already used by %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сочетание клавиш %1 уже используется: %2.</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="459"/>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>KDE отклонила сочетание клавиш %1.</translation>
     </message>
 </context>
 <context>
@@ -1722,12 +1722,12 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="476"/>
         <source>AnyKeep update available</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступно обновление AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="477"/>
         <source>AnyKeep %1 is available in Microsoft Store. Click to download it.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 доступен в Microsoft Store. Нажмите для загрузки.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="478"/>
@@ -1737,22 +1737,22 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="481"/>
         <source>AnyKeep %1 is ready to install. A note is open, so AnyKeep will wait until you choose to restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 готов к установке. Поскольку открыта заметка, AnyKeep дождётся вашего решения о перезапуске.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="487"/>
         <source>AnyKeep %1 is ready to install. Click to update and restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 готов к установке. Нажмите для обновления и перезапуска.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="496"/>
         <source>AnyKeep update rolled back</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление AnyKeep отменено</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="572"/>
         <source>Welcome to AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Добро пожаловать в AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="573"/>
@@ -1787,17 +1787,17 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="953"/>
         <source>The Microsoft Store update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление Microsoft Store готово, но не удалось сохранить сеанс открытых окон.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="959"/>
         <source>The Microsoft Store update is ready, but an open note could not be checkpointed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление Microsoft Store готово, но не удалось сохранить текущее состояние открытой заметки.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="978"/>
         <source>The update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление готово, но не удалось сохранить сеанс открытых окон.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1046"/>
@@ -1807,17 +1807,17 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1105"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый идентификатор черновика</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1124"/>
         <source>The draft is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновик больше недоступен</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1152"/>
         <source>The pending draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть ожидающий публикации черновик</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
@@ -1834,12 +1834,12 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep updated</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep обновлён</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep was updated to version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep обновлён до версии %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="453"/>
@@ -1938,7 +1938,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/mediaplaybacksession.cpp" line="211"/>
         <source>The media source is not available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Источник медиафайла недоступен.</translation>
     </message>
 </context>
 <context>
@@ -1946,7 +1946,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/mediaviewer.cpp" line="122"/>
         <source>Media playback is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Воспроизведение медиафайлов недоступно.</translation>
     </message>
 </context>
 <context>
@@ -2149,7 +2149,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="49"/>
         <source>Server URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL сервера</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="50"/>
@@ -2212,7 +2212,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1070"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранная папка больше не существует</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1105"/>
@@ -2327,22 +2327,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="445"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется целевое хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="451"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="458"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать целевую заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="734"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимое имя тега</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="798"/>
@@ -2701,7 +2701,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/transfer.cpp" line="260"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="556"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="301"/>
@@ -2756,24 +2756,24 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="576"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище не поддерживает вложения заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="582"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать целевую заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="61"/>
         <location filename="../libanykeep/workspace/notes.cpp" line="288"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="55"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый идентификатор черновика</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="68"/>
         <source>The draft is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновик больше недоступен</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="72"/>
@@ -2784,7 +2784,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/notes.cpp" line="90"/>
         <location filename="../libanykeep/workspace/notes.cpp" line="95"/>
         <source>The pending draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть ожидающий публикации черновик</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="119"/>
@@ -2855,7 +2855,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/folders.cpp" line="431"/>
         <location filename="../libanykeep/workspace/notes.cpp" line="161"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранная папка больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="422"/>
@@ -2885,7 +2885,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="20"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимое имя тега</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="34"/>
@@ -2965,12 +2965,12 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="289"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; ready</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Речь:&lt;/b&gt; готово</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="289"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; API key is not set</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Речь:&lt;/b&gt; ключ API не задан</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="331"/>
@@ -2998,12 +2998,12 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="250"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="251"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>Инструкция для распознавания речи</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="253"/>
@@ -3126,7 +3126,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1110"/>
         <source>The note used for the folder change was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка, для которой меняется папка, не найдена</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1114"/>
@@ -3291,7 +3291,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="347"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранная папка больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="375"/>
@@ -3538,7 +3538,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storagejob.cpp" line="21"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Операция отменена</translation>
     </message>
 </context>
 <context>
@@ -4351,7 +4351,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="106"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранная папка больше не существует</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="191"/>
@@ -4726,57 +4726,57 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="175"/>
         <source>Connecting and preparing note synchronization…</source>
-        <translation type="unfinished"></translation>
+        <translation>Подключение и подготовка синхронизации заметок…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="194"/>
         <source>Retrieving the note index…</source>
-        <translation type="unfinished"></translation>
+        <translation>Получение индекса заметок…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="203"/>
         <source>Found %1 notes to synchronize</source>
-        <translation type="unfinished"></translation>
+        <translation>Найдено заметок для синхронизации: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="209"/>
         <source>Reading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Чтение заметки %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="214"/>
         <source>Downloading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка заметки %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="263"/>
         <source>Verified note %1 of %2 (selected key already in use)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверена заметка %1 из %2 (выбранный ключ уже используется)</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="268"/>
         <source>Publishing re-encrypted note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Публикация перешифрованной заметки %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="294"/>
         <source>Re-encrypted note %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Перешифрована заметка %1 из %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="366"/>
         <source>Preparing OMEMO key discovery…</source>
-        <translation type="unfinished"></translation>
+        <translation>Подготовка к обнаружению ключей OMEMO…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="384"/>
         <source>Discovering online AnyKeep devices…</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск устройств AnyKeep в сети…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="405"/>
         <source>Requesting a storage key from device %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>Запрос ключа хранилища у устройства %1 из %2…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="424"/>
@@ -4786,17 +4786,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="444"/>
         <source>Retrieving the note index for key verification…</source>
-        <translation type="unfinished"></translation>
+        <translation>Получение индекса заметок для проверки ключей…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="453"/>
         <source>Verifying keys for %1 notes…</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка ключей заметок: %1…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="481"/>
         <source>Verified note keys: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверено ключей заметок: %1 из %2</translation>
     </message>
 </context>
 <context>

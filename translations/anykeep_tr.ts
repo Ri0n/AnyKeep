@@ -678,17 +678,17 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="167"/>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="173"/>
         <source>Add AnyKeep Cinnamon Applet</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep Cinnamon uygulamacığını ekle</translation>
     </message>
     <message>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="168"/>
         <source>AnyKeep can add a native applet to the Cinnamon panel. It provides Wayland-friendly access to recent notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep, Cinnamon paneline yerel bir uygulamacık ekleyebilir. Bu uygulamacık, Wayland ile uyumlu şekilde son notlara erişim sağlar.</translation>
     </message>
     <message>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="174"/>
         <source>Failed to add the AnyKeep applet. You can add it manually in Cinnamon Applets settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep uygulamacığı eklenemedi. Cinnamon Uygulamacıkları ayarlarından elle ekleyebilirsiniz.</translation>
     </message>
     <message>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="182"/>
@@ -702,17 +702,17 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="294"/>
         <source>Store file</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosyayı depola</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="295"/>
         <source>How should AnyKeep use %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 dosyasını nasıl kullanmalı?</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="297"/>
         <source>Copying into encrypted storage makes the note independent of the original file. Keeping the file in place avoids another full copy, but the note will depend on that file remaining available and unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreli depoya kopyalamak, notu özgün dosyadan bağımsız kılar. Dosyayı yerinde tutmak ikinci bir tam kopyayı önler, ancak notun kullanılabilmesi için dosyanın erişilebilir ve değişmemiş kalması gerekir.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="300"/>
@@ -722,37 +722,37 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="301"/>
         <source>Keep file in place</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosyayı yerinde tut</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="323"/>
         <source>Save file</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosyayı kaydet</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="324"/>
         <source>Keep %1 only at the new location?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 yalnızca yeni konumda mı tutulsun?</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="326"/>
         <source>AnyKeep can keep its encrypted copy as well. Without it, notes use the saved file, which then has to remain available and unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep şifreli kopyasını da tutabilir. Aksi hâlde notlar kaydedilen dosyayı kullanır; bu dosyanın erişilebilir ve değişmemiş kalması gerekir.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="328"/>
         <source>Keep encrypted copy too</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreli kopyayı da tut</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="329"/>
         <source>Keep only the saved file</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca kaydedilen dosyayı tut</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="364"/>
         <source>Could not move the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya taşınamadı: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="483"/>
@@ -762,7 +762,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="484"/>
         <source>Media files (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg *.mp3 *.wav *.ogg *.flac *.m4a *.aac *.mp4 *.m4v *.webm *.mov *.mkv *.avi);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya dosyaları (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg *.mp3 *.wav *.ogg *.flac *.m4a *.aac *.mp4 *.m4v *.webm *.mov *.mkv *.avi);;Tüm dosyalar (*)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="498"/>
@@ -787,34 +787,34 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="605"/>
         <source>Could not create the AnyKeep Downloads directory in Documents.</source>
-        <translation type="unfinished"></translation>
+        <translation>Belgeler içinde AnyKeep Downloads dizini oluşturulamadı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="616"/>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="653"/>
         <source>Could not save the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya kaydedilemedi: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="635"/>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="679"/>
         <source>Save Attached File As</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı farklı kaydet</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="711"/>
         <source>Move File out of Encrypted Storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosyayı şifreli depodan taşı</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="805"/>
         <source>Open or save the attached file before showing it in the file manager.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosyayı dosya yöneticisinde göstermeden önce açın veya kaydedin.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="818"/>
         <source>Could not verify or save the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya doğrulanamadı veya kaydedilemedi: %1</translation>
     </message>
 </context>
 <context>
@@ -852,7 +852,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/dialogservice.cpp" line="22"/>
         <location filename="../libanykeep/dialogservice.cpp" line="33"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamam</translation>
     </message>
     <message>
         <location filename="../libanykeep/dialogservice.cpp" line="23"/>
@@ -865,27 +865,27 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="179"/>
         <source>A note was removed remotely and its local recovery copy could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir not uzaktan silindi ve yerel kurtarma kopyası kaydedilemedi.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="184"/>
         <source>A note was removed from its storage while open. The local editing copy was preserved for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Açık olan bir not deposundan silindi. Yerel düzenleme kopyası kurtarma için korundu.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="205"/>
         <source>Failed to preserve the unreadable draft store for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Okunamayan taslak deposu kurtarma için korunamadı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="175"/>
         <source>A cancelled publication completed remotely, but cleanup could not be queued: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>İptal edilen yayımlama işlemi uzak depoda tamamlandı, ancak temizleme sıraya alınamadı: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="236"/>
         <source>A late publication acknowledgement could not be recorded safely: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Gecikmiş yayımlama onayı güvenli biçimde kaydedilemedi: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="273"/>
@@ -901,286 +901,286 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/drafts/transfer.cpp" line="151"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="189"/>
         <source>Draft store is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak deposu kilitli</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="275"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="728"/>
         <source>Draft identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak tanımlayıcısı boş</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="280"/>
         <source>No note draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>Not taslağı bulunamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="289"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="699"/>
         <source>Storage or note identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo veya not tanımlayıcısı boş</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="302"/>
         <source>No pending draft was found for this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu not için bekleyen taslak bulunamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="440"/>
         <source>The pre-publication handler changed the draft identity</source>
-        <translation type="unfinished"></translation>
+        <translation>Yayımlama öncesi işlem taslağın kimliğini değiştirdi</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="549"/>
         <source>The previous remote note no longer exists; the recovered draft will be routed again</source>
-        <translation type="unfinished"></translation>
+        <translation>Önceki uzak not artık yok; kurtarılan taslağın hedefi yeniden belirlenecek</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="586"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="629"/>
         <source>Failed to preserve a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Çakışan taslak korunamadı: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="597"/>
         <source>Failed to load a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Çakışan taslak yüklenemedi: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="607"/>
         <source>%1 (conflict copy)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (çakışma kopyası)</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="635"/>
         <source>Failed to discard a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Çakışan taslak kaldırılamadı: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="657"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="864"/>
         <source>Target storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef depo kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="662"/>
         <source>The target storage does not support a compatible note format</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef depo uyumlu bir not biçimini desteklemiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="674"/>
         <source>Target note could not be created or loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef not oluşturulamadı veya yüklenemedi</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="947"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>İşlem iptal edildi</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="957"/>
         <source>The storage plugin was disabled; deletion is still pending</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo eklentisi devre dışı bırakıldı; silme işlemi hâlâ bekliyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="976"/>
         <source>The storage plugin was disabled; the remote original was left unchanged</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo eklentisi devre dışı bırakıldı; uzak özgün not değiştirilmedi</translation>
     </message>
     <message numerus="yes">
         <location filename="../libanykeep/drafts/publication.cpp" line="986"/>
         <source>%n note(s) could not be published because storage “%1” was disabled. The remote originals were left unchanged; local drafts will be routed as new notes.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>“%1” deposu devre dışı bırakıldığı için %n not yayımlanamadı. Uzak özgün notlar değiştirilmedi; yerel taslaklar yeni notlar olarak yönlendirilecek.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="55"/>
         <source>Could not capture an active note editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Etkin not düzenleyicisinin durumu kaydedilemedi</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="62"/>
         <source>An active editor has an unresolved deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>Etkin bir düzenleyicide çözülmemiş silme işlemi var</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="143"/>
         <source>Invalid metadata update</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçersiz üst veri güncellemesi</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="145"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçersiz etiket adı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="151"/>
         <source>Cannot modify a deletion draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Silme taslağı değiştirilemez</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="153"/>
         <source>The note is still being edited</source>
-        <translation type="unfinished"></translation>
+        <translation>Not hâlâ düzenleniyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="447"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="450"/>
         <source>Could not close all editors for the note</source>
-        <translation type="unfinished"></translation>
+        <translation>Notun tüm düzenleyicileri kapatılamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="460"/>
         <source>Could not close all editors for the draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslağın tüm düzenleyicileri kapatılamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="512"/>
         <source>No active editing draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>Etkin düzenleme taslağı bulunamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="524"/>
         <source>Only publish drafts can be resumed for editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca yayımlama taslakları yeniden düzenlenebilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="531"/>
         <source>A draft being permanently deleted cannot be resumed</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalıcı olarak silinmekte olan taslağın düzenlenmesine devam edilemez</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="576"/>
         <source>Failed to preserve a conflicting note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Çakışan not korunamadı: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="617"/>
         <source>This draft cannot be made publishable</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu taslak yayımlanabilir duruma getirilemez</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="658"/>
         <source>Only note drafts can be assigned to folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca not taslakları klasörlere atanabilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="677"/>
         <source>Only note drafts can be published</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca not taslakları yayımlanabilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="679"/>
         <source>A draft being permanently deleted cannot be published</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalıcı olarak silinmekte olan taslak yayımlanamaz</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="734"/>
         <source>Only note drafts can be deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca not taslakları silinebilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="797"/>
         <source>Recycle folder identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Çöp kutusu klasörünün tanımlayıcısı boş</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="809"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak tanımlayıcısı geçersiz</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="985"/>
         <source>The remote note was removed while this local copy was open</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu yerel kopya açıkken uzak not silindi</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="50"/>
         <source>A source note and destination storage are required</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaynak not ve hedef depo gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="53"/>
         <source>The source and destination storage are the same</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaynak ve hedef depo aynı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="57"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="300"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef depo kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="63"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="302"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef depo not eklerini desteklemiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="68"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef not oluşturulamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="109"/>
         <source>Only a live editing draft can change storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca etkin düzenleme taslağının deposu değiştirilebilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="135"/>
         <source>Only note drafts can be moved between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca not taslakları depolar arasında taşınabilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="158"/>
         <source>Only note drafts can be copied between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Yalnızca not taslakları depolar arasında kopyalanabilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="205"/>
         <source>A detached loaded recovery snapshot is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağımsız, yüklenmiş bir kurtarma anlık görüntüsü gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="211"/>
         <source>The recovery destination is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma hedefi yapılandırılmamış</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="216"/>
         <source>The recovery destination does not support attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma hedefi ekleri desteklemiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="251"/>
         <source>Recovery draft write failed and some new drafts could not be rolled back: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma taslağı yazılamadı ve bazı yeni taslakların geri alınması başarısız oldu: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="293"/>
         <source>A draft is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir taslak gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="296"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir hedef depo gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="305"/>
         <source>The draft transfer source is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak aktarımının kaynağı eksik</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="314"/>
         <source>The transfer destination was already published and cannot be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktarım hedefi zaten yayımlandı ve değiştirilemez</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="354"/>
         <source>The draft source storage is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslağın kaynak deposu eksik</translation>
     </message>
 </context>
 <context>
@@ -1193,47 +1193,47 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="442"/>
         <source>Plain text</source>
-        <translation type="unfinished"></translation>
+        <translation>Düz metin</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="649"/>
         <source>The selected file is not supported inline media.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen dosya, desteklenen bir satır içi medya dosyası değil.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="701"/>
         <source>Could not encode the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Görsel kodlanamadı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="716"/>
         <source>The selected file is not supported inline media: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen dosya, desteklenen bir satır içi medya dosyası değil: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="933"/>
         <source>The media viewer is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya görüntüleyici kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="941"/>
         <source>Opening attachments is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekleri açma özelliği kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="946"/>
         <source>Saving attachments is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekleri kaydetme özelliği kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="963"/>
         <source>The media or export destination is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya veya dışa aktarma hedefi artık kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="983"/>
         <source>Choose a destination outside the private media store.</source>
-        <translation type="unfinished"></translation>
+        <translation>Özel medya deposunun dışında bir hedef seçin.</translation>
     </message>
 </context>
 <context>
@@ -1241,12 +1241,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="127"/>
         <source>File system error for storage &quot;%1&quot;. Please check your settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1” deposunda dosya sistemi hatası. Ayarlarınızı kontrol edin.</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="186"/>
         <source>Storage path</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo yolu</translation>
     </message>
 </context>
 <context>
@@ -1254,22 +1254,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="53"/>
         <source>Use a custom storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Özel bir depo dizini kullan</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="60"/>
         <source>Storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo dizini</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="61"/>
         <source>Enter an existing writable directory. Disable the custom directory option to use the platform default.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mevcut ve yazılabilir bir dizin girin. Platformun varsayılan dizinini kullanmak için özel dizin seçeneğini kapatın.</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="78"/>
         <source>The selected directory does not exist or is not writable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen dizin yok veya yazılabilir değil.</translation>
     </message>
 </context>
 <context>
@@ -1277,17 +1277,17 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="224"/>
         <source>Storage id is required for a folder catalog import</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğunu içe aktarmak için depo tanımlayıcısı gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="228"/>
         <source>A storage submitted a folder assignment owned by another storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir depo başka bir depoya ait klasör ataması gönderdi</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="234"/>
         <source>A storage submitted a folder path hint owned by another storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir depo başka bir depoya ait klasör yolu ipucu gönderdi</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="411"/>
@@ -1298,7 +1298,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="431"/>
         <source>The storage folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Deponun klasör kataloğu kullanılamıyor</translation>
     </message>
 </context>
 <context>
@@ -1322,7 +1322,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="598"/>
         <source>Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Çöp kutusu</translation>
     </message>
 </context>
 <context>
@@ -1331,7 +1331,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="61"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="132"/>
         <source>A storage and note are required to assign a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör atamak için bir depo ve not gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="66"/>
@@ -1344,45 +1344,45 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="389"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="431"/>
         <source>The note storage is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Not deposu artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="87"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="312"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="323"/>
         <source>The note used for the folder change was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörü değiştirilecek not bulunamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="140"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen klasör artık yok</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="215"/>
         <source>The storage folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Deponun klasör kataloğu kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="295"/>
         <source>The note storage did not create a note load operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Not deposu not yükleme işlemi oluşturmadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="363"/>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="464"/>
         <source>The note storage did not create a folder operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Not deposu klasör işlemi oluşturmadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="414"/>
         <source>The note storage did not create a folder catalog operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Not deposu klasör kataloğu işlemi oluşturmadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/folderoperationscontroller.cpp" line="490"/>
         <source>The folder move is pending</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör taşıma işlemi bekliyor</translation>
     </message>
 </context>
 <context>
@@ -1390,22 +1390,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="25"/>
         <source>Transcribe this speech to text. Return only the transcript without comments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu konuşmayı metne dönüştür. Yorum eklemeden yalnızca konuşmanın yazıya dökülmüş hâlini döndür.</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="311"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; ready</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Konuşma:&lt;/b&gt; hazır</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="311"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; API key is not set</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Konuşma:&lt;/b&gt; API anahtarı ayarlanmamış</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="351"/>
         <source>&lt;b&gt;Used:&lt;/b&gt; %1 seconds, about %2 audio input tokens, %3 bytes sent</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Kullanım:&lt;/b&gt; %1 saniye, yaklaşık %2 ses girdi belirteci, %3 bayt gönderildi</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="42"/>
@@ -1428,12 +1428,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="277"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Model</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="278"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>Deşifre yönergesi</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="280"/>
@@ -1446,22 +1446,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="182"/>
         <source>Gemini API key is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemini API anahtarı boş</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="192"/>
         <source>Audio is too large for inline Gemini request</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses verisi Gemini satır içi isteği için çok büyük</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="199"/>
         <source>Expected speech language: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Beklenen konuşma dili: %1.</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="251"/>
         <source>Gemini response did not contain recognized text</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemini yanıtında tanınan metin yok</translation>
     </message>
 </context>
 <context>
@@ -1469,17 +1469,17 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="50"/>
         <source>The note storage is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Not deposu artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="67"/>
         <source>Failed to load a note for reordering</source>
-        <translation type="unfinished"></translation>
+        <translation>Sırasını değiştirmek için not yüklenemedi</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="84"/>
         <source>Failed to save a reordered note</source>
-        <translation type="unfinished"></translation>
+        <translation>Sırası değiştirilen not kaydedilemedi</translation>
     </message>
 </context>
 <context>
@@ -1512,82 +1512,82 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
         <source>Preparing OMEMO key discovery…</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO anahtarları keşfedilmeye hazırlanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3617"/>
         <source>Discovering online AnyKeep devices…</source>
-        <translation type="unfinished"></translation>
+        <translation>Çevrimiçi AnyKeep cihazları keşfediliyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3640"/>
         <source>Retrieving the note index for key verification…</source>
-        <translation type="unfinished"></translation>
+        <translation>Anahtar doğrulaması için not dizini alınıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3652"/>
         <source>Verifying keys for %1 notes…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 notun anahtarları doğrulanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3698"/>
         <source>Verified note keys: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Doğrulanan not anahtarları: %1 / %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3713"/>
         <source>Requesting a storage key from device %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 cihazdan %1. cihazın depo anahtarı isteniyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3742"/>
         <source>Received a key from device %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 cihazdan %1. cihazın anahtarı alındı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3743"/>
         <source>Device %1 of %2 did not provide a key</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 cihazdan %1. cihaz anahtar sağlamadı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3954"/>
         <source>Connecting and preparing note synchronization…</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlanılıyor ve not eşitleme hazırlanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3977"/>
         <source>Retrieving the note index…</source>
-        <translation type="unfinished"></translation>
+        <translation>Not dizini alınıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3990"/>
         <source>Found %1 notes to synchronize</source>
-        <translation type="unfinished"></translation>
+        <translation>Eşitlenecek %1 not bulundu</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4006"/>
         <source>Reading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not okunuyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4029"/>
         <source>Downloading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not indiriliyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4079"/>
         <source>Verified note %1 of %2 (selected key already in use)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not doğrulandı (seçilen anahtar zaten kullanılıyor)</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4087"/>
         <source>Publishing re-encrypted note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan yeniden şifrelenen %1. not yayımlanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="4101"/>
         <source>Re-encrypted note %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not yeniden şifrelendi</translation>
     </message>
 </context>
 <context>
@@ -1611,13 +1611,13 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="449"/>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="481"/>
         <source>The shortcut %1 is already used by %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 kısayolu zaten %2 tarafından kullanılıyor.</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="459"/>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>KDE %1 kısayolunu reddetti.</translation>
     </message>
 </context>
 <context>
@@ -1724,12 +1724,12 @@ Uygulamadan çıkıp sorunu inceleyebilir veya yeni, boş bir taslak deposuyla b
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="476"/>
         <source>AnyKeep update available</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep güncellemesi var</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="477"/>
         <source>AnyKeep %1 is available in Microsoft Store. Click to download it.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 Microsoft Store'da mevcut. İndirmek için tıklayın.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="478"/>
@@ -1739,22 +1739,22 @@ Uygulamadan çıkıp sorunu inceleyebilir veya yeni, boş bir taslak deposuyla b
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="481"/>
         <source>AnyKeep %1 is ready to install. A note is open, so AnyKeep will wait until you choose to restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 kurulmaya hazır. Bir not açık olduğundan, yeniden başlatmayı seçene kadar AnyKeep bekleyecek.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="487"/>
         <source>AnyKeep %1 is ready to install. Click to update and restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 kurulmaya hazır. Güncellemek ve yeniden başlatmak için tıklayın.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="496"/>
         <source>AnyKeep update rolled back</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep güncellemesi geri alındı</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="572"/>
         <source>Welcome to AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep'e hoş geldiniz</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="573"/>
@@ -1789,17 +1789,17 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="953"/>
         <source>The Microsoft Store update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store güncellemesi hazır, ancak açık pencere oturumu kaydedilemedi.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="959"/>
         <source>The Microsoft Store update is ready, but an open note could not be checkpointed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store güncellemesi hazır, ancak açık bir notun durumu kaydedilemedi.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="978"/>
         <source>The update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Güncelleme hazır, ancak açık pencere oturumu kaydedilemedi.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1046"/>
@@ -1809,17 +1809,17 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1105"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak tanımlayıcısı geçersiz</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1124"/>
         <source>The draft is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1152"/>
         <source>The pending draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Bekleyen taslak açılamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
@@ -1836,12 +1836,12 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep updated</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep güncellendi</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep was updated to version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 sürümüne güncellendi</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="453"/>
@@ -1940,7 +1940,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/mediaplaybacksession.cpp" line="211"/>
         <source>The media source is not available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya kaynağı kullanılamıyor.</translation>
     </message>
 </context>
 <context>
@@ -1948,7 +1948,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/mediaviewer.cpp" line="122"/>
         <source>Media playback is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya oynatma kullanılamıyor.</translation>
     </message>
 </context>
 <context>
@@ -2151,7 +2151,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="49"/>
         <source>Server URL</source>
-        <translation type="unfinished"></translation>
+        <translation>Sunucu URL'si</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="50"/>
@@ -2214,7 +2214,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1070"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen klasör artık yok</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1105"/>
@@ -2329,22 +2329,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="445"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir hedef depo gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="451"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef depo kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="458"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef not oluşturulamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="734"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçersiz etiket adı</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="798"/>
@@ -2701,7 +2701,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/transfer.cpp" line="260"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="556"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef depo kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="301"/>
@@ -2754,24 +2754,24 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="576"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef depo not eklerini desteklemiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="582"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef not oluşturulamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="61"/>
         <location filename="../libanykeep/workspace/notes.cpp" line="288"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="55"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak tanımlayıcısı geçersiz</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="68"/>
         <source>The draft is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="72"/>
@@ -2782,7 +2782,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/notes.cpp" line="90"/>
         <location filename="../libanykeep/workspace/notes.cpp" line="95"/>
         <source>The pending draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Bekleyen taslak açılamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="119"/>
@@ -2853,7 +2853,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/folders.cpp" line="431"/>
         <location filename="../libanykeep/workspace/notes.cpp" line="161"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen klasör artık yok</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="422"/>
@@ -2883,7 +2883,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="20"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçersiz etiket adı</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="34"/>
@@ -2961,12 +2961,12 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="289"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; ready</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Konuşma:&lt;/b&gt; hazır</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="289"/>
         <source>&lt;b&gt;Speech:&lt;/b&gt; API key is not set</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Konuşma:&lt;/b&gt; API anahtarı ayarlanmamış</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="331"/>
@@ -2994,12 +2994,12 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="250"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Model</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="251"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>Deşifre yönergesi</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="253"/>
@@ -3122,7 +3122,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1110"/>
         <source>The note used for the folder change was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörü değiştirilecek not bulunamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1114"/>
@@ -3287,7 +3287,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="347"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen klasör artık yok</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="375"/>
@@ -3532,7 +3532,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storagejob.cpp" line="21"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>İşlem iptal edildi</translation>
     </message>
 </context>
 <context>
@@ -4345,7 +4345,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="106"/>
         <source>The selected folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen klasör artık yok</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="191"/>
@@ -4720,57 +4720,57 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="175"/>
         <source>Connecting and preparing note synchronization…</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlanılıyor ve not eşitleme hazırlanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="194"/>
         <source>Retrieving the note index…</source>
-        <translation type="unfinished"></translation>
+        <translation>Not dizini alınıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="203"/>
         <source>Found %1 notes to synchronize</source>
-        <translation type="unfinished"></translation>
+        <translation>Eşitlenecek %1 not bulundu</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="209"/>
         <source>Reading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not okunuyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="214"/>
         <source>Downloading note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not indiriliyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="263"/>
         <source>Verified note %1 of %2 (selected key already in use)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not doğrulandı (seçilen anahtar zaten kullanılıyor)</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="268"/>
         <source>Publishing re-encrypted note %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan yeniden şifrelenen %1. not yayımlanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/maintenance.cpp" line="294"/>
         <source>Re-encrypted note %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not yeniden şifrelendi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="366"/>
         <source>Preparing OMEMO key discovery…</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO anahtarları keşfedilmeye hazırlanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="384"/>
         <source>Discovering online AnyKeep devices…</source>
-        <translation type="unfinished"></translation>
+        <translation>Çevrimiçi AnyKeep cihazları keşfediliyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="405"/>
         <source>Requesting a storage key from device %1 of %2…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 cihazdan %1. cihazın depo anahtarı isteniyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="424"/>
@@ -4780,17 +4780,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="444"/>
         <source>Retrieving the note index for key verification…</source>
-        <translation type="unfinished"></translation>
+        <translation>Anahtar doğrulaması için not dizini alınıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="453"/>
         <source>Verifying keys for %1 notes…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 notun anahtarları doğrulanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="481"/>
         <source>Verified note keys: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Doğrulanan not anahtarları: %1 / %2</translation>
     </message>
 </context>
 <context>
