@@ -567,7 +567,7 @@ jobs:
   # succeed. Keep release/nightly packaging separate from an unmerged PR.
   android-preview-package:
     name: Android preview package / ${{ matrix.abi }}
-    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'i18n/turkish' }}
+    if: ${{ github.event_name == 'pull_request' && github.head_ref == 'fix/android-audio-transcript-layout-20261115' }}
     needs: [package-plan-check, windows, linux, debian13-package, android, macos]
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -610,7 +610,7 @@ jobs:
       - name: Upload installable Android preview
         uses: actions/upload-artifact@v7
         with:
-          name: anykeep-pr${{ github.event.pull_request.number }}-android-${{ matrix.abi }}
+          name: anykeep-pr218-android-${{ matrix.abi }}
           path: packages/AnyKeep-${{ matrix.abi }}.apk
           if-no-files-found: error
           compression-level: 0
