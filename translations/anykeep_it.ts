@@ -5062,7 +5062,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="13"/>
         <source>General</source>
-        <translation type="unfinished">Generale</translation>
+        <translation>Generale</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="31"/>
@@ -6365,7 +6365,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/Main.qml" line="199"/>
         <source>Media storage</source>
-        <translation type="unfinished">Archivio multimediale</translation>
+        <translation>Archivio multimediale</translation>
     </message>
 </context>
 <context>
@@ -7937,7 +7937,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="17"/>
         <source>Plugins</source>
-        <translation type="unfinished">Plugin</translation>
+        <translation>Plugin</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="89"/>
@@ -8408,7 +8408,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="43"/>
         <source>General</source>
-        <translation type="unfinished">Generale</translation>
+        <translation>Generale</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="48"/>
@@ -8423,7 +8423,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="58"/>
         <source>Media storage</source>
-        <translation type="unfinished">Archivio multimediale</translation>
+        <translation>Archivio multimediale</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="63"/>
@@ -8433,7 +8433,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="68"/>
         <source>Plugins</source>
-        <translation type="unfinished">Plugin</translation>
+        <translation>Plugin</translation>
     </message>
 </context>
 <context>

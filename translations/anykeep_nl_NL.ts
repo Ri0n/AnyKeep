@@ -5066,12 +5066,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="13"/>
         <source>General</source>
-        <translation type="unfinished">Algemeen</translation>
+        <translation>Algemeen</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="31"/>
         <source>Confirm permanent deletion</source>
-        <translation type="unfinished">Permanent verwijderen bevestigen</translation>
+        <translation>Permanent verwijderen bevestigen</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="36"/>
@@ -6369,7 +6369,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/Main.qml" line="199"/>
         <source>Media storage</source>
-        <translation type="unfinished">Mediaopslag</translation>
+        <translation>Mediaopslag</translation>
     </message>
 </context>
 <context>
@@ -7057,7 +7057,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="146"/>
         <source>Export</source>
-        <translation type="unfinished">Exporteren</translation>
+        <translation>Exporteren</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="150"/>
@@ -7077,7 +7077,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="160"/>
         <source>Delete note</source>
-        <translation type="unfinished">Notitie verwijderen</translation>
+        <translation>Notitie verwijderen</translation>
     </message>
 </context>
 <context>
@@ -7290,7 +7290,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../src/mobile/NoteEditorPage.qml" line="44"/>
         <location filename="../src/mobile/NoteEditorPage.qml" line="53"/>
         <source>Delete note</source>
-        <translation type="unfinished">Notitie verwijderen</translation>
+        <translation>Notitie verwijderen</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="54"/>
@@ -7300,7 +7300,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
         <source>Delete</source>
-        <translation type="unfinished">Verwijderen</translation>
+        <translation>Verwijderen</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
@@ -7455,7 +7455,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="314"/>
         <source>Download</source>
-        <translation type="unfinished">Downloaden</translation>
+        <translation>Downloaden</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="315"/>
@@ -7466,7 +7466,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="382"/>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="557"/>
         <source>Search notes</source>
-        <translation type="unfinished">Notities doorzoeken</translation>
+        <translation>Notities doorzoeken</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="404"/>
@@ -7941,7 +7941,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="17"/>
         <source>Plugins</source>
-        <translation type="unfinished">Plug-ins</translation>
+        <translation>Plug-ins</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="89"/>
@@ -8201,12 +8201,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/RootPage.qml" line="24"/>
         <source>Notes</source>
-        <translation type="unfinished">Notities</translation>
+        <translation>Notities</translation>
     </message>
     <message>
         <location filename="../src/mobile/RootPage.qml" line="44"/>
         <source>Settings</source>
-        <translation type="unfinished">Instellingen</translation>
+        <translation>Instellingen</translation>
     </message>
 </context>
 <context>
@@ -8407,12 +8407,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="27"/>
         <source>Settings</source>
-        <translation type="unfinished">Instellingen</translation>
+        <translation>Instellingen</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="43"/>
         <source>General</source>
-        <translation type="unfinished">Algemeen</translation>
+        <translation>Algemeen</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="48"/>
@@ -8427,7 +8427,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="58"/>
         <source>Media storage</source>
-        <translation type="unfinished">Mediaopslag</translation>
+        <translation>Mediaopslag</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="63"/>
@@ -8437,7 +8437,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="68"/>
         <source>Plugins</source>
-        <translation type="unfinished">Plug-ins</translation>
+        <translation>Plug-ins</translation>
     </message>
 </context>
 <context>

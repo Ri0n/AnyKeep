@@ -5062,7 +5062,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="13"/>
         <source>General</source>
-        <translation type="unfinished">Generelt</translation>
+        <translation>Generelt</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="31"/>
@@ -6365,7 +6365,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/Main.qml" line="199"/>
         <source>Media storage</source>
-        <translation type="unfinished">Medielager</translation>
+        <translation>Medielager</translation>
     </message>
 </context>
 <context>
@@ -7073,7 +7073,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="160"/>
         <source>Delete note</source>
-        <translation type="unfinished">Slet note</translation>
+        <translation>Slet note</translation>
     </message>
 </context>
 <context>
@@ -7286,7 +7286,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../src/mobile/NoteEditorPage.qml" line="44"/>
         <location filename="../src/mobile/NoteEditorPage.qml" line="53"/>
         <source>Delete note</source>
-        <translation type="unfinished">Slet note</translation>
+        <translation>Slet note</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="54"/>
@@ -7296,7 +7296,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
         <source>Delete</source>
-        <translation type="unfinished">Slet</translation>
+        <translation>Slet</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
@@ -7937,7 +7937,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="17"/>
         <source>Plugins</source>
-        <translation type="unfinished">Udvidelser</translation>
+        <translation>Udvidelser</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="89"/>
@@ -8197,12 +8197,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/RootPage.qml" line="24"/>
         <source>Notes</source>
-        <translation type="unfinished">Noter</translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../src/mobile/RootPage.qml" line="44"/>
         <source>Settings</source>
-        <translation type="unfinished">Indstillinger</translation>
+        <translation>Indstillinger</translation>
     </message>
 </context>
 <context>
@@ -8403,12 +8403,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="27"/>
         <source>Settings</source>
-        <translation type="unfinished">Indstillinger</translation>
+        <translation>Indstillinger</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="43"/>
         <source>General</source>
-        <translation type="unfinished">Generelt</translation>
+        <translation>Generelt</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="48"/>
@@ -8423,7 +8423,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="58"/>
         <source>Media storage</source>
-        <translation type="unfinished">Medielager</translation>
+        <translation>Medielager</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="63"/>
@@ -8433,7 +8433,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="68"/>
         <source>Plugins</source>
-        <translation type="unfinished">Udvidelser</translation>
+        <translation>Udvidelser</translation>
     </message>
 </context>
 <context>
