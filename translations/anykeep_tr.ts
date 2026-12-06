@@ -3914,122 +3914,122 @@ Kullanıcı: %2</translation>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="278"/>
         <source>Sync notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Notları eşitle</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="280"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Bitir</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="281"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>İleri</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="298"/>
         <source>Removing OMEMO device %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 OMEMO cihazı kaldırılıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="301"/>
         <source>Timed out while removing OMEMO device %1. Check the connection and retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 OMEMO cihazı kaldırılırken zaman aşımı oluştu. Bağlantıyı kontrol edip yeniden deneyin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="308"/>
         <source>Could not remove OMEMO device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 OMEMO cihazı kaldırılamadı: %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="312"/>
         <source>OMEMO device %1 was removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 OMEMO cihazı kaldırıldı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="347"/>
         <source>Select a known device and request storage keys again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilinen bir cihaz seçin ve depo anahtarlarını yeniden isteyin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="357"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="393"/>
         <source>Creating a new storage key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni bir depo anahtarı oluşturuluyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="365"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="401"/>
         <source>Could not create a new storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni bir depo anahtarı oluşturulamadı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="369"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="405"/>
         <source>This device (new key)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu cihaz (yeni anahtar)</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="375"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="409"/>
         <source>A new storage key is ready. Existing encrypted notes will be left unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni bir depo anahtarı hazır. Mevcut şifreli notlar değiştirilmeden bırakılacak.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="376"/>
         <source>No published notes were found. A new storage key is ready to use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yayımlanmış not bulunamadı. Yeni bir depo anahtarı kullanıma hazır.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="468"/>
         <source>No other AnyKeep XMPP devices are online. Waiting for one to connect. Open AnyKeep on the device that has your notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Başka bir AnyKeep XMPP cihazı çevrimiçi değil. Bir cihazın bağlanması bekleniyor. Notlarınızın bulunduğu cihazda AnyKeep'i açın.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="471"/>
         <source>Select an AnyKeep device whose fingerprint you recognize before requesting its storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo anahtarını istemeden önce parmak izini tanıdığınız bir AnyKeep cihazı seçin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="477"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="528"/>
         <source>The XMPP recovery backend is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP kurtarma altyapısı kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="481"/>
         <source>Establishing trusted OMEMO sessions…</source>
-        <translation type="unfinished"></translation>
+        <translation>Güvenilir OMEMO oturumları kuruluyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="485"/>
         <source>Timed out while establishing OMEMO trust. Check the XMPP connection and retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO güveni kurulurken zaman aşımı oluştu. XMPP bağlantısını kontrol edip yeniden deneyin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="492"/>
         <source>Could not trust the selected device: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen cihaza güvenilemedi: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="501"/>
         <source>Select an available key before continuing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Devam etmeden önce kullanılabilir bir anahtar seçin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="513"/>
         <source>A new local storage key is ready. Existing XMPP notes, if any, remain encrypted with their original key and have not been changed. Save your new recovery key from settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni bir yerel depo anahtarı hazır. Varsa mevcut XMPP notları özgün anahtarlarıyla şifreli kalır ve değiştirilmemiştir. Yeni kurtarma anahtarınızı ayarlardan kaydedin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="515"/>
         <source>A new empty storage was created. %1 existing encrypted note(s) were left unchanged in XMPP because their old key is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni boş bir depo oluşturuldu. Eski anahtarları kullanılamadığından %1 mevcut şifreli not XMPP'de değiştirilmeden bırakıldı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="536"/>
         <source>Preparing note synchronization…</source>
-        <translation type="unfinished"></translation>
+        <translation>Not eşitleme hazırlanıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="545"/>
@@ -4038,7 +4038,11 @@ Verified without changes: %3
 Re-encrypted: %4
 
 The local storage key will be updated when you finish this flow.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eşitleme tamamlandı. %2 nottan %1 tanesi seçilen anahtarı kullanıyor.
+Değişiklik yapılmadan doğrulanan: %3
+Yeniden şifrelenen: %4
+
+Bu işlemi tamamladığınızda yerel depo anahtarı güncellenecek.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="553"/>
@@ -4049,95 +4053,102 @@ Re-encrypted: %3
 Notes found: %4
 
 The local storage key has not been changed. You can safely run this recovery flow again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma tamamlanamadı: %1
+
+Değişiklik yapılmadan doğrulanan: %2
+Yeniden şifrelenen: %3
+Bulunan notlar: %4
+
+Yerel depo anahtarı değiştirilmedi. Bu kurtarma işlemini güvenle yeniden çalıştırabilirsiniz.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="567"/>
         <source>Note synchronization completed</source>
-        <translation type="unfinished"></translation>
+        <translation>Not eşitleme tamamlandı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="568"/>
         <source>Note synchronization stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Not eşitleme durduruldu: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="600"/>
         <source>Checking online resources for an available storage key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Çevrimiçi kaynaklarda kullanılabilir depo anahtarı aranıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="603"/>
         <source>The key request timed out. Waiting for an available device; check AnyKeep on the other device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anahtar isteği zaman aşımına uğradı. Kullanılabilir bir cihaz bekleniyor; diğer cihazdaki AnyKeep'i kontrol edin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="611"/>
         <source>The last key request failed: %1. Waiting for a device to reconnect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Son anahtar isteği başarısız oldu: %1. Bir cihazın yeniden bağlanması bekleniyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="630"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="721"/>
         <source>No other AnyKeep XMPP resources are online.</source>
-        <translation type="unfinished"></translation>
+        <translation>Başka bir AnyKeep XMPP kaynağı çevrimiçi değil.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="631"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="722"/>
         <source>Online AnyKeep XMPP resources:</source>
-        <translation type="unfinished"></translation>
+        <translation>Çevrimiçi AnyKeep XMPP kaynakları:</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="651"/>
         <source>No other AnyKeep XMPP device is online. Waiting; open AnyKeep on another device to automatically retry key synchronization.</source>
-        <translation type="unfinished"></translation>
+        <translation>Başka bir AnyKeep XMPP cihazı çevrimiçi değil. Bekleniyor; anahtar eşitlemesini otomatik olarak yeniden denemek için başka bir cihazda AnyKeep'i açın.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="653"/>
         <source>No online resource provided a trusted key. Waiting for another device or a resource to reconnect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Çevrimiçi kaynaklardan güvenilir anahtar alınamadı. Başka bir cihaz veya bir kaynağın yeniden bağlanması bekleniyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="694"/>
         <source>Could not check XMPP presence; retrying…</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP çevrimiçi durumu kontrol edilemedi; yeniden deneniyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="707"/>
         <source>Could not determine all online resources: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tüm çevrimiçi kaynaklar belirlenemedi: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="730"/>
         <source>An AnyKeep XMPP resource is online. Select a known OMEMO identity above to approve key synchronization.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir AnyKeep XMPP kaynağı çevrimiçi. Anahtar eşitlemesini onaylamak için yukarıdan bilinen bir OMEMO kimliği seçin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="898"/>
         <source>No storage key and no published notes were found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo anahtarı veya yayımlanmış not bulunamadı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="900"/>
         <source>No storage key was received from the responding AnyKeep devices.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yanıt veren AnyKeep cihazlarından depo anahtarı alınamadı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="902"/>
         <source>All responding AnyKeep devices were queried successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yanıt veren tüm AnyKeep cihazları başarıyla sorgulandı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="903"/>
         <source>Some devices could not provide a key:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bazı cihazlar anahtar sağlayamadı:
+%1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="914"/>
         <source>No available canonical key is selected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılabilir bir ana anahtar seçilmedi.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="916"/>
@@ -4146,7 +4157,11 @@ The local storage key has not been changed. You can safely run this recovery flo
 AnyKeep will start with a new empty storage without searching other devices. Existing XMPP notes, if any, remain encrypted with their original key and will NOT be deleted or overwritten. The new key cannot read them.
 
 After finishing, save your new recovery key in XMPP settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni yerel anahtar: %1
+
+AnyKeep diğer cihazları aramadan yeni boş bir depoyla başlayacak. Varsa mevcut XMPP notları özgün anahtarlarıyla şifreli kalacak ve SİLİNMEYECEK veya üzerlerine yazılmayacak. Yeni anahtar bu notları okuyamaz.
+
+İşlem tamamlandıktan sonra yeni kurtarma anahtarınızı XMPP ayarlarından kaydedin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="923"/>
@@ -4154,7 +4169,10 @@ After finishing, save your new recovery key in XMPP settings.</source>
 Encrypted notes left unchanged: %2
 
 The old key is unavailable. AnyKeep will start with an empty storage and will not overwrite or delete the encrypted notes already in XMPP.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni anahtar: %1
+Değiştirilmeden bırakılan şifreli notlar: %2
+
+Eski anahtar kullanılamıyor. AnyKeep boş bir depoyla başlayacak ve XMPP'deki mevcut şifreli notları silmeyecek veya üzerlerine yazmayacak.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="935"/>
@@ -4163,24 +4181,30 @@ Notes found: %2
 Notes whose key is unavailable: %3
 
 AnyKeep will download and verify accessible notes. Records already encrypted with the selected key will remain unchanged. Only records using another key will be re-encrypted and published, content before index when both need updating. Inaccessible notes are never overwritten or deleted. The operation can be safely resumed after interruption.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ana anahtar: %1
+Bulunan notlar: %2
+Anahtarı kullanılamayan notlar: %3
+
+AnyKeep erişilebilir notları indirip doğrulayacak. Seçilen anahtarla zaten şifrelenmiş kayıtlar değişmeden kalacak. Yalnızca başka bir anahtar kullanan kayıtlar yeniden şifrelenip yayımlanacak; hem içerik hem dizin güncellenecekse önce içerik yayımlanacak. Erişilemeyen notlar asla silinmez veya üzerlerine yazılmaz. Kesinti sonrasında işleme güvenle devam edilebilir.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="957"/>
         <source>Saving the selected storage key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen depo anahtarı kaydediliyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="964"/>
         <source>Could not install the selected local storage key: %1
 
 Retry Finish to save the selected key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen yerel depo anahtarı yüklenemedi: %1
+
+Seçilen anahtarı kaydetmek için Bitir düğmesine yeniden basın.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="969"/>
         <source>Could not save the selected storage key</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen depo anahtarı kaydedilemedi</translation>
     </message>
 </context>
 <context>
@@ -4201,52 +4225,52 @@ Retry Finish to save the selected key.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="496"/>
         <source>OMEMO device repaired</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO cihazı onarıldı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="525"/>
         <source>OMEMO device trusted</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO cihazına güvenildi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="556"/>
         <source>OMEMO device %1 removed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 OMEMO cihazı kaldırıldı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="17"/>
         <source>JID</source>
-        <translation type="unfinished"></translation>
+        <translation>JID</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="24"/>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>Parola</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="31"/>
         <source>Host override</source>
-        <translation type="unfinished"></translation>
+        <translation>Özel sunucu adresi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="33"/>
         <source>leave empty to use DNS SRV</source>
-        <translation type="unfinished"></translation>
+        <translation>DNS SRV kullanmak için boş bırakın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="38"/>
         <source>Port</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlantı noktası</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="47"/>
         <source>Device name</source>
-        <translation type="unfinished"></translation>
+        <translation>Cihaz adı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="54"/>
         <source>PEP node</source>
-        <translation type="unfinished"></translation>
+        <translation>PEP düğümü</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="61"/>
@@ -4256,29 +4280,30 @@ Retry Finish to save the selected key.</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="92"/>
         <source>Not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Yapılandırılmamış</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="131"/>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="144"/>
         <source>fingerprint unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>parmak izi kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="132"/>
         <source>unnamed</source>
-        <translation type="unfinished"></translation>
+        <translation>adsız</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="134"/>
         <source>%1 (OMEMO label) — ID %2
 Identity key: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (OMEMO etiketi) — Kimlik %2
+Kimlik anahtarı: %3</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="136"/>
         <source>Not initialized</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlatılmadı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="143"/>
@@ -4288,52 +4313,52 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="146"/>
         <source>OMEMO ID %1 — client label/resource: %2 — %3 — trust %4</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO kimliği %1 — istemci etiketi/kaynağı: %2 — %3 — güven %4</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="188"/>
         <source>No obsolete items found. %1 unsupported or authentication-protected items were left untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eski öğe bulunamadı. Desteklenmeyen veya kimlik doğrulamasıyla korunan %1 öğeye dokunulmadı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="190"/>
         <source>No obsolete items found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eski öğe bulunamadı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="192"/>
         <source>Found %1 obsolete items. %2 valid items were checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 eski öğe bulundu. %2 geçerli öğe kontrol edildi.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="196"/>
         <source> %1 unsupported or authentication-protected items will not be deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation> Desteklenmeyen veya kimlik doğrulamasıyla korunan %1 öğe silinmeyecek.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="208"/>
         <source>Removed %1 obsolete PubSub items.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 eski PubSub öğesi kaldırıldı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="211"/>
         <source> %1 items changed or were protected and were left untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation> Değişmiş veya korunan %1 öğeye dokunulmadı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="222"/>
         <source>Scanning PubSub nodes…</source>
-        <translation type="unfinished"></translation>
+        <translation>PubSub düğümleri taranıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="232"/>
         <source>Deleting obsolete PubSub items…</source>
-        <translation type="unfinished"></translation>
+        <translation>Eski PubSub öğeleri siliniyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="242"/>
         <source>The XMPP storage is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP deposu artık kullanılamıyor.</translation>
     </message>
 </context>
 <context>
@@ -4351,133 +4376,133 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="191"/>
         <source>Could not merge XMPP folders: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP klasörleri birleştirilemedi: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="273"/>
         <source>Could not resolve the XMPP folder path for a note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Notun XMPP klasör yolu çözümlenemedi: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="319"/>
         <source>Could not prepare an XMPP folder update: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP klasör güncellemesi hazırlanamadı: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="361"/>
         <source>Could not synchronize an XMPP folder change: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP klasör değişikliği eşitlenemedi: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="398"/>
         <source>The local note cache could not be opened: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel not önbelleği açılamadı: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="412"/>
         <source>The local note cache could not be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel not önbelleği okunamadı: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="472"/>
         <source>The local note cache could not be written: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel not önbelleğine yazılamadı: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="190"/>
         <source>New XMPP storage key created on this device</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu cihazda yeni XMPP depo anahtarı oluşturuldu</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="191"/>
         <source>Storage key received from a trusted device</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo anahtarı güvenilir bir cihazdan alındı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="225"/>
         <source>Apply the XMPP account settings before synchronizing its key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anahtarını eşitlemeden önce XMPP hesap ayarlarını uygulayın.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="241"/>
         <source>The local OMEMO key is unavailable. XMPP key synchronization cannot start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel OMEMO anahtarı kullanılamıyor. XMPP anahtar eşitlemesi başlatılamıyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="431"/>
         <source>The XMPP configuration changed</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP yapılandırması değişti</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="437"/>
         <source>The selected key could not be saved in the system keychain</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen anahtar sistem anahtar zincirine kaydedilemedi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="467"/>
         <source>New empty storage created; old encrypted notes were left unchanged</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni boş depo oluşturuldu; eski şifreli notlar değiştirilmedi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="468"/>
         <source>Recovery complete: %1 notes use the canonical key</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma tamamlandı: %1 not ana anahtarı kullanıyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="658"/>
         <source>Enter a valid XMPP JID such as user@example.org.</source>
-        <translation type="unfinished"></translation>
+        <translation>user@example.org gibi geçerli bir XMPP JID girin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="663"/>
         <source>Enter the XMPP account password.</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP hesabının parolasını girin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="668"/>
         <source>Enter an XMPP resource name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir XMPP kaynak adı girin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="673"/>
         <source>Enter a PubSub node name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir PubSub düğüm adı girin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="685"/>
         <source>Create, import, or synchronize the XMPP storage encryption key.</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP deposunun şifreleme anahtarını oluşturun, içe aktarın veya eşitleyin.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="690"/>
         <source>The local OMEMO state cannot be protected by the system keychain.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel OMEMO durumu sistem anahtar zinciriyle korunamıyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="743"/>
         <source>XMPP connected; ready to synchronize notes</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP bağlantısı kuruldu; notlar eşitlenmeye hazır</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="746"/>
         <source>XMPP authenticated; encrypted notes need attention</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP kimlik doğrulaması tamamlandı; şifreli notlar ilgilenilmesini gerektiriyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="747"/>
         <source>XMPP connection failed</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP bağlantısı başarısız</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="750"/>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="754"/>
         <source>XMPP connection cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP bağlantısı iptal edildi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="755"/>
         <source>Connecting to the XMPP server…</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP sunucusuna bağlanılıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="860"/>
@@ -4487,47 +4512,47 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="54"/>
         <source>Could not prepare the reordered note index</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeniden sıralanan not dizini hazırlanamadı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="60"/>
         <source>The note selected for reordering is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Sıralama için seçilen not artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="115"/>
         <source>The XMPP server returned a different note while reordering</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP sunucusu sıralama sırasında farklı bir not döndürdü</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="195"/>
         <source>Retrieving the XMPP note index…</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP not dizini alınıyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="221"/>
         <source>Could not synchronize the note index</source>
-        <translation type="unfinished"></translation>
+        <translation>Not dizini eşitlenemedi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="234"/>
         <source>Received %1 notes; updating local index…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 not alındı; yerel dizin güncelleniyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="264"/>
         <source>Saving %1 notes in the encrypted local cache…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 not şifreli yerel önbelleğe kaydediliyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="284"/>
         <source>Synchronized index for %1 notes; content loads when opened</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 notun dizini eşitlendi; içerik açıldığında yüklenir</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="304"/>
         <source>XMPP note index synchronization cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP not dizini eşitlemesi iptal edildi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="335"/>
@@ -4538,17 +4563,17 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="349"/>
         <source>The remote note body is not available offline.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uzak notun içeriği çevrimdışı kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="544"/>
         <source>The note cannot be saved in its current state.</source>
-        <translation type="unfinished"></translation>
+        <translation>Not mevcut durumunda kaydedilemez.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="616"/>
         <source>The XMPP storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP deposu kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="634"/>
@@ -4563,78 +4588,78 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="646"/>
         <source>Another folder update for this note is already in progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu not için başka bir klasör güncellemesi zaten sürüyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="71"/>
         <source>Parallel XMPP note revisions were detected after publication.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yayımlama sonrasında paralel XMPP not sürümleri algılandı.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="94"/>
         <source>Parallel XMPP note revisions were detected. The latest server item is displayed; an automatic merge is not available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Paralel XMPP not sürümleri algılandı. Sunucudaki en son öğe gösteriliyor; otomatik birleştirme kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="181"/>
         <source>XMPP private notes error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP özel notlar hatası: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="351"/>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="384"/>
         <source>Enter the XMPP JID first</source>
-        <translation type="unfinished"></translation>
+        <translation>Önce XMPP JID'sini girin</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="360"/>
         <source>A key already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir anahtar zaten var</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="399"/>
         <source>A different key already exists; it was not replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>Farklı bir anahtar zaten var; değiştirilmedi</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="432"/>
         <source>Apply the account settings before synchronizing the storage key</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo anahtarını eşitlemeden önce hesap ayarlarını uygulayın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="439"/>
         <source>Enter the XMPP JID before querying OMEMO devices</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO cihazlarını sorgulamadan önce XMPP JID'sini girin</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="443"/>
         <source>Apply the account settings before querying OMEMO devices</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO cihazlarını sorgulamadan önce hesap ayarlarını uygulayın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="478"/>
         <source>Apply the account settings before repairing the OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO cihazını onarmadan önce hesap ayarlarını uygulayın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="508"/>
         <source>Apply the account settings before changing OMEMO trust</source>
-        <translation type="unfinished"></translation>
+        <translation>OMEMO güvenini değiştirmeden önce hesap ayarlarını uygulayın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="536"/>
         <source>Apply the account settings before removing an OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir OMEMO cihazını kaldırmadan önce hesap ayarlarını uygulayın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="569"/>
         <source>Apply the account settings before scanning PubSub data</source>
-        <translation type="unfinished"></translation>
+        <translation>PubSub verilerini taramadan önce hesap ayarlarını uygulayın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="596"/>
         <source>Apply the account settings before deleting PubSub data</source>
-        <translation type="unfinished"></translation>
+        <translation>PubSub verilerini silmeden önce hesap ayarlarını uygulayın</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="631"/>
@@ -4642,12 +4667,15 @@ Identity key: %3</source>
 %1
 
 Open storage settings and apply the configuration to retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP özel notlar bir hatadan sonra durduruldu:
+%1
+
+Yeniden denemek için depo ayarlarını açıp yapılandırmayı uygulayın.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="639"/>
         <source>XMPP private notes is not configured.</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP özel notlar yapılandırılmamış.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="644"/>
@@ -4662,7 +4690,7 @@ Open storage settings and apply the configuration to retry.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="646"/>
         <source>Connecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlanılıyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="648"/>
@@ -4677,7 +4705,7 @@ Open storage settings and apply the configuration to retry.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="652"/>
         <source>Not applicable</source>
-        <translation type="unfinished"></translation>
+        <translation>Uygulanamaz</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="654"/>
@@ -4690,7 +4718,10 @@ Open storage settings and apply the configuration to retry.</source>
 Account: %2
 PEP nodes: %3
 Encryption: end-to-end, key %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Durum: %1
+Hesap: %2
+PEP düğümleri: %3
+Şifreleme: uçtan uca, anahtar %4</translation>
     </message>
 </context>
 <context>
@@ -4698,22 +4729,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="165"/>
         <source>Key not received</source>
-        <translation type="unfinished"></translation>
+        <translation>Anahtar alınmadı</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="169"/>
         <source>Unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="170"/>
         <source>Current device</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçerli cihaz</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="171"/>
         <source>Available</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılabilir</translation>
     </message>
 </context>
 <context>
@@ -4776,7 +4807,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="424"/>
         <source>Waiting for device %1 of %2 to return its key…</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 cihazdan %1. cihazın anahtarını göndermesi bekleniyor…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="444"/>
@@ -4824,22 +4855,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexplugin.cpp" line="50"/>
         <source>&lt;b&gt;SpeechKit STT:&lt;/b&gt; ready</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;SpeechKit konuşma tanıma:&lt;/b&gt; hazır</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexplugin.cpp" line="51"/>
         <source>&lt;b&gt;Mode:&lt;/b&gt; deferred</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Mod:&lt;/b&gt; ertelenmiş</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexplugin.cpp" line="51"/>
         <source>&lt;b&gt;Mode:&lt;/b&gt; standard</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Mod:&lt;/b&gt; standart</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexplugin.cpp" line="53"/>
         <source>&lt;b&gt;SpeechKit STT:&lt;/b&gt; API key is not set</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;SpeechKit konuşma tanıma:&lt;/b&gt; API anahtarı ayarlanmamış</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="64"/>
@@ -4925,33 +4956,33 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="95"/>
         <source>Yandex API key is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Yandex API anahtarı boş</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="99"/>
         <source>Audio data is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses verisi boş</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="103"/>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="387"/>
         <source>Audio is longer than the four-hour SpeechKit asynchronous recognition limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses, SpeechKit'in eşzamansız tanıma için dört saatlik sınırını aşıyor</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="135"/>
         <source>Yandex live transcription requires mono PCM S16LE at 16 kHz</source>
-        <translation type="unfinished"></translation>
+        <translation>Yandex canlı deşifre için 16 kHz mono PCM S16LE gerekiyor</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="139"/>
         <source>Live Yandex transcription received an incomplete PCM sample</source>
-        <translation type="unfinished"></translation>
+        <translation>Canlı Yandex deşifresi eksik bir PCM örneği aldı</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="144"/>
         <source>Live Yandex transcription is limited to two minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Canlı Yandex deşifresi iki dakikayla sınırlıdır</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="169"/>
@@ -4959,72 +4990,72 @@ Encryption: end-to-end, key %4</source>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="474"/>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="553"/>
         <source>Audio is too large for an inline SpeechKit request</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses verisi satır içi SpeechKit isteği için çok büyük</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="186"/>
         <source>This Qt Multimedia backend cannot encode Ogg Opus or MP3. Refusing to upload a large uncompressed audio stream.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu Qt Multimedia altyapısı Ogg Opus veya MP3 kodlayamıyor. Büyük, sıkıştırılmamış ses akışı yüklenmeyecek.</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="198"/>
         <source>Audio decoding is not supported by this Qt Multimedia backend</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu Qt Multimedia altyapısı ses kod çözmeyi desteklemiyor</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="202"/>
         <source>Could not open the recorded audio for decoding</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydedilen ses, kodu çözülmek üzere açılamadı</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="229"/>
         <source>Decoded audio has an invalid format</source>
-        <translation type="unfinished"></translation>
+        <translation>Kodu çözülen sesin biçimi geçersiz</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="233"/>
         <source>The decoded audio sample format is unsupported</source>
-        <translation type="unfinished"></translation>
+        <translation>Kodu çözülen ses örnek biçimi desteklenmiyor</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="254"/>
         <source>The decoded audio changed sample rate unexpectedly</source>
-        <translation type="unfinished"></translation>
+        <translation>Kodu çözülen sesin örnekleme hızı beklenmedik biçimde değişti</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="257"/>
         <source>Audio conversion used too much memory</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses dönüştürme çok fazla bellek kullandı</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="260"/>
         <source>The audio could not be converted to SpeechKit input format</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses, SpeechKit girdi biçimine dönüştürülemedi</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="298"/>
         <source>The audio could not be converted to SpeechKit PCM format</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses, SpeechKit PCM biçimine dönüştürülemedi</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="312"/>
         <source>Could not decode the recorded audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydedilen sesin kodu çözülemedi</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="382"/>
         <source>Could not prepare decoded audio for compact encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>Kodu çözülen ses, sıkıştırılmış kodlama için hazırlanamadı</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="428"/>
         <source>Qt Multimedia selected an audio format that SpeechKit does not accept</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt Multimedia, SpeechKit'in kabul etmediği bir ses biçimi seçti</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="459"/>
         <source>Could not encode compact audio for SpeechKit</source>
-        <translation type="unfinished"></translation>
+        <translation>SpeechKit için sıkıştırılmış ses kodlanamadı</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="470"/>
