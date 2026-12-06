@@ -151,7 +151,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../src/mobile/androidplatformservices.cpp" line="625"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка AnyKeep</translation>
     </message>
 </context>
 <context>
@@ -739,7 +739,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="300"/>
         <source>Copy into encrypted storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати до зашифрованого сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="301"/>
@@ -779,7 +779,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="483"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="484"/>
@@ -789,7 +789,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="498"/>
         <source>Attach file</source>
-        <translation type="unfinished"></translation>
+        <translation>Прикріпити файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="583"/>
@@ -903,7 +903,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/dialogservice.cpp" line="23"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
 </context>
 <context>
@@ -1136,7 +1136,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="809"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Некоректний ідентифікатор чернетки</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="985"/>
@@ -1236,7 +1236,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="292"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="442"/>
@@ -1302,22 +1302,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="53"/>
         <source>Use a custom storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати власну папку сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="60"/>
         <source>Storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Папка сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="61"/>
         <source>Enter an existing writable directory. Disable the custom directory option to use the platform default.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть наявну папку з дозволом на запис. Вимкніть вибір власної папки, щоб використовувати типову папку платформи.</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="78"/>
         <source>The selected directory does not exist or is not writable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрана папка не існує або недоступна для запису.</translation>
     </message>
 </context>
 <context>
@@ -1354,18 +1354,18 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="338"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка без назви</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="374"/>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="395"/>
         <source>Drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетки</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="441"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Невпорядковані</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="598"/>
@@ -1471,22 +1471,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="276"/>
         <source>API key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ключ API</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="277"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="278"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>Підказка для розпізнавання мовлення</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="280"/>
         <source>Usage</source>
-        <translation type="unfinished"></translation>
+        <translation>Використання</translation>
     </message>
 </context>
 <context>
@@ -1791,41 +1791,41 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep updated</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep оновлено</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep was updated to version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep оновлено до версії %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="452"/>
         <location filename="../libanykeep/anykeep.cpp" line="480"/>
         <location filename="../libanykeep/anykeep.cpp" line="486"/>
         <source>AnyKeep update ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлення AnyKeep готове</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="453"/>
         <source>AnyKeep %1 has been downloaded and prepared. Click to update and restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 завантажено й підготовлено. Натисніть, щоб оновити й перезапустити.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="454"/>
         <location filename="../libanykeep/anykeep.cpp" line="484"/>
         <location filename="../libanykeep/anykeep.cpp" line="488"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновити</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="476"/>
         <source>AnyKeep update available</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступне оновлення AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="477"/>
         <source>AnyKeep %1 is available in Microsoft Store. Click to download it.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 доступний у Microsoft Store. Натисніть, щоб завантажити.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="478"/>
@@ -1835,22 +1835,22 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="481"/>
         <source>AnyKeep %1 is ready to install. A note is open, so AnyKeep will wait until you choose to restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 готовий до встановлення. Відкрита нотатка, тому AnyKeep зачекає, доки ви вирішите перезапустити застосунок.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="487"/>
         <source>AnyKeep %1 is ready to install. Click to update and restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 готовий до встановлення. Натисніть, щоб оновити й перезапустити.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="496"/>
         <source>AnyKeep update rolled back</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлення AnyKeep відкочено</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="572"/>
         <source>Welcome to AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Вітаємо в AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="573"/>
@@ -1885,22 +1885,22 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="953"/>
         <source>The Microsoft Store update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлення Microsoft Store готове, але не вдалося зберегти сеанс відкритих вікон.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="959"/>
         <source>The Microsoft Store update is ready, but an open note could not be checkpointed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлення Microsoft Store готове, але не вдалося зберегти поточний стан відкритої нотатки.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="978"/>
         <source>The update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлення готове, але не вдалося зберегти сеанс відкритих вікон.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="984"/>
         <source>The update is ready, but an open note could not be checkpointed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлення готове, але не вдалося зберегти поточний стан відкритої нотатки.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1046"/>
@@ -1910,17 +1910,17 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1105"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Некоректний ідентифікатор чернетки</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1124"/>
         <source>The draft is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетка більше недоступна</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1152"/>
         <source>The pending draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити чернетку, що очікує обробки</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
@@ -2037,7 +2037,7 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="134"/>
         <source>Spell checker %1 is already active; %2 was ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>Засіб перевірки правопису %1 вже активний; %2 проігноровано.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="172"/>
@@ -2047,105 +2047,105 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="227"/>
         <source>Previous local changes unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередні локальні зміни недоступні</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="228"/>
         <source>Some unsaved edits or local attachments could not be restored. Your saved notes are still available for editing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відновити деякі незбережені зміни або локальні вкладення. Збережені нотатки залишаються доступними для редагування.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="306"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>Непризначені</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="314"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка без назви</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="375"/>
         <source>Close the current note before opening another draft.</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрийте поточну нотатку, перш ніж відкривати іншу чернетку.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="381"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="411"/>
         <source>The draft identifier is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>Некоректний ідентифікатор чернетки.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="386"/>
         <source>The draft is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетка більше недоступна.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="394"/>
         <source>The storage associated with this draft is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище, пов&apos;язане з цією чернеткою, недоступне.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="401"/>
         <source>The note associated with this draft could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити нотатку, пов&apos;язану з цією чернеткою.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="433"/>
         <source>Could not open the system backup document picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити системний засіб вибору документа резервної копії.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="466"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка AnyKeep</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="485"/>
         <source>No application is available for sharing this note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає застосунку, через який можна поділитися цією нотаткою.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="499"/>
         <source>Could not open the system document exporter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити системний засіб експорту документів.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="523"/>
         <source>Android speech recognition is not available on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнавання мовлення Android недоступне на цьому пристрої.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="535"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="543"/>
         <source>Microphone permission is required for voice input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для голосового введення потрібен дозвіл на використання мікрофона.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="587"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="598"/>
         <source>Microphone permission is required for audio recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для запису звуку потрібен дозвіл на використання мікрофона.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="610"/>
         <source>Enable Android speech recognition in Settings first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спочатку ввімкніть розпізнавання мовлення Android у налаштуваннях.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="625"/>
         <source>Could not start Android speech recognition.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося запустити розпізнавання мовлення Android.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="649"/>
         <source>Save the note before adding it to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Збережіть нотатку, перш ніж додавати її на головний екран.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="653"/>
         <source>The launcher could not add this note to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося додати цю нотатку на головний екран.</translation>
     </message>
 </context>
 <context>
@@ -2232,32 +2232,32 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="49"/>
         <source>Server URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL сервера</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="50"/>
         <source>Use HTTPS for Nextcloud. Plain HTTP is permitted only for loopback tests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовуйте HTTPS для Nextcloud. Незашифрований HTTP дозволено лише для локальних тестів через loopback.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="57"/>
         <source>User name</source>
-        <translation type="unfinished"></translation>
+        <translation>Ім&apos;я користувача</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="63"/>
         <source>App password</source>
-        <translation type="unfinished"></translation>
+        <translation>Пароль застосунку</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="66"/>
         <source>Use a dedicated Nextcloud app password rather than the account password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовуйте окремий пароль застосунку Nextcloud замість пароля облікового запису.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="71"/>
         <source>Operation timeout</source>
-        <translation type="unfinished"></translation>
+        <translation>Час очікування операції</translation>
     </message>
 </context>
 <context>
@@ -2526,7 +2526,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="475"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище правил недоступне</translation>
     </message>
 </context>
 <context>
@@ -2764,7 +2764,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notesmodel.cpp" line="822"/>
         <source>Drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетки</translation>
     </message>
 </context>
 <context>
@@ -2774,12 +2774,12 @@ User: %2</source>
         <location filename="../libanykeep/workspace/notes.cpp" line="288"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="55"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Некоректний ідентифікатор чернетки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="68"/>
         <source>The draft is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетка більше недоступна</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="72"/>
@@ -2790,7 +2790,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/notes.cpp" line="90"/>
         <location filename="../libanykeep/workspace/notes.cpp" line="95"/>
         <source>The pending draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити чернетку, що очікує обробки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="119"/>
@@ -2881,7 +2881,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="529"/>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова папка</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="538"/>
@@ -3080,22 +3080,22 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="249"/>
         <source>API key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ключ API</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="250"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="251"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>Підказка для розпізнавання мовлення</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="253"/>
         <source>Usage</source>
-        <translation type="unfinished"></translation>
+        <translation>Використання</translation>
     </message>
 </context>
 <context>
@@ -3183,7 +3183,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="794"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка без назви</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="882"/>
@@ -3307,13 +3307,13 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="144"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Невпорядковані</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="173"/>
         <location filename="../libanykeep/rulescontroller.cpp" line="250"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище правил недоступне</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="178"/>
@@ -3328,22 +3328,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="295"/>
         <source>Title matches pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок відповідає шаблону</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="297"/>
         <source>Has tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Має мітку</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="299"/>
         <source>Text contains</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст містить</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="301"/>
         <source>Storage is</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="303"/>
@@ -3353,17 +3353,17 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="310"/>
         <source>Assign folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="312"/>
         <source>Save to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти до сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="314"/>
         <source>Require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимагати шифрування (заплановано)</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="316"/>
@@ -3466,7 +3466,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="74"/>
         <source>Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис звуку</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="75"/>
@@ -3476,7 +3476,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="188"/>
         <source>Recording…</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис…</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="207"/>
@@ -3633,22 +3633,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="83"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>Поза мережею</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="84"/>
         <source>Reconnecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторне з&apos;єднання</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="85"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>У мережі</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="86"/>
         <source>Needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>Потребує уваги</translation>
     </message>
 </context>
 <context>
@@ -4343,7 +4343,7 @@ Retry Finish to save the selected key.</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="61"/>
         <source>Operation timeout</source>
-        <translation type="unfinished"></translation>
+        <translation>Час очікування операції</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="92"/>
@@ -4574,7 +4574,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="860"/>
         <source>XMPP Private Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Приватні нотатки XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="54"/>
@@ -4744,12 +4744,12 @@ Open storage settings and apply the configuration to retry.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="644"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>У мережі</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="646"/>
         <source>Reconnecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторне з&apos;єднання</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="646"/>
@@ -4759,12 +4759,12 @@ Open storage settings and apply the configuration to retry.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="648"/>
         <source>Needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>Потребує уваги</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="650"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>Поза мережею</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="652"/>
@@ -4896,7 +4896,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexplugin.cpp" line="29"/>
         <source>%1 B</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Б</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexplugin.cpp" line="32"/>
@@ -4949,7 +4949,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="23"/>
         <source>API key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ключ API</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="24"/>
@@ -4994,7 +4994,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="38"/>
         <source>Usage</source>
-        <translation type="unfinished"></translation>
+        <translation>Використання</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="39"/>
@@ -5149,7 +5149,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="12"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="13"/>
@@ -5164,42 +5164,42 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="36"/>
         <source>Color theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Колірна тема</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
         <source>Follow system</source>
-        <translation type="unfinished"></translation>
+        <translation>Як у системі</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Світла</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Темна</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="51"/>
         <source>Use Android speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати розпізнавання мовлення Android</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="60"/>
         <source>When enabled, AnyKeep shows a microphone button and asks Android for microphone permission. Recognition is provided by the speech service installed on the device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо ввімкнено, AnyKeep показує кнопку мікрофона й запитує в Android дозвіл на його використання. Розпізнавання виконує служба мовлення, встановлена на пристрої.</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="64"/>
         <source>Notes loaded per page: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотаток на сторінку: %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="75"/>
         <source>Editor font size: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір шрифту редактора: %1</translation>
     </message>
 </context>
 <context>
@@ -5207,72 +5207,72 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="16"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="57"/>
         <source>%1 B</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Б</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="59"/>
         <source>%1 KB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 КБ</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="61"/>
         <source>%1 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 МБ</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="62"/>
         <source>%1 GB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ГБ</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="129"/>
         <source>Attached file</source>
-        <translation type="unfinished"></translation>
+        <translation>Прикріплений файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="166"/>
         <source>Open attached file</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити прикріплений файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="191"/>
         <source>Save attached file to…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти прикріплений файл до…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="216"/>
         <source>Show attached file in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати прикріплений файл у папці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="230"/>
         <source>Remove attached file</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити прикріплений файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="256"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="261"/>
         <source>Save To…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти до…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="266"/>
         <source>Show in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати в папці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="272"/>
         <source>Remove Attached File</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити прикріплений файл</translation>
     </message>
 </context>
 <context>
@@ -5280,7 +5280,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="20"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервне копіювання та відновлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="64"/>
@@ -5291,143 +5291,143 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="65"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="85"/>
         <source>Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортуйте нотатки, чернетки, доступні вкладення та папки з налаштованих сховищ. Нотатки в кошику не включаються.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="89"/>
         <source>Choose destination folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати папку призначення…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="98"/>
         <source>Backup name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="108"/>
         <source>Encrypt</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрувати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="119"/>
         <source>Archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Архівувати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="126"/>
         <source>Encrypt the entire ZIP archive.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрувати весь ZIP-архів.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="127"/>
         <source>Create a standard ZIP file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити стандартний ZIP-файл.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="128"/>
         <source>Create an encrypted PTF directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити зашифровану папку PTF.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="129"/>
         <source>Create a readable PTF directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити доступну для читання папку PTF.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="134"/>
         <source>Output: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Результат: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="142"/>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="195"/>
         <source>Backup password</source>
-        <translation type="unfinished"></translation>
+        <translation>Пароль резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="151"/>
         <source>Confirm password</source>
-        <translation type="unfinished"></translation>
+        <translation>Підтвердіть пароль</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="159"/>
         <source>Keep this password safe. It is required to restore the backup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігайте цей пароль у безпечному місці. Він потрібен для відновлення резервної копії.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="169"/>
         <source>Choose a backup file or directory. Its format is detected automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть файл або папку резервної копії. Формат визначається автоматично.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="173"/>
         <source>Choose file…</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати файл…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="177"/>
         <source>Choose directory…</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати папку…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="202"/>
         <source>Recovery creates local drafts for your review. It does not overwrite or publish existing notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Під час відновлення створюються локальні чернетки для перевірки. Наявні нотатки не перезаписуються й не публікуються.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="212"/>
         <source>Choose what to recover. All notes are initially skipped; recovered notes remain drafts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, що відновити. Спочатку всі нотатки пропускаються; відновлені нотатки залишаються чернетками.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="215"/>
         <source>Recover all as drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити все як чернетки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="240"/>
         <source>Untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>Без назви</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропустити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Keep draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Залишити чернетку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Create copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити копію</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="283"/>
         <source>Import folder structure</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати структуру папок</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="289"/>
         <source>I accept that this backup is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>Я погоджуюся з тим, що ця резервна копія неповна</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="310"/>
         <source>Backup activity</source>
-        <translation type="unfinished"></translation>
+        <translation>Журнал резервного копіювання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
@@ -5437,17 +5437,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="342"/>
         <source>Recover</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="343"/>
         <source>New backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова резервна копія</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="344"/>
         <source>Inspect backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити резервну копію</translation>
     </message>
 </context>
 <context>
@@ -5455,17 +5455,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="105"/>
         <source>Disable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути перенесення рядків коду</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="106"/>
         <source>Enable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімкнути перенесення рядків коду</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="132"/>
         <source>Copy code</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати код</translation>
     </message>
 </context>
 <context>
@@ -5473,12 +5473,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/conflictresolver.cpp" line="15"/>
         <source>%1 (conflict %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (конфлікт %2)</translation>
     </message>
     <message>
         <location filename="../libanykeep/conflictresolver.cpp" line="18"/>
         <source>The note was changed on another device. Your version will be saved as a separate copy: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатку змінено на іншому пристрої. Вашу версію буде збережено як окрему копію: %1</translation>
     </message>
 </context>
 <context>
@@ -5486,12 +5486,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml" line="17"/>
         <source>Custom Dictionary</source>
-        <translation type="unfinished"></translation>
+        <translation>Власний словник</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/CustomDictionaryDialog.qml" line="32"/>
         <source>One word per line</source>
-        <translation type="unfinished"></translation>
+        <translation>Одне слово на рядок</translation>
     </message>
 </context>
 <context>
@@ -5500,47 +5500,47 @@ Encryption: end-to-end, key %4</source>
         <location filename="../src/mobile/DraftsPage.qml" line="19"/>
         <location filename="../src/mobile/DraftsPage.qml" line="115"/>
         <source>Discard draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкинути чернетку</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="20"/>
         <source>Discard the draft “%1”? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкинути чернетку «%1»? Цю дію неможливо скасувати.</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="21"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкинути</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="21"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="29"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="31"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="37"/>
         <source>Drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетки</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="87"/>
         <source>%1 · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="131"/>
         <source>No recoverable drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає чернеток для відновлення</translation>
     </message>
 </context>
 <context>
@@ -5548,37 +5548,37 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="22"/>
         <source>Insert row above</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити рядок вище</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="23"/>
         <source>Insert row below</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити рядок нижче</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="27"/>
         <source>Delete row</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити рядок</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="32"/>
         <source>Insert column left</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити стовпець ліворуч</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="33"/>
         <source>Insert column right</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити стовпець праворуч</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="37"/>
         <source>Delete column</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити стовпець</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="44"/>
         <source>Delete table</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити таблицю</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="51"/>
@@ -5588,42 +5588,42 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="59"/>
         <source>Spell Check</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка правопису</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="67"/>
         <source>Edit Custom Dictionary…</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати власний словник…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="76"/>
         <source>Undo %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="76"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати дію</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="85"/>
         <source>Redo %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="85"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити дію</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="96"/>
         <source>Copy Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати посилання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="100"/>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирізати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="101"/>
@@ -5633,17 +5633,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="107"/>
         <source>Copy Markdown</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати Markdown</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="113"/>
         <source>Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="130"/>
         <source>Select All</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити все</translation>
     </message>
 </context>
 <context>
@@ -5652,26 +5652,26 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="59"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="704"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатурні скорочення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="78"/>
         <source>Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагування</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="79"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="692"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="793"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати дію</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="80"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="698"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="799"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити дію</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="81"/>
@@ -5679,22 +5679,22 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="703"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="804"/>
         <source>Find in note</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти в нотатці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="82"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити все</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="83"/>
         <source>Copy / Cut / Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати / вирізати / вставити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="86"/>
         <source>Inline formatting</source>
-        <translation type="unfinished"></translation>
+        <translation>Внутрішньорядкове форматування</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="87"/>
@@ -5702,7 +5702,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="743"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="843"/>
         <source>Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>Напівжирний</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="88"/>
@@ -5710,12 +5710,12 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="744"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="844"/>
         <source>Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>Курсив</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="89"/>
         <source>Underline</source>
-        <translation type="unfinished"></translation>
+        <translation>Підкреслений</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="90"/>
@@ -5723,22 +5723,22 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="745"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="845"/>
         <source>Strikethrough</source>
-        <translation type="unfinished"></translation>
+        <translation>Закреслений</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="91"/>
         <source>Inline code</source>
-        <translation type="unfinished"></translation>
+        <translation>Код у рядку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="92"/>
         <source>Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Посилання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="95"/>
         <source>Paragraphs and blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Абзаци та блоки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="96"/>
@@ -5746,17 +5746,17 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="733"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="833"/>
         <source>Normal paragraph</source>
-        <translation type="unfinished"></translation>
+        <translation>Звичайний абзац</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="97"/>
         <source>Heading 1…6</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок 1…6</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="100"/>
         <source>Lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Списки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="101"/>
@@ -5764,7 +5764,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="719"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="819"/>
         <source>Numbered list</source>
-        <translation type="unfinished"></translation>
+        <translation>Нумерований список</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="102"/>
@@ -5772,7 +5772,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="718"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="818"/>
         <source>Bullet list</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркований список</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="103"/>
@@ -5780,57 +5780,57 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="720"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="820"/>
         <source>Task list</source>
-        <translation type="unfinished"></translation>
+        <translation>Список завдань</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="104"/>
         <source>Indent / outdent list item</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшити / зменшити відступ елемента списку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="107"/>
         <source>Code blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Блоки коду</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="108"/>
         <source>Indent / outdent</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшити / зменшити відступ</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="171"/>
         <source>H%1</source>
-        <translation type="unfinished"></translation>
+        <translation>H%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="171"/>
         <source>P</source>
-        <translation type="unfinished"></translation>
+        <translation>P</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="228"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="231"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="303"/>
         <source>Stop audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити запис звуку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="305"/>
         <source>Hold to record audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Утримуйте для запису звуку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="306"/>
         <source>Record audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати звук</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="307"/>
@@ -5840,91 +5840,91 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="308"/>
         <source>Voice input</source>
-        <translation type="unfinished"></translation>
+        <translation>Голосове введення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="336"/>
         <source>Microphone mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим мікрофона</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="346"/>
         <source>Speech to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворення мовлення на текст</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="353"/>
         <source>Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис звуку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="712"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="812"/>
         <source>Switch to plain text</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до звичайного тексту</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="712"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="812"/>
         <source>Switch to Markdown</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до Markdown</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="398"/>
         <source>Insert list</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити список</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="427"/>
         <source>Insert table</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити таблицю</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="446"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="458"/>
         <source> ▾</source>
-        <translation type="unfinished"></translation>
+        <translation> ▾</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="461"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="731"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="831"/>
         <source>Paragraph style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль абзацу</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="469"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="734"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="834"/>
         <source>Heading 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок 1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="470"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="735"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="835"/>
         <source>Heading 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок 2</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="471"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="736"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="836"/>
         <source>Heading 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок 3</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="472"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="737"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="837"/>
         <source>Heading 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок 4</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="473"/>
@@ -5933,51 +5933,51 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="821"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="838"/>
         <source>Block quote</source>
-        <translation type="unfinished"></translation>
+        <translation>Блок цитати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="481"/>
         <source>B</source>
-        <translation type="unfinished"></translation>
+        <translation>B</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="498"/>
         <source>I</source>
-        <translation type="unfinished"></translation>
+        <translation>I</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="515"/>
         <source>S</source>
-        <translation type="unfinished"></translation>
+        <translation>S</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="543"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="746"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="846"/>
         <source>Code</source>
-        <translation type="unfinished"></translation>
+        <translation>Код</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="563"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="747"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="847"/>
         <source>Edit link</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати посилання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="590"/>
         <source>Move to folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="622"/>
         <source>Remove from favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити з обраного</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="622"/>
         <source>Add to favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати до обраного</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="660"/>
@@ -5987,66 +5987,66 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="670"/>
         <source>⋮</source>
-        <translation type="unfinished"></translation>
+        <translation>⋮</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="675"/>
         <source>More actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Інші дії</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="692"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="793"/>
         <source>Undo %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="698"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="799"/>
         <source>Redo %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="702"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="803"/>
         <source>Copy note</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати нотатку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="706"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="806"/>
         <source>Check spelling in note</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити правопис у нотатці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="717"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="817"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="722"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="822"/>
         <source>Code block</source>
-        <translation type="unfinished"></translation>
+        <translation>Блок коду</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="723"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="823"/>
         <source>Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="725"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="825"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="741"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="841"/>
         <source>Formatting</source>
-        <translation type="unfinished"></translation>
+        <translation>Форматування</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="753"/>
@@ -6072,7 +6072,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="771"/>
         <source>Keep on top</source>
-        <translation type="unfinished"></translation>
+        <translation>Поверх інших вікон</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="781"/>
@@ -6083,12 +6083,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="851"/>
         <source>Share</source>
-        <translation type="unfinished"></translation>
+        <translation>Поділитися</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="855"/>
         <source>Add to Home screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати на головний екран</translation>
     </message>
 </context>
 <context>
@@ -6096,22 +6096,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
         <source>Archive in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Архівувати в папці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
         <source>Move to folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="56"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Невпорядковані</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="91"/>
         <source>Create archived folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити архівну папку…</translation>
     </message>
 </context>
 <context>
@@ -6119,124 +6119,124 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="295"/>
         <source>Could not create folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="425"/>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова папка</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="442"/>
         <source>Collapse all folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнути всі папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="483"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="573"/>
         <source>No notes or folders yet. Create a folder or a note to get started.</source>
-        <translation type="unfinished"></translation>
+        <translation>Поки що немає нотаток або папок. Створіть папку чи нотатку, щоб почати.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="583"/>
         <source>Folders are unavailable until the encrypted folder catalog is recovered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Папки недоступні, доки не буде відновлено зашифрований каталог папок.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="601"/>
         <source>Create folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="619"/>
         <source>Folder name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="627"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="636"/>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="721"/>
         <source>Add to favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати до обраного</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="644"/>
         <source>Hide from menu (Archive)</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховати з меню (архівувати)</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="651"/>
         <source>Archived folders stay available in the folder tree.</source>
-        <translation type="unfinished"></translation>
+        <translation>Архівні папки залишаються доступними в дереві папок.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="674"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="680"/>
         <source>Create</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="706"/>
         <source>New subfolder</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова вкладена папка</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="711"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="715"/>
         <source>Expand</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгорнути</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="715"/>
         <source>Collapse</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнути</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="721"/>
         <source>Remove from favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити з обраного</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="727"/>
         <source>Show in menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати в меню</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="727"/>
         <source>Hide from menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховати з меню</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="734"/>
         <source>Move to Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до кошика</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="751"/>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="766"/>
         <source>Empty Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити кошик</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/FoldersPage.qml" line="775"/>
         <source>Permanently delete all notes in the Recycle Bin? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Остаточно видалити всі нотатки в кошику? Цю дію неможливо скасувати.</translation>
     </message>
 </context>
 <context>
@@ -6277,7 +6277,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml" line="109"/>
         <source>Paste or type a link</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставте або введіть посилання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/LinkEditorPopup.qml" line="121"/>
@@ -6437,22 +6437,22 @@ Encryption: end-to-end, key %4</source>
         <location filename="../src/mobile/Main.qml" line="14"/>
         <location filename="../src/mobile/Main.qml" line="117"/>
         <source>AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="120"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Готово</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="198"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="198"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="199"/>
@@ -6465,117 +6465,117 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Media title</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва медіафайлу</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Alt text</source>
-        <translation type="unfinished"></translation>
+        <translation>Альтернативний текст</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="341"/>
         <source>Waiting for the source device…</source>
-        <translation type="unfinished"></translation>
+        <translation>Очікування пристрою-джерела…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="343"/>
         <source>Synchronizing image…</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронізація зображення…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="344"/>
         <source>Image unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення недоступне</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="536"/>
         <source>Align left</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти ліворуч</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="537"/>
         <source>Align right</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти праворуч</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="538"/>
         <source>Align center</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти по центру</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="566"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути розмір і вирівнювання медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="611"/>
         <source>Media transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст розпізнаного мовлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="644"/>
         <source>Move out of encrypted storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити із зашифрованого сховища…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="646"/>
         <source>Copy into encrypted storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати до зашифрованого сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="651"/>
         <source>Save To…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти до…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="653"/>
         <source>Show in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати в папці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="656"/>
         <source>View file</source>
-        <translation type="unfinished"></translation>
+        <translation>Переглянути файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="659"/>
         <source>Align Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти ліворуч</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="660"/>
         <source>Align Center</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти по центру</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="661"/>
         <source>Align Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти праворуч</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="662"/>
         <source>Reset Size and Alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути розмір і вирівнювання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Show transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати текст розпізнавання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати мовлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="669"/>
         <source>Transcribe again</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати повторно</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="673"/>
         <source>Remove Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити медіа</translation>
     </message>
 </context>
 <context>
@@ -6583,47 +6583,47 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="23"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="241"/>
         <source>Image unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення недоступне</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="266"/>
         <source>Previous file</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередній файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="277"/>
         <source>Next file</source>
-        <translation type="unfinished"></translation>
+        <translation>Наступний файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
         <source>Saving…</source>
-        <translation type="unfinished"></translation>
+        <translation>Збереження…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Призупинити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="298"/>
         <source>Close player</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити програвач</translation>
     </message>
 </context>
 <context>
@@ -6692,12 +6692,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="235"/>
         <source>View file</source>
-        <translation type="unfinished"></translation>
+        <translation>Переглянути файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="242"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="280"/>
@@ -6785,32 +6785,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Note media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медіа нотатки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
         <source>: available offline</source>
-        <translation type="unfinished"></translation>
+        <translation>: доступно без мережі</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="20"/>
         <source>: synchronization failed</source>
-        <translation type="unfinished"></translation>
+        <translation>: помилка синхронізації</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="22"/>
         <source>: downloading</source>
-        <translation type="unfinished"></translation>
+        <translation>: завантаження</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="23"/>
         <source>: waiting for connection or paused</source>
-        <translation type="unfinished"></translation>
+        <translation>: очікування з&apos;єднання або призупинено</translation>
     </message>
 </context>
 <context>
@@ -6818,7 +6818,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTitleField.qml" line="120"/>
         <source>Video title</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва відео</translation>
     </message>
 </context>
 <context>
@@ -6826,57 +6826,57 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="127"/>
         <source>Loading media</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Pause media</source>
-        <translation type="unfinished"></translation>
+        <translation>Призупинити відтворення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Play media</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворити медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Show transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати текст розпізнавання</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати мовлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти з повноекранного режиму</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Повноекранний режим</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="210"/>
         <source>Exit full screen video</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти з повноекранного режиму відео</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="211"/>
         <source>Show video full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати відео на весь екран</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="238"/>
         <source>Open video in a separate window</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити відео в окремому вікні</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="265"/>
         <source>Media actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Дії з медіа</translation>
     </message>
 </context>
 <context>
@@ -6885,28 +6885,28 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Seeking video</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемотування відео</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Loading video</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження відео</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="109"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="267"/>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти з повноекранного режиму</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="268"/>
         <source>Exit full screen video</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти з повноекранного режиму відео</translation>
     </message>
 </context>
 <context>
@@ -6914,135 +6914,135 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="82"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="84"/>
         <source>Attach file</source>
-        <translation type="unfinished"></translation>
+        <translation>Прикріпити файл</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="90"/>
         <source>Tasks</source>
-        <translation type="unfinished"></translation>
+        <translation>Завдання</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="91"/>
         <source>Insert task list</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити список завдань</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="97"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="97"/>
         <source>Dictate</source>
-        <translation type="unfinished"></translation>
+        <translation>Диктувати</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="99"/>
         <source>Record audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати звук</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="99"/>
         <source>Speech to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворення мовлення на текст</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="105"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медіа</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="107"/>
         <source>Insert media or take photo</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити медіа або зробити фото</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="115"/>
         <source>Choose media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати медіа</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="117"/>
         <source>Take photo</source>
-        <translation type="unfinished"></translation>
+        <translation>Зробити фото</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="126"/>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="213"/>
         <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="127"/>
         <source>More insert actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Інші дії вставлення</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="137"/>
         <source>Voice input: Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Голосове введення: запис звуку</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="145"/>
         <source>Voice input: Speech to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Голосове введення: розпізнавання мовлення</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="152"/>
         <source>Bullet list</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркований список</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="153"/>
         <source>Numbered list</source>
-        <translation type="unfinished"></translation>
+        <translation>Нумерований список</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="154"/>
         <source>Block quote</source>
-        <translation type="unfinished"></translation>
+        <translation>Блок цитати</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="155"/>
         <source>Code block</source>
-        <translation type="unfinished"></translation>
+        <translation>Блок коду</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="156"/>
         <source>Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="158"/>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="230"/>
         <source>Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="162"/>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="235"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити все</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="179"/>
         <source>Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>Напівжирний</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="190"/>
         <source>Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>Курсив</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="201"/>
         <source>Strikethrough</source>
-        <translation type="unfinished"></translation>
+        <translation>Закреслений</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="206"/>
@@ -7052,47 +7052,47 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="215"/>
         <source>Selection actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Дії з виділеним</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="225"/>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирізати</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="237"/>
         <source>Select line</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити рядок</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="242"/>
         <source>Select block</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити блок</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="246"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Зняти виділення</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="261"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="270"/>
         <source>Recording…</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис…</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="270"/>
         <source>Saving…</source>
-        <translation type="unfinished"></translation>
+        <translation>Збереження…</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="277"/>
         <source>Stop recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити запис</translation>
     </message>
 </context>
 <context>
@@ -7100,47 +7100,47 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="52"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="82"/>
         <source>Share</source>
-        <translation type="unfinished"></translation>
+        <translation>Поділитися</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="99"/>
         <source>Undo %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати: %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="99"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати дію</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="116"/>
         <source>Redo %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити: %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="116"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити дію</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="131"/>
         <source>More note actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Інші дії з нотаткою</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="144"/>
         <source>Find in note</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти в нотатці</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="145"/>
         <source>Copy note</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати нотатку</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="146"/>
@@ -7150,17 +7150,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="150"/>
         <source>Add to Home screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати на головний екран</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="155"/>
         <source>Switch to plain text</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до звичайного тексту</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="155"/>
         <source>Switch to Markdown</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до Markdown</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="160"/>
@@ -7173,12 +7173,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml" line="427"/>
         <source>Move selected list items</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити вибрані елементи списку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/NoteBlockEditorImpl.qml" line="427"/>
         <source>Move selected blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити вибрані блоки</translation>
     </message>
 </context>
 <context>
@@ -7186,12 +7186,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteCollectionView.qml" line="422"/>
         <source>%1 — loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — завантаження…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -7199,7 +7199,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="46"/>
         <source>Typing</source>
-        <translation type="unfinished"></translation>
+        <translation>Введення тексту</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="48"/>
@@ -7209,162 +7209,162 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="50"/>
         <source>Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="52"/>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирізати</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="54"/>
         <source>Insert text</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити текст</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="56"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="58"/>
         <source>Rename media</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="61"/>
         <source>Remove media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="63"/>
         <source>Resize media</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити розмір медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="65"/>
         <source>Align media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="67"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути розмір і вирівнювання медіа</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="69"/>
         <source>Insert table</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити таблицю</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="71"/>
         <source>Insert code block</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити блок коду</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="73"/>
         <source>Remove table</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити таблицю</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="75"/>
         <source>Insert table row</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити рядок таблиці</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="77"/>
         <source>Remove table row</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити рядок таблиці</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="79"/>
         <source>Insert table column</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити стовпець таблиці</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="81"/>
         <source>Remove table column</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити стовпець таблиці</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="83"/>
         <source>Insert or convert list</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити або перетворити список</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="85"/>
         <source>Split list item</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити елемент списку</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="87"/>
         <source>Merge list items</source>
-        <translation type="unfinished"></translation>
+        <translation>Об&apos;єднати елементи списку</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="89"/>
         <source>Remove list item</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити елемент списку</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="91"/>
         <source>Change list indentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити відступ списку</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="93"/>
         <source>Change list type</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити тип списку</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="95"/>
         <source>Change heading</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити заголовок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="97"/>
         <source>Format text</source>
-        <translation type="unfinished"></translation>
+        <translation>Форматувати текст</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="99"/>
         <source>Edit link</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати посилання</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="101"/>
         <source>Correct spelling</source>
-        <translation type="unfinished"></translation>
+        <translation>Виправити правопис</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="103"/>
         <source>Toggle task</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити стан завдання</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="106"/>
         <source>Move block</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити блок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="108"/>
         <source>Add text block</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати текстовий блок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="110"/>
         <source>Leave table</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти з таблиці</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="112"/>
         <source>Change note format</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити формат нотатки</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="114"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати</translation>
     </message>
 </context>
 <context>
@@ -7372,7 +7372,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="43"/>
         <source>The note could not be moved to the Recycle Bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося перемістити нотатку до кошика.</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="44"/>
@@ -7383,7 +7383,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="54"/>
         <source>Move this note to Trash?</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити цю нотатку до кошика?</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
@@ -7393,12 +7393,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="135"/>
         <source>AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep</translation>
     </message>
 </context>
 <context>
@@ -7406,12 +7406,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml" line="61"/>
         <source>Could not save note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти нотатку.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/NoteEditorPaneImpl.qml" line="124"/>
         <source>Could not insert recognized text into the note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося вставити розпізнаний текст у нотатку.</translation>
     </message>
 </context>
 <context>
@@ -7419,22 +7419,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="45"/>
         <source>Find in note</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти в нотатці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="58"/>
         <source>Previous match</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередній збіг</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="65"/>
         <source>Next match</source>
-        <translation type="unfinished"></translation>
+        <translation>Наступний збіг</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/NoteFindBar.qml" line="71"/>
         <source>Close find</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити пошук</translation>
     </message>
 </context>
 <context>
@@ -7442,42 +7442,42 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="235"/>
         <source>Reorder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити порядок: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="236"/>
         <source>Reorder group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити порядок групи %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="321"/>
         <source>Opening note</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкриття нотатки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="337"/>
         <source>Collapse %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнути %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="338"/>
         <source>Expand %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгорнути %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite group</source>
-        <translation type="unfinished"></translation>
+        <translation>Обрана група</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite note</source>
-        <translation type="unfinished"></translation>
+        <translation>Обрана нотатка</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="428"/>
         <source>Select %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
@@ -7490,12 +7490,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
         <source>%1 code</source>
-        <translation type="unfinished"></translation>
+        <translation>Код %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="157"/>
         <source>Code snippet</source>
-        <translation type="unfinished"></translation>
+        <translation>Фрагмент коду</translation>
     </message>
 </context>
 <context>
@@ -7503,42 +7503,42 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="116"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Зняти виділення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="125"/>
         <source>Add tag…</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати мітку…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="139"/>
         <source>Toggle favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити стан обраного</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="150"/>
         <source>Move to folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до папки…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="162"/>
         <source>Move to storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до сховища…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="173"/>
         <source>Archive…</source>
-        <translation type="unfinished"></translation>
+        <translation>Архівувати…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="302"/>
         <source>AnyKeep %1 is available in Microsoft Store.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 доступний у Microsoft Store.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="304"/>
         <source>AnyKeep %1 is ready. The update is already downloaded and prepared.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 готовий. Оновлення вже завантажено й підготовлено.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="314"/>
@@ -7548,7 +7548,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="315"/>
         <source>Update and restart</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновити й перезапустити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="382"/>
@@ -7559,203 +7559,203 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="404"/>
         <source>New note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова нотатка</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="424"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервне копіювання та відновлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="447"/>
         <source>Undo deleting “%1”</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати видалення «%1»</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="450"/>
         <source>Undo delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати видалення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="468"/>
         <source>Search in text</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати в тексті</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="487"/>
         <source>Notes view</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд нотаток</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="496"/>
         <source>Recent</source>
-        <translation type="unfinished"></translation>
+        <translation>Нещодавні</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="511"/>
         <source>By storage</source>
-        <translation type="unfinished"></translation>
+        <translation>За сховищами</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="526"/>
         <source>Folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="557"/>
         <source>Close search</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити пошук</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="715"/>
         <source>No notes yet. Create the first note with the + button.</source>
-        <translation type="unfinished"></translation>
+        <translation>Поки що немає нотаток. Створіть першу нотатку кнопкою +.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="743"/>
         <source>%1 notes selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрано нотаток: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="784"/>
         <source>More actions for selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Інші дії з вибраними нотатками</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="809"/>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="987"/>
         <source>Restore notes from Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити нотатки з кошика</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="810"/>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="988"/>
         <source>Restore from Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити з кошика</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="844"/>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="995"/>
         <source>Delete permanently</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити остаточно</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="845"/>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="996"/>
         <source>Delete selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити вибрані нотатки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="846"/>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="999"/>
         <source>Move to Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до кошика</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="861"/>
         <source>Preparing selected notes for moving…</source>
-        <translation type="unfinished"></translation>
+        <translation>Підготовка вибраних нотаток до переміщення…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="921"/>
         <source>Loading note…</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження нотатки…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="921"/>
         <source>Select a note to edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть нотатку для редагування</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="944"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="951"/>
         <source>Open in separate window</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити в окремому вікні</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="957"/>
         <source>Send notes to storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Надіслати нотатки до сховища…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="958"/>
         <source>Send to storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Надіслати до сховища…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="964"/>
         <source>Move notes…</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити нотатки…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="964"/>
         <source>Move…</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="994"/>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1065"/>
         <source>Delete notes permanently</source>
-        <translation type="unfinished"></translation>
+        <translation>Остаточно видалити нотатки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="998"/>
         <source>Move notes to Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити нотатки до кошика</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1019"/>
         <source>New note in this storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова нотатка в цьому сховищі</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1026"/>
         <source>Select all matching notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати всі відповідні нотатки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1027"/>
         <source>Select all notes in this storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати всі нотатки в цьому сховищі</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1034"/>
         <source>Raise storage priority</source>
-        <translation type="unfinished"></translation>
+        <translation>Підвищити пріоритет сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1041"/>
         <source>Backup and restore…</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервне копіювання та відновлення…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1049"/>
         <source>Storage settings…</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування сховища…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1065"/>
         <source>Delete note permanently</source>
-        <translation type="unfinished"></translation>
+        <translation>Остаточно видалити нотатку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1076"/>
         <source>Permanently delete the selected recycled notes? The other selected notes will be moved to the Recycle Bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Остаточно видалити вибрані нотатки з кошика? Інші вибрані нотатки буде переміщено до кошика.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1078"/>
         <source>Permanently delete “%1”? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Остаточно видалити «%1»? Цю дію неможливо скасувати.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1080"/>
         <source>Permanently delete %1 notes? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Остаточно видалити нотатки (%1)? Цю дію неможливо скасувати.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1086"/>
@@ -7765,117 +7765,117 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1113"/>
         <source>Could not add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося додати мітку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1121"/>
         <source>Add tag to selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати мітку до вибраних нотаток</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1132"/>
         <source>Tag name (without #)</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва мітки (без #)</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1147"/>
         <source>Add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати мітку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
         <source>Could not create folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
         <source>New archived folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова архівна папка</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
         <source>Folder name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
         <source>Create and archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити й архівувати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1235"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Невпорядковані</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1243"/>
         <source>Create archived folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити архівну папку…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1272"/>
         <source>Move to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
         <source>Move to folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
         <source>Archive in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Архівувати в папці</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1289"/>
         <source>No destinations available</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає доступних місць призначення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1304"/>
         <source>Current storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточне сховище</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1354"/>
         <source>Move notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити нотатки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1354"/>
         <source>Move note</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити нотатку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1363"/>
         <source>Move %1 selected notes to:</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити вибрані нотатки (%1) до:</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1364"/>
         <source>Move “%1” to:</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити «%1» до:</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1388"/>
         <source>Send notes to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Надіслати нотатки до сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1389"/>
         <source>Send note to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Надіслати нотатку до сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1398"/>
         <source>Copy %1 selected notes to:</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати вибрані нотатки (%1) до:</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1399"/>
         <source>Copy “%1” to:</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати «%1» до:</translation>
     </message>
 </context>
 <context>
@@ -7891,12 +7891,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NotesPage.qml" line="38"/>
         <source>+</source>
-        <translation type="unfinished"></translation>
+        <translation>+</translation>
     </message>
     <message>
         <location filename="../src/mobile/NotesPage.qml" line="40"/>
         <source>Add note</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати нотатку</translation>
     </message>
 </context>
 <context>
@@ -7929,17 +7929,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="79"/>
         <source>Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="87"/>
         <source>Automatically check for updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично перевіряти наявність оновлень</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="107"/>
         <source>Check for updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити наявність оновлень</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="131"/>
@@ -7949,7 +7949,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="158"/>
         <source>Visible note rows in the tray menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість видимих рядків нотаток у меню системного лотка</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="185"/>
@@ -8010,7 +8010,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="32"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="45"/>
@@ -8020,7 +8020,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="66"/>
         <source>This plugin does not expose settings on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей плагін не надає налаштувань на цій платформі.</translation>
     </message>
 </context>
 <context>
@@ -8028,7 +8028,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="17"/>
@@ -8038,12 +8038,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="89"/>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Версія %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="115"/>
         <source>No Android-compatible bundled plugins are registered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не зареєстровано вбудованих плагінів, сумісних з Android.</translation>
     </message>
 </context>
 <context>
@@ -8089,7 +8089,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/notesmodel.cpp" line="82"/>
         <location filename="../libanykeep/notesmodel.cpp" line="94"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка без назви</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="40"/>
@@ -8224,22 +8224,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="62"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>У мережі</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="65"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>Поза мережею</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="68"/>
         <source>Reconnecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторне з&apos;єднання</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="71"/>
         <source>Needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>Потребує уваги</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="76"/>
@@ -8249,7 +8249,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="90"/>
         <source>AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="90"/>
@@ -8270,7 +8270,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="80"/>
         <source>Could not add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося додати мітку</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="82"/>
@@ -8306,52 +8306,52 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="22"/>
         <source>Title matches pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок відповідає шаблону</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="23"/>
         <source>Has tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Має мітку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="24"/>
         <source>Text contains</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст містить</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="25"/>
         <source>Storage is</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="28"/>
         <source>Assign folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="29"/>
         <source>Save to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти до сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="30"/>
         <source>Require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимагати шифрування (заплановано)</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="90"/>
         <source>Could not save the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="119"/>
         <source>Could not create the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="130"/>
         <source>Could not remove the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося вилучити правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="277"/>
@@ -8361,84 +8361,84 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="284"/>
         <source>Add rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="296"/>
         <location filename="../libanykeep/qml/RulesPage.qml" line="297"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище правил недоступне</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="403"/>
         <source>Enable %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімкнути %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="444"/>
         <source>No rules yet. Add one to route notes automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Поки що немає правил. Додайте правило для автоматичного розподілу нотаток.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="477"/>
         <source>Select a rule, or add a new one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть правило або додайте нове.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="491"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="497"/>
         <source>Rule name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="508"/>
         <source>Match</source>
-        <translation type="unfinished"></translation>
+        <translation>Відповідність</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="514"/>
         <source>All conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі умови</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="515"/>
         <source>Any condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Будь-яка умова</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="529"/>
         <source>Stop after this rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинитися після цього правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="539"/>
         <source>Conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>Умови</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="574"/>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Значення</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="579"/>
         <source>Not</source>
         <extracomment>Negates this rule condition (boolean NOT).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Не</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="586"/>
         <source>Remove condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити умову</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="593"/>
         <source>Add condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати умову</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="600"/>
@@ -8448,32 +8448,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="637"/>
         <source>Remove action</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити дію</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="675"/>
         <source>Encryption enforcement will be added with the encryption policy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Примусове шифрування буде додано разом із політикою шифрування.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="683"/>
         <source>Add action</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати дію</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="702"/>
         <source>Save rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="707"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити попереднє</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="714"/>
         <source>Remove rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити правило</translation>
     </message>
 </context>
 <context>
@@ -8481,7 +8481,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
         <source>Applied after restarting AnyKeep.</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосовується після перезапуску AnyKeep.</translation>
     </message>
 </context>
 <context>
@@ -8489,12 +8489,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="20"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="22"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="27"/>
@@ -8509,12 +8509,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="48"/>
         <source>Drafts (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетки (%1)</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="53"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервне копіювання та відновлення</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="58"/>
@@ -8524,7 +8524,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="63"/>
         <source>Storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховища</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="68"/>
@@ -8537,17 +8537,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/SettingsWindow.qml" line="65"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/SettingsWindow.qml" line="73"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/SettingsWindow.qml" line="82"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти</translation>
     </message>
 </context>
 <context>
@@ -8555,32 +8555,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="23"/>
         <source>Using the system language preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовуються мовні налаштування системи</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="24"/>
         <source>Using a custom language selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовується власний вибір мов</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="29"/>
         <source>Use system languages</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати системні мови</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="84"/>
         <source>Selected by the operating system</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрано операційною системою</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="100"/>
         <source>Working…</source>
-        <translation type="unfinished"></translation>
+        <translation>Обробка…</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="108"/>
         <source>No dictionaries are available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає доступних словників.</translation>
     </message>
 </context>
 <context>
@@ -8588,12 +8588,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="32"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="46"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити спробу</translation>
     </message>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="46"/>
@@ -8603,7 +8603,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="67"/>
         <source>This storage does not expose settings on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Це сховище не надає налаштувань на цій платформі.</translation>
     </message>
 </context>
 <context>
@@ -8611,32 +8611,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="17"/>
         <source>Storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховища</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="123"/>
         <source>Not accessible</source>
-        <translation type="unfinished"></translation>
+        <translation>Недоступне</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="150"/>
         <source>Move %1 up</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити %1 вгору</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="164"/>
         <source>Move %1 down</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити %1 вниз</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="181"/>
         <source>No note storages are available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає доступних сховищ нотаток.</translation>
     </message>
 </context>
 <context>
@@ -8644,7 +8644,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
-        <translation type="unfinished"></translation>
+        <translation>#мітка</translation>
     </message>
 </context>
 <context>
@@ -8652,7 +8652,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="566"/>
         <source>New note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова нотатка</translation>
     </message>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="573"/>
@@ -8662,7 +8662,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="605"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка без назви</translation>
     </message>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="614"/>
@@ -8891,12 +8891,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="647"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="655"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="698"/>
@@ -9081,27 +9081,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="19"/>
         <source>Synchronization</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронізація</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Hide log</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховати журнал</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Show log</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати журнал</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="70"/>
         <source>%1 / %2 notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотаток: %1 / %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="78"/>
         <source>Elapsed: %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Минуло: %1 с</translation>
     </message>
 </context>
 <context>
@@ -9154,7 +9154,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/YandexSettings.qml" line="230"/>
         <source>Applied after restarting AnyKeep.</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосовується після перезапуску AnyKeep.</translation>
     </message>
 </context>
 <context>
@@ -9219,7 +9219,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="24"/>
         <source>Double-click to edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Двічі клацніть для редагування</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="61"/>
@@ -9229,7 +9229,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="82"/>
         <source>Edit Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати нотатку</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="88"/>
