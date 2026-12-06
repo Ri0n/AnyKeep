@@ -9,8 +9,3 @@ filters:
   source_language: en
   source_file: translations/plugin_metadata_en.ts
   translation_files_expression: 'translations/plugin_metadata_<lang>.ts'
-- filter_type: file
-  file_format: QT
-  source_language: en
-  source_file: src/mobile/translations/anykeep_mobile_en.ts
-  translation_files_expression: 'src/mobile/translations/anykeep_mobile_<lang>.ts'

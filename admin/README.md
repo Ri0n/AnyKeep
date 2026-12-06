@@ -116,24 +116,27 @@ With this directory layout the CLI uses the files for existing target languages.
 In CLI 1.6.17, both `--all` and explicit `--languages` can add missing languages.
 
 ```bash
-(cd "$upload" && tx push --translation "$app" "$metadata")
+(cd "$upload" && tx push --translation --all "$app" "$metadata")
 ```
 
-Keep the CLI timestamp checks enabled, inspect upload results for skips, then
-pull again into a fresh directory to verify the published translations.
+Only use `--all` in the isolated upload directory with approved files: it can
+register new target languages (for example Turkish). Do not use it in the
+checkout. Keep CLI timestamp checks enabled, but do not treat them as a
+concurrency guard: staging gives files fresh timestamps. Take a fresh snapshot
+immediately before publication, reconcile changes, coordinate with translators
+during the upload, inspect skips, and pull again to verify the published values.
 
-The mobile English catalog and GitHub filter are included. Once the GitHub
-integration creates the mobile resource on master, obtain its actual slug
-using `tx add remote` in a temporary directory and add its section to the
-checked-in `.tx/config` with these paths:
+Do not create a separate Transifex resource for the mobile catalogs: 558 of
+the 566 active mobile keys already occur in the shared source catalog. The
+remaining eight are bundled plugin names and descriptions. Keep the mobile
+catalogs for runtime compatibility until their translations can be reconciled
+with the shared catalog and stable plugin metadata. Do not publish duplicate
+strings for translators to maintain twice.
 
-- `source_file = src/mobile/translations/anykeep_mobile_en.ts`
-- `file_filter = src/mobile/translations/anykeep_mobile_<lang>.ts`
-
-Do not invent a resource slug: the two existing identifiers belong to the
-original GitHub integration for Ri0n/QtNote, and a guessed mobile slug can
-create a duplicate resource. Until the mobile mapping is added, the CLI
-publishes only the main and plugin metadata catalogs.
+Transifex review status and Qt's `unfinished` flag are not equivalent. Import
+unreviewed translations; do not bulk-mark existing unfinished Qt messages as
+finished, since some contain heuristic matches or incomplete plural forms.
+Review the staged values and placeholders before changing their Qt status.
 
 # Local XMPP reset on Windows
 

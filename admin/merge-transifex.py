@@ -125,6 +125,11 @@ def choose(key, local, remote, branch_changed, language, plural_count, note):
         note["transifex_deferred"] = "Placeholder mismatch"
         return local
     if local is not None and values(local) == values(remote):
+        # Do not downgrade finished local work to unfinished, or override an
+        # explicit branch status change. Accept a finished server translation
+        # when it confirms the same unfinished local text.
+        if not branch_changed and local.get("type") == "unfinished" and remote.get("type") is None:
+            return remote
         return local
     preferred, other = (local, remote) if branch_changed else (remote, local)
     if other is None or not key[-1] or len(forms(preferred)) != len(forms(other)):
@@ -135,6 +140,10 @@ def choose(key, local, remote, branch_changed, language, plural_count, note):
             slot = forms(result)[index]
             result.remove(slot)
             result.insert(index, deepcopy(b))
+            if other.get("type") == "unfinished":
+                result.set("type", "unfinished")
+    if not all(translated(form) for form in forms(result)):
+        result.set("type", "unfinished")
     return result
 
 
@@ -148,7 +157,7 @@ def merge_catalog(path, local_path, template, remote_path, remote_source, base, 
     local_root = deepcopy(local_root)
     working = read_catalog(local_root)
     local_values, remote_values, base_values = map(translations, (local, remote, base))
-    imported = {}
+    expected = {}
     decisions = {}
     plural_count = next((len(forms(m.find("translation"))) for k, m in local.items()
                          if k[-1] and m.find("translation") is not None
@@ -201,15 +210,18 @@ def merge_catalog(path, local_path, template, remote_path, remote_source, base, 
             translation = deepcopy(selected)
             if key not in template:
                 translation.set("type", "vanished")
+            elif translation.get("type") in HISTORICAL:
+                translation.set("type", "unfinished")
             message.append(translation)
         elif retire_metadata:
             working[key].find("translation").set("type", "obsolete")
+        if selected is not None:
+            expected[key] = values(selected)
         if selected is not None and (a is None or values(a) != values(selected)):
             note["selected"] = "Git base" if selected is previous else (
                 "Transifex" if selected is b or "transifex_extra_plural" in note else "merged")
             if key in template and a is None:
                 note["restored"] = True
-            imported[key] = values(selected)
         if selected is not None and a is not None and values(a) == values(selected) and note:
             note["selected"] = "local"
         if note:
@@ -230,26 +242,28 @@ def merge_catalog(path, local_path, template, remote_path, remote_source, base, 
                 append_message(local_root, key, blank)
         if not exists or ET.tostring(local_root) != ET.tostring(ET.parse(local_path).getroot()):
             write_catalog(path, local_root, resource)
-    return local, remote, imported, decisions
+    return local, remote, expected, decisions
 
 
-def audit(path, template, local, remote, imported, decisions):
+def audit(path, template, local, remote, expected, decisions):
     final = read_catalog(ET.parse(path).getroot()) if path.exists() else {}
     active = {key for key, message in final.items() if state(message) not in HISTORICAL}
     if path.exists() and active != set(template):
         raise ValueError(f"{path.name}: {len(template.keys() - active)} missing and "
                          f"{len(active - template.keys())} unexpected active keys")
     final_values = translations(final)
-    for key, expected in imported.items():
-        if values(final_values.get(key)) != expected:
+    for key, selected in expected.items():
+        if values(final_values.get(key)) != selected:
             raise ValueError(f"{path.name}: lupdate changed the selected translation for {key}")
-    for key, original in translations(local).items():
-        if values(final_values.get(key)) != values(original) and key not in decisions:
-            raise ValueError(f"{path.name}: local translation lost for {key}")
+    sources = {"local": local}
     if not path.stem.endswith("_en"):
-        for key, original in translations(remote).items():
-            if values(final_values.get(key)) != values(original) and key not in decisions:
-                raise ValueError(f"{path.name}: Transifex translation lost for {key}")
+        sources["transifex"] = remote
+    for label, messages in sources.items():
+        for key, original in translations(messages).items():
+            original = values(original)
+            if (values(final_values.get(key)) != original
+                    and decisions.get(key, {}).get(label) != original):
+                raise ValueError(f"{path.name}: {label} translation lost for {key}")
     return {
         "local": stats(local), "transifex": stats(remote), "final": stats(final),
         "final_active_nonempty": sum(key in active for key in final_values),
