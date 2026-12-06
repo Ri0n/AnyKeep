@@ -3424,7 +3424,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
-        <translation type="unfinished">檔名：</translation>
+        <translation>&lt;b&gt;檔名：&lt;/b&gt; %1</translation>
     </message>
 </context>
 <context>
@@ -8104,7 +8104,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/NotesManagerWindow.qml" line="12"/>
         <source>Note Manager (%1)</source>
-        <translation type="unfinished">筆記管理員</translation>
+        <translation>筆記管理員 (%1)</translation>
     </message>
 </context>
 <context>
