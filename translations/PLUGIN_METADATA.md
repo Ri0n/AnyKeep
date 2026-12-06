@@ -43,9 +43,9 @@ Desktop-specific plugins declare a top-level `desktopEnvironments` string array,
 `["cinnamon", "x-cinnamon"]`. In `Automatic` mode, `PluginManager` considers such a plugin only when one of these
 values matches the current desktop session. An explicit `Enabled` policy overrides this filter.
 
-No `lrelease` step is required for metadata strings. Pulling updated TS files from Transifex and reconfiguring the
-build is sufficient. CMake watches the descriptor, icon, generator, and every metadata TS catalog and regenerates the
-embedded JSON when any of them changes.
+Reconfigure the build after merging the downloaded TS files using the [Transifex synchronization procedure](../admin/README.md#transifex-synchronization).
+CMake watches the descriptor, icon, generator, and every metadata TS catalog and regenerates the embedded JSON
+when any of them changes.
 
 A translation is embedded only when its TS `source` still matches the English source and it is not marked
 `unfinished`, `vanished`, or `obsolete`. Otherwise runtime locale fallback uses the language-only translation and

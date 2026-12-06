@@ -575,6 +575,7 @@ Item {
                                             onTextEdited: root.editConditionValue(conditionRow.index, text)
                                         }
                                         CheckBox {
+                                            //: Negates this rule condition (boolean NOT).
                                             text: qsTr("Not")
                                             checked: Boolean(condition.negated)
                                             onToggled: root.replaceCondition(parent.index, { negated: checked })

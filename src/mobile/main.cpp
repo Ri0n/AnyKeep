@@ -31,18 +31,12 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // All catalogs live in the APK's Qt resource system. The shared catalog
-    // covers C++ and existing desktop strings; the mobile catalog adds the
-    // translated mobile QML shell, taking precedence for duplicate entries.
-    // Install both before loading Main.qml so qsTr() resolves on first render.
+    // The shared catalog covers C++, QML and the mobile shell. Install it
+    // before constructing the application objects and loading Main.qml.
     const QLocale locale = QLocale::system();
-    QTranslator sharedTranslator;
-    QTranslator mobileTranslator;
-    if (sharedTranslator.load(locale, QStringLiteral("anykeep"), QStringLiteral("_"), QStringLiteral(":/i18n")))
-        application.installTranslator(&sharedTranslator);
-    if (mobileTranslator.load(locale, QStringLiteral("anykeep_mobile"), QStringLiteral("_"),
-                              QStringLiteral(":/i18n")))
-        application.installTranslator(&mobileTranslator);
+    QTranslator translator;
+    if (translator.load(locale, QStringLiteral("anykeep"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        application.installTranslator(&translator);
 
     AnyKeep::MobileApplication mobileApplication;
     QQmlApplicationEngine      engine;

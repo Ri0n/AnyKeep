@@ -135,6 +135,7 @@ Item {
                     Layout.column: actionLayout.horizontal ? 2 : 0
                     Layout.columnSpan: actionLayout.horizontal ? 1 : 3
                     Layout.fillWidth: true
+                    //: Owners are notes, drafts or internal references retaining a media file, not filesystem users.
                     text: root.ownersVisible ? qsTr("Hide media owners") : qsTr("View media owners")
                     enabled: root.cleanup !== null
                     onClicked: {
@@ -275,12 +276,15 @@ Item {
                 readonly property string sourceLabel: {
                     const source = modelData.source
                     switch (source) {
+                    //: An in-memory reference that prevents media garbage collection.
                     case "live": return qsTr("Live media reference")
                     case "draft": return qsTr("Draft")
                     case "recovered-draft": return qsTr("Recovery draft")
                     case "ptf": return qsTr("PTF note")
                     case "jingle": return qsTr("Jingle publication")
+                    //: Stored descriptor locating an attachment outside the encrypted media store.
                     case "locator": return qsTr("External attachment locator")
+                    //: Protected from automatic garbage collection, not necessarily encrypted.
                     case "external": return qsTr("Protected external file")
                     case "remote": return qsTr("Unknown remote media source")
                     default: return source

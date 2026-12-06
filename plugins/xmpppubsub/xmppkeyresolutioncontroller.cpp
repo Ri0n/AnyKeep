@@ -1,5 +1,6 @@
 #include "xmppkeyresolutioncontroller.h"
 
+#include <QCoreApplication>
 #include <QAbstractListModel>
 #include <QPointer>
 #include <QStringList>
@@ -32,6 +33,8 @@ namespace {
 } // namespace
 
 class XmppDeviceSelectionModel final : public QAbstractListModel {
+    Q_DECLARE_TR_FUNCTIONS(AnyKeep::XmppDeviceSelectionModel)
+
 public:
     enum Role {
         LabelRole = Qt::UserRole + 1,
@@ -135,6 +138,8 @@ private:
 };
 
 class XmppStorageKeyModel final : public QAbstractListModel {
+    Q_DECLARE_TR_FUNCTIONS(AnyKeep::XmppStorageKeyModel)
+
 public:
     enum Role {
         FingerprintRole = Qt::UserRole + 1,
@@ -357,18 +362,18 @@ void XmppKeyResolutionController::createNewKey()
             return;
         guard->setBusy(false);
         if (!result.ok || key.isEmpty() || keyId.isEmpty()) {
-            guard->setKeyStatus(result.error.isEmpty() ? guard->tr("Could not create a new storage key.")
+            guard->setKeyStatus(result.error.isEmpty() ? tr("Could not create a new storage key.")
                                                        : result.error);
             return;
         }
-        guard->audit_.candidates.append({ guard->tr("This device (new key)"), key, keyId, 0, true });
+        guard->audit_.candidates.append({ tr("This device (new key)"), key, keyId, 0, true });
         guard->keysModel_->setCandidates(guard->audit_.candidates);
         guard->selectedKeyIndex_ = 0;
         emit guard->selectedKeyIndexChanged();
         guard->setKeyStatus(
             guard->freshStart_
-                ? guard->tr("A new storage key is ready. Existing encrypted notes will be left unchanged.")
-                : guard->tr("No published notes were found. A new storage key is ready to use."));
+                ? tr("A new storage key is ready. Existing encrypted notes will be left unchanged.")
+                : tr("No published notes were found. A new storage key is ready to use."));
         guard->updateSummary();
         emit guard->navigationChanged();
     });
@@ -393,15 +398,15 @@ void XmppKeyResolutionController::startFresh()
             return;
         guard->setBusy(false);
         if (!result.ok || key.isEmpty() || keyId.isEmpty()) {
-            guard->setKeyStatus(result.error.isEmpty() ? guard->tr("Could not create a new storage key.")
+            guard->setKeyStatus(result.error.isEmpty() ? tr("Could not create a new storage key.")
                                                        : result.error);
             return;
         }
-        guard->audit_.candidates.append({ guard->tr("This device (new key)"), key, keyId, 0, true });
+        guard->audit_.candidates.append({ tr("This device (new key)"), key, keyId, 0, true });
         guard->keysModel_->setCandidates(guard->audit_.candidates);
         guard->selectedKeyIndex_ = 0;
         emit guard->selectedKeyIndexChanged();
-        guard->setKeyStatus(guard->tr("A new storage key is ready. Existing encrypted notes will be left unchanged."));
+        guard->setKeyStatus(tr("A new storage key is ready. Existing encrypted notes will be left unchanged."));
         guard->updateSummary();
         if (guard->freshStartFromWelcome_ || guard->freshStartFromWaiting_)
             guard->setCurrentPage(ReviewPage);
@@ -559,8 +564,8 @@ void XmppKeyResolutionController::next()
             const auto &finished   = guard->rekeyResult_;
             const bool  totalKnown = finished.ok || finished.total > 0;
             guard->recordSyncProgress(
-                { finished.ok ? guard->tr("Note synchronization completed")
-                              : guard->tr("Note synchronization stopped: %1").arg(finished.error),
+                { finished.ok ? tr("Note synchronization completed")
+                              : tr("Note synchronization stopped: %1").arg(finished.error),
                   totalKnown ? finished.migrated + finished.unchanged + int(finished.inaccessibleNoteIds.size()) : -1,
                   totalKnown ? finished.total : -1 });
             guard->setCurrentPage(ResultPage);
@@ -622,8 +627,8 @@ void XmppKeyResolutionController::requestKeyAudit(QStringList resources)
             if (guard->onlineResources_ != online || guard->presenceStatus_.isEmpty()) {
                 guard->onlineResources_ = std::move(online);
                 guard->presenceStatus_ = guard->onlineResources_.isEmpty()
-                    ? guard->tr("No other AnyKeep XMPP resources are online.")
-                    : guard->tr("Online AnyKeep XMPP resources:");
+                    ? tr("No other AnyKeep XMPP resources are online.")
+                    : tr("Online AnyKeep XMPP resources:");
                 emit guard->onlineResourcesChanged();
             }
         }
@@ -699,7 +704,7 @@ void XmppKeyResolutionController::refreshOnlineResources()
             // last confirmed presence snapshot so its eventual recovery
             // cannot trigger a duplicate trust prompt to an unchanged peer.
             guard->presenceKnown_ = false;
-            guard->presenceStatus_ = guard->tr("Could not determine all online resources: %1").arg(error);
+            guard->presenceStatus_ = tr("Could not determine all online resources: %1").arg(error);
             emit guard->onlineResourcesChanged();
             return;
         }
@@ -713,8 +718,8 @@ void XmppKeyResolutionController::refreshOnlineResources()
         guard->onlineResources_ = std::move(resources);
         guard->presenceKnown_   = true;
         guard->presenceStatus_ = guard->onlineResources_.isEmpty()
-            ? guard->tr("No other AnyKeep XMPP resources are online.")
-            : guard->tr("Online AnyKeep XMPP resources:");
+            ? tr("No other AnyKeep XMPP resources are online.")
+            : tr("Online AnyKeep XMPP resources:");
         emit guard->onlineResourcesChanged();
         if (!guard->waitingForDevices_ || !guard->presenceKnown_)
             return;
@@ -722,7 +727,7 @@ void XmppKeyResolutionController::refreshOnlineResources()
         // Stable resources (including those that timed out or silently
         // rejected trust) are not polled for keys.
         if (!newlyOnline.isEmpty() && !guard->devicesModel_->hasTrustedOrSelectedDevice()) {
-            guard->setDeviceStatus(guard->tr("An AnyKeep XMPP resource is online. Select a known OMEMO "
+            guard->setDeviceStatus(tr("An AnyKeep XMPP resource is online. Select a known OMEMO "
                                              "identity above to approve key synchronization."));
             return;
         }
@@ -956,13 +961,12 @@ void XmppKeyResolutionController::finish(bool accepted)
                 return;
             guard->setBusy(false);
             if (!status.ok) {
-                guard->resultText_ = guard
-                                         ->tr("Could not install the selected local storage key: %1\n\n"
-                                              "Retry Finish to save the selected key.")
+                guard->resultText_ = tr("Could not install the selected local storage key: %1\n\n"
+                                        "Retry Finish to save the selected key.")
                                          .arg(status.error);
                 emit guard->resultTextChanged();
                 guard->recordSyncProgress(
-                    { guard->tr("Could not save the selected storage key"), guard->syncCompleted_, guard->syncTotal_ });
+                    { tr("Could not save the selected storage key"), guard->syncCompleted_, guard->syncTotal_ });
                 return;
             }
             guard->keyInstalled_ = true;
