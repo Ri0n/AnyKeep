@@ -6,27 +6,27 @@
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="51"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="55"/>
         <source>Clear displayed log</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa nhật ký đang hiển thị</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="62"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="68"/>
         <source>Find next</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm tiếp</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="76"/>
         <source>Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Lọc</translation>
     </message>
 </context>
 <context>
@@ -1592,89 +1592,89 @@
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="253"/>
         <source>Delete note and attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa ghi chú và tệp đính kèm</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="248"/>
         <source>Remove attachment</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tệp đính kèm</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="35"/>
         <source>Permanently delete this note and all its attachments?</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa vĩnh viễn ghi chú này và tất cả tệp đính kèm?</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="36"/>
         <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Xóa tệp đính kèm này khỏi ghi chú? Tệp dùng chung được giữ lại cho đến khi không còn ghi chú nào sử dụng.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="63"/>
         <source>Downloads</source>
-        <translation type="unfinished"></translation>
+        <translation>Tải xuống</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="67"/>
         <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
-        <translation type="unfinished"></translation>
+        <translation>Giới hạn tốc độ tải xuống (byte/s). Không nghĩa là không giới hạn. Áp dụng cho các lượt truyền mới được lên lịch, không áp dụng cho luồng đang hoạt động.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="80"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Áp dụng</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="89"/>
         <source>Download settings are saved immediately.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt tải xuống được lưu ngay lập tức.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="92"/>
         <source>Local media cleanup</source>
-        <translation type="unfinished"></translation>
+        <translation>Dọn dẹp tệp đa phương tiện cục bộ</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="96"/>
         <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
-        <translation type="unfinished"></translation>
+        <translation>Các tệp đa phương tiện cục bộ không sử dụng được kiểm tra tự động. Tệp chưa đủ 24 giờ được giữ lại.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="116"/>
         <source>Clean up unused media</source>
-        <translation type="unfinished"></translation>
+        <translation>Dọn dẹp tệp đa phương tiện không sử dụng</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>Hide cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>Ẩn nhật ký dọn dẹp</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>View cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem nhật ký dọn dẹp</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>Hide media owners</source>
         <extracomment>Owners are notes, drafts or internal references retaining a media file, not filesystem users.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ẩn chủ sở hữu tệp đa phương tiện</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>View media owners</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem chủ sở hữu tệp đa phương tiện</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="180"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Làm mới</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="229"/>
         <source>Open note</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở ghi chú</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="235"/>
@@ -1689,55 +1689,55 @@
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="259"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="280"/>
         <source>Live media reference</source>
         <extracomment>An in-memory reference that prevents media garbage collection.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Tham chiếu đa phương tiện đang hoạt động</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="281"/>
         <source>Draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Bản nháp</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="282"/>
         <source>Recovery draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Bản nháp khôi phục</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="283"/>
         <source>PTF note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ghi chú PTF</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="284"/>
         <source>Jingle publication</source>
-        <translation type="unfinished"></translation>
+        <translation>Bản công bố Jingle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="286"/>
         <source>External attachment locator</source>
         <extracomment>Stored descriptor locating an attachment outside the encrypted media store.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Bộ định vị tệp đính kèm bên ngoài</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="288"/>
         <source>Protected external file</source>
         <extracomment>Protected from automatic garbage collection, not necessarily encrypted.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Tệp bên ngoài được bảo vệ</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="289"/>
         <source>Unknown remote media source</source>
-        <translation type="unfinished"></translation>
+        <translation>Nguồn đa phương tiện từ xa không xác định</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="310"/>
         <source>Actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Thao tác</translation>
     </message>
 </context>
 <context>

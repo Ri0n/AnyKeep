@@ -6,27 +6,27 @@
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="51"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>清除</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="55"/>
         <source>Clear displayed log</source>
-        <translation type="unfinished"></translation>
+        <translation>清除显示的日志</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="62"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="68"/>
         <source>Find next</source>
-        <translation type="unfinished"></translation>
+        <translation>查找下一个</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="76"/>
         <source>Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>筛选</translation>
     </message>
 </context>
 <context>
@@ -1592,89 +1592,89 @@
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="253"/>
         <source>Delete note and attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>删除笔记及附件</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="248"/>
         <source>Remove attachment</source>
-        <translation type="unfinished"></translation>
+        <translation>移除附件</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="35"/>
         <source>Permanently delete this note and all its attachments?</source>
-        <translation type="unfinished"></translation>
+        <translation>永久删除此笔记及其所有附件？</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="36"/>
         <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
-        <translation type="unfinished"></translation>
+        <translation>从笔记中移除此附件？共享文件会保留，直到没有笔记使用它们。</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="63"/>
         <source>Downloads</source>
-        <translation type="unfinished"></translation>
+        <translation>下载</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="67"/>
         <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
-        <translation type="unfinished"></translation>
+        <translation>下载速率限制（字节/秒）。零表示无限制。仅适用于新调度的传输，不影响正在进行的流。</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="80"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>应用</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="89"/>
         <source>Download settings are saved immediately.</source>
-        <translation type="unfinished"></translation>
+        <translation>下载设置会立即保存。</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="92"/>
         <source>Local media cleanup</source>
-        <translation type="unfinished"></translation>
+        <translation>本地媒体清理</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="96"/>
         <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
-        <translation type="unfinished"></translation>
+        <translation>自动检查未使用的本地媒体。保留创建不足 24 小时的文件。</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="116"/>
         <source>Clean up unused media</source>
-        <translation type="unfinished"></translation>
+        <translation>清理未使用的媒体</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>Hide cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>隐藏清理日志</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>View cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>查看清理日志</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>Hide media owners</source>
         <extracomment>Owners are notes, drafts or internal references retaining a media file, not filesystem users.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>隐藏媒体所有者</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>View media owners</source>
-        <translation type="unfinished"></translation>
+        <translation>查看媒体所有者</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="180"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>刷新</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="229"/>
         <source>Open note</source>
-        <translation type="unfinished"></translation>
+        <translation>打开笔记</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="235"/>
@@ -1689,55 +1689,55 @@
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="259"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>复制</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="280"/>
         <source>Live media reference</source>
         <extracomment>An in-memory reference that prevents media garbage collection.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>活动媒体引用</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="281"/>
         <source>Draft</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="282"/>
         <source>Recovery draft</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复草稿</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="283"/>
         <source>PTF note</source>
-        <translation type="unfinished"></translation>
+        <translation>PTF 笔记</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="284"/>
         <source>Jingle publication</source>
-        <translation type="unfinished"></translation>
+        <translation>Jingle 发布</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="286"/>
         <source>External attachment locator</source>
         <extracomment>Stored descriptor locating an attachment outside the encrypted media store.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>外部附件定位器</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="288"/>
         <source>Protected external file</source>
         <extracomment>Protected from automatic garbage collection, not necessarily encrypted.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>受保护的外部文件</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="289"/>
         <source>Unknown remote media source</source>
-        <translation type="unfinished"></translation>
+        <translation>未知远程媒体源</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="310"/>
         <source>Actions</source>
-        <translation type="unfinished"></translation>
+        <translation>操作</translation>
     </message>
 </context>
 <context>
