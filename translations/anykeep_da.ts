@@ -57,6 +57,28 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+and to other contributors whose names have been lost or not yet added.
+</source>
+        <translation type="vanished">Alle oversættelserne vedligeholdes på &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; af forskellige bidragydere. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;En særlig tak til:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+og til andre bidragydere, hvis navne er gået tabt eller endnu ikke er tilføjet.
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -654,7 +676,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="302"/>
         <source>Search notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Søg i noter</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="306"/>
@@ -664,12 +686,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter oprettet endnu</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
         <source>No notes match the search</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter matcher søgningen</translation>
     </message>
 </context>
 <context>
@@ -816,6 +838,30 @@ and to other contributors whose names have been lost or not yet added.
         <source>Could not verify or save the attached file: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The image data is not available locally.</source>
+        <translation type="vanished">Billeddataene er ikke tilgængelige lokalt.</translation>
+    </message>
+    <message>
+        <source>Could not read the image: %1</source>
+        <translation type="vanished">Kunne ikke læse billedet: %1</translation>
+    </message>
+    <message>
+        <source>Save Image As</source>
+        <translation type="vanished">Gem Billede Som</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;All files (*)</source>
+        <translation type="vanished">Billeder (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;Alle filer (*)</translation>
+    </message>
+    <message>
+        <source>Could not save the image: %1</source>
+        <translation type="vanished">Billedet kunne ikke gemmes: %1</translation>
+    </message>
+    <message>
+        <source>Insert image</source>
+        <translation type="vanished">Indsæt billede</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::DesktopNoteActions</name>
@@ -832,18 +878,18 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="59"/>
         <source>Export Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksportér Note</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="79"/>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="87"/>
         <source>Could not export the note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke eksportere noten: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="90"/>
         <source>Note exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Note eksporteret.</translation>
     </message>
 </context>
 <context>
@@ -1509,6 +1555,37 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::GnomeTray</name>
+    <message>
+        <source>&amp;Quit</source>
+        <translation type="vanished">&amp;Luk</translation>
+    </message>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Ny</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp; Om</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Indstillinger</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Notehåndtering</translation>
+    </message>
+    <message>
+        <source>More..</source>
+        <translation type="vanished">Mere..</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">Noter</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::IrisXmppBackend</name>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
@@ -1619,6 +1696,25 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Ny</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Notehåndtering</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Indstillinger</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp; Om</translation>
     </message>
 </context>
 <context>
@@ -1856,6 +1952,20 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">Første Opstart</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">Dette er første opstart af AnyKeep programmet.
+
+Begynd ved at klikke på blyanten i statusfeltet og  vælg &quot;Nyt&quot; element til at oprette en ny note.
+Noter vil automatisk blive gemt i et specielt lager, så det behøver du ikke bekymre dig om.</translation>
     </message>
 </context>
 <context>
@@ -2368,6 +2478,27 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteManagerDlg</name>
+    <message>
+        <source>Note Manager (%1)</source>
+        <translation type="vanished">Notehåndtering (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation type="vanished">
+            <numerusform>%n note</numerusform>
+            <numerusform>%n noter</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManagerView</name>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Slet</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteRuleApplicationController</name>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
@@ -2627,6 +2758,38 @@ User: %2</source>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">Gem</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">Gem note til fil</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">Find</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">Find tekst i note</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Erstat</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">Erstat tekst i note</translation>
+    </message>
+    <message>
+        <source>Deletion confirmation</source>
+        <translation type="vanished">Slettebekræftelse</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete this note?</source>
+        <translation type="vanished">Er du sikker på at du gerne vil slette denne note?</translation>
     </message>
 </context>
 <context>
@@ -3212,6 +3375,45 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::PluginsModel</name>
+    <message>
+        <source>ABI mismatch</source>
+        <translation type="vanished">ABI misforhold</translation>
+    </message>
+    <message>
+        <source>Incompatible metadata</source>
+        <translation type="vanished">inkompatibel metadata</translation>
+    </message>
+    <message>
+        <source>Incompatible version</source>
+        <translation type="vanished">Inkompatibel version</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation type="vanished">Indlæst</translation>
+    </message>
+    <message>
+        <source>Initialized</source>
+        <translation type="vanished">Initialiseret</translation>
+    </message>
+    <message>
+        <source>Not a plugin</source>
+        <translation type="vanished">Ikke en udvidelse</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation type="vanished">Ikke indlæst</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Filenavn:&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Status:&lt;/b&gt; %1</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::RulesController</name>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="144"/>
@@ -3472,16 +3674,23 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::SpellContextMenu</name>
+    <message>
+        <source>Add to dictionary</source>
+        <translation type="vanished">Tilføj til ordbog</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::SpellcheckDictionaryModel</name>
     <message>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="110"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="110"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Hent</translation>
     </message>
 </context>
 <context>
@@ -6000,6 +6209,25 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>FileStorageSettingsWidget</name>
+    <message>
+        <source>Storage Location</source>
+        <translation type="vanished">Lagerlokalitet</translation>
+    </message>
+    <message>
+        <source>Custom Path</source>
+        <translation type="vanished">Brugervalgt Sti</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="vanished">Gennemse</translation>
+    </message>
+    <message>
+        <source>Choose storage directory</source>
+        <translation type="vanished">Vælg lagersted</translation>
+    </message>
+</context>
+<context>
     <name>FolderPickerMenuImpl</name>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
@@ -6152,27 +6380,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="133"/>
         <source>Search notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Søg i noter</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="187"/>
         <source>Untitled Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Unavngiven note</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="190"/>
         <source>Stored in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemt i %1</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="219"/>
         <source>No notes match the search</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter matcher søgningen</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="220"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter oprettet endnu</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="221"/>
@@ -7394,6 +7622,17 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>NoteManagerDlg</name>
+    <message>
+        <source>Search in text</source>
+        <translation type="vanished">Søg i tekst</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">Luk</translation>
+    </message>
+</context>
+<context>
     <name>NoteTitleResolver</name>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
@@ -7827,7 +8066,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="65"/>
         <source>Confirm permanent deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>Bekræft permanent sletning</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="72"/>
@@ -7862,12 +8101,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="185"/>
         <source>Default font</source>
-        <translation type="unfinished"></translation>
+        <translation>Standardskrifttype</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="195"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Størrelse</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="270"/>
@@ -7879,6 +8118,14 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>Udvidelser</translation>
+    </message>
+    <message>
+        <source>Delete notes with confirmation</source>
+        <translation type="vanished">Slet noter med bekræftelse</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">Mængden af ​​noter at vise i statusområdet</translation>
     </message>
 </context>
 <context>
@@ -7960,34 +8207,34 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/spellchecker/hunspellengine.cpp" line="60"/>
         <source>%1 is not readable</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 er ikke læsbar</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/hunspellengine.cpp" line="148"/>
         <source>Directory %1 doesn&apos;t exist</source>
-        <translation type="unfinished"></translation>
+        <translation>Biblioteket %1 findes ikke</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/hunspellengine.cpp" line="151"/>
         <source>Checking if %1 has dictionaries</source>
-        <translation type="unfinished"></translation>
+        <translation>Tjekker om %1 har ordbøger</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/hunspellengine.cpp" line="165"/>
         <source>Found %1 dictionary</source>
-        <translation type="unfinished"></translation>
+        <translation>Fandt %1 ordbog</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/hunspellengine.cpp" line="167"/>
         <source>Ignore %1 dictionary as C locale</source>
-        <translation type="unfinished"></translation>
+        <translation>Ignorer %1 ordbog som C-lokale</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeepdbus.cpp" line="91"/>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="69"/>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="207"/>
         <source>Untitled Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Unavngiven note</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesmodel.cpp" line="82"/>
@@ -8381,6 +8628,13 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>SettingsDlg</name>
+    <message>
+        <source>Preferred languages</source>
+        <translation type="vanished">Foretrukne sprog</translation>
+    </message>
+</context>
+<context>
     <name>SettingsForm</name>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
@@ -8549,6 +8803,37 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeAheadFindBar</name>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">Søg</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Erstat</translation>
+    </message>
+    <message>
+        <source>Find next</source>
+        <translation type="vanished">Find næste</translation>
+    </message>
+    <message>
+        <source>Find previous</source>
+        <translation type="vanished">Find forrige</translation>
+    </message>
+    <message>
+        <source>Replace text</source>
+        <translation type="vanished">Erstat tekst</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation type="vanished">Erstat alt</translation>
+    </message>
+    <message>
+        <source>&amp;Case sensitive</source>
+        <translation type="vanished">&amp;Versalfølsom</translation>
     </message>
 </context>
 <context>
@@ -9093,7 +9378,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="81"/>
         <source>New Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ny Note</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="91"/>

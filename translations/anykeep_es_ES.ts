@@ -57,6 +57,28 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+and to other contributors whose names have been lost or not yet added.
+</source>
+        <translation type="vanished">Todas las traducciones se mantienen en &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; gracias a diversos colaboradores. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Un agradecimiento especial:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+y a otros contribuyentes cuyos nombres se han perdido o aún no se han añadido.
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -629,7 +651,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="221"/>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="319"/>
         <source>&amp;New</source>
-        <translation>&amp;Nuevo</translation>
+        <translation>&amp;Nueva</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="222"/>
@@ -1509,6 +1531,37 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::GnomeTray</name>
+    <message>
+        <source>&amp;Quit</source>
+        <translation type="vanished">&amp;Salir</translation>
+    </message>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Nueva</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Acerca de</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Opciones</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Administrador de Notas</translation>
+    </message>
+    <message>
+        <source>More..</source>
+        <translation type="vanished">Más..</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">Notas</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::IrisXmppBackend</name>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
@@ -1619,6 +1672,25 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Nueva</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Administrador de Notas</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Opciones</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Acerca de</translation>
     </message>
 </context>
 <context>
@@ -1856,6 +1928,20 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">Primer Inicio</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">Esta es la primera vez que inicia la aplicación de notas AnyKeep.
+
+Para comenzar a usar haga click eb el lapiz en la bandeja del sistema y elija &quot;Nueva&quot; para crear una nota.
+Las notas serán guardadas automáticamente, así que no se preocupe por perder sus cambios.</translation>
     </message>
 </context>
 <context>
@@ -2368,6 +2454,27 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteManagerDlg</name>
+    <message>
+        <source>Note Manager (%1)</source>
+        <translation type="vanished">Administrador de Notas (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation type="vanished">
+            <numerusform>%n nota</numerusform>
+            <numerusform>%n notas</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManagerView</name>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Borrar</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteRuleApplicationController</name>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
@@ -2627,6 +2734,42 @@ User: %2</source>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">Guardar</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">Guardar nota a archivo</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">Buscar</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">Buscar texto en la nota</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Reemplazar</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">Reemplazar texto en la nota</translation>
+    </message>
+    <message>
+        <source>Deletion confirmation</source>
+        <translation type="vanished">Confirmación de borrado</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete this note?</source>
+        <translation type="vanished">¿Eliminar esta nota?</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation type="vanished">No volver a preguntar</translation>
     </message>
 </context>
 <context>
@@ -3212,6 +3355,45 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::PluginsModel</name>
+    <message>
+        <source>ABI mismatch</source>
+        <translation type="vanished">discordancia ABI</translation>
+    </message>
+    <message>
+        <source>Incompatible metadata</source>
+        <translation type="vanished">Metadata incompatible</translation>
+    </message>
+    <message>
+        <source>Incompatible version</source>
+        <translation type="vanished">Versión incompatible</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation type="vanished">Cargado</translation>
+    </message>
+    <message>
+        <source>Initialized</source>
+        <translation type="vanished">Inicializado</translation>
+    </message>
+    <message>
+        <source>Not a plugin</source>
+        <translation type="vanished">No es un plugin</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation type="vanished">No cargado</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Nombre de archivo:&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Status:&lt;/b&gt; %1</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::RulesController</name>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="144"/>
@@ -3469,6 +3651,13 @@ User: %2</source>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="394"/>
         <source>Diagnostics</source>
         <translation>Diagnóstica</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::SpellContextMenu</name>
+    <message>
+        <source>Add to dictionary</source>
+        <translation type="vanished">Añadir al diccionario</translation>
     </message>
 </context>
 <context>
@@ -6000,6 +6189,25 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>FileStorageSettingsWidget</name>
+    <message>
+        <source>Storage Location</source>
+        <translation type="vanished">Ubicación de Almacén</translation>
+    </message>
+    <message>
+        <source>Custom Path</source>
+        <translation type="vanished">Ruta Personalizada</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="vanished">Explorar</translation>
+    </message>
+    <message>
+        <source>Choose storage directory</source>
+        <translation type="vanished">Elegir directorio de almacén</translation>
+    </message>
+</context>
+<context>
     <name>FolderPickerMenuImpl</name>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
@@ -7394,6 +7602,17 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>NoteManagerDlg</name>
+    <message>
+        <source>Search in text</source>
+        <translation type="vanished">Buscar en contenido</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">Cerrar</translation>
+    </message>
+</context>
+<context>
     <name>NoteTitleResolver</name>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
@@ -7879,6 +8098,14 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>Plugins</translation>
+    </message>
+    <message>
+        <source>Delete notes with confirmation</source>
+        <translation type="vanished">Confirmar eliminación de notas</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished"># de notas a mostrar en la bandeja del sistema</translation>
     </message>
 </context>
 <context>
@@ -8381,6 +8608,13 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>SettingsDlg</name>
+    <message>
+        <source>Preferred languages</source>
+        <translation type="vanished">Idiomas preferidos</translation>
+    </message>
+</context>
+<context>
     <name>SettingsForm</name>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
@@ -8549,6 +8783,37 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeAheadFindBar</name>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">Buscar</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Reemplazar</translation>
+    </message>
+    <message>
+        <source>Find next</source>
+        <translation type="vanished">Buscar siguiente</translation>
+    </message>
+    <message>
+        <source>Find previous</source>
+        <translation type="vanished">Buscar anterior</translation>
+    </message>
+    <message>
+        <source>Replace text</source>
+        <translation type="vanished">Reemplazar texto</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation type="vanished">Reemplazar todo</translation>
+    </message>
+    <message>
+        <source>&amp;Case sensitive</source>
+        <translation type="vanished">&amp;Distinguir mayúsculas y minúsculas</translation>
     </message>
 </context>
 <context>

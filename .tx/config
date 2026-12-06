@@ -19,4 +19,4 @@ type = QT
 minimum_perc = 0
 resource_name = translations/plugin_metadata_en.ts (master)
 replace_edited_strings = false
-keep_translations = false
+keep_translations = true

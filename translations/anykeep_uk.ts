@@ -57,6 +57,28 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+and to other contributors whose names have been lost or not yet added.
+</source>
+        <translation type="vanished">Усі переклади підтримуються на &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; різними авторами. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Особлива подяка:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+та іншим учасникам, чиї імена були втрачені або ще не додані.
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -815,6 +837,30 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="818"/>
         <source>Could not verify or save the attached file: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The image data is not available locally.</source>
+        <translation type="vanished">Дані зображення недоступні локально.</translation>
+    </message>
+    <message>
+        <source>Could not read the image: %1</source>
+        <translation type="vanished">Не вдалося прочитати зображення: %1</translation>
+    </message>
+    <message>
+        <source>Save Image As</source>
+        <translation type="vanished">Зберегти зображення як</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;All files (*)</source>
+        <translation type="vanished">Зображення (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>Could not save the image: %1</source>
+        <translation type="vanished">Не вдалося зберегти зображення: %1</translation>
+    </message>
+    <message>
+        <source>Insert image</source>
+        <translation type="vanished">Вставити зображення</translation>
     </message>
 </context>
 <context>
@@ -1623,6 +1669,25 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Нова</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Менеджер Нотаток</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">Н&amp;алаштування</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Про Програму</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::MacOSXPlugin</name>
     <message>
         <location filename="../plugins/macosx/macosx.cpp" line="48"/>
@@ -1861,6 +1926,20 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation>Не вдалося завантажити нотатку</translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">Перший запуск</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">Це Ваш перший запуск AnyKeep - програми для роботи з нотатками
+
+Щоб почати користування програмою, просто клацніть олівець у системному треї та оберіть пункт &quot;Нова&quot; для створення нової нотатки.&#32;
+Нотатки автоматично зберігаються у спеціальному сховищі, тому вам нема необхідності про це турбуватись.</translation>
     </message>
 </context>
 <context>
@@ -2324,6 +2403,10 @@ User: %2</source>
         <location filename="../libanykeep/notedialog.cpp" line="591"/>
         <source>[No Title]</source>
         <translation>[Немає заголовку]</translation>
+    </message>
+    <message>
+        <source>The note is open in another editor and cannot be moved to the recycle bin yet</source>
+        <translation type="vanished">Нотатку відкрито в іншому редакторі, і її поки що не можна перемістити до кошика</translation>
     </message>
 </context>
 <context>
@@ -3529,7 +3612,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/stickynotesmanager.cpp" line="93"/>
         <source>AnyKeep must be running to restore sticky notes after sign-in. Start it automatically with the system?</source>
-        <translation>Для відновлення стікерів після входу має бути запущено AnyKeep. Запускати його автоматично разом із системою?</translation>
+        <translation>Для відновлення клейких нотаток після входу має бути запущено AnyKeep. Запускати його автоматично разом із системою?</translation>
     </message>
     <message>
         <location filename="../libanykeep/stickynotesmanager.cpp" line="97"/>
@@ -7821,7 +7904,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="14"/>
         <source>AnyKeep Options</source>
-        <translation>AnyKeep Налаштування</translation>
+        <translation>Налаштування AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="28"/>
@@ -7888,6 +7971,10 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>Плагіни</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">Кількість нотаток у меню трею</translation>
     </message>
 </context>
 <context>

@@ -57,6 +57,27 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+and to other contributors whose names have been lost or not yet added.
+</source>
+        <translation type="vanished">Alle vertalingen worden gedaan en beheerd op &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt;, en zijn afkomstig van diverse bijdragers. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Veel dank aan:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;en andere bijdragers wiens namen kwijt zijn geraakt of nog niet zijn toegevoegd.
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -815,6 +836,30 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="818"/>
         <source>Could not verify or save the attached file: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The image data is not available locally.</source>
+        <translation type="vanished">De afbeeldingsgegevens zijn niet lokaal beschikbaar.</translation>
+    </message>
+    <message>
+        <source>Could not read the image: %1</source>
+        <translation type="vanished">Deze afbeelding kan niet worden ingelezen: %1</translation>
+    </message>
+    <message>
+        <source>Save Image As</source>
+        <translation type="vanished">Afbeelding opslaan als</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;All files (*)</source>
+        <translation type="vanished">Afbeeldingen (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg);;Alle bestanden (*)</translation>
+    </message>
+    <message>
+        <source>Could not save the image: %1</source>
+        <translation type="vanished">Deze afbeelding kan niet worden opgeslagen: %1</translation>
+    </message>
+    <message>
+        <source>Insert image</source>
+        <translation type="vanished">Afbeelding invoegen</translation>
     </message>
 </context>
 <context>
@@ -1622,6 +1667,25 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Nieuw</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Notitiebeheer</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Instellingen</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Over</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::MacOSXPlugin</name>
     <message>
         <location filename="../plugins/macosx/macosx.cpp" line="48"/>
@@ -1860,6 +1924,20 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation>De notitie kan niet worden gelagen</translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">Welkom bij AnyKeep</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">Dit is de eerste keer dat je AnyKeep opstart.
+
+Klik op het potlood in het systeemvak en kies ‘Nieuw’ om een notitie te creëren.
+Notities worden automatisch opgeslagen in een speciale opslagmap zodat je ze nooit kwijtraakt.</translation>
     </message>
 </context>
 <context>
@@ -2323,6 +2401,10 @@ User: %2</source>
         <location filename="../libanykeep/notedialog.cpp" line="591"/>
         <source>[No Title]</source>
         <translation>[naamloos]</translation>
+    </message>
+    <message>
+        <source>The note is open in another editor and cannot be moved to the recycle bin yet</source>
+        <translation type="vanished">Deze notitie is al geopend in een andere bewerker en kan daarom niet naar de prullenbak worden verplaatst</translation>
     </message>
 </context>
 <context>
@@ -7883,6 +7965,10 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>Plug-ins</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">Aantal te tonen notities in systeemvakmenu</translation>
     </message>
 </context>
 <context>

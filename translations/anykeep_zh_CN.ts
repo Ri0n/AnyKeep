@@ -57,6 +57,28 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+and to other contributors whose names have been lost or not yet added.
+</source>
+        <translation type="vanished">所有翻译均由 &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; 上的多位贡献者维护。&lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;特别感谢：&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+以及其他名字已丢失或尚未添加的贡献者。
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -1508,6 +1530,37 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::GnomeTray</name>
+    <message>
+        <source>&amp;Quit</source>
+        <translation type="vanished">退出(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">新建(&amp;N)</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">关于(&amp;A)</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">选项(&amp;O)</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">笔记管理器(&amp;N)</translation>
+    </message>
+    <message>
+        <source>More..</source>
+        <translation type="vanished">更多…</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">笔记</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::IrisXmppBackend</name>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
@@ -1618,6 +1671,25 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">新建(&amp;N)</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">笔记管理器(&amp;N)</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">选项(&amp;O)</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">关于(&amp;A)</translation>
     </message>
 </context>
 <context>
@@ -1855,6 +1927,20 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">首次启动</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">这是您首次启动 AnyKeep 笔记应用程序。
+
+要开始使用，只需单击系统托盘中的铅笔，然后选择“新建”即可创建新笔记。
+笔记将自动保存到特殊存储中，因此您不必担心。</translation>
     </message>
 </context>
 <context>
@@ -2367,6 +2453,26 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteManagerDlg</name>
+    <message>
+        <source>Note Manager (%1)</source>
+        <translation type="vanished">笔记管理器 (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation type="vanished">
+            <numerusform>%n 个笔记</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManagerView</name>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">删除</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteRuleApplicationController</name>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
@@ -2625,6 +2731,42 @@ User: %2</source>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">保存</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">将笔记保存到文件</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">查找</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">在笔记中查找文本</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">替换</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">在笔记中替换文本</translation>
+    </message>
+    <message>
+        <source>Deletion confirmation</source>
+        <translation type="vanished">删除确认</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete this note?</source>
+        <translation type="vanished">是否确定要删除此笔记？</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation type="vanished">不再询问</translation>
     </message>
 </context>
 <context>
@@ -3208,6 +3350,45 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::PluginsModel</name>
+    <message>
+        <source>ABI mismatch</source>
+        <translation type="vanished">ABI 不匹配</translation>
+    </message>
+    <message>
+        <source>Incompatible metadata</source>
+        <translation type="vanished">不兼容的元数据</translation>
+    </message>
+    <message>
+        <source>Incompatible version</source>
+        <translation type="vanished">不兼容的版本</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation type="vanished">已加载</translation>
+    </message>
+    <message>
+        <source>Initialized</source>
+        <translation type="vanished">已初始化</translation>
+    </message>
+    <message>
+        <source>Not a plugin</source>
+        <translation type="vanished">不是插件</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation type="vanished">未加载</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;文件名：&lt;/b&gt;%1</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;状态：&lt;/b&gt;%1</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::RulesController</name>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="144"/>
@@ -3464,6 +3645,13 @@ User: %2</source>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="394"/>
         <source>Diagnostics</source>
         <translation>诊断</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::SpellContextMenu</name>
+    <message>
+        <source>Add to dictionary</source>
+        <translation type="vanished">添加到词典</translation>
     </message>
 </context>
 <context>
@@ -5995,6 +6183,25 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>FileStorageSettingsWidget</name>
+    <message>
+        <source>Storage Location</source>
+        <translation type="vanished">存储位置</translation>
+    </message>
+    <message>
+        <source>Custom Path</source>
+        <translation type="vanished">自定义路径</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="vanished">浏览</translation>
+    </message>
+    <message>
+        <source>Choose storage directory</source>
+        <translation type="vanished">选择存储目录</translation>
+    </message>
+</context>
+<context>
     <name>FolderPickerMenuImpl</name>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
@@ -7389,6 +7596,21 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>NoteManagerDlg</name>
+    <message>
+        <source>&lt;h1&gt;Notes Manager&lt;/h1&gt;&lt;h6&gt;(Group, Drag&apos;n&apos;Drop and search your notes)&lt;/h6&gt;</source>
+        <translation type="vanished">&lt;h1&gt;笔记管理器&lt;/h1&gt;&lt;/h6&gt;（分组、拖放和搜索笔记）&lt;/h6&gt;</translation>
+    </message>
+    <message>
+        <source>Search in text</source>
+        <translation type="vanished">在文本中搜索</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">关闭</translation>
+    </message>
+</context>
+<context>
     <name>NoteTitleResolver</name>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
@@ -7874,6 +8096,14 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>插件</translation>
+    </message>
+    <message>
+        <source>Delete notes with confirmation</source>
+        <translation type="vanished">确认后删除笔记</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">托盘菜单中显示的笔记数量</translation>
     </message>
 </context>
 <context>
@@ -8376,6 +8606,13 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>SettingsDlg</name>
+    <message>
+        <source>Preferred languages</source>
+        <translation type="vanished">首选语言</translation>
+    </message>
+</context>
+<context>
     <name>SettingsForm</name>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
@@ -8544,6 +8781,37 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeAheadFindBar</name>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">搜索</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">替换</translation>
+    </message>
+    <message>
+        <source>Find next</source>
+        <translation type="vanished">查找下一个</translation>
+    </message>
+    <message>
+        <source>Find previous</source>
+        <translation type="vanished">查找上一个</translation>
+    </message>
+    <message>
+        <source>Replace text</source>
+        <translation type="vanished">替换文本</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation type="vanished">替换全部</translation>
+    </message>
+    <message>
+        <source>&amp;Case sensitive</source>
+        <translation type="vanished">区分大小写(&amp;C)</translation>
     </message>
 </context>
 <context>

@@ -57,6 +57,28 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>License: GPL-3</source>
+        <translation type="vanished">Giấy phép: GPL-3</translation>
+    </message>
+    <message>
+        <source>Author: Il&apos;inykh Sergey</source>
+        <translation type="vanished">Tác giả: Il&apos;inykh Sergey</translation>
+    </message>
+    <message>
+        <source>Russian:
+  Il&apos;inykh Sergey &lt;rion4ik@gmail.com&gt;
+
+Vietnamese:
+  Phan Anh
+</source>
+        <translation type="vanished">Tiếng Nga:
+Il&apos;inykh Sergey &lt;rion4ik@gmail.com&gt;
+
+Tiếng Việt:
+Phan Anh
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -1508,6 +1530,37 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::GnomeTray</name>
+    <message>
+        <source>&amp;Quit</source>
+        <translation type="vanished">&amp;Thoát</translation>
+    </message>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Mới</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Thông tin về</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Tuỳ chọn</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Trình quản lý ghi chú</translation>
+    </message>
+    <message>
+        <source>More..</source>
+        <translation type="vanished">Xem thêm...</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">Các ghi chú</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::IrisXmppBackend</name>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
@@ -1618,6 +1671,29 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New note from selection</source>
+        <translation type="vanished">Ghi chú mới từ lựa chọn</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Mới</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Trình quản lý ghi chú</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Tuỳ chọn</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Thông tin về</translation>
     </message>
 </context>
 <context>
@@ -1855,6 +1931,71 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">Lần khởi chạy đầu tiên</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">Đây là lần đầu khởi chạy ứng dụng ghi chú AnyKeep.
+
+Để bắt đầu, hãy nhấp vào biểu tượng bút chì ở khay hệ thống và chọn &quot;Mới&quot; để tạo ghi chú mới.
+Các ghi chú sẽ được lưu tự động trên ổ lưu trữ đặc biệt nên bạn cứ yên tâm.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MakeVSHappy</name>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">Lưu</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">Lưu ghi chú thành tập tin</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="vanished">Sao chép</translation>
+    </message>
+    <message>
+        <source>Copy note to clipboard</source>
+        <translation type="vanished">Sao chép ghi chú vào clipboard</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="vanished">In</translation>
+    </message>
+    <message>
+        <source>Print note</source>
+        <translation type="vanished">In ghi chú</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">Tìm kiếm</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">Tìm văn bản trong ghi chú</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Thay thế</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">Thay thế văn bản trong ghi chú</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Xoá</translation>
+    </message>
+    <message>
+        <source>Delete note</source>
+        <translation type="vanished">Xoá ghi chú</translation>
     </message>
 </context>
 <context>
@@ -2367,6 +2508,26 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteManagerDlg</name>
+    <message>
+        <source>Note Manager (%1)</source>
+        <translation type="vanished">Trình quản lý ghi chú (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation type="vanished">
+            <numerusform>%n ghi chú</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManagerView</name>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Xoá</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteRuleApplicationController</name>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
@@ -2625,6 +2786,38 @@ User: %2</source>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">Lưu</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">Lưu ghi chú thành tập tin</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">Tìm kiếm</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">Tìm văn bản trong ghi chú</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Thay thế</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">Thay thế văn bản trong ghi chú</translation>
+    </message>
+    <message>
+        <source>Deletion confirmation</source>
+        <translation type="vanished">Xác nhận xoá</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete this note?</source>
+        <translation type="vanished">Có chắc là bạn muốn xoá ghi chú này?</translation>
     </message>
 </context>
 <context>
@@ -3044,6 +3237,10 @@ User: %2</source>
         <source>Media storage</source>
         <translation>Kho đa phương tiện</translation>
     </message>
+    <message>
+        <source>%1: Settings</source>
+        <translation type="vanished">%1: Cài đặt</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::OptionsPlugins</name>
@@ -3051,6 +3248,10 @@ User: %2</source>
         <location filename="../libanykeep/optionsplugins.cpp" line="81"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: Settings</source>
+        <translation type="vanished">: Cài đặt</translation>
     </message>
 </context>
 <context>
@@ -3205,6 +3406,45 @@ User: %2</source>
         <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
         <translation type="unfinished">&lt;b&gt;Tên tập tin:&lt;/b&gt; %1</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::PluginsModel</name>
+    <message>
+        <source>ABI mismatch</source>
+        <translation type="vanished">ABI không khớp</translation>
+    </message>
+    <message>
+        <source>Incompatible metadata</source>
+        <translation type="vanished">Siêu dữ liệu không tương thích</translation>
+    </message>
+    <message>
+        <source>Incompatible version</source>
+        <translation type="vanished">Phiên bản không tương thích</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation type="vanished">Đã nạp</translation>
+    </message>
+    <message>
+        <source>Initialized</source>
+        <translation type="vanished">Đã khởi chạy</translation>
+    </message>
+    <message>
+        <source>Not a plugin</source>
+        <translation type="vanished">Không phải tiện ích</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation type="vanished">Chưa nạp</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Tên tập tin:&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Trạng thái:&lt;/b&gt; %1</translation>
     </message>
 </context>
 <context>
@@ -5995,6 +6235,25 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>FileStorageSettingsWidget</name>
+    <message>
+        <source>Storage Location</source>
+        <translation type="vanished">Vị trí lưu trữ</translation>
+    </message>
+    <message>
+        <source>Custom Path</source>
+        <translation type="vanished">Đường dẫn tự chọn</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="vanished">Duyệt tìm</translation>
+    </message>
+    <message>
+        <source>Choose storage directory</source>
+        <translation type="vanished">Chọn thư mục lưu trữ</translation>
+    </message>
+</context>
+<context>
     <name>FolderPickerMenuImpl</name>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
@@ -7389,6 +7648,21 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>NoteManagerDlg</name>
+    <message>
+        <source>&lt;h1&gt;Notes Manager&lt;/h1&gt;&lt;h6&gt;(Group, Drag&apos;n&apos;Drop and search your notes)</source>
+        <translation type="vanished">&lt;h1&gt;Trình quản lý ghi chú&lt;/h1&gt;&lt;h6&gt;(Tạo nhóm, Kéo và thả đồng thời tìm kiếm ghi chú)</translation>
+    </message>
+    <message>
+        <source>Search in text</source>
+        <translation type="vanished">Tìm trong văn bản</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">Đóng</translation>
+    </message>
+</context>
+<context>
     <name>NoteTitleResolver</name>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
@@ -7874,6 +8148,14 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>Tiện ích</translation>
+    </message>
+    <message>
+        <source>Delete notes with confirmation</source>
+        <translation type="vanished">Xóa ghi chú có kèm xác nhận</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">Số lượng ghi chú hiển thị ở trình đơn khay</translation>
     </message>
 </context>
 <context>
@@ -8376,6 +8658,13 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>SettingsDlg</name>
+    <message>
+        <source>Preferred languages</source>
+        <translation type="vanished">Ngôn ngữ ưa thích</translation>
+    </message>
+</context>
+<context>
     <name>SettingsForm</name>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
@@ -8544,6 +8833,37 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeAheadFindBar</name>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">Tìm kiếm</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Thay thế</translation>
+    </message>
+    <message>
+        <source>Find next</source>
+        <translation type="vanished">Tìm tiếp theo</translation>
+    </message>
+    <message>
+        <source>Find previous</source>
+        <translation type="vanished">Tìm trước đó</translation>
+    </message>
+    <message>
+        <source>Replace text</source>
+        <translation type="vanished">Thay thế văn bản</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation type="vanished">Thay thế tất cả</translation>
+    </message>
+    <message>
+        <source>&amp;Case sensitive</source>
+        <translation type="vanished">&amp;Phân biệt chữ hoa/thường</translation>
     </message>
 </context>
 <context>

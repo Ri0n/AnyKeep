@@ -16,7 +16,7 @@
     <message>
         <location filename="../libanykeep/aboutdlg.ui" line="88"/>
         <source>Simple and usable note taking application</source>
-        <translation type="unfinished"></translation>
+        <translation>簡單好用的筆記應用軟體</translation>
     </message>
     <message>
         <location filename="../libanykeep/aboutdlg.ui" line="97"/>
@@ -56,6 +56,47 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/aboutdlg.cpp" line="33"/>
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>License: GPL-3</source>
+        <translation type="vanished">授權: GPL-3</translation>
+    </message>
+    <message>
+        <source>Author: Il&apos;inykh Sergey</source>
+        <translation type="vanished">作者: Il&apos;inykh Sergey</translation>
+    </message>
+    <message>
+        <source>Russian:
+  Il&apos;inykh Sergey &lt;rion4ik@gmail.com&gt;
+
+Vietnamese:
+  Phan Anh
+</source>
+        <translation type="vanished">俄文：
+Il&apos;inykh Sergey &amp;lt;rion4ik@gmail.com&amp;gt;
+越南文: Phan Anh</translation>
+    </message>
+    <message>
+        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+and to other contributors whose names have been lost or not yet added.
+</source>
+        <translation type="vanished">所有翻译均由 &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; 上的多位贡献者维护。&lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;特别感谢：&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+以及其他名字已丢失或尚未添加的贡献者。
+</translation>
     </message>
 </context>
 <context>
@@ -644,7 +685,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="224"/>
         <source>&amp;Note Manager</source>
-        <translation>筆記管理員</translation>
+        <translation>筆記管理</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="295"/>
@@ -1508,6 +1549,37 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::GnomeTray</name>
+    <message>
+        <source>&amp;Quit</source>
+        <translation type="vanished">放棄</translation>
+    </message>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">新開</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">關於</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">選項</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">筆記管理</translation>
+    </message>
+    <message>
+        <source>More..</source>
+        <translation type="vanished">更多..</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">筆記</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::IrisXmppBackend</name>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
@@ -1619,6 +1691,29 @@ and to other contributors whose names have been lost or not yet added.
         <source>KDE rejected the shortcut %1.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>New note from selection</source>
+        <translation type="vanished">從選擇開啟新筆記</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">新開</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">筆記管理</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">選項</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">關於</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MacOSXPlugin</name>
@@ -1653,7 +1748,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="57"/>
         <source>&amp;Note Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>筆記管理</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="76"/>
@@ -1855,6 +1950,71 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">首次啟動</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">這是你首次啟動AnyKeep筆記程式。
+        在系統儀板按下鉛筆圖示，選擇&quot;新開&quot;項目選項以建立一個新筆記。
+        筆記會被自動儲存到特別的儲存區，所以不用擔心。
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MakeVSHappy</name>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">儲存</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">儲存筆記到檔案</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="vanished">複製</translation>
+    </message>
+    <message>
+        <source>Copy note to clipboard</source>
+        <translation type="vanished">複製剪貼簿</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="vanished">列印</translation>
+    </message>
+    <message>
+        <source>Print note</source>
+        <translation type="vanished">列印筆記</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">尋找</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">尋找筆記的文字</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">取代</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">取代筆記的文字</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">刪除</translation>
+    </message>
+    <message>
+        <source>Delete note</source>
+        <translation type="vanished">刪除筆記</translation>
     </message>
 </context>
 <context>
@@ -2367,6 +2527,26 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteManagerDlg</name>
+    <message>
+        <source>Note Manager (%1)</source>
+        <translation type="vanished">筆記管理員</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation type="vanished">
+            <numerusform>%n 筆記</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManagerView</name>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">刪除</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteRuleApplicationController</name>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
@@ -2625,6 +2805,38 @@ User: %2</source>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">儲存</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">儲存筆記到檔案</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">尋找</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">尋找筆記的文字</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">取代</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">取代筆記的文字</translation>
+    </message>
+    <message>
+        <source>Deletion confirmation</source>
+        <translation type="vanished">確認刪除</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete this note?</source>
+        <translation type="vanished">你確定要刪除這個筆記？</translation>
     </message>
 </context>
 <context>
@@ -3044,6 +3256,10 @@ User: %2</source>
         <source>Media storage</source>
         <translation>媒體儲存空間</translation>
     </message>
+    <message>
+        <source>%1: Settings</source>
+        <translation type="vanished">%1:設定</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::OptionsPlugins</name>
@@ -3051,6 +3267,10 @@ User: %2</source>
         <location filename="../libanykeep/optionsplugins.cpp" line="81"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: Settings</source>
+        <translation type="vanished">設定</translation>
     </message>
 </context>
 <context>
@@ -3205,6 +3425,45 @@ User: %2</source>
         <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
         <translation type="unfinished">檔名：</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::PluginsModel</name>
+    <message>
+        <source>ABI mismatch</source>
+        <translation type="vanished">ABI不合</translation>
+    </message>
+    <message>
+        <source>Incompatible metadata</source>
+        <translation type="vanished">語意資料不相容</translation>
+    </message>
+    <message>
+        <source>Incompatible version</source>
+        <translation type="vanished">版本不相容</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation type="vanished">載入</translation>
+    </message>
+    <message>
+        <source>Initialized</source>
+        <translation type="vanished">初始化</translation>
+    </message>
+    <message>
+        <source>Not a plugin</source>
+        <translation type="vanished">不是插件</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation type="vanished">未載入</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
+        <translation type="vanished">檔名：</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; %1</source>
+        <translation type="vanished">狀態：</translation>
     </message>
 </context>
 <context>
@@ -5995,6 +6254,25 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>FileStorageSettingsWidget</name>
+    <message>
+        <source>Storage Location</source>
+        <translation type="vanished">儲存位置</translation>
+    </message>
+    <message>
+        <source>Custom Path</source>
+        <translation type="vanished">自訂的路徑</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="vanished">瀏覽</translation>
+    </message>
+    <message>
+        <source>Choose storage directory</source>
+        <translation type="vanished">選擇儲存目錄</translation>
+    </message>
+</context>
+<context>
     <name>FolderPickerMenuImpl</name>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
@@ -7389,6 +7667,21 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>NoteManagerDlg</name>
+    <message>
+        <source>&lt;h1&gt;Notes Manager&lt;/h1&gt;&lt;h6&gt;(Group, Drag&apos;n&apos;Drop and search your notes)</source>
+        <translation type="vanished">&lt;h1&gt;筆記管理員&lt;/h1&gt;&lt;h6&gt;(群集,拖放以搜尋你的筆記)</translation>
+    </message>
+    <message>
+        <source>Search in text</source>
+        <translation type="vanished">搜尋文字</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">關閉</translation>
+    </message>
+</context>
+<context>
     <name>NoteTitleResolver</name>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
@@ -7874,6 +8167,14 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>插件</translation>
+    </message>
+    <message>
+        <source>Delete notes with confirmation</source>
+        <translation type="vanished">確認刪除筆記</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">可顯示在選單列的筆記數量</translation>
     </message>
 </context>
 <context>
@@ -8376,6 +8677,13 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>SettingsDlg</name>
+    <message>
+        <source>Preferred languages</source>
+        <translation type="vanished">喜好的語言</translation>
+    </message>
+</context>
+<context>
     <name>SettingsForm</name>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
@@ -8544,6 +8852,37 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeAheadFindBar</name>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">搜尋</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">取代</translation>
+    </message>
+    <message>
+        <source>Find next</source>
+        <translation type="vanished">尋找下一筆</translation>
+    </message>
+    <message>
+        <source>Find previous</source>
+        <translation type="vanished">尋找前一筆</translation>
+    </message>
+    <message>
+        <source>Replace text</source>
+        <translation type="vanished">取代文字</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation type="vanished">取代所有的</translation>
+    </message>
+    <message>
+        <source>&amp;Case sensitive</source>
+        <translation type="vanished">區別大小寫</translation>
     </message>
 </context>
 <context>

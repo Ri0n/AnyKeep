@@ -66,6 +66,28 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation>Показать инструкцию</translation>
     </message>
+    <message>
+        <source>All the translations are maintained on &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt; by various contributors. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Special thanks to:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+and to other contributors whose names have been lost or not yet added.
+</source>
+        <translation type="vanished">Все переводы поддерживаются пользователями сервиса &lt;a href=&quot;https://app.transifex.com/rion/anykeep&quot;&gt;Transifex&lt;/a&gt;. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Особая благодарность:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+и другим участникам проекта и переводов чьи имена были потеряны или ещё не были добавлены.
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -1519,6 +1541,37 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::GnomeTray</name>
+    <message>
+        <source>&amp;Quit</source>
+        <translation type="vanished">&amp;Выход</translation>
+    </message>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Новая</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;О Программе</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">Н&amp;астройки</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Менеджер Заметок</translation>
+    </message>
+    <message>
+        <source>More..</source>
+        <translation type="vanished">Ещё..</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">Заметки</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::IrisXmppBackend</name>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
@@ -1629,6 +1682,25 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
         <translation>KDE отклонила сочетание клавиш %1.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Новая</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Менеджер Заметок</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">Н&amp;астройки</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;О Программе</translation>
     </message>
 </context>
 <context>
@@ -1895,6 +1967,23 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="984"/>
         <source>The update is ready, but an open note could not be checkpointed.</source>
         <translation>Обновление готово, но для одной из открытых заметок не удалось сохранить контрольную точку.</translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">Первый запуск</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">Это Ваш первый запуск AnyKeep, программы для работы с заметками.
+
+Чтобы начать пользоваться программой, просто щелкните карандаш в системном трее и выберите пункт &quot;Новая&quot; для создания новой заметки. Заметки автоматически сохраняются в специальное хранилище, так что вы не должны об этом беспокоиться.</translation>
+    </message>
+    <message>
+        <source>The update is ready, but the note manager could not checkpoint the current note.</source>
+        <translation type="vanished">Обновление готово, но менеджеру заметок не удалось сохранить контрольную точку текущей заметки.</translation>
     </message>
 </context>
 <context>
@@ -2408,6 +2497,28 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteManagerDlg</name>
+    <message>
+        <source>Note Manager (%1)</source>
+        <translation type="vanished">Менеджер заметок (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation type="vanished">
+            <numerusform>%n заметка</numerusform>
+            <numerusform>%n заметки</numerusform>
+            <numerusform>%n заметок</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManagerView</name>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Удалить</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteRuleApplicationController</name>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
@@ -2668,6 +2779,42 @@ User: %2</source>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation>Удерживайте для диктовки текста (%1)</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">Сохранить</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">Сохранить заметку в файл</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">Найти</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">Найти текст в заметке</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Заменить</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">Заменить текст в заметке</translation>
+    </message>
+    <message>
+        <source>Deletion confirmation</source>
+        <translation type="vanished">Подтверждение удаления</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete this note?</source>
+        <translation type="vanished">Вы действительно хотите удалить эту заметку?</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation type="vanished">Больше не спрашивать</translation>
     </message>
 </context>
 <context>
@@ -3255,6 +3402,45 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::PluginsModel</name>
+    <message>
+        <source>ABI mismatch</source>
+        <translation type="vanished">Двоичный интерфейс не совпадает</translation>
+    </message>
+    <message>
+        <source>Incompatible metadata</source>
+        <translation type="vanished">Несовместимые метаданные</translation>
+    </message>
+    <message>
+        <source>Incompatible version</source>
+        <translation type="vanished">Несовместимая версия</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation type="vanished">Загружен</translation>
+    </message>
+    <message>
+        <source>Initialized</source>
+        <translation type="vanished">Инициализирован</translation>
+    </message>
+    <message>
+        <source>Not a plugin</source>
+        <translation type="vanished">Не плагин</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation type="vanished">Не загружен</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Имя файла:&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Статус:&lt;/b&gt; %1</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::RulesController</name>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="144"/>
@@ -3513,6 +3699,13 @@ User: %2</source>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="394"/>
         <source>Diagnostics</source>
         <translation>Диагностика</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::SpellContextMenu</name>
+    <message>
+        <source>Add to dictionary</source>
+        <translation type="vanished">Добавить в словарь</translation>
     </message>
 </context>
 <context>
@@ -3894,6 +4087,26 @@ User: %2</source>
         <location filename="../libanykeep/updatecontroller.cpp" line="1025"/>
         <source>Could not save the prepared update state</source>
         <translation>Не удалось сохранить состояние подготовленного обновления</translation>
+    </message>
+    <message>
+        <source>Updates are managed by Microsoft Store</source>
+        <translation type="vanished">Обновления устанавливаются через Microsoft Store</translation>
+    </message>
+    <message>
+        <source>Could not create the temporary update directory</source>
+        <translation type="vanished">Не удалось создать временный каталог обновления</translation>
+    </message>
+    <message>
+        <source>Windows PowerShell is required to unpack the update</source>
+        <translation type="vanished">Для распаковки обновления требуется Windows PowerShell</translation>
+    </message>
+    <message>
+        <source>Could not start Windows PowerShell to unpack the update</source>
+        <translation type="vanished">Не удалось запустить Windows PowerShell для распаковки обновления</translation>
+    </message>
+    <message>
+        <source>Could not unpack the downloaded update</source>
+        <translation type="vanished">Не удалось распаковать загруженное обновление</translation>
     </message>
 </context>
 <context>
@@ -4867,6 +5080,25 @@ Encryption: end-to-end, key %4</source>
         <location filename="../plugins/xmpppubsub/worker/omemo.cpp" line="481"/>
         <source>Verified note keys: %1 of %2</source>
         <translation>Проверено ключей заметок: %1 из %2</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::YandexApi</name>
+    <message>
+        <source>The Yandex API key is invalid or has expired. Create a new key in Yandex AI Studio.</source>
+        <translation type="vanished">API-ключ Яндекса недействителен или истёк. Создайте новый ключ в Yandex AI Studio.</translation>
+    </message>
+    <message>
+        <source>Yandex Cloud denied access to the project. Check that the billing account is active and that the API key has SpeechKit access.</source>
+        <translation type="vanished">Yandex Cloud запретил доступ к проекту. Проверьте, что платёжный аккаунт активен, а API-ключ имеет доступ к SpeechKit.</translation>
+    </message>
+    <message>
+        <source>This Yandex API key is not allowed to use SpeechKit. Check the key permissions and the Yandex Cloud billing status.</source>
+        <translation type="vanished">Этому API-ключу Яндекса не разрешено использовать SpeechKit. Проверьте права ключа и состояние биллинга Yandex Cloud.</translation>
+    </message>
+    <message>
+        <source>Yandex SpeechKit request failed</source>
+        <translation type="vanished">Не удалось выполнить запрос к Yandex SpeechKit</translation>
     </message>
 </context>
 <context>
@@ -6075,6 +6307,25 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>FileStorageSettingsWidget</name>
+    <message>
+        <source>Storage Location</source>
+        <translation type="vanished">Расположение хранилища</translation>
+    </message>
+    <message>
+        <source>Custom Path</source>
+        <translation type="vanished">Свой каталог</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="vanished">Обзор</translation>
+    </message>
+    <message>
+        <source>Choose storage directory</source>
+        <translation type="vanished">Выберите каталог хранилища</translation>
+    </message>
+</context>
+<context>
     <name>FolderPickerMenuImpl</name>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
@@ -6254,6 +6505,26 @@ Encryption: end-to-end, key %4</source>
         <source>AnyKeep is not running</source>
         <translation>AnyKeep не запущен</translation>
     </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">Заметки</translation>
+    </message>
+    <message>
+        <source>New Note</source>
+        <translation type="vanished">Новая заметка</translation>
+    </message>
+    <message>
+        <source>Note Manager</source>
+        <translation type="vanished">Менеджер заметок</translation>
+    </message>
+    <message>
+        <source>Configure AnyKeep...</source>
+        <translation type="vanished">Настроить AnyKeep...</translation>
+    </message>
+    <message>
+        <source>Create a Note</source>
+        <translation type="vanished">Создать заметку</translation>
+    </message>
 </context>
 <context>
     <name>LinkEditorPopup</name>
@@ -6412,6 +6683,10 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/localmediastore.cpp" line="1129"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
         <translation>Не удалось аутентифицировать неиспользуемые blob (%1). %2</translation>
+    </message>
+    <message>
+        <source> (ordinary legacy reader)</source>
+        <translation type="vanished"> (обычный обработчик старого формата)</translation>
     </message>
 </context>
 <context>
@@ -7469,6 +7744,21 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>NoteManagerDlg</name>
+    <message>
+        <source>&lt;h1&gt;Notes Manager&lt;/h1&gt;&lt;h6&gt;(Group, Drag&apos;n&apos;Drop and search your notes)&lt;/h6&gt;</source>
+        <translation type="vanished">&lt;h1&gt;Менеджер заметок&lt;/h1&gt;&lt;h6&gt;(Группируй, переноси и ищи свои заметки)&lt;/h6&gt;</translation>
+    </message>
+    <message>
+        <source>Search in text</source>
+        <translation type="vanished">Искать в тексте</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">Закрыть</translation>
+    </message>
+</context>
+<context>
     <name>NoteTitleResolver</name>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
@@ -7860,6 +8150,10 @@ Encryption: end-to-end, key %4</source>
         <source>Preparing selected notes for moving…</source>
         <translation>Подготавливаем выбранные заметки к переносу…</translation>
     </message>
+    <message>
+        <source>%1 selected</source>
+        <translation type="vanished">Выбрано: %1</translation>
+    </message>
 </context>
 <context>
     <name>NotesManagerWindow</name>
@@ -7954,6 +8248,14 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>Плагины</translation>
+    </message>
+    <message>
+        <source>Delete notes with confirmation</source>
+        <translation type="vanished">Удалять заметки с подтверждением</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">Количество заметок в меню трея</translation>
     </message>
 </context>
 <context>
@@ -8457,6 +8759,13 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>SettingsDlg</name>
+    <message>
+        <source>Preferred languages</source>
+        <translation type="vanished">Предпочтительные языки</translation>
+    </message>
+</context>
+<context>
     <name>SettingsForm</name>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
@@ -8625,6 +8934,37 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
         <translation>#тег</translation>
+    </message>
+</context>
+<context>
+    <name>TypeAheadFindBar</name>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">Искать</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Заменить</translation>
+    </message>
+    <message>
+        <source>Find next</source>
+        <translation type="vanished">Следующее</translation>
+    </message>
+    <message>
+        <source>Find previous</source>
+        <translation type="vanished">Предыдущее</translation>
+    </message>
+    <message>
+        <source>Replace text</source>
+        <translation type="vanished">Заменить текст</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation type="vanished">Заменить всё</translation>
+    </message>
+    <message>
+        <source>&amp;Case sensitive</source>
+        <translation type="vanished">&amp;Учитывать регистр</translation>
     </message>
 </context>
 <context>

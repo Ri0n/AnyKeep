@@ -57,6 +57,28 @@ and to other contributors whose names have been lost or not yet added.
         <source>Show Instructions</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>License: GPL-3</source>
+        <translation type="vanished">Licenza: GPL-3</translation>
+    </message>
+    <message>
+        <source>Author: Il&apos;inykh Sergey</source>
+        <translation type="vanished">Autore: Il&apos;inykh Sergey</translation>
+    </message>
+    <message>
+        <source>Russian:
+  Il&apos;inykh Sergey &lt;rion4ik@gmail.com&gt;
+
+Vietnamese:
+  Phan Anh
+</source>
+        <translation type="vanished">Russo:
+  Il&apos;inykh Sergey &lt;rion4ik@gmail.com&gt;
+
+Vietnamese:
+  Phan Anh
+</translation>
+    </message>
 </context>
 <context>
     <name>ActivityLogView</name>
@@ -1509,6 +1531,37 @@ and to other contributors whose names have been lost or not yet added.
     </message>
 </context>
 <context>
+    <name>AnyKeep::GnomeTray</name>
+    <message>
+        <source>&amp;Quit</source>
+        <translation type="vanished">&amp;Esci</translation>
+    </message>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Nuovo</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Informazioni</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Opzioni</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Gestore Note</translation>
+    </message>
+    <message>
+        <source>More..</source>
+        <translation type="vanished">Altro...</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="vanished">Note</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::IrisXmppBackend</name>
     <message>
         <location filename="../plugins/xmpppubsub/iris/irisxmppbackend.cpp" line="3597"/>
@@ -1619,6 +1672,29 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="491"/>
         <source>KDE rejected the shortcut %1.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New note from selection</source>
+        <translation type="vanished">Nuova nota dalla selezione</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::KDEIntegrationTray</name>
+    <message>
+        <source>&amp;New</source>
+        <translation type="vanished">&amp;Nuovo</translation>
+    </message>
+    <message>
+        <source>&amp;Note Manager</source>
+        <translation type="vanished">&amp;Gestore Note</translation>
+    </message>
+    <message>
+        <source>&amp;Options</source>
+        <translation type="vanished">&amp;Opzioni</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="vanished">&amp;Informazioni</translation>
     </message>
 </context>
 <context>
@@ -1856,6 +1932,71 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First Start</source>
+        <translation type="vanished">Primo Avvio</translation>
+    </message>
+    <message>
+        <source>This is your first start of AnyKeep note-taking application.
+
+To start using just click on pencil in the system tray and choose &quot;New&quot; item to create new note.
+Notes will be automatically saved to special storage, so you should not worry about this.</source>
+        <translation type="vanished">Questo è il tuo primo avvio della applicazione per prendere note AnyKeep.
+
+Per iniziare ad utilizzarlo basta cliccare sulla matita nel vassoio di sistema e scegliere &quot;Nuovo&quot; elemento per creare una nuova nota.
+Le note verranno automaticamente salvate in uno speciale archivio, quindi non dovresti preoccuparti di questo.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::MakeVSHappy</name>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">Salva</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">Salva nota in file</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="vanished">Copia</translation>
+    </message>
+    <message>
+        <source>Copy note to clipboard</source>
+        <translation type="vanished">Copia nota negli appunti</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="vanished">Stampa</translation>
+    </message>
+    <message>
+        <source>Print note</source>
+        <translation type="vanished">Stampa note</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">Trova</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">Trova testo nella nota</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Sostituisci</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">Sostituisci testo nella nota</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Elimina</translation>
+    </message>
+    <message>
+        <source>Delete note</source>
+        <translation type="vanished">Elimina nota</translation>
     </message>
 </context>
 <context>
@@ -2368,6 +2509,27 @@ User: %2</source>
     </message>
 </context>
 <context>
+    <name>AnyKeep::NoteManagerDlg</name>
+    <message>
+        <source>Note Manager (%1)</source>
+        <translation type="vanished">Gestore Note (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation type="vanished">
+            <numerusform>%n note</numerusform>
+            <numerusform>%n note</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::NoteManagerView</name>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Elimina</translation>
+    </message>
+</context>
+<context>
     <name>AnyKeep::NoteRuleApplicationController</name>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
@@ -2627,6 +2789,38 @@ User: %2</source>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="vanished">Salva</translation>
+    </message>
+    <message>
+        <source>Save note to file</source>
+        <translation type="vanished">Salva nota in file</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="vanished">Trova</translation>
+    </message>
+    <message>
+        <source>Find text in note</source>
+        <translation type="vanished">Trova testo nella nota</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Sostituisci</translation>
+    </message>
+    <message>
+        <source>Replace text in note</source>
+        <translation type="vanished">Sostituisci testo nella nota</translation>
+    </message>
+    <message>
+        <source>Deletion confirmation</source>
+        <translation type="vanished">Conferma Eliminazione</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete this note?</source>
+        <translation type="vanished">Sei sicuro di voler eliminare questa nota?</translation>
     </message>
 </context>
 <context>
@@ -3048,6 +3242,10 @@ User: %2</source>
         <source>Media storage</source>
         <translation>Archivio multimediale</translation>
     </message>
+    <message>
+        <source>%1: Settings</source>
+        <translation type="vanished">%1: Impostazioni</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::OptionsPlugins</name>
@@ -3055,6 +3253,10 @@ User: %2</source>
         <location filename="../libanykeep/optionsplugins.cpp" line="81"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: Settings</source>
+        <translation type="vanished">: Impostazioni</translation>
     </message>
 </context>
 <context>
@@ -3209,6 +3411,45 @@ User: %2</source>
         <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
         <translation type="unfinished">&lt;b&gt;Nome file:&lt;/b&gt; %1</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::PluginsModel</name>
+    <message>
+        <source>ABI mismatch</source>
+        <translation type="vanished">ABI non corrispondente</translation>
+    </message>
+    <message>
+        <source>Incompatible metadata</source>
+        <translation type="vanished">Metadata incompatibile</translation>
+    </message>
+    <message>
+        <source>Incompatible version</source>
+        <translation type="vanished">Versione incompatibile</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation type="vanished">Caricato</translation>
+    </message>
+    <message>
+        <source>Initialized</source>
+        <translation type="vanished">Inizializzato</translation>
+    </message>
+    <message>
+        <source>Not a plugin</source>
+        <translation type="vanished">Non un plugin</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation type="vanished">Non caricato</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Nome file:&lt;/b&gt; %1</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; %1</source>
+        <translation type="vanished">&lt;b&gt;Stato:&lt;/b&gt; %1</translation>
     </message>
 </context>
 <context>
@@ -6000,6 +6241,25 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>FileStorageSettingsWidget</name>
+    <message>
+        <source>Storage Location</source>
+        <translation type="vanished">Posizione Di Archiviazione</translation>
+    </message>
+    <message>
+        <source>Custom Path</source>
+        <translation type="vanished">Percorso Personalizzato</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="vanished">Naviga</translation>
+    </message>
+    <message>
+        <source>Choose storage directory</source>
+        <translation type="vanished">Scegli una cartella di archiviazione</translation>
+    </message>
+</context>
+<context>
     <name>FolderPickerMenuImpl</name>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
@@ -7394,6 +7654,21 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>NoteManagerDlg</name>
+    <message>
+        <source>&lt;h1&gt;Notes Manager&lt;/h1&gt;&lt;h6&gt;(Group, Drag&apos;n&apos;Drop and search your notes)</source>
+        <translation type="vanished">&lt;h1&gt;Gestore Note&lt;/h1&gt;&lt;h6&gt;(Raggruppa, trascina e cerca le tue note)</translation>
+    </message>
+    <message>
+        <source>Search in text</source>
+        <translation type="vanished">Cerca nel testo</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">Chiudi</translation>
+    </message>
+</context>
+<context>
     <name>NoteTitleResolver</name>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
@@ -7879,6 +8154,14 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/optionsdlg.ui" line="289"/>
         <source>Plugins</source>
         <translation>Plugin</translation>
+    </message>
+    <message>
+        <source>Delete notes with confirmation</source>
+        <translation type="vanished">Elimina note con conferma</translation>
+    </message>
+    <message>
+        <source>Amount of notes to show in the tray menu</source>
+        <translation type="vanished">Quantità di note da mostrare nel menu del vassoio</translation>
     </message>
 </context>
 <context>
@@ -8381,6 +8664,13 @@ Encryption: end-to-end, key %4</source>
     </message>
 </context>
 <context>
+    <name>SettingsDlg</name>
+    <message>
+        <source>Preferred languages</source>
+        <translation type="vanished">Lingua preferita</translation>
+    </message>
+</context>
+<context>
     <name>SettingsForm</name>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
@@ -8549,6 +8839,37 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TypeAheadFindBar</name>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">Cerca</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="vanished">Sostituisci</translation>
+    </message>
+    <message>
+        <source>Find next</source>
+        <translation type="vanished">Trova successivo</translation>
+    </message>
+    <message>
+        <source>Find previous</source>
+        <translation type="vanished">Trova precedente</translation>
+    </message>
+    <message>
+        <source>Replace text</source>
+        <translation type="vanished">Sostituisci testo</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation type="vanished">Sostituisci tutti</translation>
+    </message>
+    <message>
+        <source>&amp;Case sensitive</source>
+        <translation type="vanished">&amp;Case sensitive</translation>
     </message>
 </context>
 <context>

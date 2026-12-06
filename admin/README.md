@@ -21,6 +21,8 @@ directory for them.
 Existing translations are retained when the context/source match, new messages
 are marked unfinished and obsolete messages are removed. Review the diff before
 committing; in particular check any heuristic matches and changed contexts.
+Use `./admin/update-translations.sh --keep-obsolete` during synchronization to
+keep historical translations and disable same-text and similar-text heuristics.
 Use `//:` comments immediately before ambiguous translatable source strings so
 that Qt Linguist retains translator context in `<extracomment>`.
 
@@ -44,22 +46,81 @@ a personal API token in `~/.transifexrc` or the `TX_TOKEN` environment
 variable. Never commit credentials. The checked-in `.tx/config` maps existing
 resources to the local TS files.
 
+### Import and review translations
+
+Run from the repository root. Set `base` to the Git revision before the local
+translation edits you want to protect. On a feature branch based on master,
+use its merge base with master.
+
 ```bash
-tx status
+base=$(git merge-base HEAD origin/master)
+sync=$(mktemp -d)
+find . -type f -name '*.ts' -print0 | tar --null -T - -cf "$sync/local-ts.tar"
+mkdir -p "$sync/snapshot/.tx"
+cp .tx/config "$sync/snapshot/.tx/config"
+(
+    cd "$sync/snapshot"
+    tx pull --translations --all --force --mode translator --minimum-perc 0 &&
+    tx pull --source --force
+)
+python3 admin/merge-transifex.py "$sync/snapshot" "$sync/merged" "$base"
 ```
 
-After merging and reviewing translation changes on master, explicitly publish
-the source and local translation files:
+The `translator` export includes unreviewed translations and leaves untranslated
+entries empty. Check the CLI exit status and the expected resources and languages
+in the snapshot. The export can carry historical entries from the English
+template. Qt's `lconvert` gives the last file precedence even when its translation
+is empty. The merge script protects nonempty local translations and prefers the
+server on conflicts with unchanged Git translations. It uses exact Qt message
+keys, stages a refresh with `lupdate`, and compiles the catalogs with `lrelease`.
+Set `LRELEASE` to select a matching Qt installation when needed.
+
+Review `report.json`, the staged TS files and the Qt tool logs in `$sync/merged`.
+The report includes superseded variants and historical messages. Copy the
+reviewed TS files from `$sync/merged/translations/` and
+`$sync/merged/src/mobile/translations/` to their matching paths in the checkout.
+Run `git diff --check` and keep the snapshot and backup until the synchronization
+has been verified. Plugin metadata takes its active keys from
+`translations/plugin_metadata_en.ts`.
+
+### Publish from master
+
+After the translation changes are merged and publication is authorized, take
+a fresh snapshot using the commands above. Review pending Transifex PRs and
+reconcile remote changes before publishing. The GitHub integration may already
+have uploaded the English source files. Compare the downloaded sources first.
+
+The two flags in `.tx/config` apply to source uploads. `replace_edited_strings`
+is disabled to protect source text edited on Transifex. `keep_translations`
+preserves translations when the same Transifex key has new source text. AnyKeep's
+ordinary Qt messages use the source text and context as their identity, so a
+changed source or context can produce a new key regardless of this setting.
+Plugin metadata uses stable IDs as keys and enables `keep_translations`.
+Review translations when a metadata description changes meaning. Deleted keys
+and old versions belong in the pre-upload snapshot.
 
 ```bash
-./admin/push-translations.sh
+app=o:rion:p:anykeep:r:ad3aa8e1d8064a38907c4731de6d7948
+metadata=o:rion:p:anykeep:r:ddf1633a0e1074b98a0ad511c40ce794
+./admin/push-translations.sh source "$app" "$metadata"
 ```
 
-This uploads all local languages for configured resources, adding languages to
-the Transifex project if needed. It does not force overwrites of newer remote
-files by default. Review remote changes (including pending Transifex PRs)
-before using `--force`. Do not run this against an unfinished feature branch
-or run `tx pull` over uncommitted local translations.
+Verify the updated source files and all existing translations with another
+isolated pull before uploading target languages. Check that the upload completed
+for both resources, and reconcile translations added since the previous snapshot.
+When preparing target uploads, review the plural forms and all differences from
+the fresh snapshot. Use `lconvert -no-obsolete -no-untranslated` on the approved
+catalogs in a separate upload directory if they contain history. Copy
+`.tx/config` and only the approved catalog files to the upload directory.
+With this directory layout the CLI uses the files for existing target languages.
+In CLI 1.6.17, both `--all` and explicit `--languages` can add missing languages.
+
+```bash
+(cd "$upload" && tx push --translation "$app" "$metadata")
+```
+
+Keep the CLI timestamp checks enabled, inspect upload results for skips, then
+pull again into a fresh directory to verify the published translations.
 
 The mobile English catalog and GitHub filter are included. Once the GitHub
 integration creates the mobile resource on master, obtain its actual slug
