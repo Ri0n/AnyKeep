@@ -658,12 +658,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="295"/>
         <source>Notes</source>
-        <translation type="unfinished">Заметки</translation>
+        <translation>Заметки</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="302"/>
         <source>Search notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск заметок</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="306"/>
@@ -673,12 +673,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
         <source>No notes yet</source>
-        <translation type="unfinished">Заметок пока нет</translation>
+        <translation>Заметок пока нет</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
         <source>No notes match the search</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет заметок, соответствующих запросу</translation>
     </message>
 </context>
 <context>
@@ -831,23 +831,23 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="54"/>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished">Текстовые файлы (*.txt)</translation>
+        <translation>Текстовые файлы (*.txt)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="55"/>
         <source>HTML files (*.html)</source>
-        <translation type="unfinished">HTML файлы (*.html)</translation>
+        <translation>Файлы HTML (*.html)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="59"/>
         <source>Export Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспорт заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="79"/>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="87"/>
         <source>Could not export the note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось экспортировать заметку: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="90"/>
@@ -1505,17 +1505,17 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/gnome/gnome.cpp" line="109"/>
         <location filename="../plugins/gnome/gnome.cpp" line="116"/>
         <source>Enable AnyKeep GNOME Extension</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить расширение AnyKeep для GNOME</translation>
     </message>
     <message>
         <location filename="../plugins/gnome/gnome.cpp" line="110"/>
         <source>AnyKeep can enable a native GNOME Shell indicator. It provides Wayland-friendly access to recent notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep может включить встроенный индикатор GNOME Shell для доступа к недавним заметкам в том числе в Wayland.</translation>
     </message>
     <message>
         <location filename="../plugins/gnome/gnome.cpp" line="117"/>
         <source>Failed to enable the AnyKeep GNOME Shell extension. You may need to log out and log back in before enabling it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось включить расширение AnyKeep для GNOME Shell. Возможно, потребуется выйти из сеанса и войти снова, прежде чем включить расширение.</translation>
     </message>
 </context>
 <context>
@@ -1606,12 +1606,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="162"/>
         <source>Use Sonnet for spell checking</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать Sonnet для проверки орфографии</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="163"/>
         <source>The spell checker selection is applied after restarting AnyKeep.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбор средства проверки орфографии применяется после перезапуска AnyKeep.</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/kdeintegration.cpp" line="173"/>
@@ -1682,7 +1682,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="226"/>
         <source>Draft Recovery Needed</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется восстановление черновиков</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="227"/>
@@ -1691,17 +1691,21 @@ and to other contributors whose names have been lost or not yet added.
 You can quit and investigate the problem, or start with a new empty draft store. Recreating it keeps the unreadable drafts in a backup folder, but they will not be available in AnyKeep.
 
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep не удалось прочитать зашифрованные черновики для восстановления после сбоя. Существующие черновики не удалены.
+
+Можно выйти из приложения и разобраться с проблемой либо начать работу с новым пустым хранилищем черновиков. При пересоздании нечитаемые черновики сохраняются в резервной папке, но будут недоступны в AnyKeep.
+
+%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="234"/>
         <source>Recreate Draft Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Пересоздать хранилище черновиков</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="235"/>
         <source>Quit AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Выйти из AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="351"/>
@@ -1836,7 +1840,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1046"/>
         <source>The note manager QML window could not be created</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать окно менеджера заметок на QML</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1105"/>
@@ -2572,12 +2576,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="105"/>
         <source>Export note to file</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспортировать заметку в файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="115"/>
         <source>Mic</source>
-        <translation type="unfinished"></translation>
+        <translation>Микрофон</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="115"/>
@@ -2593,7 +2597,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="144"/>
         <source>Choose how to pin this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите способ закрепления заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="148"/>
@@ -2603,17 +2607,17 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="149"/>
         <source>Create a desktop note using the active sticky-notes plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>Создать заметку на рабочем столе с помощью активного плагина заметок-стикеров</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="153"/>
         <source>Always on top</source>
-        <translation type="unfinished"></translation>
+        <translation>Всегда поверх остальных окон</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="155"/>
         <source>Keep this window above normal windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Держать это окно поверх обычных окон</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="160"/>
@@ -2628,21 +2632,21 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="405"/>
         <source>Speech recognition provider did not start a recognition job</source>
-        <translation type="unfinished"></translation>
+        <translation>Служба распознавания речи не запустила операцию распознавания</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="411"/>
         <location filename="../libanykeep/notewidget.cpp" line="602"/>
         <source>Recognizing speech...</source>
-        <translation type="unfinished"></translation>
+        <translation>Распознавание речи...</translation>
     </message>
     <message numerus="yes">
         <location filename="../libanykeep/notewidget.cpp" line="458"/>
         <source>%n second(s) left</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Осталась %n секунда</numerusform>
+            <numerusform>Осталось %n секунды</numerusform>
+            <numerusform>Осталось %n секунд</numerusform>
         </translation>
     </message>
     <message>
@@ -2663,7 +2667,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="608"/>
         <source>Hold to dictate text (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Удерживайте для диктовки текста (%1)</translation>
     </message>
 </context>
 <context>
@@ -2684,7 +2688,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="72"/>
         <source>Settings</source>
-        <translation type="unfinished">Настройки</translation>
+        <translation>Настройки</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="228"/>
@@ -3069,7 +3073,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/optionsdlg.cpp" line="152"/>
         <source>Rules</source>
-        <translation type="unfinished"></translation>
+        <translation>Правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.cpp" line="278"/>
@@ -3232,22 +3236,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginmanager.cpp" line="299"/>
         <source>Spell checker selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбрано средство проверки орфографии</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginmanager.cpp" line="300"/>
         <source>AnyKeep is using %1. %2 is also enabled, but is not being used.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep использует %1. %2 также включено, но не используется.</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginmanager.cpp" line="301"/>
         <source>Configure plugins</source>
-        <translation type="unfinished"></translation>
+        <translation>Настроить плагины</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
-        <translation type="unfinished">&lt;b&gt;Имя файла:&lt;/b&gt; %1</translation>
+        <translation>&lt;b&gt;Имя файла:&lt;/b&gt; %1</translation>
     </message>
 </context>
 <context>
@@ -3371,7 +3375,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechaudiorecorder.cpp" line="56"/>
         <source>Audio recording support is not available in this build.</source>
-        <translation type="unfinished"></translation>
+        <translation>Поддержка записи звука недоступна в этой сборке.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechaudiorecorder.cpp" line="60"/>
@@ -3381,7 +3385,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechaudiorecorder.cpp" line="66"/>
         <source>Failed to open audio buffer for recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть аудиобуфер для записи.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechaudiorecorder.cpp" line="78"/>
@@ -3394,10 +3398,10 @@ User: %2</source>
     <message numerus="yes">
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="34"/>
         <source>%n second(s) left</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Осталась %n секунда</numerusform>
+            <numerusform>Осталось %n секунды</numerusform>
+            <numerusform>Осталось %n секунд</numerusform>
         </translation>
     </message>
     <message>
@@ -3429,18 +3433,18 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="207"/>
         <source>Listening…</source>
-        <translation type="unfinished"></translation>
+        <translation>Прослушивание…</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="252"/>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="359"/>
         <source>Speech recognition provider did not start a recognition job.</source>
-        <translation type="unfinished"></translation>
+        <translation>Служба распознавания речи не запустила операцию распознавания.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="258"/>
         <source>Recognizing speech…</source>
-        <translation type="unfinished"></translation>
+        <translation>Распознавание речи…</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="312"/>
@@ -3488,12 +3492,12 @@ User: %2</source>
     <message>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="319"/>
         <source>Plugin host is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хост плагинов недоступен</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="375"/>
         <source>Spell checker is disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка орфографии отключена.</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="392"/>
@@ -3529,7 +3533,7 @@ User: %2</source>
     <message>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="227"/>
         <source>The dictionary cannot be downloaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить словарь.</translation>
     </message>
 </context>
 <context>
@@ -3555,17 +3559,17 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/stickynotesmanager.cpp" line="92"/>
         <source>Start AnyKeep automatically?</source>
-        <translation type="unfinished"></translation>
+        <translation>Запускать AnyKeep автоматически?</translation>
     </message>
     <message>
         <location filename="../libanykeep/stickynotesmanager.cpp" line="93"/>
         <source>AnyKeep must be running to restore sticky notes after sign-in. Start it automatically with the system?</source>
-        <translation type="unfinished"></translation>
+        <translation>Для восстановления заметок-стикеров после входа в систему AnyKeep должен быть запущен. Запускать его автоматически вместе с системой?</translation>
     </message>
     <message>
         <location filename="../libanykeep/stickynotesmanager.cpp" line="97"/>
         <source>Failed to enable automatic startup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось включить автоматический запуск.</translation>
     </message>
 </context>
 <context>
@@ -6223,7 +6227,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="133"/>
         <source>Search notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск заметок</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="187"/>
@@ -6238,7 +6242,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="219"/>
         <source>No notes match the search</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет заметок, соответствующих запросу</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="220"/>
@@ -7898,7 +7902,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="65"/>
         <source>Confirm permanent deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>Подтверждать окончательное удаление</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="72"/>
@@ -7933,12 +7937,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="185"/>
         <source>Default font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт по умолчанию</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="195"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Размер</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="270"/>
@@ -8058,7 +8062,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="69"/>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="207"/>
         <source>Untitled Note</source>
-        <translation type="unfinished">Безымянная заметка</translation>
+        <translation>Заметка без заголовка</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesmodel.cpp" line="82"/>
@@ -8317,27 +8321,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="90"/>
         <source>Could not save the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="119"/>
         <source>Could not create the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="130"/>
         <source>Could not remove the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось удалить правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="277"/>
         <source>Rules</source>
-        <translation type="unfinished"></translation>
+        <translation>Правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="284"/>
         <source>Add rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="296"/>
@@ -8348,108 +8352,108 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="403"/>
         <source>Enable %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="444"/>
         <source>No rules yet. Add one to route notes automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Правил пока нет. Добавьте правило для автоматического распределения заметок.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="477"/>
         <source>Select a rule, or add a new one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите правило или добавьте новое.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="491"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Название</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="497"/>
         <source>Rule name</source>
-        <translation type="unfinished"></translation>
+        <translation>Название правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="508"/>
         <source>Match</source>
-        <translation type="unfinished"></translation>
+        <translation>Совпадение</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="514"/>
         <source>All conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>Все условия</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="515"/>
         <source>Any condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Любое условие</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="529"/>
         <source>Stop after this rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Остановиться после этого правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="539"/>
         <source>Conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>Условия</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="574"/>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Значение</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="579"/>
         <source>Not</source>
         <extracomment>Negates this rule condition (boolean NOT).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Не</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="586"/>
         <source>Remove condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить условие</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="593"/>
         <source>Add condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить условие</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="600"/>
         <source>Actions</source>
-        <translation type="unfinished">Действия</translation>
+        <translation>Действия</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="637"/>
         <source>Remove action</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить действие</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="675"/>
         <source>Encryption enforcement will be added with the encryption policy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обязательное шифрование будет добавлено вместе с политикой шифрования.</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="683"/>
         <source>Add action</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить действие</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="702"/>
         <source>Save rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="707"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>Отменить изменения</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="714"/>
         <source>Remove rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить правило</translation>
     </message>
 </context>
 <context>
@@ -8531,32 +8535,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="23"/>
         <source>Using the system language preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>Используются системные языковые настройки</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="24"/>
         <source>Using a custom language selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Используется собственный набор языков</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="29"/>
         <source>Use system languages</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать системные языки</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="84"/>
         <source>Selected by the operating system</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбрано операционной системой</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="100"/>
         <source>Working…</source>
-        <translation type="unfinished"></translation>
+        <translation>Обработка…</translation>
     </message>
     <message>
         <location filename="../plugins/spellchecker/qml/SpellcheckSettings.qml" line="108"/>
         <source>No dictionaries are available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет доступных словарей.</translation>
     </message>
 </context>
 <context>
@@ -8620,7 +8624,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
-        <translation type="unfinished"></translation>
+        <translation>#тег</translation>
     </message>
 </context>
 <context>
@@ -8651,123 +8655,123 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="24"/>
         <source>Set up encrypted XMPP notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройка зашифрованных заметок XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="24"/>
         <source>AnyKeep found incompatible storage keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep обнаружил несовместимые ключи хранилища</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="26"/>
         <source>Verify your AnyKeep devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверьте свои устройства AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="28"/>
         <source>Choose the key to keep</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите ключ, который нужно сохранить</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="30"/>
         <source>Review new storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка настроек нового хранилища</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="30"/>
         <source>Review synchronization</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка параметров синхронизации</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="32"/>
         <source>Synchronization result</source>
-        <translation type="unfinished"></translation>
+        <translation>Результат синхронизации</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="41"/>
         <source>Choose whether to use existing encrypted notes or start with a new key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите, использовать ли существующие зашифрованные заметки или начать работу с новым ключом.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="41"/>
         <source>Notes or another AnyKeep device use a different encryption key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметки или другое устройство AnyKeep используют другой ключ шифрования.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="43"/>
         <source>Select devices you recognize. Their fingerprints are used only to establish encrypted OMEMO sessions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите знакомые вам устройства. Их отпечатки используются только для установления зашифрованных сеансов OMEMO.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="45"/>
         <source>AnyKeep grouped existing notes and online devices by their storage-key fingerprint.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep сгруппировал существующие заметки и устройства в сети по отпечатку ключа хранилища.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="47"/>
         <source>AnyKeep will start with a new empty storage without changing the old encrypted notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep начнёт работу с новым пустым хранилищем, не меняя старые зашифрованные заметки.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="47"/>
         <source>AnyKeep will verify accessible notes and re-encrypt only records using another key.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep проверит доступные заметки и перешифрует только записи, использующие другой ключ.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="64"/>
         <source>Set up XMPP notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Настроить заметки XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="64"/>
         <source>Sync XMPP notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронизировать заметки XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="129"/>
         <source>%1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 / %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="173"/>
         <source>Is this your first AnyKeep device? Start with a new key. If you already used AnyKeep with this XMPP account, you can recover your existing notes instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это ваше первое устройство с AnyKeep? Начните с нового ключа. Если вы уже пользовались AnyKeep с этой учётной записью XMPP, можно восстановить существующие заметки.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="173"/>
         <source>This recovery flow locates other AnyKeep devices, collects their keys, and safely moves accessible notes to one key you choose.</source>
-        <translation type="unfinished"></translation>
+        <translation>Эта процедура восстановления находит другие устройства AnyKeep, получает их ключи и безопасно переводит доступные заметки на один выбранный вами ключ.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="185"/>
         <source>Use existing notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать существующие заметки</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="193"/>
         <source>Find a key from another device where AnyKeep is already set up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Получить ключ с другого устройства, на котором AnyKeep уже настроен.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="201"/>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="394"/>
         <source>Start with a new key</source>
-        <translation type="unfinished"></translation>
+        <translation>Начать с нового ключа</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="208"/>
         <source>Use a new empty storage on this device. Existing encrypted notes, if any, cannot be read without their original key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать новое пустое хранилище на этом устройстве. Существующие зашифрованные заметки, если они есть, нельзя прочитать без исходного ключа.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="223"/>
         <source>No existing notes are deleted or overwritten while you choose. You can cancel and return to setup later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пока вы выбираете, существующие заметки не удаляются и не перезаписываются. Можно отменить процедуру и вернуться к настройке позже.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="283"/>
         <source>%1 — OMEMO ID %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — ID OMEMO %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="310"/>
@@ -8777,92 +8781,92 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="327"/>
         <source>No previously published OMEMO device identities found. This list is separate from online XMPP resources; bring an existing AnyKeep device online.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ранее опубликованные идентификаторы устройств OMEMO не найдены. Этот список не связан напрямую со списком ресурсов XMPP в сети; подключите существующее устройство AnyKeep.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="353"/>
         <source>%1 — online</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — в сети</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="367"/>
         <source>Waiting for another AnyKeep device</source>
-        <translation type="unfinished"></translation>
+        <translation>Ожидание другого устройства AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="373"/>
         <source>Open AnyKeep on a device that already has your notes. When a new XMPP resource appears online, AnyKeep will request the key automatically. A resource that stays online will not receive repeated requests. You can also leave setup without changing the key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Откройте AnyKeep на устройстве, где уже есть ваши заметки. Когда новый ресурс XMPP появится в сети, AnyKeep автоматически запросит ключ. Ресурс, который остаётся в сети, не будет получать повторные запросы. Можно также выйти из настройки, не меняя ключ.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="385"/>
         <source>Check again</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверить снова</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="405"/>
         <source>Disable XMPP storage and continue</source>
-        <translation type="unfinished"></translation>
+        <translation>Отключить хранилище XMPP и продолжить</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="406"/>
         <source>Close setup without changing XMPP</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрыть настройку без изменений XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="420"/>
         <source>When you request the storage key, check another AnyKeep device logged into the same XMPP account. Approve the device-trust prompt there to allow key synchronization.</source>
-        <translation type="unfinished"></translation>
+        <translation>При запросе ключа хранилища проверьте другое устройство AnyKeep, подключённое к той же учётной записи XMPP. Подтвердите на нём доверие к устройству, чтобы разрешить синхронизацию ключа.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="427"/>
         <source>OMEMO identities may be offline. Online status is shown only for XMPP resources advertising AnyKeep key synchronization; XMPP does not reliably map a resource to an OMEMO device ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Устройства OMEMO могут быть не в сети. Сетевой статус отображается только для ресурсов XMPP, объявляющих поддержку синхронизации ключа AnyKeep; XMPP не позволяет надёжно сопоставить ресурс с ID устройства OMEMO.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="499"/>
         <source>Available from: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступен с: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="506"/>
         <source>Notes: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметки: %1 — %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="528"/>
         <source>No storage key was found</source>
-        <translation type="unfinished"></translation>
+        <translation>Ключ хранилища не найден</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="536"/>
         <source>No notes are published in XMPP yet, so it is safe to create a new key for this account.</source>
-        <translation type="unfinished"></translation>
+        <translation>В XMPP ещё нет опубликованных заметок, поэтому можно безопасно создать новый ключ для этой учётной записи.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="536"/>
         <source>Start AnyKeep on a device that still has access to your notes, then try again. If you saved a recovery key, return to XMPP settings and import it on this device. If the old key is permanently lost, you can start with an empty storage instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Запустите AnyKeep на устройстве, у которого ещё есть доступ к вашим заметкам, затем повторите попытку. Если вы сохранили ключ восстановления, вернитесь в настройки XMPP и импортируйте его на этом устройстве. Если старый ключ безвозвратно потерян, можно начать с пустого хранилища.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="547"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторить попытку</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="554"/>
         <source>Create a new storage key</source>
-        <translation type="unfinished"></translation>
+        <translation>Создать новый ключ хранилища</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="564"/>
         <source>I no longer have the old key</source>
-        <translation type="unfinished"></translation>
+        <translation>У меня больше нет старого ключа</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="583"/>
         <source>Usually you should keep the key that owns the most notes. A key marked unavailable cannot be selected; bring one of its devices online or import its recovery key first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обычно следует сохранить ключ, которым зашифровано больше всего заметок. Недоступный ключ выбрать нельзя; сначала подключите одно из его устройств к сети или импортируйте ключ восстановления.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="647"/>
@@ -8877,22 +8881,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="698"/>
         <source>Remove OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить устройство OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="703"/>
         <source>Remove %1 (OMEMO ID %2) from this XMPP account and delete its published bundle? Do this only for an old or lost client. Notes and the storage key are not deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить %1 (ID OMEMO %2) из этой учётной записи XMPP и удалить его опубликованный набор ключей? Делайте это только для старого или потерянного клиента. Заметки и ключ хранилища не удаляются.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="720"/>
         <source>Create a new XMPP storage key?</source>
-        <translation type="unfinished"></translation>
+        <translation>Создать новый ключ хранилища XMPP?</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="725"/>
         <source>A new key will be created for this device. Any existing encrypted XMPP notes will remain untouched but cannot be read with the new key. If you already have AnyKeep notes on another device, choose &apos;Use existing notes&apos; instead. You can recover the old notes later if you still have their original key. Save your new recovery key after setup. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Для этого устройства будет создан новый ключ. Существующие зашифрованные заметки XMPP останутся без изменений, но их нельзя будет прочитать новым ключом. Если у вас уже есть заметки AnyKeep на другом устройстве, выберите «Использовать существующие заметки». Старые заметки можно будет восстановить позже, если у вас сохранился их исходный ключ. Сохраните новый ключ восстановления после настройки. Продолжить?</translation>
     </message>
 </context>
 <context>
@@ -8900,32 +8904,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="25"/>
         <source>Trust an own AnyKeep device?</source>
-        <translation type="unfinished"></translation>
+        <translation>Доверять собственному устройству AnyKeep?</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="32"/>
         <source>Another device on your XMPP account wants to synchronize the AnyKeep storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Другое устройство вашей учётной записи XMPP запрашивает синхронизацию ключа хранилища AnyKeep.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="38"/>
         <source>OMEMO fingerprint:</source>
-        <translation type="unfinished"></translation>
+        <translation>Отпечаток OMEMO:</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="51"/>
         <source>Only approve this request if you recognize the device or can compare this fingerprint on both devices.</source>
-        <translation type="unfinished"></translation>
+        <translation>Подтверждайте запрос только если узнаёте устройство или можете сравнить этот отпечаток на обоих устройствах.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="64"/>
         <source>Reject</source>
-        <translation type="unfinished"></translation>
+        <translation>Отклонить</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="70"/>
         <source>Trust and send key</source>
-        <translation type="unfinished"></translation>
+        <translation>Доверять и отправить ключ</translation>
     </message>
 </context>
 <context>
@@ -8933,27 +8937,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="49"/>
         <source>Advanced settings ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>Дополнительные настройки ▾</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="49"/>
         <source>Advanced settings ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>Дополнительные настройки ▸</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="74"/>
         <source>Storage encryption key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ключ шифрования хранилища</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="100"/>
         <source>Create key</source>
-        <translation type="unfinished"></translation>
+        <translation>Создать ключ</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="101"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Импорт</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="103"/>
@@ -8963,93 +8967,93 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="111"/>
         <source>Sync via OMEMO</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронизировать через OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="117"/>
         <source>OMEMO devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Устройства OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="146"/>
         <source>The client label is published by the OMEMO client; AnyKeep normally uses its XMPP resource. OMEMO does not publish a reliable last-used time or guarantee that the label equals the resource.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метка клиента публикуется клиентом OMEMO; AnyKeep обычно использует свой ресурс XMPP. OMEMO не публикует достоверное время последнего использования и не гарантирует, что метка совпадает с ресурсом.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="155"/>
         <source>Refresh devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновить список устройств</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="157"/>
         <source>Trust selected device</source>
-        <translation type="unfinished"></translation>
+        <translation>Доверять выбранному устройству</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="162"/>
         <source>Remove selected device</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить выбранное устройство</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="168"/>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="238"/>
         <source>Repair OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановить устройство OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="176"/>
         <source>PubSub maintenance</source>
-        <translation type="unfinished"></translation>
+        <translation>Обслуживание PubSub</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="185"/>
         <source>Scan for obsolete pre-XML or malformed private-note items. Records using an unknown future version or a different encryption key are reported but never deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск устаревших записей личных заметок до перехода на XML или повреждённых записей. Записи неизвестных будущих версий или зашифрованные другим ключом отображаются в отчёте, но никогда не удаляются.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="193"/>
         <source>Scan obsolete items</source>
-        <translation type="unfinished"></translation>
+        <translation>Найти устаревшие записи</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="198"/>
         <source>Delete %1 obsolete items</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить устаревшие записи (%1)</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="222"/>
         <source>Index metadata and note contents are end-to-end encrypted with independent derived keys. The recovery key grants access to the complete XMPP storage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метаданные индекса и содержимое заметок защищены сквозным шифрованием с независимыми производными ключами. Ключ восстановления даёт доступ ко всему хранилищу XMPP.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="229"/>
         <source>TLS is mandatory. Host and port should normally remain automatic.</source>
-        <translation type="unfinished"></translation>
+        <translation>TLS обязателен. Обычно адрес сервера и порт должны определяться автоматически.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="245"/>
         <source>The published bundle for this OMEMO device is incomplete. Repairing it creates a new OMEMO device ID and identity key, resets OMEMO sessions and trust decisions, and requires the new device to be trusted again on your other clients. The private-notes storage key is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Опубликованный набор ключей этого устройства OMEMO неполон. При восстановлении создаются новый ID устройства OMEMO и ключ идентичности, сбрасываются сеансы и решения о доверии OMEMO. Новому устройству нужно будет повторно довериться на других клиентах. Ключ хранилища личных заметок не меняется.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="254"/>
         <source>Remove OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить устройство OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="261"/>
         <source>Remove the selected OMEMO device from the account and delete its published bundle? Do this only for an old or lost client. This does not delete notes or rotate the private-notes storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить выбранное устройство OMEMO из учётной записи и удалить его опубликованный набор ключей? Делайте это только для старого или потерянного клиента. Заметки не удаляются, ключ хранилища личных заметок не меняется.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="270"/>
         <source>Delete obsolete PubSub items</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить устаревшие записи PubSub</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="277"/>
         <source>Delete %1 obsolete or malformed encrypted items from the XMPP PubSub nodes? The records are fetched and checked again immediately before deletion. Unsupported future formats and records protected by another key are left untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить устаревшие или повреждённые зашифрованные записи (%1) из узлов XMPP PubSub? Записи будут получены и повторно проверены непосредственно перед удалением. Неподдерживаемые будущие форматы и записи, зашифрованные другим ключом, останутся без изменений.</translation>
     </message>
 </context>
 <context>
@@ -9057,27 +9061,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="19"/>
         <source>Synchronization</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронизация</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Hide log</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрыть журнал</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Show log</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать журнал</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="70"/>
         <source>%1 / %2 notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметки: %1 / %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="78"/>
         <source>Elapsed: %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Прошло: %1 с</translation>
     </message>
 </context>
 <context>
@@ -9148,7 +9152,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="39"/>
         <source>%1+ recent notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Недавних заметок: %1+</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="40"/>
@@ -9175,7 +9179,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="107"/>
         <source>Close AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрыть AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="91"/>
