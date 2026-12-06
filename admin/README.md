@@ -32,6 +32,48 @@ than recursively scanning GJS. Plugin metadata catalogs are maintained
 separately ([details](../translations/PLUGIN_METADATA.md)); GNOME's gettext
 PO files are also outside this Qt update.
 
+## Transifex synchronization
+
+The GitHub integration uses `translations/transifex.yml` to import English
+source catalogs from master and send translation changes back as pull requests.
+Existing translations changed in Git are not automatically re-imported for
+languages that already exist on Transifex.
+
+Install the [Transifex CLI](https://github.com/transifex/cli) and configure
+a personal API token in `~/.transifexrc` or the `TX_TOKEN` environment
+variable. Never commit credentials. The checked-in `.tx/config` maps existing
+resources to the local TS files.
+
+```bash
+tx status
+```
+
+After merging and reviewing translation changes on master, explicitly publish
+the source and local translation files:
+
+```bash
+./admin/push-translations.sh
+```
+
+This uploads all local languages for configured resources, adding languages to
+the Transifex project if needed. It does not force overwrites of newer remote
+files by default. Review remote changes (including pending Transifex PRs)
+before using `--force`. Do not run this against an unfinished feature branch
+or run `tx pull` over uncommitted local translations.
+
+The mobile English catalog and GitHub filter are included. Once the GitHub
+integration creates the mobile resource on master, obtain its actual slug
+using `tx add remote` in a temporary directory and add its section to the
+checked-in `.tx/config` with these paths:
+
+- `source_file = src/mobile/translations/anykeep_mobile_en.ts`
+- `file_filter = src/mobile/translations/anykeep_mobile_<lang>.ts`
+
+Do not invent a resource slug: the two existing identifiers belong to the
+original GitHub integration for Ri0n/QtNote, and a guessed mobile slug can
+create a duplicate resource. Until the mobile mapping is added, the CLI
+publishes only the main and plugin metadata catalogs.
+
 # Local XMPP reset on Windows
 
 Close AnyKeep, including its tray application, and run from the repository root:

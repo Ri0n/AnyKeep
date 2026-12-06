@@ -1,0 +1,22 @@
+[main]
+host = https://app.transifex.com
+
+[o:rion:p:anykeep:r:ad3aa8e1d8064a38907c4731de6d7948]
+file_filter = translations/anykeep_<lang>.ts
+source_file = translations/anykeep_en.ts
+source_lang = en
+type = QT
+minimum_perc = 0
+resource_name = translations/anykeep_en.ts (master)
+replace_edited_strings = false
+keep_translations = false
+
+[o:rion:p:anykeep:r:ddf1633a0e1074b98a0ad511c40ce794]
+file_filter = translations/plugin_metadata_<lang>.ts
+source_file = translations/plugin_metadata_en.ts
+source_lang = en
+type = QT
+minimum_perc = 0
+resource_name = translations/plugin_metadata_en.ts (master)
+replace_edited_strings = false
+keep_translations = false
