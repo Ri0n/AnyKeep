@@ -6,27 +6,27 @@
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="51"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистить</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="55"/>
         <source>Clear displayed log</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистить отображаемый журнал</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="62"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="68"/>
         <source>Find next</source>
-        <translation type="unfinished"></translation>
+        <translation>Найти далее</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="76"/>
         <source>Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Фильтр</translation>
     </message>
 </context>
 <context>
@@ -47,32 +47,32 @@
     <message>
         <location filename="../androidplatformservices.cpp" line="346"/>
         <source>Could not write the exported file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать экспортируемый файл.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="441"/>
         <source>Speak now</source>
-        <translation type="unfinished"></translation>
+        <translation>Говорите</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="486"/>
         <source>Could not read the selected image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать выбранное изображение.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="521"/>
         <source>Could not read the selected file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать выбранный файл.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="578"/>
         <source>The camera did not return a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Камера не вернула фотографию.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="625"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка AnyKeep</translation>
     </message>
 </context>
 <context>
@@ -80,7 +80,7 @@
     <message>
         <location filename="../mobileapplication.cpp" line="134"/>
         <source>Spell checker %1 is already active; %2 was ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>Средство проверки орфографии %1 уже активно; %2 проигнорировано.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="172"/>
@@ -90,105 +90,105 @@
     <message>
         <location filename="../mobileapplication.cpp" line="227"/>
         <source>Previous local changes unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Предыдущие локальные изменения недоступны</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="228"/>
         <source>Some unsaved edits or local attachments could not be restored. Your saved notes are still available for editing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Некоторые несохранённые изменения или локальные вложения не удалось восстановить. Сохранённые заметки по-прежнему доступны для редактирования.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="306"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>Не назначено</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="314"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка без заголовка</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="375"/>
         <source>Close the current note before opening another draft.</source>
-        <translation type="unfinished"></translation>
+        <translation>Закройте текущую заметку, прежде чем открывать другой черновик.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="381"/>
         <location filename="../mobileapplication.cpp" line="411"/>
         <source>The draft identifier is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый идентификатор черновика.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="386"/>
         <source>The draft is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновик больше недоступен.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="394"/>
         <source>The storage associated with this draft is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище, связанное с этим черновиком, недоступно.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="401"/>
         <source>The note associated with this draft could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть заметку, связанную с этим черновиком.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="433"/>
         <source>Could not open the system backup document picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть системное окно выбора файла резервной копии.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="466"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка AnyKeep</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="485"/>
         <source>No application is available for sharing this note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет приложения, с помощью которого можно поделиться этой заметкой.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="499"/>
         <source>Could not open the system document exporter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть системное окно экспорта документа.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="523"/>
         <source>Android speech recognition is not available on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Распознавание речи Android недоступно на этом устройстве.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="535"/>
         <location filename="../mobileapplication.cpp" line="543"/>
         <source>Microphone permission is required for voice input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для голосового ввода требуется разрешение на доступ к микрофону.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="587"/>
         <location filename="../mobileapplication.cpp" line="598"/>
         <source>Microphone permission is required for audio recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для записи звука требуется разрешение на доступ к микрофону.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="610"/>
         <source>Enable Android speech recognition in Settings first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала включите распознавание речи Android в настройках.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="625"/>
         <source>Could not start Android speech recognition.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось запустить распознавание речи Android.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="649"/>
         <source>Save the note before adding it to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохраните заметку, прежде чем добавлять её на главный экран.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="653"/>
         <source>The launcher could not add this note to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось добавить заметку на главный экран.</translation>
     </message>
 </context>
 <context>
@@ -196,32 +196,32 @@
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="33"/>
         <source>Could not insert the captured photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось вставить сделанную фотографию.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="44"/>
         <source>Could not insert the selected media.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось вставить выбранный медиафайл.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="54"/>
         <source>Could not attach the selected file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прикрепить выбранный файл.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="70"/>
         <source>Could not open the system media picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть системное окно выбора медиафайлов.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="84"/>
         <source>Could not open the system camera.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть системную камеру.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="100"/>
         <source>Could not open the system file picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть системное окно выбора файла.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="113"/>
@@ -229,32 +229,32 @@
         <location filename="../mobileeditorplatformbackend.cpp" line="127"/>
         <location filename="../mobileeditorplatformbackend.cpp" line="166"/>
         <source>The attached file is not available locally.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вложенный файл недоступен локально.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="134"/>
         <source>Could not create a temporary directory for the attached file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать временный каталог для вложенного файла.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="145"/>
         <source>Could not prepare the attached file for opening.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось подготовить вложенный файл к открытию.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="150"/>
         <source>Could not prepare the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось подготовить вложенный файл: %1</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="154"/>
         <source>No application could open the attached file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ни одно приложение не смогло открыть вложенный файл.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="194"/>
         <source>Could not open the system file export picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть системное окно экспорта файла.</translation>
     </message>
 </context>
 <context>
@@ -262,12 +262,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="78"/>
         <source>XMPP Private Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Личные заметки XMPP</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="79"/>
         <source>Synchronizes end-to-end encrypted notes through the account&apos;s XMPP PEP service</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронизирует заметки со сквозным шифрованием через службу XMPP PEP учётной записи</translation>
     </message>
 </context>
 <context>
@@ -581,17 +581,17 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/CodeBlock.qml" line="105"/>
         <source>Disable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Отключить перенос строк кода</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/CodeBlock.qml" line="106"/>
         <source>Enable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить перенос строк кода</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/CodeBlock.qml" line="132"/>
         <source>Copy code</source>
-        <translation type="unfinished"></translation>
+        <translation>Копировать код</translation>
     </message>
 </context>
 <context>
@@ -648,7 +648,7 @@
     <message>
         <location filename="../DraftsPage.qml" line="87"/>
         <source>%1 · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2</translation>
     </message>
     <message>
         <location filename="../DraftsPage.qml" line="131"/>
@@ -1357,12 +1357,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="42"/>
         <source>Gemini speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>Распознавание речи Gemini</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="43"/>
         <source>Transcribes live and recorded audio with the Gemini API</source>
-        <translation type="unfinished"></translation>
+        <translation>Преобразует живую речь и аудиозаписи в текст с помощью Gemini API</translation>
     </message>
 </context>
 <context>
@@ -1592,152 +1592,152 @@
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="253"/>
         <source>Delete note and attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить заметку и вложения</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="248"/>
         <source>Remove attachment</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить вложение</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="35"/>
         <source>Permanently delete this note and all its attachments?</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить эту заметку и все её вложения без возможности восстановления?</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="36"/>
         <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить это вложение из заметки? Общие файлы сохраняются, пока их используют другие заметки.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="63"/>
         <source>Downloads</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="67"/>
         <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ограничение скорости загрузки (байт/с). Ноль — без ограничений. Применяется к новым запланированным загрузкам, а не активным потокам.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="80"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Применить</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="89"/>
         <source>Download settings are saved immediately.</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки загрузки сохраняются сразу.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="92"/>
         <source>Local media cleanup</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистка локальных медиафайлов</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="96"/>
         <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
-        <translation type="unfinished"></translation>
+        <translation>Неиспользуемые локальные медиафайлы проверяются автоматически. Файлы младше 24 часов сохраняются.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="116"/>
         <source>Clean up unused media</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистить неиспользуемые медиафайлы</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>Hide cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрыть журнал очистки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>View cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать журнал очистки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>Hide media owners</source>
         <extracomment>Owners are notes, drafts or internal references retaining a media file, not filesystem users.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Скрыть владельцев медиа</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>View media owners</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать владельцев медиа</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="180"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновить</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="229"/>
         <source>Open note</source>
-        <translation type="unfinished"></translation>
+        <translation>Открыть заметку</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="235"/>
         <source>View file</source>
-        <translation type="unfinished"></translation>
+        <translation>Просмотреть файл</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="242"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить как…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="259"/>
         <source>Copy</source>
-        <translation type="unfinished">Копировать</translation>
+        <translation>Копировать</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="280"/>
         <source>Live media reference</source>
         <extracomment>An in-memory reference that prevents media garbage collection.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Живая ссылка на медиа</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="281"/>
         <source>Draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновик</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="282"/>
         <source>Recovery draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновик восстановления</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="283"/>
         <source>PTF note</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка PTF</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="284"/>
         <source>Jingle publication</source>
-        <translation type="unfinished"></translation>
+        <translation>Публикация Jingle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="286"/>
         <source>External attachment locator</source>
         <extracomment>Stored descriptor locating an attachment outside the encrypted media store.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Внешний локатор вложения</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="288"/>
         <source>Protected external file</source>
         <extracomment>Protected from automatic garbage collection, not necessarily encrypted.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Защищённый внешний файл</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="289"/>
         <source>Unknown remote media source</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестный удалённый источник медиа</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="310"/>
         <source>Actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Действия</translation>
     </message>
 </context>
 <context>
@@ -1745,7 +1745,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Note media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медиафайлы заметки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
@@ -1755,22 +1755,22 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
         <source>: available offline</source>
-        <translation type="unfinished"></translation>
+        <translation>: доступно без сети</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="20"/>
         <source>: synchronization failed</source>
-        <translation type="unfinished"></translation>
+        <translation>: ошибка синхронизации</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="22"/>
         <source>: downloading</source>
-        <translation type="unfinished"></translation>
+        <translation>: загрузка</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="23"/>
         <source>: waiting for connection or paused</source>
-        <translation type="unfinished"></translation>
+        <translation>: ожидание соединения или приостановлено</translation>
     </message>
 </context>
 <context>
@@ -1778,7 +1778,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTitleField.qml" line="120"/>
         <source>Video title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок видео</translation>
     </message>
 </context>
 <context>
@@ -2133,12 +2133,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="31"/>
         <source>Nextcloud Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud Notes</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="32"/>
         <source>Reads and writes notes using the Nextcloud Notes REST API</source>
-        <translation type="unfinished"></translation>
+        <translation>Чтение и запись заметок через REST API Nextcloud Notes</translation>
     </message>
 </context>
 <context>
@@ -2159,7 +2159,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteCollectionView.qml" line="422"/>
         <source>%1 — loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — загрузка…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
@@ -2172,7 +2172,7 @@
     <message>
         <location filename="../NoteEditorPage.qml" line="43"/>
         <source>The note could not be moved to the Recycle Bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось переместить заметку в корзину.</translation>
     </message>
     <message>
         <location filename="../NoteEditorPage.qml" line="44"/>
@@ -2242,42 +2242,42 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="235"/>
         <source>Reorder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить порядок: %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="236"/>
         <source>Reorder group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить порядок группы %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="321"/>
         <source>Opening note</source>
-        <translation type="unfinished"></translation>
+        <translation>Открытие заметки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="337"/>
         <source>Collapse %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Свернуть %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="338"/>
         <source>Expand %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Развернуть %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite group</source>
-        <translation type="unfinished"></translation>
+        <translation>Избранная группа</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite note</source>
-        <translation type="unfinished"></translation>
+        <translation>Избранная заметка</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="428"/>
         <source>Select %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбрать %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
@@ -2371,17 +2371,17 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="743"/>
         <source>%1 notes selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбрано заметок: %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="784"/>
         <source>More actions for selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Дополнительные действия с выбранными заметками</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="861"/>
         <source>Preparing selected notes for moving…</source>
-        <translation type="unfinished"></translation>
+        <translation>Подготавливаем выбранные заметки к переносу…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="921"/>
@@ -2467,32 +2467,32 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="116"/>
         <source>Clear selection</source>
-        <translation type="unfinished">Снять выделение</translation>
+        <translation>Снять выделение</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="125"/>
         <source>Add tag…</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить метку…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="139"/>
         <source>Toggle favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить избранное</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="150"/>
         <source>Move to folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить в папку…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="162"/>
         <source>Move to storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить в хранилище…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="173"/>
         <source>Archive…</source>
-        <translation type="unfinished"></translation>
+        <translation>Архивировать…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1019"/>
@@ -2502,22 +2502,22 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1026"/>
         <source>Select all matching notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Выделить найденные</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1027"/>
         <source>Select all notes in this storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Выделить все заметки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1034"/>
         <source>Raise storage priority</source>
-        <translation type="unfinished"></translation>
+        <translation>Повысить приоритет</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1041"/>
         <source>Backup and restore…</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервное копирование и восстановление…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1049"/>
@@ -2552,22 +2552,22 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1113"/>
         <source>Could not add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось добавить тег</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1121"/>
         <source>Add tag to selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить тег к выбранным заметкам</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1132"/>
         <source>Tag name (without #)</source>
-        <translation type="unfinished"></translation>
+        <translation>Имя тега (без #)</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1147"/>
         <source>Add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить тег</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
@@ -2577,7 +2577,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
         <source>New archived folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Новая архивная папка</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
@@ -2587,42 +2587,42 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
         <source>Create and archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Создать и архивировать</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1235"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Без папки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1243"/>
         <source>Create archived folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Создать архивную папку…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1272"/>
         <source>Move to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить в хранилище</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
         <source>Move to folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить в папку</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
         <source>Archive in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Архивировать в папку</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1289"/>
         <source>No destinations available</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет доступных мест для переноса</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1304"/>
         <source>Current storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Текущее хранилище</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1354"/>
@@ -2670,7 +2670,7 @@
     <message>
         <location filename="../../../libanykeep/qml/NotesManagerWindow.qml" line="12"/>
         <source>Note Manager (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Менеджер заметок (%1)</translation>
     </message>
 </context>
 <context>
@@ -2678,7 +2678,7 @@
     <message>
         <location filename="../NotesPage.qml" line="38"/>
         <source>+</source>
-        <translation type="unfinished"></translation>
+        <translation>+</translation>
     </message>
     <message>
         <location filename="../NotesPage.qml" line="40"/>
@@ -2691,12 +2691,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="53"/>
         <source>OpenAI speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>Распознавание речи OpenAI</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="54"/>
         <source>Transcribes live and recorded audio with the OpenAI API</source>
-        <translation type="unfinished"></translation>
+        <translation>Преобразует живую речь и аудиозаписи в текст с помощью OpenAI API</translation>
     </message>
 </context>
 <context>
@@ -2989,7 +2989,7 @@
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="65"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="73"/>
@@ -3071,12 +3071,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="64"/>
         <source>Yandex</source>
-        <translation type="unfinished"></translation>
+        <translation>Яндекс</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="65"/>
         <source>Yandex cloud services, starting with SpeechKit speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>Облачные сервисы Яндекса, начиная с распознавания речи SpeechKit</translation>
     </message>
 </context>
 </TS>

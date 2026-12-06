@@ -55,7 +55,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/aboutdlg.cpp" line="33"/>
         <source>Show Instructions</source>
-        <translation type="unfinished"></translation>
+        <translation>Yönergeleri göster</translation>
     </message>
 </context>
 <context>
@@ -104,32 +104,32 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../src/mobile/androidplatformservices.cpp" line="346"/>
         <source>Could not write the exported file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dışa aktarılan dosya yazılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/androidplatformservices.cpp" line="441"/>
         <source>Speak now</source>
-        <translation type="unfinished"></translation>
+        <translation>Şimdi konuşun</translation>
     </message>
     <message>
         <location filename="../src/mobile/androidplatformservices.cpp" line="486"/>
         <source>Could not read the selected image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen görsel okunamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/androidplatformservices.cpp" line="521"/>
         <source>Could not read the selected file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen dosya okunamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/androidplatformservices.cpp" line="578"/>
         <source>The camera did not return a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kamera fotoğraf döndürmedi.</translation>
     </message>
     <message>
         <location filename="../src/mobile/androidplatformservices.cpp" line="625"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep notu</translation>
     </message>
 </context>
 <context>
@@ -143,12 +143,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="126"/>
         <source>AAC audio recording in an M4A container is not available on this system.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu sistemde M4A kapsayıcısında AAC ses kaydı desteklenmiyor.</translation>
     </message>
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="131"/>
         <source>Audio recording is not available on this system.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu sistemde ses kaydı kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="135"/>
@@ -158,17 +158,17 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="149"/>
         <source>Could not create a temporary recording directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçici kayıt dizini oluşturulamadı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="240"/>
         <source>The audio backend substituted a format that is not portable between AnyKeep platforms.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses altyapısı, AnyKeep platformları arasında taşınabilir olmayan bir biçim kullandı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="256"/>
         <source>The audio backend produced an empty recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses altyapısı boş bir kayıt oluşturdu.</translation>
     </message>
 </context>
 <context>
@@ -176,192 +176,192 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="73"/>
         <source>PTF directory</source>
-        <translation type="unfinished"></translation>
+        <translation>PTF dizini</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="74"/>
         <source>Encrypted PTF directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreli PTF dizini</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="75"/>
         <source>ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP arşivi</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="76"/>
         <source>Encrypted ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreli ZIP arşivi</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="77"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilinmeyen yedekleme biçimi</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="102"/>
         <source>Could not create the private backup staging parent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Özel geçici yedekleme üst dizini oluşturulamadı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="116"/>
         <source>Choose a valid backup name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçerli bir yedekleme adı seçin.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="128"/>
         <source>Choose a local destination folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel bir hedef klasör seçin.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="136"/>
         <source>Choose a destination outside the private backup staging directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Özel geçici yedekleme dizininin dışında bir hedef seçin.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="143"/>
         <source>The backup destination already exists. Choose a new name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekleme hedefi zaten var. Yeni bir ad seçin.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="174"/>
         <source>Choose a supported backup file or directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Desteklenen bir yedekleme dosyası veya dizini seçin.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="198"/>
         <source>Writing note %1 of %2, including attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 nottan %1. not ekleriyle birlikte yazılıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="199"/>
         <source>Written %1 notes</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 not yazıldı</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="201"/>
         <source>Encryption progress: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreleme ilerlemesi: %1 / %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="230"/>
         <source>Collecting notes from storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Depolardan notlar toplanıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="231"/>
         <source>Initializing local media storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel medya deposu başlatılıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="232"/>
         <source>Writing PTF backup</source>
-        <translation type="unfinished"></translation>
+        <translation>PTF yedeği yazılıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="233"/>
         <source>Encrypting backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedek şifreleniyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="234"/>
         <source>Creating ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP arşivi oluşturuluyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="235"/>
         <source>Writing and verifying the external document</source>
-        <translation type="unfinished"></translation>
+        <translation>Harici belge yazılıyor ve doğrulanıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="239"/>
         <source>Verifying backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedek doğrulanıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="240"/>
         <source>Comparing notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Notlar karşılaştırılıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="241"/>
         <source>Choose notes to recover</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarılacak notları seçin</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="242"/>
         <source>Preparing attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekler hazırlanıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="243"/>
         <source>Recovering attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekler kurtarılıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="244"/>
         <source>Saving recovered drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarılan taslaklar kaydediliyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="245"/>
         <source>Authenticating backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedeğin özgünlüğü doğrulanıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="246"/>
         <source>Extracting ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP arşivi açılıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="247"/>
         <source>Reading the external document</source>
-        <translation type="unfinished"></translation>
+        <translation>Harici belge okunuyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="262"/>
         <source>Unrouted draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Deposu belirlenmemiş taslak</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="298"/>
         <source>Identical to the current note</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçerli notla aynı</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="380"/>
         <source>Backup completed: %1 notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekleme tamamlandı: %1 not.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="381"/>
         <source>Incomplete backup: %1 notes, %2 unavailable attachments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksik yedek: %1 not, %2 erişilemeyen ek.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="384"/>
         <source>Recovered %1 drafts; skipped %2 notes. No notes were published.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 taslak kurtarıldı; %2 not atlandı. Hiçbir not yayımlanmadı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="388"/>
         <source>Backup operation cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekleme işlemi iptal edildi.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="394"/>
         <source>The folder catalog was already merged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğu zaten birleştirildi.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="396"/>
         <source>%1 recovered drafts may remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarılan %1 taslak kalmış olabilir.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="398"/>
         <source>Unused recovered attachments may remain in the local store.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılmayan kurtarılmış ekler yerel depoda kalmış olabilir.</translation>
     </message>
 </context>
 <context>
@@ -369,38 +369,38 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="64"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilinmeyen yedekleme biçimi</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="70"/>
         <source>A document directory requires a backup name</source>
-        <translation type="unfinished"></translation>
+        <translation>Belge dizini için bir yedek adı gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="75"/>
         <source>A backup password is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekleme parolası gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="84"/>
         <source>An existing private staging directory is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Mevcut bir özel geçici dizin gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="107"/>
         <location filename="../libanykeep/backupexportjob.cpp" line="125"/>
         <source>Reading local drafts and folder catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel taslaklar ve klasör kataloğu okunuyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="267"/>
         <source>Could not verify the external backup document; an incomplete backup may remain: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Harici yedekleme belgesi doğrulanamadı; eksik bir yedek kalmış olabilir: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="305"/>
         <source>Cancellation requested</source>
-        <translation type="unfinished"></translation>
+        <translation>İptal istendi</translation>
     </message>
 </context>
 <context>
@@ -408,64 +408,64 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="50"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilinmeyen yedekleme biçimi</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="58"/>
         <source>An existing private staging directory and any required password are needed</source>
-        <translation type="unfinished"></translation>
+        <translation>Mevcut bir özel geçici dizin ve gerekiyorsa parola gerekiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="201"/>
         <location filename="../libanykeep/backuprestorejob.cpp" line="208"/>
         <location filename="../libanykeep/backuprestorejob.cpp" line="242"/>
         <source>The recovery profile is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma profili kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="244"/>
         <source>Every backup note needs an explicit recovery choice</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekteki her not için bir kurtarma seçeneği belirlenmelidir</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="259"/>
         <source>Unknown recovery action</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilinmeyen kurtarma işlemi</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="265"/>
         <source>A selected note refers to an unavailable folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen bir not erişilemeyen bir klasöre bağlı</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="270"/>
         <source>The selected destination is no longer configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen hedef artık yapılandırılmamış</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="272"/>
         <source>The selected destination does not support attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen hedef ekleri desteklemiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="281"/>
         <source>Recovery is not awaiting a selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma işlemi seçim beklemiyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="283"/>
         <source>Confirm the incomplete backup before restoring it</source>
-        <translation type="unfinished"></translation>
+        <translation>Geri yüklemeden önce eksik yedeği onaylayın</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="394"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğu kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="405"/>
         <source>The draft manager is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak yöneticisi kullanılamıyor</translation>
     </message>
 </context>
 <context>
@@ -473,63 +473,63 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="141"/>
         <source>The draft manager became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak yöneticisi artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="183"/>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="231"/>
         <source>The draft manager is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak yöneticisi kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="242"/>
         <source>A current local editing or deletion intent refers to this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu not için yerel bir düzenleme veya silme işlemi bekliyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="246"/>
         <source>No original storage was recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün depo kaydedilmemiş</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="251"/>
         <source>The original storage is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün depo yapılandırılmamış</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="255"/>
         <source>The original draft was not published</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün taslak yayımlanmamış</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="264"/>
         <source>The original storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün depo kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="275"/>
         <source>The original storage was removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün depo kaldırılmış</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="294"/>
         <source>The original storage became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün depo artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="298"/>
         <source>The original note was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün not bulunamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="303"/>
         <source>Could not compare the original note</source>
-        <translation type="unfinished"></translation>
+        <translation>Özgün not karşılaştırılamadı</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="312"/>
         <source>The backup and the current note contain different versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekteki not ile geçerli not farklı sürümler içeriyor</translation>
     </message>
 </context>
 <context>
@@ -537,72 +537,72 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="55"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğu kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="81"/>
         <source>Could not read the local draft snapshots: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel taslak anlık görüntüleri okunamadı: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="98"/>
         <source>Local drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel taslaklar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="178"/>
         <source>Storage %1 of %2: listing notes (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 depodan %1. depo: notlar listeleniyor (%3)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="185"/>
         <source>Note list received in %1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>Not listesi %1 ms içinde alındı</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="186"/>
         <source>Could not retrieve the complete note list (%1 ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tam not listesi alınamadı (%1 ms)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="227"/>
         <source>Storage %1: %2 notes to collect</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo %1: toplanacak %2 not</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="250"/>
         <source>Storage %1: collected %2 notes; %3 unavailable%4</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo %1: %2 not toplandı; %3 erişilemiyor%4</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="252"/>
         <source> (incomplete)</source>
-        <translation type="unfinished"></translation>
+        <translation> (eksik)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="271"/>
         <source>Storage %1: loading note %2 of %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo %1: %3 nottan %2. not yükleniyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="278"/>
         <source>Note load failed after %1 ms; retaining available cached data</source>
-        <translation type="unfinished"></translation>
+        <translation>Not %1 ms sonra yüklenemedi; mevcut önbellek verileri korunuyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="301"/>
         <source>The folder catalog became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğu artık kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="336"/>
         <source>Excluded %1 recycled note and draft versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Çöp kutusundaki %1 not ve taslak sürümü hariç tutuldu</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="337"/>
         <source>Note and folder collection finished</source>
-        <translation type="unfinished"></translation>
+        <translation>Not ve klasör toplama tamamlandı</translation>
     </message>
 </context>
 <context>
@@ -775,14 +775,14 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="628"/>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="777"/>
         <source>The attached file is not available locally.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya yerel olarak kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="599"/>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="621"/>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="825"/>
         <source>No application could open the attached file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı açabilecek bir uygulama bulunamadı.</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="605"/>
@@ -1306,7 +1306,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="338"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlıksız not</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="374"/>
@@ -1410,12 +1410,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="42"/>
         <source>Gemini speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemini konuşma tanıma</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="43"/>
         <source>Transcribes live and recorded audio with the Gemini API</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemini API ile canlı ve kaydedilmiş sesi metne dönüştürür</translation>
     </message>
 </context>
 <context>
@@ -1956,7 +1956,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="134"/>
         <source>Spell checker %1 is already active; %2 was ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 yazım denetleyicisi zaten etkin; %2 yok sayıldı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="172"/>
@@ -1966,105 +1966,105 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="227"/>
         <source>Previous local changes unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Önceki yerel değişikliklere erişilemiyor</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="228"/>
         <source>Some unsaved edits or local attachments could not be restored. Your saved notes are still available for editing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydedilmemiş bazı düzenlemeler veya yerel ekler geri yüklenemedi. Kaydedilmiş notlarınızı düzenlemeye devam edebilirsiniz.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="306"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>Atanmamış</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="314"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlıksız not</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="375"/>
         <source>Close the current note before opening another draft.</source>
-        <translation type="unfinished"></translation>
+        <translation>Başka bir taslağı açmadan önce geçerli notu kapatın.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="381"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="411"/>
         <source>The draft identifier is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak tanımlayıcısı geçersiz.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="386"/>
         <source>The draft is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak artık kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="394"/>
         <source>The storage associated with this draft is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu taslağa bağlı depoya erişilemiyor.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="401"/>
         <source>The note associated with this draft could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu taslağa bağlı not açılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="433"/>
         <source>Could not open the system backup document picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem yedekleme belgesi seçicisi açılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="466"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep notu</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="485"/>
         <source>No application is available for sharing this note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu notu paylaşabilecek bir uygulama yok.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="499"/>
         <source>Could not open the system document exporter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem belge dışa aktarma aracı açılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="523"/>
         <source>Android speech recognition is not available on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Android konuşma tanıma bu cihazda kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="535"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="543"/>
         <source>Microphone permission is required for voice input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesli giriş için mikrofon izni gerekiyor.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="587"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="598"/>
         <source>Microphone permission is required for audio recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses kaydı için mikrofon izni gerekiyor.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="610"/>
         <source>Enable Android speech recognition in Settings first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Önce Ayarlar'dan Android konuşma tanımayı etkinleştirin.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="625"/>
         <source>Could not start Android speech recognition.</source>
-        <translation type="unfinished"></translation>
+        <translation>Android konuşma tanıma başlatılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="649"/>
         <source>Save the note before adding it to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ana ekrana eklemeden önce notu kaydedin.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="653"/>
         <source>The launcher could not add this note to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlatıcı bu notu ana ekrana ekleyemedi.</translation>
     </message>
 </context>
 <context>
@@ -2072,32 +2072,32 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="33"/>
         <source>Could not insert the captured photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Çekilen fotoğraf eklenemedi.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="44"/>
         <source>Could not insert the selected media.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen medya eklenemedi.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="54"/>
         <source>Could not attach the selected file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen dosya eklenemedi.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="70"/>
         <source>Could not open the system media picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem medya seçicisi açılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="84"/>
         <source>Could not open the system camera.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem kamerası açılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="100"/>
         <source>Could not open the system file picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem dosya seçicisi açılamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="113"/>
@@ -2105,32 +2105,32 @@ You can show this tutorial again later from **About AnyKeep**.</source>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="127"/>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="166"/>
         <source>The attached file is not available locally.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya yerel olarak kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="134"/>
         <source>Could not create a temporary directory for the attached file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya için geçici dizin oluşturulamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="145"/>
         <source>Could not prepare the attached file for opening.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya açılmak üzere hazırlanamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="150"/>
         <source>Could not prepare the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya hazırlanamadı: %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="154"/>
         <source>No application could open the attached file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı açabilecek bir uygulama bulunamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileeditorplatformbackend.cpp" line="194"/>
         <source>Could not open the system file export picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem dosya dışa aktarma seçicisi açılamadı.</translation>
     </message>
 </context>
 <context>
@@ -2138,12 +2138,12 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="31"/>
         <source>Nextcloud Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud Notes</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="32"/>
         <source>Reads and writes notes using the Nextcloud Notes REST API</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud Notes REST API üzerinden notları okur ve yazar</translation>
     </message>
 </context>
 <context>
@@ -2204,12 +2204,12 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1007"/>
         <source>Nextcloud Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud Notes</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1063"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğu kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1070"/>
@@ -2976,12 +2976,12 @@ User: %2</source>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="53"/>
         <source>OpenAI speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI konuşma tanıma</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="54"/>
         <source>Transcribes live and recorded audio with the OpenAI API</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI API ile canlı ve kaydedilmiş sesi metne dönüştürür</translation>
     </message>
 </context>
 <context>
@@ -3092,7 +3092,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="794"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlıksız not</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="882"/>
@@ -3282,7 +3282,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="343"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğu kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="347"/>
@@ -4187,12 +4187,12 @@ Retry Finish to save the selected key.</source>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="78"/>
         <source>XMPP Private Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP Özel Notlar</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="79"/>
         <source>Synchronizes end-to-end encrypted notes through the account&apos;s XMPP PEP service</source>
-        <translation type="unfinished"></translation>
+        <translation>Uçtan uca şifrelenmiş notları hesabın XMPP PEP hizmeti üzerinden eşitler</translation>
     </message>
 </context>
 <context>
@@ -4340,7 +4340,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="99"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör kataloğu kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="106"/>
@@ -4481,7 +4481,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/core.cpp" line="860"/>
         <source>XMPP Private Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP Özel Notlar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="54"/>
@@ -4843,12 +4843,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="64"/>
         <source>Yandex</source>
-        <translation type="unfinished"></translation>
+        <translation>Yandex</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="65"/>
         <source>Yandex cloud services, starting with SpeechKit speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>SpeechKit konuşma tanıma ile başlayan Yandex bulut hizmetleri</translation>
     </message>
 </context>
 <context>
@@ -5056,57 +5056,57 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="12"/>
         <source>‹</source>
-        <translation type="unfinished">‹</translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="13"/>
         <source>General</source>
-        <translation type="unfinished">Genel</translation>
+        <translation>Genel</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="31"/>
         <source>Confirm permanent deletion</source>
-        <translation type="unfinished">Kalıcı silmeden önce onay iste</translation>
+        <translation>Kalıcı silmeden önce onay iste</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="36"/>
         <source>Color theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Renk teması</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
         <source>Follow system</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem ayarını kullan</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Açık</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="39"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Koyu</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="51"/>
         <source>Use Android speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>Android konuşma tanımayı kullan</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="60"/>
         <source>When enabled, AnyKeep shows a microphone button and asks Android for microphone permission. Recognition is provided by the speech service installed on the device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Etkinleştirildiğinde AnyKeep bir mikrofon düğmesi gösterir ve Android&apos;den mikrofon izni ister. Tanıma işlemini cihazda yüklü konuşma hizmeti gerçekleştirir.</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="64"/>
         <source>Notes loaded per page: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sayfa başına yüklenecek not sayısı: %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="75"/>
         <source>Editor font size: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Düzenleyici yazı tipi boyutu: %1</translation>
     </message>
 </context>
 <context>
@@ -5362,17 +5362,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="105"/>
         <source>Disable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Kod satırlarını kaydırmayı kapat</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="106"/>
         <source>Enable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Kod satırlarını kaydırmayı aç</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/CodeBlock.qml" line="132"/>
         <source>Copy code</source>
-        <translation type="unfinished"></translation>
+        <translation>Kodu kopyala</translation>
     </message>
 </context>
 <context>
@@ -5407,22 +5407,22 @@ Encryption: end-to-end, key %4</source>
         <location filename="../src/mobile/DraftsPage.qml" line="19"/>
         <location filename="../src/mobile/DraftsPage.qml" line="115"/>
         <source>Discard draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslağı sil</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="20"/>
         <source>Discard the draft “%1”? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1” taslağı silinsin mi? Bu işlem geri alınamaz.</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="21"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>Sil</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="21"/>
         <source>Cancel</source>
-        <translation type="unfinished">İptal</translation>
+        <translation>İptal</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="29"/>
@@ -5432,22 +5432,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="31"/>
         <source>Back</source>
-        <translation type="unfinished">Geri</translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="37"/>
         <source>Drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslaklar</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="87"/>
         <source>%1 · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="131"/>
         <source>No recoverable drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarılabilir taslak yok</translation>
     </message>
 </context>
 <context>
@@ -6344,12 +6344,12 @@ Encryption: end-to-end, key %4</source>
         <location filename="../src/mobile/Main.qml" line="14"/>
         <location filename="../src/mobile/Main.qml" line="117"/>
         <source>AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="120"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Bitti</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="198"/>
@@ -6364,7 +6364,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/Main.qml" line="199"/>
         <source>Media storage</source>
-        <translation type="unfinished">Medya deposu</translation>
+        <translation>Medya deposu</translation>
     </message>
 </context>
 <context>
@@ -6692,7 +6692,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Note media</source>
-        <translation type="unfinished"></translation>
+        <translation>Not medyası</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
@@ -6702,22 +6702,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
         <source>: available offline</source>
-        <translation type="unfinished"></translation>
+        <translation>: çevrimdışı kullanılabilir</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="20"/>
         <source>: synchronization failed</source>
-        <translation type="unfinished"></translation>
+        <translation>: eşitleme başarısız</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="22"/>
         <source>: downloading</source>
-        <translation type="unfinished"></translation>
+        <translation>: indiriliyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="23"/>
         <source>: waiting for connection or paused</source>
-        <translation type="unfinished"></translation>
+        <translation>: bağlantı bekleniyor veya duraklatıldı</translation>
     </message>
 </context>
 <context>
@@ -6725,7 +6725,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTitleField.qml" line="120"/>
         <source>Video title</source>
-        <translation type="unfinished"></translation>
+        <translation>Video başlığı</translation>
     </message>
 </context>
 <context>
@@ -6821,185 +6821,185 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="82"/>
         <source>File</source>
-        <translation type="unfinished">Dosya</translation>
+        <translation>Dosya</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="84"/>
         <source>Attach file</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosya ekle</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="90"/>
         <source>Tasks</source>
-        <translation type="unfinished"></translation>
+        <translation>Görevler</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="91"/>
         <source>Insert task list</source>
-        <translation type="unfinished"></translation>
+        <translation>Görev listesi ekle</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="97"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydet</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="97"/>
         <source>Dictate</source>
-        <translation type="unfinished"></translation>
+        <translation>Dikte et</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="99"/>
         <source>Record audio</source>
-        <translation type="unfinished">Ses kaydet</translation>
+        <translation>Ses kaydet</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="99"/>
         <source>Speech to text</source>
-        <translation type="unfinished">Konuşmayı metne dönüştür</translation>
+        <translation>Konuşmayı metne dönüştür</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="105"/>
         <source>Media</source>
-        <translation type="unfinished">Medya</translation>
+        <translation>Medya</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="107"/>
         <source>Insert media or take photo</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya ekle veya fotoğraf çek</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="115"/>
         <source>Choose media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya seç</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="117"/>
         <source>Take photo</source>
-        <translation type="unfinished"></translation>
+        <translation>Fotoğraf çek</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="126"/>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="213"/>
         <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation>Daha fazla</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="127"/>
         <source>More insert actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Diğer ekleme seçenekleri</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="137"/>
         <source>Voice input: Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesli giriş: Ses kaydı</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="145"/>
         <source>Voice input: Speech to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesli giriş: Konuşmayı metne dönüştürme</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="152"/>
         <source>Bullet list</source>
-        <translation type="unfinished">Madde işaretli liste</translation>
+        <translation>Madde işaretli liste</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="153"/>
         <source>Numbered list</source>
-        <translation type="unfinished">Numaralı liste</translation>
+        <translation>Numaralı liste</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="154"/>
         <source>Block quote</source>
-        <translation type="unfinished">Alıntı bloğu</translation>
+        <translation>Alıntı bloğu</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="155"/>
         <source>Code block</source>
-        <translation type="unfinished">Kod bloğu</translation>
+        <translation>Kod bloğu</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="156"/>
         <source>Table</source>
-        <translation type="unfinished">Tablo</translation>
+        <translation>Tablo</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="158"/>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="230"/>
         <source>Paste</source>
-        <translation type="unfinished">Yapıştır</translation>
+        <translation>Yapıştır</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="162"/>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="235"/>
         <source>Select all</source>
-        <translation type="unfinished">Tümünü seç</translation>
+        <translation>Tümünü seç</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="179"/>
         <source>Bold</source>
-        <translation type="unfinished">Kalın</translation>
+        <translation>Kalın</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="190"/>
         <source>Italic</source>
-        <translation type="unfinished">İtalik</translation>
+        <translation>İtalik</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="201"/>
         <source>Strikethrough</source>
-        <translation type="unfinished">Üstü çizili</translation>
+        <translation>Üstü çizili</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="206"/>
         <source>Copy</source>
-        <translation type="unfinished">Kopyala</translation>
+        <translation>Kopyala</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="215"/>
         <source>Selection actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçim işlemleri</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="225"/>
         <source>Cut</source>
-        <translation type="unfinished">Kes</translation>
+        <translation>Kes</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="237"/>
         <source>Select line</source>
-        <translation type="unfinished"></translation>
+        <translation>Satırı seç</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="242"/>
         <source>Select block</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloğu seç</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="246"/>
         <source>Clear selection</source>
-        <translation type="unfinished">Seçimi temizle</translation>
+        <translation>Seçimi temizle</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="261"/>
         <source>Cancel</source>
-        <translation type="unfinished">İptal</translation>
+        <translation>İptal</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="270"/>
         <source>Recording…</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydediliyor…</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="270"/>
         <source>Saving…</source>
-        <translation type="unfinished">Kaydediliyor…</translation>
+        <translation>Kaydediliyor…</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteActionBar.qml" line="277"/>
         <source>Stop recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydı durdur</translation>
     </message>
 </context>
 <context>
@@ -7007,72 +7007,72 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="52"/>
         <source>Back</source>
-        <translation type="unfinished">Geri</translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="82"/>
         <source>Share</source>
-        <translation type="unfinished">Paylaş</translation>
+        <translation>Paylaş</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="99"/>
         <source>Undo %1</source>
-        <translation type="unfinished">Geri al: %1</translation>
+        <translation>Geri al: %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="99"/>
         <source>Undo</source>
-        <translation type="unfinished">Geri al</translation>
+        <translation>Geri al</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="116"/>
         <source>Redo %1</source>
-        <translation type="unfinished">Yinele: %1</translation>
+        <translation>Yinele: %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="116"/>
         <source>Redo</source>
-        <translation type="unfinished">Yinele</translation>
+        <translation>Yinele</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="131"/>
         <source>More note actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Diğer not işlemleri</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="144"/>
         <source>Find in note</source>
-        <translation type="unfinished">Notta bul</translation>
+        <translation>Notta bul</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="145"/>
         <source>Copy note</source>
-        <translation type="unfinished">Notu kopyala</translation>
+        <translation>Notu kopyala</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="146"/>
         <source>Export</source>
-        <translation type="unfinished">Dışa aktar</translation>
+        <translation>Dışa aktar</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="150"/>
         <source>Add to Home screen</source>
-        <translation type="unfinished">Ana ekrana ekle</translation>
+        <translation>Ana ekrana ekle</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="155"/>
         <source>Switch to plain text</source>
-        <translation type="unfinished">Düz metne geç</translation>
+        <translation>Düz metne geç</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="155"/>
         <source>Switch to Markdown</source>
-        <translation type="unfinished">Markdown&apos;a geç</translation>
+        <translation>Markdown&apos;a geç</translation>
     </message>
     <message>
         <location filename="../src/mobile/MobileNoteTopBar.qml" line="160"/>
         <source>Delete note</source>
-        <translation type="unfinished">Notu sil</translation>
+        <translation>Notu sil</translation>
     </message>
 </context>
 <context>
@@ -7093,7 +7093,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteCollectionView.qml" line="422"/>
         <source>%1 — loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — yükleniyor…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
@@ -7279,33 +7279,33 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="43"/>
         <source>The note could not be moved to the Recycle Bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Not çöp kutusuna taşınamadı.</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="44"/>
         <location filename="../src/mobile/NoteEditorPage.qml" line="53"/>
         <source>Delete note</source>
-        <translation type="unfinished">Notu sil</translation>
+        <translation>Notu sil</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="54"/>
         <source>Move this note to Trash?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu not çöp kutusuna taşınsın mı?</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
         <source>Delete</source>
-        <translation type="unfinished">Sil</translation>
+        <translation>Sil</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="55"/>
         <source>Cancel</source>
-        <translation type="unfinished">İptal</translation>
+        <translation>İptal</translation>
     </message>
     <message>
         <location filename="../src/mobile/NoteEditorPage.qml" line="135"/>
         <source>AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep</translation>
     </message>
 </context>
 <context>
@@ -7349,42 +7349,42 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="235"/>
         <source>Reorder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sırasını değiştir</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="236"/>
         <source>Reorder group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 grubunun sırasını değiştir</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="321"/>
         <source>Opening note</source>
-        <translation type="unfinished"></translation>
+        <translation>Not açılıyor</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="337"/>
         <source>Collapse %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 daralt</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="338"/>
         <source>Expand %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 genişlet</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite group</source>
-        <translation type="unfinished"></translation>
+        <translation>Favori grup</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite note</source>
-        <translation type="unfinished"></translation>
+        <translation>Favori not</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="428"/>
         <source>Select %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 seç</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
@@ -7677,7 +7677,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1041"/>
         <source>Backup and restore…</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekleme ve geri yükleme…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1065"/>
@@ -7707,22 +7707,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1113"/>
         <source>Could not add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket eklenemedi</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1121"/>
         <source>Add tag to selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçili notlara etiket ekle</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1132"/>
         <source>Tag name (without #)</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket adı (# olmadan)</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1147"/>
         <source>Add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket ekle</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
@@ -7732,7 +7732,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
         <source>New archived folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni arşivlenmiş klasör</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
@@ -7742,7 +7742,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
         <source>Create and archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Oluştur ve arşivle</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1354"/>
@@ -7790,7 +7790,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/NotesManagerWindow.qml" line="12"/>
         <source>Note Manager (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Not Yöneticisi (%1)</translation>
     </message>
 </context>
 <context>
@@ -7798,12 +7798,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/NotesPage.qml" line="38"/>
         <source>+</source>
-        <translation type="unfinished"></translation>
+        <translation>+</translation>
     </message>
     <message>
         <location filename="../src/mobile/NotesPage.qml" line="40"/>
         <source>Add note</source>
-        <translation type="unfinished"></translation>
+        <translation>Not ekle</translation>
     </message>
 </context>
 <context>
@@ -7913,17 +7913,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="32"/>
         <source>Back</source>
-        <translation type="unfinished">Geri</translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="45"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydet</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="66"/>
         <source>This plugin does not expose settings on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu eklenti bu platformda ayar sunmuyor.</translation>
     </message>
 </context>
 <context>
@@ -7936,17 +7936,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="17"/>
         <source>Plugins</source>
-        <translation type="unfinished">Eklentiler</translation>
+        <translation>Eklentiler</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="89"/>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sürüm %1</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="115"/>
         <source>No Android-compatible bundled plugins are registered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Android ile uyumlu yerleşik eklenti kayıtlı değil.</translation>
     </message>
 </context>
 <context>
@@ -7992,7 +7992,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/notesmodel.cpp" line="82"/>
         <location filename="../libanykeep/notesmodel.cpp" line="94"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlıksız not</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="40"/>
@@ -8173,7 +8173,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="80"/>
         <source>Could not add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket eklenemedi</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="82"/>
@@ -8196,12 +8196,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/RootPage.qml" line="24"/>
         <source>Notes</source>
-        <translation type="unfinished">Notlar</translation>
+        <translation>Notlar</translation>
     </message>
     <message>
         <location filename="../src/mobile/RootPage.qml" line="44"/>
         <source>Settings</source>
-        <translation type="unfinished">Ayarlar</translation>
+        <translation>Ayarlar</translation>
     </message>
 </context>
 <context>
@@ -8392,47 +8392,47 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="20"/>
         <source>‹</source>
-        <translation type="unfinished">‹</translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="22"/>
         <source>Back</source>
-        <translation type="unfinished">Geri</translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="27"/>
         <source>Settings</source>
-        <translation type="unfinished">Ayarlar</translation>
+        <translation>Ayarlar</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="43"/>
         <source>General</source>
-        <translation type="unfinished">Genel</translation>
+        <translation>Genel</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="48"/>
         <source>Drafts (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslaklar (%1)</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="53"/>
         <source>Backup and restore</source>
-        <translation type="unfinished">Yedekleme ve geri yükleme</translation>
+        <translation>Yedekleme ve geri yükleme</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="58"/>
         <source>Media storage</source>
-        <translation type="unfinished">Medya deposu</translation>
+        <translation>Medya deposu</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="63"/>
         <source>Storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Depolar</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="68"/>
         <source>Plugins</source>
-        <translation type="unfinished">Eklentiler</translation>
+        <translation>Eklentiler</translation>
     </message>
 </context>
 <context>
@@ -8440,7 +8440,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/SettingsWindow.qml" line="65"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Sıfırla</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/SettingsWindow.qml" line="73"/>
@@ -8491,22 +8491,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="32"/>
         <source>Back</source>
-        <translation type="unfinished">Geri</translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="46"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeniden dene</translation>
     </message>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="46"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydet</translation>
     </message>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="67"/>
         <source>This storage does not expose settings on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu depo bu platformda ayar sunmuyor.</translation>
     </message>
 </context>
 <context>
@@ -8519,27 +8519,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="17"/>
         <source>Storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Depolar</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="123"/>
         <source>Not accessible</source>
-        <translation type="unfinished"></translation>
+        <translation>Erişilemiyor</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="150"/>
         <source>Move %1 up</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 öğesini yukarı taşı</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="164"/>
         <source>Move %1 down</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 öğesini aşağı taşı</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="181"/>
         <source>No note storages are available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılabilir not deposu yok.</translation>
     </message>
 </context>
 <context>
@@ -8565,7 +8565,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="605"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlıksız not</translation>
     </message>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="614"/>

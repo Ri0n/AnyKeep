@@ -6,27 +6,27 @@
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="51"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Temizle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="55"/>
         <source>Clear displayed log</source>
-        <translation type="unfinished"></translation>
+        <translation>Görüntülenen günlüğü temizle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="62"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Ara</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="68"/>
         <source>Find next</source>
-        <translation type="unfinished"></translation>
+        <translation>Sonrakini bul</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/ActivityLogView.qml" line="76"/>
         <source>Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Filtre</translation>
     </message>
 </context>
 <context>
@@ -47,32 +47,32 @@
     <message>
         <location filename="../androidplatformservices.cpp" line="346"/>
         <source>Could not write the exported file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dışa aktarılan dosya yazılamadı.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="441"/>
         <source>Speak now</source>
-        <translation type="unfinished"></translation>
+        <translation>Şimdi konuşun</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="486"/>
         <source>Could not read the selected image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen görsel okunamadı.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="521"/>
         <source>Could not read the selected file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen dosya okunamadı.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="578"/>
         <source>The camera did not return a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kamera fotoğraf döndürmedi.</translation>
     </message>
     <message>
         <location filename="../androidplatformservices.cpp" line="625"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep notu</translation>
     </message>
 </context>
 <context>
@@ -80,7 +80,7 @@
     <message>
         <location filename="../mobileapplication.cpp" line="134"/>
         <source>Spell checker %1 is already active; %2 was ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 yazım denetleyicisi zaten etkin; %2 yok sayıldı.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="172"/>
@@ -90,105 +90,105 @@
     <message>
         <location filename="../mobileapplication.cpp" line="227"/>
         <source>Previous local changes unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Önceki yerel değişikliklere erişilemiyor</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="228"/>
         <source>Some unsaved edits or local attachments could not be restored. Your saved notes are still available for editing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaydedilmemiş bazı düzenlemeler veya yerel ekler geri yüklenemedi. Kaydedilmiş notlarınızı düzenlemeye devam edebilirsiniz.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="306"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>Atanmamış</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="314"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlıksız not</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="375"/>
         <source>Close the current note before opening another draft.</source>
-        <translation type="unfinished"></translation>
+        <translation>Başka bir taslağı açmadan önce geçerli notu kapatın.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="381"/>
         <location filename="../mobileapplication.cpp" line="411"/>
         <source>The draft identifier is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak tanımlayıcısı geçersiz.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="386"/>
         <source>The draft is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak artık kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="394"/>
         <source>The storage associated with this draft is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu taslağa bağlı depoya erişilemiyor.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="401"/>
         <source>The note associated with this draft could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu taslağa bağlı not açılamadı.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="433"/>
         <source>Could not open the system backup document picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem yedekleme belgesi seçicisi açılamadı.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="466"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep notu</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="485"/>
         <source>No application is available for sharing this note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu notu paylaşabilecek bir uygulama yok.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="499"/>
         <source>Could not open the system document exporter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem belge dışa aktarma aracı açılamadı.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="523"/>
         <source>Android speech recognition is not available on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Android konuşma tanıma bu cihazda kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="535"/>
         <location filename="../mobileapplication.cpp" line="543"/>
         <source>Microphone permission is required for voice input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesli giriş için mikrofon izni gerekiyor.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="587"/>
         <location filename="../mobileapplication.cpp" line="598"/>
         <source>Microphone permission is required for audio recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses kaydı için mikrofon izni gerekiyor.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="610"/>
         <source>Enable Android speech recognition in Settings first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Önce Ayarlar'dan Android konuşma tanımayı etkinleştirin.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="625"/>
         <source>Could not start Android speech recognition.</source>
-        <translation type="unfinished"></translation>
+        <translation>Android konuşma tanıma başlatılamadı.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="649"/>
         <source>Save the note before adding it to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ana ekrana eklemeden önce notu kaydedin.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="653"/>
         <source>The launcher could not add this note to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlatıcı bu notu ana ekrana ekleyemedi.</translation>
     </message>
 </context>
 <context>
@@ -196,32 +196,32 @@
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="33"/>
         <source>Could not insert the captured photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Çekilen fotoğraf eklenemedi.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="44"/>
         <source>Could not insert the selected media.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen medya eklenemedi.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="54"/>
         <source>Could not attach the selected file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçilen dosya eklenemedi.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="70"/>
         <source>Could not open the system media picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem medya seçicisi açılamadı.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="84"/>
         <source>Could not open the system camera.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem kamerası açılamadı.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="100"/>
         <source>Could not open the system file picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem dosya seçicisi açılamadı.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="113"/>
@@ -229,32 +229,32 @@
         <location filename="../mobileeditorplatformbackend.cpp" line="127"/>
         <location filename="../mobileeditorplatformbackend.cpp" line="166"/>
         <source>The attached file is not available locally.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya yerel olarak kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="134"/>
         <source>Could not create a temporary directory for the attached file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya için geçici dizin oluşturulamadı.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="145"/>
         <source>Could not prepare the attached file for opening.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya açılmak üzere hazırlanamadı.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="150"/>
         <source>Could not prepare the attached file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya hazırlanamadı: %1</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="154"/>
         <source>No application could open the attached file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı açabilecek bir uygulama bulunamadı.</translation>
     </message>
     <message>
         <location filename="../mobileeditorplatformbackend.cpp" line="194"/>
         <source>Could not open the system file export picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem dosya dışa aktarma seçicisi açılamadı.</translation>
     </message>
 </context>
 <context>
@@ -262,12 +262,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="78"/>
         <source>XMPP Private Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>XMPP Özel Notlar</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="79"/>
         <source>Synchronizes end-to-end encrypted notes through the account&apos;s XMPP PEP service</source>
-        <translation type="unfinished"></translation>
+        <translation>Uçtan uca şifrelenmiş notları hesabın XMPP PEP hizmeti üzerinden eşitler</translation>
     </message>
 </context>
 <context>
@@ -333,72 +333,72 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="16"/>
         <source>File</source>
-        <translation type="unfinished">Dosya</translation>
+        <translation>Dosya</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="57"/>
         <source>%1 B</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 B</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="59"/>
         <source>%1 KB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 KB</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="61"/>
         <source>%1 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 MB</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="62"/>
         <source>%1 GB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 GB</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="129"/>
         <source>Attached file</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosya</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="166"/>
         <source>Open attached file</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı aç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="191"/>
         <source>Save attached file to…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı şuraya kaydet…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="216"/>
         <source>Show attached file in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı klasörde göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="230"/>
         <source>Remove attached file</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı kaldır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="256"/>
         <source>Open</source>
-        <translation type="unfinished">Aç</translation>
+        <translation>Aç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="261"/>
         <source>Save To…</source>
-        <translation type="unfinished"></translation>
+        <translation>Şuraya kaydet…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="266"/>
         <source>Show in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörde göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="272"/>
         <source>Remove Attached File</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekli dosyayı kaldır</translation>
     </message>
 </context>
 <context>
@@ -406,174 +406,174 @@
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="20"/>
         <source>Backup and restore</source>
-        <translation type="unfinished">Yedekleme ve geri yükleme</translation>
+        <translation>Yedekleme ve geri yükleme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="64"/>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="344"/>
         <source>Export</source>
-        <translation type="unfinished">Dışa aktar</translation>
+        <translation>Dışa aktar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="65"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Geri yükle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="85"/>
         <source>Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Yapılandırılmış depolarınızdaki notları, taslakları, erişilebilir ekleri ve klasörleri dışa aktarın. Çöp kutusundaki notlar dahil edilmez.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="89"/>
         <source>Choose destination folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Hedef klasörü seç…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="98"/>
         <source>Backup name</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedek adı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="108"/>
         <source>Encrypt</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifrele</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="119"/>
         <source>Archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Arşivle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="126"/>
         <source>Encrypt the entire ZIP archive.</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP arşivinin tamamını şifrele.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="127"/>
         <source>Create a standard ZIP file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Standart bir ZIP dosyası oluştur.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="128"/>
         <source>Create an encrypted PTF directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreli bir PTF dizini oluştur.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="129"/>
         <source>Create a readable PTF directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Okunabilir bir PTF dizini oluştur.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="134"/>
         <source>Output: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Çıktı: %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="142"/>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="195"/>
         <source>Backup password</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedek parolası</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="151"/>
         <source>Confirm password</source>
-        <translation type="unfinished"></translation>
+        <translation>Parolayı doğrula</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="159"/>
         <source>Keep this password safe. It is required to restore the backup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu parolayı güvenli bir yerde saklayın. Yedeği geri yüklemek için gereklidir.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="169"/>
         <source>Choose a backup file or directory. Its format is detected automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir yedek dosyası veya dizini seçin. Biçimi otomatik olarak algılanır.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="173"/>
         <source>Choose file…</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosya seç…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="177"/>
         <source>Choose directory…</source>
-        <translation type="unfinished"></translation>
+        <translation>Dizin seç…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="202"/>
         <source>Recovery creates local drafts for your review. It does not overwrite or publish existing notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma, gözden geçirmeniz için yerel taslaklar oluşturur. Mevcut notların üzerine yazmaz veya onları yayımlamaz.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="212"/>
         <source>Choose what to recover. All notes are initially skipped; recovered notes remain drafts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarılacak öğeleri seçin. Başlangıçta tüm notlar atlanır; kurtarılan notlar taslak olarak kalır.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="215"/>
         <source>Recover all as drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Tümünü taslak olarak kurtar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="240"/>
         <source>Untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlıksız</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>Atla</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Keep draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslağı koru</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Create copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopya oluştur</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="283"/>
         <source>Import folder structure</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör yapısını içe aktar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="289"/>
         <source>I accept that this backup is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu yedeğin eksik olduğunu kabul ediyorum</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="310"/>
         <source>Backup activity</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekleme günlüğü</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="335"/>
         <source>Cancel</source>
-        <translation type="unfinished">İptal</translation>
+        <translation>İptal</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="335"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Kapat</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="342"/>
         <source>Recover</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="343"/>
         <source>New backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni yedek</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="344"/>
         <source>Inspect backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedeği incele</translation>
     </message>
 </context>
 <context>
@@ -581,17 +581,17 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/CodeBlock.qml" line="105"/>
         <source>Disable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Kod satırlarını kaydırmayı kapat</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/CodeBlock.qml" line="106"/>
         <source>Enable code line wrapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Kod satırlarını kaydırmayı aç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/CodeBlock.qml" line="132"/>
         <source>Copy code</source>
-        <translation type="unfinished"></translation>
+        <translation>Kodu kopyala</translation>
     </message>
 </context>
 <context>
@@ -599,12 +599,12 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/CustomDictionaryDialog.qml" line="17"/>
         <source>Custom Dictionary</source>
-        <translation type="unfinished"></translation>
+        <translation>Özel sözlük</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/CustomDictionaryDialog.qml" line="32"/>
         <source>One word per line</source>
-        <translation type="unfinished"></translation>
+        <translation>Her satıra bir sözcük</translation>
     </message>
 </context>
 <context>
@@ -648,7 +648,7 @@
     <message>
         <location filename="../DraftsPage.qml" line="87"/>
         <source>%1 · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2</translation>
     </message>
     <message>
         <location filename="../DraftsPage.qml" line="131"/>
@@ -661,102 +661,102 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="22"/>
         <source>Insert row above</source>
-        <translation type="unfinished"></translation>
+        <translation>Üste satır ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="23"/>
         <source>Insert row below</source>
-        <translation type="unfinished"></translation>
+        <translation>Alta satır ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="27"/>
         <source>Delete row</source>
-        <translation type="unfinished"></translation>
+        <translation>Satırı sil</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="32"/>
         <source>Insert column left</source>
-        <translation type="unfinished"></translation>
+        <translation>Sola sütun ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="33"/>
         <source>Insert column right</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağa sütun ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="37"/>
         <source>Delete column</source>
-        <translation type="unfinished"></translation>
+        <translation>Sütunu sil</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="44"/>
         <source>Delete table</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabloyu sil</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="51"/>
         <source>Add to dictionary</source>
-        <translation type="unfinished"></translation>
+        <translation>Sözlüğe ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="59"/>
         <source>Spell Check</source>
-        <translation type="unfinished"></translation>
+        <translation>Yazım denetimi</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="67"/>
         <source>Edit Custom Dictionary…</source>
-        <translation type="unfinished"></translation>
+        <translation>Özel sözlüğü düzenle…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="76"/>
         <source>Undo %1</source>
-        <translation type="unfinished">Geri al: %1</translation>
+        <translation>Geri al: %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="76"/>
         <source>Undo</source>
-        <translation type="unfinished">Geri al</translation>
+        <translation>Geri al</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="85"/>
         <source>Redo %1</source>
-        <translation type="unfinished">Yinele: %1</translation>
+        <translation>Yinele: %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="85"/>
         <source>Redo</source>
-        <translation type="unfinished">Yinele</translation>
+        <translation>Yinele</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="96"/>
         <source>Copy Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlantıyı kopyala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="100"/>
         <source>Cut</source>
-        <translation type="unfinished">Kes</translation>
+        <translation>Kes</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="101"/>
         <source>Copy</source>
-        <translation type="unfinished">Kopyala</translation>
+        <translation>Kopyala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="107"/>
         <source>Copy Markdown</source>
-        <translation type="unfinished"></translation>
+        <translation>Markdown olarak kopyala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="113"/>
         <source>Paste</source>
-        <translation type="unfinished">Yapıştır</translation>
+        <translation>Yapıştır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="130"/>
         <source>Select All</source>
-        <translation type="unfinished"></translation>
+        <translation>Tümünü seç</translation>
     </message>
 </context>
 <context>
@@ -765,26 +765,26 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="59"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="704"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Klavye kısayolları</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="78"/>
         <source>Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Düzenleme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="79"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="692"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="793"/>
         <source>Undo</source>
-        <translation type="unfinished">Geri al</translation>
+        <translation>Geri al</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="80"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="698"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="799"/>
         <source>Redo</source>
-        <translation type="unfinished">Yinele</translation>
+        <translation>Yinele</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="81"/>
@@ -792,22 +792,22 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="703"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="804"/>
         <source>Find in note</source>
-        <translation type="unfinished">Notta bul</translation>
+        <translation>Notta bul</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="82"/>
         <source>Select all</source>
-        <translation type="unfinished">Tümünü seç</translation>
+        <translation>Tümünü seç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="83"/>
         <source>Copy / Cut / Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopyala / Kes / Yapıştır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="86"/>
         <source>Inline formatting</source>
-        <translation type="unfinished"></translation>
+        <translation>Satır içi biçimlendirme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="87"/>
@@ -815,7 +815,7 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="743"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="843"/>
         <source>Bold</source>
-        <translation type="unfinished">Kalın</translation>
+        <translation>Kalın</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="88"/>
@@ -823,12 +823,12 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="744"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="844"/>
         <source>Italic</source>
-        <translation type="unfinished">İtalik</translation>
+        <translation>İtalik</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="89"/>
         <source>Underline</source>
-        <translation type="unfinished"></translation>
+        <translation>Altı çizili</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="90"/>
@@ -836,22 +836,22 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="745"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="845"/>
         <source>Strikethrough</source>
-        <translation type="unfinished">Üstü çizili</translation>
+        <translation>Üstü çizili</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="91"/>
         <source>Inline code</source>
-        <translation type="unfinished"></translation>
+        <translation>Satır içi kod</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="92"/>
         <source>Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlantı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="95"/>
         <source>Paragraphs and blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Paragraflar ve bloklar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="96"/>
@@ -859,17 +859,17 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="733"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="833"/>
         <source>Normal paragraph</source>
-        <translation type="unfinished"></translation>
+        <translation>Normal paragraf</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="97"/>
         <source>Heading 1…6</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlık 1…6</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="100"/>
         <source>Lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Listeler</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="101"/>
@@ -877,7 +877,7 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="719"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="819"/>
         <source>Numbered list</source>
-        <translation type="unfinished">Numaralı liste</translation>
+        <translation>Numaralı liste</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="102"/>
@@ -885,7 +885,7 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="718"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="818"/>
         <source>Bullet list</source>
-        <translation type="unfinished">Madde işaretli liste</translation>
+        <translation>Madde işaretli liste</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="103"/>
@@ -893,151 +893,151 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="720"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="820"/>
         <source>Task list</source>
-        <translation type="unfinished"></translation>
+        <translation>Görev listesi</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="104"/>
         <source>Indent / outdent list item</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste öğesinin girintisini artır / azalt</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="107"/>
         <source>Code blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Kod blokları</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="108"/>
         <source>Indent / outdent</source>
-        <translation type="unfinished"></translation>
+        <translation>Girintiyi artır / azalt</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="171"/>
         <source>H%1</source>
-        <translation type="unfinished"></translation>
+        <translation>B%1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="171"/>
         <source>P</source>
-        <translation type="unfinished"></translation>
+        <translation>P</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="228"/>
         <source>‹</source>
-        <translation type="unfinished">‹</translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="231"/>
         <source>Back</source>
-        <translation type="unfinished">Geri</translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="303"/>
         <source>Stop audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses kaydını durdur</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="305"/>
         <source>Hold to record audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses kaydetmek için basılı tutun</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="306"/>
         <source>Record audio</source>
-        <translation type="unfinished">Ses kaydet</translation>
+        <translation>Ses kaydet</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="307"/>
         <source>Hold to dictate text</source>
-        <translation type="unfinished"></translation>
+        <translation>Metin dikte etmek için basılı tutun</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="308"/>
         <source>Voice input</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesli giriş</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="336"/>
         <source>Microphone mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofon modu</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="346"/>
         <source>Speech to text</source>
-        <translation type="unfinished">Konuşmayı metne dönüştür</translation>
+        <translation>Konuşmayı metne dönüştür</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="353"/>
         <source>Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Ses kaydı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="712"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="812"/>
         <source>Switch to plain text</source>
-        <translation type="unfinished">Düz metne geç</translation>
+        <translation>Düz metne geç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="712"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="812"/>
         <source>Switch to Markdown</source>
-        <translation type="unfinished">Markdown&apos;a geç</translation>
+        <translation>Markdown&apos;a geç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="398"/>
         <source>Insert list</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="427"/>
         <source>Insert table</source>
-        <translation type="unfinished"></translation>
+        <translation>Tablo ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="446"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="458"/>
         <source> ▾</source>
-        <translation type="unfinished"></translation>
+        <translation> ▾</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="461"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="731"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="831"/>
         <source>Paragraph style</source>
-        <translation type="unfinished"></translation>
+        <translation>Paragraf biçimi</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="469"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="734"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="834"/>
         <source>Heading 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlık 1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="470"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="735"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="835"/>
         <source>Heading 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlık 2</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="471"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="736"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="836"/>
         <source>Heading 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlık 3</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="472"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="737"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="837"/>
         <source>Heading 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlık 4</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="473"/>
@@ -1046,162 +1046,162 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="821"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="838"/>
         <source>Block quote</source>
-        <translation type="unfinished">Alıntı bloğu</translation>
+        <translation>Alıntı bloğu</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="481"/>
         <source>B</source>
-        <translation type="unfinished"></translation>
+        <translation>K</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="498"/>
         <source>I</source>
-        <translation type="unfinished"></translation>
+        <translation>İ</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="515"/>
         <source>S</source>
-        <translation type="unfinished"></translation>
+        <translation>Ü</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="543"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="746"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="846"/>
         <source>Code</source>
-        <translation type="unfinished"></translation>
+        <translation>Kod</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="563"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="747"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="847"/>
         <source>Edit link</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlantıyı düzenle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="590"/>
         <source>Move to folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasöre taşı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="622"/>
         <source>Remove from favorites</source>
-        <translation type="unfinished">Favorilerden kaldır</translation>
+        <translation>Favorilerden kaldır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="622"/>
         <source>Add to favorites</source>
-        <translation type="unfinished">Favorilere ekle</translation>
+        <translation>Favorilere ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="660"/>
         <source>Delete note</source>
-        <translation type="unfinished">Notu sil</translation>
+        <translation>Notu sil</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="670"/>
         <source>⋮</source>
-        <translation type="unfinished"></translation>
+        <translation>⋮</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="675"/>
         <source>More actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Diğer işlemler</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="692"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="793"/>
         <source>Undo %1</source>
-        <translation type="unfinished">Geri al: %1</translation>
+        <translation>Geri al: %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="698"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="799"/>
         <source>Redo %1</source>
-        <translation type="unfinished">Yinele: %1</translation>
+        <translation>Yinele: %1</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="702"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="803"/>
         <source>Copy note</source>
-        <translation type="unfinished">Notu kopyala</translation>
+        <translation>Notu kopyala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="706"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="806"/>
         <source>Check spelling in note</source>
-        <translation type="unfinished"></translation>
+        <translation>Notun yazımını denetle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="717"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="817"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="722"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="822"/>
         <source>Code block</source>
-        <translation type="unfinished">Kod bloğu</translation>
+        <translation>Kod bloğu</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="723"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="823"/>
         <source>Table</source>
-        <translation type="unfinished">Tablo</translation>
+        <translation>Tablo</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="725"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="825"/>
         <source>Media</source>
-        <translation type="unfinished">Medya</translation>
+        <translation>Medya</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="741"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="841"/>
         <source>Formatting</source>
-        <translation type="unfinished"></translation>
+        <translation>Biçimlendirme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="753"/>
         <source>Print</source>
-        <translation type="unfinished"></translation>
+        <translation>Yazdır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="758"/>
         <source>Export</source>
-        <translation type="unfinished">Dışa aktar</translation>
+        <translation>Dışa aktar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="764"/>
         <source>Pin</source>
         <extracomment>Pin the note to the desktop or keep its window above other windows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Sabitle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="766"/>
         <source>Pin to desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>Masaüstüne sabitle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="771"/>
         <source>Keep on top</source>
-        <translation type="unfinished"></translation>
+        <translation>Her zaman üstte tut</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="781"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="861"/>
         <source>Delete</source>
-        <translation type="unfinished">Sil</translation>
+        <translation>Sil</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="851"/>
         <source>Share</source>
-        <translation type="unfinished">Paylaş</translation>
+        <translation>Paylaş</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="855"/>
         <source>Add to Home screen</source>
-        <translation type="unfinished">Ana ekrana ekle</translation>
+        <translation>Ana ekrana ekle</translation>
     </message>
 </context>
 <context>
@@ -1209,22 +1209,22 @@
     <message>
         <location filename="../../../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
         <source>Archive in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörde arşivle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="17"/>
         <source>Move to folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasöre taşı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="56"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörsüz</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="91"/>
         <source>Create archived folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Arşivlenmiş klasör oluştur…</translation>
     </message>
 </context>
 <context>
@@ -1357,12 +1357,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="42"/>
         <source>Gemini speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemini konuşma tanıma</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="43"/>
         <source>Transcribes live and recorded audio with the Gemini API</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemini API ile canlı ve kaydedilmiş sesi metne dönüştürür</translation>
     </message>
 </context>
 <context>
@@ -1370,17 +1370,17 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/LinkEditorPopup.qml" line="109"/>
         <source>Paste or type a link</source>
-        <translation type="unfinished"></translation>
+        <translation>Bağlantı yapıştırın veya yazın</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/LinkEditorPopup.qml" line="121"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Uygula</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/LinkEditorPopup.qml" line="127"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaldır</translation>
     </message>
 </context>
 <context>
@@ -1425,117 +1425,117 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Media title</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya başlığı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Alt text</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternatif metin</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="341"/>
         <source>Waiting for the source device…</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaynak cihaz bekleniyor…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="343"/>
         <source>Synchronizing image…</source>
-        <translation type="unfinished"></translation>
+        <translation>Görüntü eşitleniyor…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="344"/>
         <source>Image unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Görüntü kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="536"/>
         <source>Align left</source>
-        <translation type="unfinished"></translation>
+        <translation>Sola hizala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="537"/>
         <source>Align right</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağa hizala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="538"/>
         <source>Align center</source>
-        <translation type="unfinished"></translation>
+        <translation>Ortala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="566"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya boyutunu ve hizalamasını sıfırla</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="611"/>
         <source>Media transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya metin dökümü</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="644"/>
         <source>Move out of encrypted storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreli depodan dışarı taşı…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="646"/>
         <source>Copy into encrypted storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreli depoya kopyala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="651"/>
         <source>Save To…</source>
-        <translation type="unfinished"></translation>
+        <translation>Şuraya kaydet…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="653"/>
         <source>Show in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörde göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="656"/>
         <source>View file</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosyayı görüntüle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="659"/>
         <source>Align Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Sola hizala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="660"/>
         <source>Align Center</source>
-        <translation type="unfinished"></translation>
+        <translation>Ortala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="661"/>
         <source>Align Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağa hizala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="662"/>
         <source>Reset Size and Alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Boyutu ve hizalamayı sıfırla</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Show transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>Metin dökümünü göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesi metne dönüştür</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="669"/>
         <source>Transcribe again</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeniden metne dönüştür</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="673"/>
         <source>Remove Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medyayı kaldır</translation>
     </message>
 </context>
 <context>
@@ -1543,47 +1543,47 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="23"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="241"/>
         <source>Image unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Görüntü kullanılamıyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="266"/>
         <source>Previous file</source>
-        <translation type="unfinished"></translation>
+        <translation>Önceki dosya</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="277"/>
         <source>Next file</source>
-        <translation type="unfinished"></translation>
+        <translation>Sonraki dosya</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
         <source>Saving…</source>
-        <translation type="unfinished">Kaydediliyor…</translation>
+        <translation>Kaydediliyor…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>Farklı kaydet…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Duraklat</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Oynat</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="298"/>
         <source>Close player</source>
-        <translation type="unfinished"></translation>
+        <translation>Oynatıcıyı kapat</translation>
     </message>
 </context>
 <context>
@@ -1592,152 +1592,152 @@
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="253"/>
         <source>Delete note and attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Notu ve eklerini sil</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="28"/>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="248"/>
         <source>Remove attachment</source>
-        <translation type="unfinished"></translation>
+        <translation>Eki kaldır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="35"/>
         <source>Permanently delete this note and all its attachments?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu not ve tüm ekleri kalıcı olarak silinsin mi?</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="36"/>
         <source>Remove this attachment from the note? Shared files are kept until no notes use them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu ek nottan kaldırılsın mı? Ortak dosyalar, başka notlar tarafından kullanıldıkları sürece korunur.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="63"/>
         <source>Downloads</source>
-        <translation type="unfinished"></translation>
+        <translation>İndirmeler</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="67"/>
         <source>Download rate limit (bytes/s). Zero means unlimited. Applies to new scheduled transfers, not active streams.</source>
-        <translation type="unfinished"></translation>
+        <translation>İndirme hızı sınırı (bayt/sn). Sıfır, sınırsız anlamına gelir. Etkin akışlara değil, yeni planlanan aktarımlara uygulanır.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="80"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Uygula</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="89"/>
         <source>Download settings are saved immediately.</source>
-        <translation type="unfinished"></translation>
+        <translation>İndirme ayarları hemen kaydedilir.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="92"/>
         <source>Local media cleanup</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerel medya temizliği</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="96"/>
         <source>Unused local media is checked automatically. Files younger than 24 hours are retained.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılmayan yerel medya dosyaları otomatik olarak denetlenir. 24 saatten yeni dosyalar korunur.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="116"/>
         <source>Clean up unused media</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılmayan medyayı temizle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>Hide cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>Temizlik günlüğünü gizle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="127"/>
         <source>View cleanup log</source>
-        <translation type="unfinished"></translation>
+        <translation>Temizlik günlüğünü göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>Hide media owners</source>
         <extracomment>Owners are notes, drafts or internal references retaining a media file, not filesystem users.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Medya kullanım kayıtlarını gizle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="139"/>
         <source>View media owners</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya kullanım kayıtlarını göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="180"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Yenile</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="229"/>
         <source>Open note</source>
-        <translation type="unfinished"></translation>
+        <translation>Notu aç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="235"/>
         <source>View file</source>
-        <translation type="unfinished"></translation>
+        <translation>Dosyayı görüntüle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="242"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>Farklı kaydet…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="259"/>
         <source>Copy</source>
-        <translation type="unfinished">Kopyala</translation>
+        <translation>Kopyala</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="280"/>
         <source>Live media reference</source>
         <extracomment>An in-memory reference that prevents media garbage collection.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Etkin medya başvurusu</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="281"/>
         <source>Draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Taslak</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="282"/>
         <source>Recovery draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurtarma taslağı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="283"/>
         <source>PTF note</source>
-        <translation type="unfinished"></translation>
+        <translation>PTF notu</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="284"/>
         <source>Jingle publication</source>
-        <translation type="unfinished"></translation>
+        <translation>Jingle yayını</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="286"/>
         <source>External attachment locator</source>
         <extracomment>Stored descriptor locating an attachment outside the encrypted media store.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Harici ek konum bilgisi</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="288"/>
         <source>Protected external file</source>
         <extracomment>Protected from automatic garbage collection, not necessarily encrypted.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Korunan harici dosya</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="289"/>
         <source>Unknown remote media source</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilinmeyen uzak medya kaynağı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/MediaStorageSettings.qml" line="310"/>
         <source>Actions</source>
-        <translation type="unfinished"></translation>
+        <translation>İşlemler</translation>
     </message>
 </context>
 <context>
@@ -1745,7 +1745,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Note media</source>
-        <translation type="unfinished"></translation>
+        <translation>Not medyası</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
@@ -1755,22 +1755,22 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
         <source>: available offline</source>
-        <translation type="unfinished"></translation>
+        <translation>: çevrimdışı kullanılabilir</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="20"/>
         <source>: synchronization failed</source>
-        <translation type="unfinished"></translation>
+        <translation>: eşitleme başarısız</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="22"/>
         <source>: downloading</source>
-        <translation type="unfinished"></translation>
+        <translation>: indiriliyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="23"/>
         <source>: waiting for connection or paused</source>
-        <translation type="unfinished"></translation>
+        <translation>: bağlantı bekleniyor veya duraklatıldı</translation>
     </message>
 </context>
 <context>
@@ -1778,7 +1778,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTitleField.qml" line="120"/>
         <source>Video title</source>
-        <translation type="unfinished"></translation>
+        <translation>Video başlığı</translation>
     </message>
 </context>
 <context>
@@ -1786,57 +1786,57 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="127"/>
         <source>Loading media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya yükleniyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Pause media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medyayı duraklat</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Play media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medyayı oynat</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Show transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>Metin dökümünü göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesi metne dönüştür</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Tam ekrandan çık</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Tam ekran</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="210"/>
         <source>Exit full screen video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video tam ekranından çık</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="211"/>
         <source>Show video full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Videoyu tam ekranda göster</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="238"/>
         <source>Open video in a separate window</source>
-        <translation type="unfinished"></translation>
+        <translation>Videoyu ayrı pencerede aç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="265"/>
         <source>Media actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Medya işlemleri</translation>
     </message>
 </context>
 <context>
@@ -1845,28 +1845,28 @@
         <location filename="../../../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Seeking video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video sarılıyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Loading video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video yükleniyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="109"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="267"/>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Tam ekrandan çık</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="268"/>
         <source>Exit full screen video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video tam ekranından çık</translation>
     </message>
 </context>
 <context>
@@ -2133,12 +2133,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="31"/>
         <source>Nextcloud Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud Notes</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="32"/>
         <source>Reads and writes notes using the Nextcloud Notes REST API</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud Notes REST API üzerinden notları okur ve yazar</translation>
     </message>
 </context>
 <context>
@@ -2146,12 +2146,12 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteBlockEditorImpl.qml" line="427"/>
         <source>Move selected list items</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçili liste öğelerini taşı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteBlockEditorImpl.qml" line="427"/>
         <source>Move selected blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçili blokları taşı</translation>
     </message>
 </context>
 <context>
@@ -2159,7 +2159,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteCollectionView.qml" line="422"/>
         <source>%1 — loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — yükleniyor…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
@@ -2172,7 +2172,7 @@
     <message>
         <location filename="../NoteEditorPage.qml" line="43"/>
         <source>The note could not be moved to the Recycle Bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Not çöp kutusuna taşınamadı.</translation>
     </message>
     <message>
         <location filename="../NoteEditorPage.qml" line="44"/>
@@ -2206,12 +2206,12 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteEditorPaneImpl.qml" line="61"/>
         <source>Could not save note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Not kaydedilemedi.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteEditorPaneImpl.qml" line="124"/>
         <source>Could not insert recognized text into the note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanınan metin nota eklenemedi.</translation>
     </message>
 </context>
 <context>
@@ -2219,22 +2219,22 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteFindBar.qml" line="45"/>
         <source>Find in note</source>
-        <translation type="unfinished">Notta bul</translation>
+        <translation>Notta bul</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteFindBar.qml" line="58"/>
         <source>Previous match</source>
-        <translation type="unfinished"></translation>
+        <translation>Önceki eşleşme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteFindBar.qml" line="65"/>
         <source>Next match</source>
-        <translation type="unfinished"></translation>
+        <translation>Sonraki eşleşme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/NoteFindBar.qml" line="71"/>
         <source>Close find</source>
-        <translation type="unfinished"></translation>
+        <translation>Aramayı kapat</translation>
     </message>
 </context>
 <context>
@@ -2242,42 +2242,42 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="235"/>
         <source>Reorder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sırasını değiştir</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="236"/>
         <source>Reorder group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 grubunun sırasını değiştir</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="321"/>
         <source>Opening note</source>
-        <translation type="unfinished"></translation>
+        <translation>Not açılıyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="337"/>
         <source>Collapse %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 daralt</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="338"/>
         <source>Expand %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 genişlet</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite group</source>
-        <translation type="unfinished"></translation>
+        <translation>Favori grup</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="421"/>
         <source>Favorite note</source>
-        <translation type="unfinished"></translation>
+        <translation>Favori not</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="428"/>
         <source>Select %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 seç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
@@ -2371,17 +2371,17 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="743"/>
         <source>%1 notes selected</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 not seçildi</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="784"/>
         <source>More actions for selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçili notlar için diğer işlemler</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="861"/>
         <source>Preparing selected notes for moving…</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçili notlar taşınmak üzere hazırlanıyor…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="921"/>
@@ -2467,32 +2467,32 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="116"/>
         <source>Clear selection</source>
-        <translation type="unfinished">Seçimi temizle</translation>
+        <translation>Seçimi temizle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="125"/>
         <source>Add tag…</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket ekle…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="139"/>
         <source>Toggle favorites</source>
-        <translation type="unfinished"></translation>
+        <translation>Favori durumunu değiştir</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="150"/>
         <source>Move to folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasöre taşı…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="162"/>
         <source>Move to storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Depoya taşı…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="173"/>
         <source>Archive…</source>
-        <translation type="unfinished"></translation>
+        <translation>Arşivle…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1019"/>
@@ -2502,22 +2502,22 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1026"/>
         <source>Select all matching notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Eşleşen tüm notları seç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1027"/>
         <source>Select all notes in this storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu depodaki tüm notları seç</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1034"/>
         <source>Raise storage priority</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo önceliğini artır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1041"/>
         <source>Backup and restore…</source>
-        <translation type="unfinished"></translation>
+        <translation>Yedekleme ve geri yükleme…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1049"/>
@@ -2552,22 +2552,22 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1113"/>
         <source>Could not add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket eklenemedi</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1121"/>
         <source>Add tag to selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Seçili notlara etiket ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1132"/>
         <source>Tag name (without #)</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket adı (# olmadan)</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1147"/>
         <source>Add tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
@@ -2577,7 +2577,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
         <source>New archived folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Yeni arşivlenmiş klasör</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
@@ -2587,42 +2587,42 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
         <source>Create and archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Oluştur ve arşivle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1235"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörsüz</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1243"/>
         <source>Create archived folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Arşivlenmiş klasör oluştur…</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1272"/>
         <source>Move to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Depoya taşı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
         <source>Move to folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasöre taşı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1273"/>
         <source>Archive in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasörde arşivle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1289"/>
         <source>No destinations available</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanılabilir hedef yok</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1304"/>
         <source>Current storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Geçerli depo</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1354"/>
@@ -2670,7 +2670,7 @@
     <message>
         <location filename="../../../libanykeep/qml/NotesManagerWindow.qml" line="12"/>
         <source>Note Manager (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Not Yöneticisi (%1)</translation>
     </message>
 </context>
 <context>
@@ -2678,7 +2678,7 @@
     <message>
         <location filename="../NotesPage.qml" line="38"/>
         <source>+</source>
-        <translation type="unfinished"></translation>
+        <translation>+</translation>
     </message>
     <message>
         <location filename="../NotesPage.qml" line="40"/>
@@ -2691,12 +2691,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="53"/>
         <source>OpenAI speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI konuşma tanıma</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="54"/>
         <source>Transcribes live and recorded audio with the OpenAI API</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI API ile canlı ve kaydedilmiş sesi metne dönüştürür</translation>
     </message>
 </context>
 <context>
@@ -2758,174 +2758,174 @@
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="22"/>
         <source>Title matches pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlık kalıpla eşleşiyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="23"/>
         <source>Has tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Etiket içeriyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="24"/>
         <source>Text contains</source>
-        <translation type="unfinished"></translation>
+        <translation>Metin içeriyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="25"/>
         <source>Storage is</source>
-        <translation type="unfinished"></translation>
+        <translation>Depo şu ise</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="28"/>
         <source>Assign folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Klasör ata</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="29"/>
         <source>Save to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Depoya kaydet</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="30"/>
         <source>Require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifrelemeyi zorunlu kıl (planlanıyor)</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="90"/>
         <source>Could not save the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Kural kaydedilemedi</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="119"/>
         <source>Could not create the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Kural oluşturulamadı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="130"/>
         <source>Could not remove the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Kural kaldırılamadı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="277"/>
         <source>Rules</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurallar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="284"/>
         <source>Add rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Kural ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="296"/>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="297"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Kural deposuna erişilemiyor</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="403"/>
         <source>Enable %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 etkinleştir</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="444"/>
         <source>No rules yet. Add one to route notes automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Henüz kural yok. Notları otomatik yönlendirmek için bir kural ekleyin.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="477"/>
         <source>Select a rule, or add a new one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir kural seçin veya yeni bir kural ekleyin.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="491"/>
         <source>Name</source>
-        <translation type="unfinished">Ad</translation>
+        <translation>Ad</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="497"/>
         <source>Rule name</source>
-        <translation type="unfinished"></translation>
+        <translation>Kural adı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="508"/>
         <source>Match</source>
-        <translation type="unfinished"></translation>
+        <translation>Eşleşme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="514"/>
         <source>All conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>Tüm koşullar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="515"/>
         <source>Any condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Herhangi bir koşul</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="529"/>
         <source>Stop after this rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu kuraldan sonra dur</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="539"/>
         <source>Conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>Koşullar</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="574"/>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Değer</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="579"/>
         <source>Not</source>
         <extracomment>Negates this rule condition (boolean NOT).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Değil</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="586"/>
         <source>Remove condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Koşulu kaldır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="593"/>
         <source>Add condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Koşul ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="600"/>
         <source>Actions</source>
-        <translation type="unfinished"></translation>
+        <translation>İşlemler</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="637"/>
         <source>Remove action</source>
-        <translation type="unfinished"></translation>
+        <translation>İşlemi kaldır</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="675"/>
         <source>Encryption enforcement will be added with the encryption policy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Şifreleme zorunluluğu, şifreleme ilkesiyle birlikte eklenecek.</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="683"/>
         <source>Add action</source>
-        <translation type="unfinished"></translation>
+        <translation>İşlem ekle</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="702"/>
         <source>Save rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuralı kaydet</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="707"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>Değişiklikleri geri al</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="714"/>
         <source>Remove rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuralı kaldır</translation>
     </message>
 </context>
 <context>
@@ -2989,7 +2989,7 @@
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="65"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Sıfırla</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="73"/>
@@ -3063,7 +3063,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/components/TagLineEditor.qml" line="464"/>
         <source>#tag</source>
-        <translation type="unfinished"></translation>
+        <translation>#etiket</translation>
     </message>
 </context>
 <context>
@@ -3071,12 +3071,12 @@
     <message>
         <location filename="../mobilebundledplugins.cpp" line="64"/>
         <source>Yandex</source>
-        <translation type="unfinished"></translation>
+        <translation>Yandex</translation>
     </message>
     <message>
         <location filename="../mobilebundledplugins.cpp" line="65"/>
         <source>Yandex cloud services, starting with SpeechKit speech recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>SpeechKit konuşma tanıma ile başlayan Yandex bulut hizmetleri</translation>
     </message>
 </context>
 </TS>
