@@ -1295,22 +1295,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="53"/>
         <source>Use a custom storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>使用自訂儲存目錄</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="60"/>
         <source>Storage directory</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存目錄</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="61"/>
         <source>Enter an existing writable directory. Disable the custom directory option to use the platform default.</source>
-        <translation type="unfinished"></translation>
+        <translation>輸入現有且可寫入的目錄。停用自訂目錄選項即可使用平台預設目錄。</translation>
     </message>
     <message>
         <location filename="../libanykeep/filestorage.cpp" line="78"/>
         <source>The selected directory does not exist or is not writable.</source>
-        <translation type="unfinished"></translation>
+        <translation>所選目錄不存在或無法寫入。</translation>
     </message>
 </context>
 <context>
@@ -1464,22 +1464,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="276"/>
         <source>API key</source>
-        <translation type="unfinished"></translation>
+        <translation>API 金鑰</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="277"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>模型</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="278"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>轉錄提示詞</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="280"/>
         <source>Usage</source>
-        <translation type="unfinished"></translation>
+        <translation>使用量</translation>
     </message>
 </context>
 <context>
@@ -1766,7 +1766,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="226"/>
         <source>Draft Recovery Needed</source>
-        <translation type="unfinished"></translation>
+        <translation>需要復原草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="227"/>
@@ -1780,12 +1780,12 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="234"/>
         <source>Recreate Draft Store</source>
-        <translation type="unfinished"></translation>
+        <translation>重新建立草稿儲存空間</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="235"/>
         <source>Quit AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>結束 AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="351"/>
@@ -1815,41 +1815,41 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep updated</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep 已更新</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="448"/>
         <source>AnyKeep was updated to version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep 已更新至版本 %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="452"/>
         <location filename="../libanykeep/anykeep.cpp" line="480"/>
         <location filename="../libanykeep/anykeep.cpp" line="486"/>
         <source>AnyKeep update ready</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep 更新已就緒</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="453"/>
         <source>AnyKeep %1 has been downloaded and prepared. Click to update and restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 已下載並準備完成。按一下以更新並重新啟動。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="454"/>
         <location filename="../libanykeep/anykeep.cpp" line="484"/>
         <location filename="../libanykeep/anykeep.cpp" line="488"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>更新</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="476"/>
         <source>AnyKeep update available</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep 有可用更新</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="477"/>
         <source>AnyKeep %1 is available in Microsoft Store. Click to download it.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 已在 Microsoft Store 上架。按一下以下載。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="478"/>
@@ -1859,22 +1859,22 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="481"/>
         <source>AnyKeep %1 is ready to install. A note is open, so AnyKeep will wait until you choose to restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 已準備安裝。由於有筆記處於開啟狀態，AnyKeep 將等待你選擇重新啟動。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="487"/>
         <source>AnyKeep %1 is ready to install. Click to update and restart.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 已準備安裝。按一下以更新並重新啟動。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="496"/>
         <source>AnyKeep update rolled back</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep 更新已復原</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="572"/>
         <source>Welcome to AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>歡迎使用 AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="573"/>
@@ -1909,47 +1909,47 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="953"/>
         <source>The Microsoft Store update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store 更新已就緒，但無法儲存開啟視窗的工作階段。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="959"/>
         <source>The Microsoft Store update is ready, but an open note could not be checkpointed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store 更新已就緒，但無法儲存某則開啟筆記的目前狀態。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="978"/>
         <source>The update is ready, but the open-window session could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>更新已就緒，但無法儲存開啟視窗的工作階段。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="984"/>
         <source>The update is ready, but an open note could not be checkpointed.</source>
-        <translation type="unfinished"></translation>
+        <translation>更新已就緒，但無法儲存某則開啟筆記的目前狀態。</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1046"/>
         <source>The note manager QML window could not be created</source>
-        <translation type="unfinished"></translation>
+        <translation>無法建立筆記管理員 QML 視窗</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1105"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿識別碼無效</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1124"/>
         <source>The draft is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿已無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1152"/>
         <source>The pending draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>無法開啟待處理的草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
-        <translation type="unfinished"></translation>
+        <translation>載入筆記失敗</translation>
     </message>
     <message>
         <source>First Start</source>
@@ -2112,115 +2112,115 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="134"/>
         <source>Spell checker %1 is already active; %2 was ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>拼字檢查器 %1 已啟用；已忽略 %2。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="172"/>
         <source>Note exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>筆記已匯出。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="227"/>
         <source>Previous local changes unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>先前的本機變更無法使用</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="228"/>
         <source>Some unsaved edits or local attachments could not be restored. Your saved notes are still available for editing.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分未儲存的編輯或本機附件無法復原。已儲存的筆記仍可編輯。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="306"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>未指派</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="314"/>
         <source>Untitled note</source>
-        <translation type="unfinished"></translation>
+        <translation>未命名筆記</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="375"/>
         <source>Close the current note before opening another draft.</source>
-        <translation type="unfinished"></translation>
+        <translation>開啟其他草稿前請關閉目前的筆記。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="381"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="411"/>
         <source>The draft identifier is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿識別碼無效。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="386"/>
         <source>The draft is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿已無法使用。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="394"/>
         <source>The storage associated with this draft is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>與此草稿關聯的儲存空間無法使用。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="401"/>
         <source>The note associated with this draft could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法開啟與此草稿關聯的筆記。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="433"/>
         <source>Could not open the system backup document picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法開啟系統備份文件選擇器。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="466"/>
         <source>AnyKeep note</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep 筆記</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="485"/>
         <source>No application is available for sharing this note.</source>
-        <translation type="unfinished"></translation>
+        <translation>沒有可用於分享此筆記的應用程式。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="499"/>
         <source>Could not open the system document exporter.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法開啟系統文件匯出工具。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="523"/>
         <source>Android speech recognition is not available on this device.</source>
-        <translation type="unfinished"></translation>
+        <translation>此裝置不支援 Android 語音辨識。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="535"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="543"/>
         <source>Microphone permission is required for voice input.</source>
-        <translation type="unfinished"></translation>
+        <translation>語音輸入需要麥克風權限。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="587"/>
         <location filename="../src/mobile/mobileapplication.cpp" line="598"/>
         <source>Microphone permission is required for audio recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>錄音需要麥克風權限。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="610"/>
         <source>Enable Android speech recognition in Settings first.</source>
-        <translation type="unfinished"></translation>
+        <translation>請先在設定中啟用 Android 語音辨識。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="625"/>
         <source>Could not start Android speech recognition.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法啟動 Android 語音辨識。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="649"/>
         <source>Save the note before adding it to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>加入主畫面前請儲存筆記。</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="653"/>
         <source>The launcher could not add this note to the Home screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動器無法將此筆記加入主畫面。</translation>
     </message>
 </context>
 <context>
@@ -2307,32 +2307,32 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="49"/>
         <source>Server URL</source>
-        <translation type="unfinished"></translation>
+        <translation>伺服器 URL</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="50"/>
         <source>Use HTTPS for Nextcloud. Plain HTTP is permitted only for loopback tests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud 應使用 HTTPS。僅允許在迴路測試中使用未加密的 HTTP。</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="57"/>
         <source>User name</source>
-        <translation type="unfinished"></translation>
+        <translation>使用者名稱</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="63"/>
         <source>App password</source>
-        <translation type="unfinished"></translation>
+        <translation>應用程式密碼</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="66"/>
         <source>Use a dedicated Nextcloud app password rather than the account password.</source>
-        <translation type="unfinished"></translation>
+        <translation>請使用專用的 Nextcloud 應用程式密碼，而非帳號密碼。</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="71"/>
         <source>Operation timeout</source>
-        <translation type="unfinished"></translation>
+        <translation>操作逾時時間</translation>
     </message>
 </context>
 <context>
@@ -3197,22 +3197,22 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="249"/>
         <source>API key</source>
-        <translation type="unfinished"></translation>
+        <translation>API 金鑰</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="250"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>模型</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="251"/>
         <source>Transcription prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>轉錄提示詞</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="253"/>
         <source>Usage</source>
-        <translation type="unfinished"></translation>
+        <translation>使用量</translation>
     </message>
 </context>
 <context>
@@ -3795,22 +3795,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="83"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>離線</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="84"/>
         <source>Reconnecting</source>
-        <translation type="unfinished"></translation>
+        <translation>正在重新連線</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="85"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>上線</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="86"/>
         <source>Needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>需要處理</translation>
     </message>
 </context>
 <context>
@@ -5111,7 +5111,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="23"/>
         <source>API key</source>
-        <translation type="unfinished"></translation>
+        <translation>API 金鑰</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="24"/>
@@ -5156,7 +5156,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="38"/>
         <source>Usage</source>
-        <translation type="unfinished"></translation>
+        <translation>使用量</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexsettingscontroller.cpp" line="39"/>
@@ -5442,154 +5442,154 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="20"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>備份與還原</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="64"/>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="344"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>匯出</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="65"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>還原</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="85"/>
         <source>Export notes, drafts, available attachments and folders from your configured storages. Notes in the Recycle Bin are excluded.</source>
-        <translation type="unfinished"></translation>
+        <translation>匯出已設定儲存空間中的筆記、草稿、可用附件及資料夾。不包含資源回收筒中的筆記。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="89"/>
         <source>Choose destination folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>選擇目的資料夾…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="98"/>
         <source>Backup name</source>
-        <translation type="unfinished"></translation>
+        <translation>備份名稱</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="108"/>
         <source>Encrypt</source>
-        <translation type="unfinished"></translation>
+        <translation>加密</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="119"/>
         <source>Archive</source>
-        <translation type="unfinished"></translation>
+        <translation>封存</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="126"/>
         <source>Encrypt the entire ZIP archive.</source>
-        <translation type="unfinished"></translation>
+        <translation>加密整個 ZIP 壓縮檔。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="127"/>
         <source>Create a standard ZIP file.</source>
-        <translation type="unfinished"></translation>
+        <translation>建立標準 ZIP 檔案。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="128"/>
         <source>Create an encrypted PTF directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>建立加密的 PTF 目錄。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="129"/>
         <source>Create a readable PTF directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>建立可讀取的 PTF 目錄。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="134"/>
         <source>Output: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>輸出：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="142"/>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="195"/>
         <source>Backup password</source>
-        <translation type="unfinished"></translation>
+        <translation>備份密碼</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="151"/>
         <source>Confirm password</source>
-        <translation type="unfinished"></translation>
+        <translation>確認密碼</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="159"/>
         <source>Keep this password safe. It is required to restore the backup.</source>
-        <translation type="unfinished"></translation>
+        <translation>請妥善保管此密碼。還原備份時需要使用它。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="169"/>
         <source>Choose a backup file or directory. Its format is detected automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>選擇備份檔案或目錄。格式將自動偵測。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="173"/>
         <source>Choose file…</source>
-        <translation type="unfinished"></translation>
+        <translation>選擇檔案…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="177"/>
         <source>Choose directory…</source>
-        <translation type="unfinished"></translation>
+        <translation>選擇目錄…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="202"/>
         <source>Recovery creates local drafts for your review. It does not overwrite or publish existing notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>復原操作會建立本機草稿供你檢查，不會覆寫或發布現有筆記。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="212"/>
         <source>Choose what to recover. All notes are initially skipped; recovered notes remain drafts.</source>
-        <translation type="unfinished"></translation>
+        <translation>選擇要復原的內容。預設略過所有筆記；復原的筆記將保留為草稿。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="215"/>
         <source>Recover all as drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>全部復原為草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="240"/>
         <source>Untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>未命名</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>略過</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Keep draft</source>
-        <translation type="unfinished"></translation>
+        <translation>保留草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="252"/>
         <source>Create copy</source>
-        <translation type="unfinished"></translation>
+        <translation>建立副本</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="283"/>
         <source>Import folder structure</source>
-        <translation type="unfinished"></translation>
+        <translation>匯入資料夾結構</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="289"/>
         <source>I accept that this backup is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>我接受此備份不完整</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="310"/>
         <source>Backup activity</source>
-        <translation type="unfinished"></translation>
+        <translation>備份活動</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
@@ -5599,17 +5599,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="342"/>
         <source>Recover</source>
-        <translation type="unfinished"></translation>
+        <translation>復原</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="343"/>
         <source>New backup</source>
-        <translation type="unfinished"></translation>
+        <translation>新增備份</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="344"/>
         <source>Inspect backup</source>
-        <translation type="unfinished"></translation>
+        <translation>檢查備份</translation>
     </message>
 </context>
 <context>
@@ -6646,117 +6646,117 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Media title</source>
-        <translation type="unfinished"></translation>
+        <translation>媒體標題</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="259"/>
         <source>Alt text</source>
-        <translation type="unfinished"></translation>
+        <translation>替代文字</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="341"/>
         <source>Waiting for the source device…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在等待來源裝置…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="343"/>
         <source>Synchronizing image…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在同步圖片…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="344"/>
         <source>Image unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>圖片無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="536"/>
         <source>Align left</source>
-        <translation type="unfinished"></translation>
+        <translation>靠左對齊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="537"/>
         <source>Align right</source>
-        <translation type="unfinished"></translation>
+        <translation>靠右對齊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="538"/>
         <source>Align center</source>
-        <translation type="unfinished"></translation>
+        <translation>置中對齊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="566"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>重設媒體大小與對齊方式</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="611"/>
         <source>Media transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>媒體轉錄文字</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="644"/>
         <source>Move out of encrypted storage…</source>
-        <translation type="unfinished"></translation>
+        <translation>移出加密儲存空間…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="646"/>
         <source>Copy into encrypted storage</source>
-        <translation type="unfinished"></translation>
+        <translation>複製至加密儲存空間</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="651"/>
         <source>Save To…</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存至…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="653"/>
         <source>Show in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>在資料夾中顯示</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="656"/>
         <source>View file</source>
-        <translation type="unfinished"></translation>
+        <translation>檢視檔案</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="659"/>
         <source>Align Left</source>
-        <translation type="unfinished"></translation>
+        <translation>靠左對齊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="660"/>
         <source>Align Center</source>
-        <translation type="unfinished"></translation>
+        <translation>置中對齊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="661"/>
         <source>Align Right</source>
-        <translation type="unfinished"></translation>
+        <translation>靠右對齊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="662"/>
         <source>Reset Size and Alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>重設大小與對齊方式</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Show transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>顯示轉錄文字</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="666"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>轉錄音訊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="669"/>
         <source>Transcribe again</source>
-        <translation type="unfinished"></translation>
+        <translation>重新轉錄</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="673"/>
         <source>Remove Media</source>
-        <translation type="unfinished"></translation>
+        <translation>移除媒體</translation>
     </message>
 </context>
 <context>
@@ -6764,47 +6764,47 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="23"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>影片</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="241"/>
         <source>Image unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>圖片無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="266"/>
         <source>Previous file</source>
-        <translation type="unfinished"></translation>
+        <translation>上一個檔案</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="277"/>
         <source>Next file</source>
-        <translation type="unfinished"></translation>
+        <translation>下一個檔案</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
         <source>Saving…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在儲存…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="282"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>另存新檔…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>暫停</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="293"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>播放</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaPlayerWindow.qml" line="298"/>
         <source>Close player</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉播放器</translation>
     </message>
 </context>
 <context>
@@ -6873,12 +6873,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="235"/>
         <source>View file</source>
-        <translation type="unfinished"></translation>
+        <translation>檢視檔案</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="242"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>另存新檔…</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="280"/>
@@ -6966,32 +6966,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Note media</source>
-        <translation type="unfinished"></translation>
+        <translation>筆記媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
         <source>: available offline</source>
-        <translation type="unfinished"></translation>
+        <translation>：可離線使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="20"/>
         <source>: synchronization failed</source>
-        <translation type="unfinished"></translation>
+        <translation>：同步失敗</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="22"/>
         <source>: downloading</source>
-        <translation type="unfinished"></translation>
+        <translation>：正在下載</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="23"/>
         <source>: waiting for connection or paused</source>
-        <translation type="unfinished"></translation>
+        <translation>：等待連線或已暫停</translation>
     </message>
 </context>
 <context>
@@ -6999,7 +6999,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTitleField.qml" line="120"/>
         <source>Video title</source>
-        <translation type="unfinished"></translation>
+        <translation>影片標題</translation>
     </message>
 </context>
 <context>
@@ -7007,57 +7007,57 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="127"/>
         <source>Loading media</source>
-        <translation type="unfinished"></translation>
+        <translation>正在載入媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Pause media</source>
-        <translation type="unfinished"></translation>
+        <translation>暫停媒體播放</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="128"/>
         <source>Play media</source>
-        <translation type="unfinished"></translation>
+        <translation>播放媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Show transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>顯示轉錄文字</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="178"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>轉錄音訊</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>離開全螢幕</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="209"/>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>全螢幕</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="210"/>
         <source>Exit full screen video</source>
-        <translation type="unfinished"></translation>
+        <translation>離開影片全螢幕</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="211"/>
         <source>Show video full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>以全螢幕顯示影片</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="238"/>
         <source>Open video in a separate window</source>
-        <translation type="unfinished"></translation>
+        <translation>在獨立視窗中開啟影片</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaTransportControls.qml" line="265"/>
         <source>Media actions</source>
-        <translation type="unfinished"></translation>
+        <translation>媒體操作</translation>
     </message>
 </context>
 <context>
@@ -7066,28 +7066,28 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Seeking video</source>
-        <translation type="unfinished"></translation>
+        <translation>正在定位影片</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="99"/>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="198"/>
         <source>Loading video</source>
-        <translation type="unfinished"></translation>
+        <translation>正在載入影片</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="109"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>影片</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="267"/>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>離開全螢幕</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaVideoSurface.qml" line="268"/>
         <source>Exit full screen video</source>
-        <translation type="unfinished"></translation>
+        <translation>離開影片全螢幕</translation>
     </message>
 </context>
 <context>
@@ -7380,7 +7380,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="46"/>
         <source>Typing</source>
-        <translation type="unfinished"></translation>
+        <translation>輸入文字</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="48"/>
@@ -7390,162 +7390,162 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="50"/>
         <source>Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>貼上</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="52"/>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>剪下</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="54"/>
         <source>Insert text</source>
-        <translation type="unfinished"></translation>
+        <translation>插入文字</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="56"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>插入媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="58"/>
         <source>Rename media</source>
-        <translation type="unfinished"></translation>
+        <translation>重新命名媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="61"/>
         <source>Remove media</source>
-        <translation type="unfinished"></translation>
+        <translation>移除媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="63"/>
         <source>Resize media</source>
-        <translation type="unfinished"></translation>
+        <translation>調整媒體大小</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="65"/>
         <source>Align media</source>
-        <translation type="unfinished"></translation>
+        <translation>對齊媒體</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="67"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>重設媒體大小與對齊方式</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="69"/>
         <source>Insert table</source>
-        <translation type="unfinished"></translation>
+        <translation>插入表格</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="71"/>
         <source>Insert code block</source>
-        <translation type="unfinished"></translation>
+        <translation>插入程式碼區塊</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="73"/>
         <source>Remove table</source>
-        <translation type="unfinished"></translation>
+        <translation>移除表格</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="75"/>
         <source>Insert table row</source>
-        <translation type="unfinished"></translation>
+        <translation>插入表格列</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="77"/>
         <source>Remove table row</source>
-        <translation type="unfinished"></translation>
+        <translation>移除表格列</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="79"/>
         <source>Insert table column</source>
-        <translation type="unfinished"></translation>
+        <translation>插入表格欄</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="81"/>
         <source>Remove table column</source>
-        <translation type="unfinished"></translation>
+        <translation>移除表格欄</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="83"/>
         <source>Insert or convert list</source>
-        <translation type="unfinished"></translation>
+        <translation>插入或轉換清單</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="85"/>
         <source>Split list item</source>
-        <translation type="unfinished"></translation>
+        <translation>分割清單項目</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="87"/>
         <source>Merge list items</source>
-        <translation type="unfinished"></translation>
+        <translation>合併清單項目</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="89"/>
         <source>Remove list item</source>
-        <translation type="unfinished"></translation>
+        <translation>移除清單項目</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="91"/>
         <source>Change list indentation</source>
-        <translation type="unfinished"></translation>
+        <translation>變更清單縮排</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="93"/>
         <source>Change list type</source>
-        <translation type="unfinished"></translation>
+        <translation>變更清單類型</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="95"/>
         <source>Change heading</source>
-        <translation type="unfinished"></translation>
+        <translation>變更標題</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="97"/>
         <source>Format text</source>
-        <translation type="unfinished"></translation>
+        <translation>設定文字格式</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="99"/>
         <source>Edit link</source>
-        <translation type="unfinished"></translation>
+        <translation>編輯連結</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="101"/>
         <source>Correct spelling</source>
-        <translation type="unfinished"></translation>
+        <translation>更正拼字</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="103"/>
         <source>Toggle task</source>
-        <translation type="unfinished"></translation>
+        <translation>切換工作狀態</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="106"/>
         <source>Move block</source>
-        <translation type="unfinished"></translation>
+        <translation>移動區塊</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="108"/>
         <source>Add text block</source>
-        <translation type="unfinished"></translation>
+        <translation>新增文字區塊</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="110"/>
         <source>Leave table</source>
-        <translation type="unfinished"></translation>
+        <translation>離開表格</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="112"/>
         <source>Change note format</source>
-        <translation type="unfinished"></translation>
+        <translation>變更筆記格式</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="114"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>編輯</translation>
     </message>
 </context>
 <context>
@@ -8115,7 +8115,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="65"/>
         <source>Confirm permanent deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>確認永久刪除</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="72"/>
@@ -8125,17 +8125,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="79"/>
         <source>Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>更新</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="87"/>
         <source>Automatically check for updates</source>
-        <translation type="unfinished"></translation>
+        <translation>自動檢查更新</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="107"/>
         <source>Check for updates</source>
-        <translation type="unfinished"></translation>
+        <translation>檢查更新</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="131"/>
@@ -8145,17 +8145,17 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="158"/>
         <source>Visible note rows in the tray menu</source>
-        <translation type="unfinished"></translation>
+        <translation>系統匣選單中可見的筆記列數</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="185"/>
         <source>Default font</source>
-        <translation type="unfinished"></translation>
+        <translation>預設字型</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="195"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>大小</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="270"/>
@@ -8506,139 +8506,139 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="22"/>
         <source>Title matches pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>標題符合模式</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="23"/>
         <source>Has tag</source>
-        <translation type="unfinished"></translation>
+        <translation>包含標籤</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="24"/>
         <source>Text contains</source>
-        <translation type="unfinished"></translation>
+        <translation>文字包含</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="25"/>
         <source>Storage is</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存空間為</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="28"/>
         <source>Assign folder</source>
-        <translation type="unfinished"></translation>
+        <translation>指派資料夾</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="29"/>
         <source>Save to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存至儲存空間</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="30"/>
         <source>Require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>要求加密（規劃中）</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="90"/>
         <source>Could not save the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>無法儲存規則</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="119"/>
         <source>Could not create the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>無法建立規則</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="130"/>
         <source>Could not remove the rule</source>
-        <translation type="unfinished"></translation>
+        <translation>無法移除規則</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="277"/>
         <source>Rules</source>
-        <translation type="unfinished"></translation>
+        <translation>規則</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="284"/>
         <source>Add rule</source>
-        <translation type="unfinished"></translation>
+        <translation>新增規則</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="296"/>
         <location filename="../libanykeep/qml/RulesPage.qml" line="297"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>規則儲存空間無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="403"/>
         <source>Enable %1</source>
-        <translation type="unfinished"></translation>
+        <translation>啟用 %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="444"/>
         <source>No rules yet. Add one to route notes automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚無規則。新增規則以自動分配筆記。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="477"/>
         <source>Select a rule, or add a new one.</source>
-        <translation type="unfinished"></translation>
+        <translation>選取規則或新增規則。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="491"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名稱</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="497"/>
         <source>Rule name</source>
-        <translation type="unfinished"></translation>
+        <translation>規則名稱</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="508"/>
         <source>Match</source>
-        <translation type="unfinished"></translation>
+        <translation>符合</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="514"/>
         <source>All conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>所有條件</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="515"/>
         <source>Any condition</source>
-        <translation type="unfinished"></translation>
+        <translation>任一條件</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="529"/>
         <source>Stop after this rule</source>
-        <translation type="unfinished"></translation>
+        <translation>此規則後停止</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="539"/>
         <source>Conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>條件</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="574"/>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>值</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="579"/>
         <source>Not</source>
         <extracomment>Negates this rule condition (boolean NOT).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>非</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="586"/>
         <source>Remove condition</source>
-        <translation type="unfinished"></translation>
+        <translation>移除條件</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="593"/>
         <source>Add condition</source>
-        <translation type="unfinished"></translation>
+        <translation>新增條件</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="600"/>
@@ -8648,32 +8648,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="637"/>
         <source>Remove action</source>
-        <translation type="unfinished"></translation>
+        <translation>移除操作</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="675"/>
         <source>Encryption enforcement will be added with the encryption policy.</source>
-        <translation type="unfinished"></translation>
+        <translation>強制加密功能將隨加密原則一起新增。</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="683"/>
         <source>Add action</source>
-        <translation type="unfinished"></translation>
+        <translation>新增操作</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="702"/>
         <source>Save rule</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存規則</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="707"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>還原</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="714"/>
         <source>Remove rule</source>
-        <translation type="unfinished"></translation>
+        <translation>移除規則</translation>
     </message>
 </context>
 <context>
@@ -9319,27 +9319,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="19"/>
         <source>Synchronization</source>
-        <translation type="unfinished"></translation>
+        <translation>同步</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Hide log</source>
-        <translation type="unfinished"></translation>
+        <translation>隱藏記錄</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="59"/>
         <source>Show log</source>
-        <translation type="unfinished"></translation>
+        <translation>顯示記錄</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="70"/>
         <source>%1 / %2 notes</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 / %2 則筆記</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSyncProgress.qml" line="78"/>
         <source>Elapsed: %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>經過時間：%1 秒</translation>
     </message>
 </context>
 <context>
