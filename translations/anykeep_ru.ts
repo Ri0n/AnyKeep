@@ -45,7 +45,16 @@
 &lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
 and to other contributors whose names have been lost or not yet added.
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Переводы поддерживаются участниками проекта. &lt;br /&gt;&lt;br /&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Особая благодарность:&lt;/span&gt;
+&lt;ul&gt;
+&lt;li&gt;Eduardo Delmoral&lt;/li&gt;
+&lt;li&gt;Heimen Stoffels&lt;/li&gt;
+&lt;li&gt;Peter Jespersen&lt;/li&gt;
+&lt;li&gt;Phan Anh&lt;/li&gt;
+&lt;li&gt;st.michael c&lt;/li&gt;
+&lt;li&gt;Vitaly Tonkacheyev &lt;/li&gt;&lt;/ul&gt;
+и другим участникам, чьи имена были утеряны или ещё не добавлены.
+</translation>
     </message>
     <message>
         <location filename="../libanykeep/aboutdlg.ui" line="175"/>
@@ -138,7 +147,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="88"/>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="280"/>
         <source>Audio recording failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать звук.</translation>
     </message>
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="126"/>
@@ -153,7 +162,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="135"/>
         <source>No audio input device is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет доступного устройства ввода звука.</translation>
     </message>
     <message>
         <location filename="../libanykeep/audioattachmentrecorder.cpp" line="149"/>
@@ -659,7 +668,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="306"/>
         <source>Search in text</source>
-        <translation type="unfinished">Искать в тексте</translation>
+        <translation>Поиск в тексте</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
@@ -694,7 +703,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="182"/>
         <location filename="../plugins/cinnamon/cinnamon.cpp" line="185"/>
         <source>Error</source>
-        <translation type="unfinished">Ошибка</translation>
+        <translation>Ошибка</translation>
     </message>
 </context>
 <context>
@@ -717,7 +726,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="300"/>
         <source>Copy into encrypted storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Копировать в зашифрованное хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="301"/>
@@ -757,7 +766,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="483"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить медиафайл</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="484"/>
@@ -767,7 +776,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="498"/>
         <source>Attach file</source>
-        <translation type="unfinished"></translation>
+        <translation>Прикрепить файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopeditorplatformbackend.cpp" line="583"/>
@@ -843,7 +852,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="90"/>
         <source>Note exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка экспортирована.</translation>
     </message>
 </context>
 <context>
@@ -857,7 +866,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/dialogservice.cpp" line="23"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена</translation>
     </message>
 </context>
 <context>
@@ -1190,7 +1199,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="292"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/editorplatformbackend.cpp" line="442"/>
@@ -1295,7 +1304,7 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="411"/>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="487"/>
         <source>The encrypted folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрованный каталог папок недоступен</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldercatalogmanager.cpp" line="431"/>
@@ -1314,12 +1323,12 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/foldernotesmodel.cpp" line="374"/>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="395"/>
         <source>Drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновики</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="441"/>
         <source>Unsorted</source>
-        <translation type="unfinished">Без папки</translation>
+        <translation>Без папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/foldernotesmodel.cpp" line="598"/>
@@ -1425,7 +1434,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="276"/>
         <source>API key</source>
-        <translation type="unfinished">API-ключ</translation>
+        <translation>Ключ API</translation>
     </message>
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="277"/>
@@ -1440,7 +1449,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/gemini/geminiplugin.cpp" line="280"/>
         <source>Usage</source>
-        <translation type="unfinished">Использование</translation>
+        <translation>Использование</translation>
     </message>
 </context>
 <context>
@@ -1732,7 +1741,7 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="478"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузить</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="481"/>
@@ -1782,7 +1791,32 @@ Use **bold**, *italic*, ~~strikethrough~~, `inline code`, headings, links and ot
 Look for the AnyKeep icon in the system tray. From there you can create a new note, open the note manager, change settings, or quit AnyKeep.
 
 You can show this tutorial again later from **About AnyKeep**.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep работает в фоне, поэтому заметки всегда под рукой. Это настоящий редактор заметок AnyKeep, но эта инструкция временная: здесь можно менять всё, и изменения не будут сохранены.
+
+## Попробуйте редактор
+
+Используйте **полужирный**, *курсив*, ~~зачёркивание~~, `встроенный код`, заголовки, ссылки и другое форматирование Markdown.
+
+- Маркированные списки
+- Вложенные и нумерованные списки
+- [x] Списки задач
+- [ ] Ещё не выполненные задачи
+
+| Возможность | Пример |
+| --- | --- |
+| Форматирование | **Полужирный**, *курсив*, `код` |
+| Структура | Списки, таблицы, цитаты и заголовки |
+| Хранение | Локальные файлы или XMPP, в зависимости от настроек |
+
+&gt; Заметки сохраняются автоматически. Не нужно помнить о кнопке сохранения.
+
+## Найдите AnyKeep в системном лотке
+
+&lt;p align=&quot;center&quot;&gt;&lt;img src=&quot;qrc:/icons/trayicon-symbolic&quot; alt=&quot;Значок AnyKeep в системном лотке&quot; width=&quot;80&quot; /&gt;&lt;/p&gt;
+
+Найдите значок AnyKeep в системном лотке. Через него можно создавать заметки, открывать менеджер заметок, менять настройки или выходить из AnyKeep.
+
+Эту инструкцию можно снова открыть через **О программе AnyKeep**.</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="953"/>
@@ -1822,7 +1856,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="1159"/>
         <source>Failed to load note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="452"/>
@@ -1959,7 +1993,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="172"/>
         <source>Note exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка экспортирована.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="227"/>
@@ -2315,7 +2349,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notedialog.cpp" line="383"/>
         <source>The encrypted folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрованный каталог папок недоступен</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedialog.cpp" line="591"/>
@@ -2379,7 +2413,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="121"/>
         <source>The encrypted folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрованный каталог папок недоступен</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="126"/>
@@ -2440,7 +2474,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="475"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище правил недоступно</translation>
     </message>
 </context>
 <context>
@@ -2678,7 +2712,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notesmodel.cpp" line="822"/>
         <source>Drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Черновики</translation>
     </message>
 </context>
 <context>
@@ -2790,7 +2824,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="119"/>
         <source>Failed to load note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="128"/>
@@ -2866,7 +2900,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="480"/>
         <source>The encrypted folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрованный каталог папок недоступен</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="497"/>
@@ -2876,7 +2910,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="529"/>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Новая папка</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="538"/>
@@ -2994,7 +3028,7 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="249"/>
         <source>API key</source>
-        <translation type="unfinished">API-ключ</translation>
+        <translation>Ключ API</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="250"/>
@@ -3009,7 +3043,7 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="253"/>
         <source>Usage</source>
-        <translation type="unfinished">Использование</translation>
+        <translation>Использование</translation>
     </message>
 </context>
 <context>
@@ -3221,13 +3255,13 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="144"/>
         <source>Unsorted</source>
-        <translation type="unfinished">Без папки</translation>
+        <translation>Без папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="173"/>
         <location filename="../libanykeep/rulescontroller.cpp" line="250"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище правил недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="178"/>
@@ -3242,22 +3276,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="295"/>
         <source>Title matches pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок соответствует шаблону</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="297"/>
         <source>Has tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Содержит тег</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="299"/>
         <source>Text contains</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст содержит</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="301"/>
         <source>Storage is</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище совпадает</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="303"/>
@@ -3267,17 +3301,17 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="310"/>
         <source>Assign folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Назначить папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="312"/>
         <source>Save to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить в хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="314"/>
         <source>Require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>Требовать шифрование (запланировано)</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="316"/>
@@ -3342,7 +3376,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechaudiorecorder.cpp" line="60"/>
         <source>No audio input device is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет доступного устройства ввода звука.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechaudiorecorder.cpp" line="66"/>
@@ -3352,7 +3386,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechaudiorecorder.cpp" line="78"/>
         <source>Audio recording failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать звук.</translation>
     </message>
 </context>
 <context>
@@ -3380,7 +3414,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="74"/>
         <source>Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Запись звука</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="75"/>
@@ -3390,7 +3424,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="188"/>
         <source>Recording…</source>
-        <translation type="unfinished"></translation>
+        <translation>Запись звука…</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="207"/>
@@ -3487,7 +3521,7 @@ User: %2</source>
     <message>
         <location filename="../plugins/spellchecker/spellcheckplugin.cpp" line="110"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузить</translation>
     </message>
 </context>
 <context>
@@ -3503,17 +3537,17 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/stickynotewindow.cpp" line="37"/>
         <source>AnyKeep Sticky Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка-стикер AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/stickynotewindow.cpp" line="64"/>
         <source>Unpin</source>
-        <translation type="unfinished"></translation>
+        <translation>Открепить</translation>
     </message>
     <message>
         <location filename="../libanykeep/stickynotewindow.cpp" line="88"/>
         <source>[No Title]</source>
-        <translation type="unfinished">[Нет заголовка]</translation>
+        <translation>[Без заголовка]</translation>
     </message>
 </context>
 <context>
@@ -5066,27 +5100,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="470"/>
         <source>Compact audio encoding produced no data</source>
-        <translation type="unfinished"></translation>
+        <translation>Кодирование аудио со сжатием не вернуло данных</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="549"/>
         <source>No prepared audio is available for SpeechKit</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет подготовленных аудиоданных для SpeechKit</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="625"/>
         <source>SpeechKit did not return a recognition operation ID</source>
-        <translation type="unfinished"></translation>
+        <translation>Служба SpeechKit не вернула идентификатор операции распознавания</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="707"/>
         <source>SpeechKit returned no recognized text</source>
-        <translation type="unfinished"></translation>
+        <translation>Служба SpeechKit не вернула распознанный текст</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/yandexspeechjob.cpp" line="761"/>
         <source>Yandex SpeechKit recognition failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка распознавания Yandex SpeechKit</translation>
     </message>
 </context>
 <context>
@@ -5094,7 +5128,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="12"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="13"/>
@@ -5152,7 +5186,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="16"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="57"/>
@@ -5225,7 +5259,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="20"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервное копирование и восстановление</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="64"/>
@@ -5372,7 +5406,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
@@ -5418,12 +5452,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/conflictresolver.cpp" line="15"/>
         <source>%1 (conflict %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (конфликт %2)</translation>
     </message>
     <message>
         <location filename="../libanykeep/conflictresolver.cpp" line="18"/>
         <source>The note was changed on another device. Your version will be saved as a separate copy: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка изменена на другом устройстве. Ваша версия будет сохранена отдельной копией: %1</translation>
     </message>
 </context>
 <context>
@@ -5465,7 +5499,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="29"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/DraftsPage.qml" line="31"/>
@@ -5568,7 +5602,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="100"/>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Вырезать</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="101"/>
@@ -5583,7 +5617,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="113"/>
         <source>Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="130"/>
@@ -5755,12 +5789,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="228"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="231"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="303"/>
@@ -5800,7 +5834,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="353"/>
         <source>Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Запись звука</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
@@ -5824,12 +5858,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="427"/>
         <source>Insert table</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить таблицу</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="446"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить медиафайл</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="458"/>
@@ -5907,7 +5941,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="747"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="847"/>
         <source>Edit link</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактировать ссылку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="590"/>
@@ -5985,7 +6019,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="725"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="825"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медиафайлы</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="741"/>
@@ -6023,7 +6057,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="781"/>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="861"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorToolbarImpl.qml" line="851"/>
@@ -6051,7 +6085,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="56"/>
         <source>Unsorted</source>
-        <translation type="unfinished">Без папки</translation>
+        <translation>Без папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="91"/>
@@ -6240,7 +6274,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/components/ListBlockEditor.qml" line="520"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
 </context>
 <context>
@@ -6248,37 +6282,37 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="30"/>
         <source>Local note saving is unavailable. Previously saved notes have not been changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранение локальных заметок недоступно. Ранее сохранённые заметки не изменены.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="34"/>
         <source>Failed to access the secure keychain: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось получить доступ к защищённому хранилищу ключей: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="59"/>
         <source> The backup of previous local data could not be restored.</source>
-        <translation type="unfinished"></translation>
+        <translation> Не удалось восстановить резервную копию предыдущих локальных данных.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="137"/>
         <source>The local encryption key must be initialized on the application thread.</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальный ключ шифрования должен быть инициализирован в потоке приложения.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="186"/>
         <source>No secure system keychain is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет доступного защищённого системного хранилища ключей.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="211"/>
         <source>A secure local data key could not be generated.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать защищённый ключ локальных данных.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="244"/>
         <source>The local data encryption key is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый ключ шифрования локальных данных.</translation>
     </message>
 </context>
 <context>
@@ -6353,7 +6387,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/localmediastore.cpp" line="1149"/>
         <location filename="../libanykeep/localmediastore.cpp" line="1194"/>
         <source>The local media store must be initialized on the application thread.</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальное хранилище медиафайлов должно быть инициализировано в потоке приложения.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1048"/>
@@ -6392,12 +6426,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/Main.qml" line="198"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="198"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../src/mobile/Main.qml" line="199"/>
@@ -6450,7 +6484,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="566"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить размер и выравнивание медиафайла</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="611"/>
@@ -6465,7 +6499,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="646"/>
         <source>Copy into encrypted storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Копировать в зашифрованное хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/blocks/MediaBlock.qml" line="651"/>
@@ -6735,7 +6769,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медиафайлы</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
@@ -7136,7 +7170,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -7144,172 +7178,172 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="46"/>
         <source>Typing</source>
-        <translation type="unfinished"></translation>
+        <translation>Ввод текста</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="48"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="50"/>
         <source>Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="52"/>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Вырезать</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="54"/>
         <source>Insert text</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить текст</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="56"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить медиафайл</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="58"/>
         <source>Rename media</source>
-        <translation type="unfinished"></translation>
+        <translation>Переименовать медиафайл</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="61"/>
         <source>Remove media</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить медиафайл</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="63"/>
         <source>Resize media</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить размер медиафайла</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="65"/>
         <source>Align media</source>
-        <translation type="unfinished"></translation>
+        <translation>Выровнять медиафайл</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="67"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить размер и выравнивание медиафайла</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="69"/>
         <source>Insert table</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить таблицу</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="71"/>
         <source>Insert code block</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить блок кода</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="73"/>
         <source>Remove table</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить таблицу</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="75"/>
         <source>Insert table row</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить строку таблицы</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="77"/>
         <source>Remove table row</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить строку таблицы</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="79"/>
         <source>Insert table column</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить столбец таблицы</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="81"/>
         <source>Remove table column</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить столбец таблицы</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="83"/>
         <source>Insert or convert list</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить или преобразовать список</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="85"/>
         <source>Split list item</source>
-        <translation type="unfinished"></translation>
+        <translation>Разделить пункт списка</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="87"/>
         <source>Merge list items</source>
-        <translation type="unfinished"></translation>
+        <translation>Объединить пункты списка</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="89"/>
         <source>Remove list item</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить пункт списка</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="91"/>
         <source>Change list indentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить отступ списка</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="93"/>
         <source>Change list type</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить тип списка</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="95"/>
         <source>Change heading</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить заголовок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="97"/>
         <source>Format text</source>
-        <translation type="unfinished"></translation>
+        <translation>Форматировать текст</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="99"/>
         <source>Edit link</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактировать ссылку</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="101"/>
         <source>Correct spelling</source>
-        <translation type="unfinished"></translation>
+        <translation>Исправить орфографию</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="103"/>
         <source>Toggle task</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить состояние задачи</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="106"/>
         <source>Move block</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить блок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="108"/>
         <source>Add text block</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить текстовый блок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="110"/>
         <source>Leave table</source>
-        <translation type="unfinished"></translation>
+        <translation>Выйти из таблицы</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="112"/>
         <source>Change note format</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить формат заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/notedocumenthistory.cpp" line="114"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактировать</translation>
     </message>
 </context>
 <context>
@@ -7427,7 +7461,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
 </context>
 <context>
@@ -7435,12 +7469,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="155"/>
         <source>%1 code</source>
-        <translation type="unfinished"></translation>
+        <translation>Код %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/notetitleresolver.cpp" line="157"/>
         <source>Code snippet</source>
-        <translation type="unfinished"></translation>
+        <translation>Фрагмент кода</translation>
     </message>
 </context>
 <context>
@@ -7524,7 +7558,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="424"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервное копирование и восстановление</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="447"/>
@@ -7765,7 +7799,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
         <source>Could not create folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
@@ -7775,7 +7809,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
         <source>Folder name</source>
-        <translation type="unfinished"></translation>
+        <translation>Имя папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
@@ -7894,7 +7928,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="158"/>
         <source>Visible note rows in the tray menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Количество видимых строк заметок в меню системного лотка</translation>
     </message>
     <message>
         <location filename="../libanykeep/optionsdlg.ui" line="185"/>
@@ -7969,7 +8003,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginsPage.qml" line="17"/>
@@ -8035,132 +8069,132 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="40"/>
         <source>title matches %1</source>
-        <translation type="unfinished"></translation>
+        <translation>заголовок соответствует %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="43"/>
         <source>has tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>содержит тег %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="46"/>
         <source>text contains %1</source>
-        <translation type="unfinished"></translation>
+        <translation>текст содержит %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="49"/>
         <source>storage is %1</source>
-        <translation type="unfinished"></translation>
+        <translation>хранилище — %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="52"/>
         <source>not %1</source>
-        <translation type="unfinished"></translation>
+        <translation>не %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="55"/>
         <source> and </source>
-        <translation type="unfinished"></translation>
+        <translation> и </translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="55"/>
         <source> or </source>
-        <translation type="unfinished"></translation>
+        <translation> или </translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="60"/>
         <source>assign Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>назначить «Без папки»</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="61"/>
         <source>assign a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>назначить папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="64"/>
         <source>save to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>сохранить в %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="67"/>
         <source>require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>требовать шифрование (запланировано)</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="71"/>
         <source>always</source>
-        <translation type="unfinished"></translation>
+        <translation>всегда</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="72"/>
         <source>When %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Когда %1: %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="72"/>
         <source>, </source>
-        <translation type="unfinished"></translation>
+        <translation>, </translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="37"/>
         <source>Microsoft Store operation failed (0x%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка операции Microsoft Store (0x%1)</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="54"/>
         <source>The Microsoft Store update was canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление Microsoft Store отменено</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="56"/>
         <source>Microsoft Store postponed the update because the battery is too low</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store отложил обновление из-за низкого заряда батареи</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="58"/>
         <source>Microsoft Store recommends Wi-Fi before downloading this update</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store рекомендует подключиться к Wi-Fi перед загрузкой обновления</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="60"/>
         <source>Microsoft Store requires Wi-Fi to download this update</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store требует подключения к Wi-Fi для загрузки обновления</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="62"/>
         <source>Microsoft Store could not complete the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store не удалось завершить обновление</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="64"/>
         <source>Microsoft Store returned update state %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store вернул состояние обновления %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="131"/>
         <source>Could not register AnyKeep to restart after a Microsoft Store update (0x%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось зарегистрировать AnyKeep для перезапуска после обновления Microsoft Store (0x%1)</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="177"/>
         <source>Microsoft Store update check was canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка обновлений Microsoft Store отменена</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="179"/>
         <source>Microsoft Store update check failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка проверки обновлений Microsoft Store</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="251"/>
         <source>Microsoft Store download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка загрузки Microsoft Store</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="328"/>
         <source>Microsoft Store installation failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка установки Microsoft Store</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="62"/>
@@ -8185,23 +8219,24 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="76"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="90"/>
         <source>AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="90"/>
         <source>AnyKeep
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep
+%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="73"/>
         <source>The note is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка недоступна</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="76"/>
@@ -8216,7 +8251,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="82"/>
         <source>Could not save note draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить черновик заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="100"/>
@@ -8226,7 +8261,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="105"/>
         <source>Could not queue note publication</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось поставить публикацию заметки в очередь</translation>
     </message>
 </context>
 <context>
@@ -8247,37 +8282,37 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="22"/>
         <source>Title matches pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок соответствует шаблону</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="23"/>
         <source>Has tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Содержит тег</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="24"/>
         <source>Text contains</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст содержит</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="25"/>
         <source>Storage is</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище совпадает</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="28"/>
         <source>Assign folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Назначить папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="29"/>
         <source>Save to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить в хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="30"/>
         <source>Require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>Требовать шифрование (запланировано)</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="90"/>
@@ -8308,7 +8343,7 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/RulesPage.qml" line="296"/>
         <location filename="../libanykeep/qml/RulesPage.qml" line="297"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище правил недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/RulesPage.qml" line="403"/>
@@ -8422,7 +8457,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/SettingsForm.qml" line="136"/>
         <source>Applied after restarting AnyKeep.</source>
-        <translation type="unfinished">Применяется после перезапуска AnyKeep.</translation>
+        <translation>Применяется после перезапуска AnyKeep.</translation>
     </message>
 </context>
 <context>
@@ -8430,7 +8465,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="20"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="22"/>
@@ -8455,7 +8490,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="53"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервное копирование и восстановление</translation>
     </message>
     <message>
         <location filename="../src/mobile/SettingsHubPage.qml" line="58"/>
@@ -8483,12 +8518,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/SettingsWindow.qml" line="73"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/SettingsWindow.qml" line="82"/>
         <source>Save</source>
-        <translation type="unfinished">Сохранить</translation>
+        <translation>Сохранить</translation>
     </message>
 </context>
 <context>
@@ -8552,7 +8587,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../src/mobile/StoragesPage.qml" line="17"/>
@@ -8593,12 +8628,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="566"/>
         <source>New note</source>
-        <translation type="unfinished"></translation>
+        <translation>Новая заметка</translation>
     </message>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="573"/>
         <source>Note manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Менеджер заметок</translation>
     </message>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="605"/>
@@ -8608,7 +8643,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/win/windowstaskbarintegration.cpp" line="614"/>
         <source>Recent notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Недавние заметки</translation>
     </message>
 </context>
 <context>
@@ -8832,12 +8867,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="647"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="655"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="698"/>
@@ -9050,12 +9085,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/YandexSettings.qml" line="34"/>
         <source>Reset usage statistics?</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить статистику использования?</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/YandexSettings.qml" line="39"/>
         <source>This clears AnyKeep’s local SpeechKit counters only. Yandex Cloud billing history and charges are not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Будут очищены только локальные счётчики SpeechKit в AnyKeep. История расчётов и начисления Yandex Cloud не изменятся.</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/YandexSettings.qml" line="95"/>
@@ -9085,12 +9120,12 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/yandex/YandexSettings.qml" line="210"/>
         <source>Reset statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить статистику</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/YandexSettings.qml" line="216"/>
         <source>Resets only AnyKeep’s local estimate.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбрасывается только локальная оценка AnyKeep.</translation>
     </message>
     <message>
         <location filename="../plugins/yandex/YandexSettings.qml" line="230"/>
@@ -9155,27 +9190,27 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="22"/>
         <source>AnyKeep Sticky Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка-стикер AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="24"/>
         <source>Double-click to edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Дважды щёлкните для редактирования</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="61"/>
         <source>[No Title]</source>
-        <translation type="unfinished">[Нет заголовка]</translation>
+        <translation>[Без заголовка]</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="82"/>
         <source>Edit Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактировать заметку</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="88"/>
         <source>Unpin</source>
-        <translation type="unfinished"></translation>
+        <translation>Открепить</translation>
     </message>
 </context>
 </TS>

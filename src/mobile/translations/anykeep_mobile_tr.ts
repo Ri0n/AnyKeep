@@ -85,7 +85,7 @@
     <message>
         <location filename="../mobileapplication.cpp" line="172"/>
         <source>Note exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Not dışa aktarıldı.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="227"/>
@@ -633,7 +633,7 @@
     <message>
         <location filename="../DraftsPage.qml" line="29"/>
         <source>‹</source>
-        <translation type="unfinished">‹</translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../DraftsPage.qml" line="31"/>
@@ -1388,7 +1388,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/components/ListBlockEditor.qml" line="520"/>
         <source>Delete</source>
-        <translation type="unfinished">Sil</translation>
+        <translation>Sil</translation>
     </message>
 </context>
 <context>
@@ -1407,12 +1407,12 @@
     <message>
         <location filename="../Main.qml" line="198"/>
         <source>‹</source>
-        <translation type="unfinished">‹</translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="198"/>
         <source>Back</source>
-        <translation type="unfinished">Geri</translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="199"/>
@@ -1750,7 +1750,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Media</source>
-        <translation type="unfinished">Medya</translation>
+        <translation>Medya</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
@@ -2164,7 +2164,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished">%1 (%2)</translation>
+        <translation>%1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -2282,7 +2282,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
         <source>Delete</source>
-        <translation type="unfinished">Sil</translation>
+        <translation>Sil</translation>
     </message>
 </context>
 <context>
@@ -2321,7 +2321,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="424"/>
         <source>Backup and restore</source>
-        <translation type="unfinished">Yedekleme ve geri yükleme</translation>
+        <translation>Yedekleme ve geri yükleme</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="447"/>
@@ -2572,7 +2572,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
         <source>Could not create folder</source>
-        <translation type="unfinished">Klasör oluşturulamadı</translation>
+        <translation>Klasör oluşturulamadı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
@@ -2582,7 +2582,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
         <source>Folder name</source>
-        <translation type="unfinished">Klasör adı</translation>
+        <translation>Klasör adı</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
@@ -2722,7 +2722,7 @@
     <message>
         <location filename="../PluginsPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished">‹</translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../PluginsPage.qml" line="17"/>
@@ -2933,7 +2933,7 @@
     <message>
         <location filename="../../../libanykeep/qml/SettingsForm.qml" line="136"/>
         <source>Applied after restarting AnyKeep.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep yeniden başlatıldıktan sonra uygulanır.</translation>
     </message>
 </context>
 <context>
@@ -2994,12 +2994,12 @@
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="73"/>
         <source>Cancel</source>
-        <translation type="unfinished">İptal</translation>
+        <translation>İptal</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="82"/>
         <source>Save</source>
-        <translation type="unfinished">Kaydet</translation>
+        <translation>Kaydet</translation>
     </message>
 </context>
 <context>
@@ -3030,7 +3030,7 @@
     <message>
         <location filename="../StoragesPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished">‹</translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../StoragesPage.qml" line="17"/>

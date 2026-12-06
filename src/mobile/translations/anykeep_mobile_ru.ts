@@ -85,7 +85,7 @@
     <message>
         <location filename="../mobileapplication.cpp" line="172"/>
         <source>Note exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка экспортирована.</translation>
     </message>
     <message>
         <location filename="../mobileapplication.cpp" line="227"/>
@@ -275,7 +275,7 @@
     <message>
         <location filename="../AppSettingsPage.qml" line="12"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../AppSettingsPage.qml" line="13"/>
@@ -333,7 +333,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="16"/>
         <source>File</source>
-        <translation type="unfinished">Файл</translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/AttachmentBlock.qml" line="57"/>
@@ -406,7 +406,7 @@
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="20"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервное копирование и восстановление</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="64"/>
@@ -553,7 +553,7 @@
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="335"/>
         <source>Cancel</source>
-        <translation type="unfinished">Отмена</translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/BackupDialog.qml" line="335"/>
@@ -633,7 +633,7 @@
     <message>
         <location filename="../DraftsPage.qml" line="29"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../DraftsPage.qml" line="31"/>
@@ -736,7 +736,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="100"/>
         <source>Cut</source>
-        <translation type="unfinished">Вырезать</translation>
+        <translation>Вырезать</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="101"/>
@@ -751,7 +751,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="113"/>
         <source>Paste</source>
-        <translation type="unfinished">Вставить</translation>
+        <translation>Вставить</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorContextMenu.qml" line="130"/>
@@ -923,12 +923,12 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="228"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="231"/>
         <source>Back</source>
-        <translation type="unfinished">Назад</translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="303"/>
@@ -968,7 +968,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="353"/>
         <source>Audio recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Запись звука</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="375"/>
@@ -992,12 +992,12 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="427"/>
         <source>Insert table</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить таблицу</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="446"/>
         <source>Insert media</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставить медиафайл</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="458"/>
@@ -1075,7 +1075,7 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="747"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="847"/>
         <source>Edit link</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактировать ссылку</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="590"/>
@@ -1153,7 +1153,7 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="725"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="825"/>
         <source>Media</source>
-        <translation type="unfinished">Медиа</translation>
+        <translation>Медиафайлы</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="741"/>
@@ -1191,7 +1191,7 @@
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="781"/>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="861"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/EditorToolbarImpl.qml" line="851"/>
@@ -1219,7 +1219,7 @@
     <message>
         <location filename="../../../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="56"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>Без папки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/shared/FolderPickerMenuImpl.qml" line="91"/>
@@ -1388,7 +1388,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/components/ListBlockEditor.qml" line="520"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
 </context>
 <context>
@@ -1407,12 +1407,12 @@
     <message>
         <location filename="../Main.qml" line="198"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="198"/>
         <source>Back</source>
-        <translation type="unfinished">Назад</translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="199"/>
@@ -1465,7 +1465,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="566"/>
         <source>Reset media size and alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить размер и выравнивание медиафайла</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="611"/>
@@ -1480,7 +1480,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="646"/>
         <source>Copy into encrypted storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Копировать в зашифрованное хранилище</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/blocks/MediaBlock.qml" line="651"/>
@@ -1750,7 +1750,7 @@
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="16"/>
         <source>Media</source>
-        <translation type="unfinished">Медиа</translation>
+        <translation>Медиафайлы</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/editor/MediaSyncIndicator.qml" line="18"/>
@@ -2164,7 +2164,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteCollectionView.qml" line="423"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished">%1 (%2)</translation>
+        <translation>%1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -2282,7 +2282,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notelist/NoteListRow.qml" line="444"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
 </context>
 <context>
@@ -2321,7 +2321,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="424"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервное копирование и восстановление</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="447"/>
@@ -2572,7 +2572,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1161"/>
         <source>Could not create folder</source>
-        <translation type="unfinished">Не удалось создать папку</translation>
+        <translation>Не удалось создать папку</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1173"/>
@@ -2582,7 +2582,7 @@
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1184"/>
         <source>Folder name</source>
-        <translation type="unfinished">Название папки</translation>
+        <translation>Имя папки</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1199"/>
@@ -2722,7 +2722,7 @@
     <message>
         <location filename="../PluginsPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../PluginsPage.qml" line="17"/>
@@ -2758,37 +2758,37 @@
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="22"/>
         <source>Title matches pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок соответствует шаблону</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="23"/>
         <source>Has tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Содержит тег</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="24"/>
         <source>Text contains</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст содержит</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="25"/>
         <source>Storage is</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище совпадает</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="28"/>
         <source>Assign folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Назначить папку</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="29"/>
         <source>Save to storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить в хранилище</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="30"/>
         <source>Require encryption (planned)</source>
-        <translation type="unfinished"></translation>
+        <translation>Требовать шифрование (запланировано)</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="90"/>
@@ -2819,7 +2819,7 @@
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="296"/>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="297"/>
         <source>The rule store is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище правил недоступно</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/RulesPage.qml" line="403"/>
@@ -2933,7 +2933,7 @@
     <message>
         <location filename="../../../libanykeep/qml/SettingsForm.qml" line="136"/>
         <source>Applied after restarting AnyKeep.</source>
-        <translation type="unfinished"></translation>
+        <translation>Применяется после перезапуска AnyKeep.</translation>
     </message>
 </context>
 <context>
@@ -2941,7 +2941,7 @@
     <message>
         <location filename="../SettingsHubPage.qml" line="20"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../SettingsHubPage.qml" line="22"/>
@@ -2966,7 +2966,7 @@
     <message>
         <location filename="../SettingsHubPage.qml" line="53"/>
         <source>Backup and restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервное копирование и восстановление</translation>
     </message>
     <message>
         <location filename="../SettingsHubPage.qml" line="63"/>
@@ -2994,12 +2994,12 @@
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="73"/>
         <source>Cancel</source>
-        <translation type="unfinished">Отмена</translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location filename="../../../libanykeep/qml/SettingsWindow.qml" line="82"/>
         <source>Save</source>
-        <translation type="unfinished">Сохранить</translation>
+        <translation>Сохранить</translation>
     </message>
 </context>
 <context>
@@ -3030,7 +3030,7 @@
     <message>
         <location filename="../StoragesPage.qml" line="16"/>
         <source>‹</source>
-        <translation type="unfinished"></translation>
+        <translation>‹</translation>
     </message>
     <message>
         <location filename="../StoragesPage.qml" line="17"/>
