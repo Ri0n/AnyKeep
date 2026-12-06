@@ -124,6 +124,10 @@ def choose(key, local, remote, branch_changed, language, plural_count, note):
            for form in values(remote) for text in form if text):
         note["transifex_deferred"] = "Placeholder mismatch"
         return local
+    if key[-1] and remote.get("type") != "unfinished" and not all(
+            translated(form) for form in forms(remote)):
+        remote = deepcopy(remote)
+        remote.set("type", "unfinished")
     if local is not None and values(local) == values(remote):
         # Do not downgrade finished local work to unfinished, or override an
         # explicit branch status change. Accept a finished server translation
@@ -162,7 +166,7 @@ def merge_catalog(path, local_path, template, remote_path, remote_source, base, 
     plural_count = next((len(forms(m.find("translation"))) for k, m in local.items()
                          if k[-1] and m.find("translation") is not None
                          and state(m) not in HISTORICAL), None)
-    ids = {key[3]: key for key in local.keys() | template.keys() if key[3]}
+    ids = {key[3]: key for key in template if key[3]}
     for key in dict.fromkeys([*local, *template, *base_values, *remote]):
         a, b, previous = local_values.get(key), remote_values.get(key), base_values.get(key)
         note = {}
