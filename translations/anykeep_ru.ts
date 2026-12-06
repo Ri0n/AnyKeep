@@ -7678,7 +7678,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1019"/>
         <source>New note in this storage</source>
-        <translation>Добавить заметку</translation>
+        <translation>Новая заметка в этом хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1027"/>
