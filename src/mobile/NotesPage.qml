@@ -6,6 +6,16 @@ import QtQuick.Controls
 Page {
     id: root
 
+    readonly property bool canHandleBack: manager.searchExpanded
+
+    function handleBack() {
+        if (!canHandleBack)
+            return false
+        manager.closeSearch()
+        Qt.inputMethod.hide()
+        return true
+    }
+
     function createNote() {
         return mobileApp.createNote()
     }

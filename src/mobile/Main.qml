@@ -14,12 +14,15 @@ ApplicationWindow {
     title: qsTr("AnyKeep")
     Material.theme: mobileApp.darkColorScheme ? Material.Dark : Material.Light
 
+    readonly property bool canNavigateBack: backupDialog.visible || navigation.depth > 1
+                                           || Boolean(navigation.currentItem && navigation.currentItem.canHandleBack)
+
     // Qt 6.12 treats Android Back as a navigation request. An unhandled
     // back key/gesture backgrounds the activity without emitting onClosing.
     // A window-level shortcut works even when a text editor has focus.
     Shortcut {
         sequences: ["Back"]
-        enabled: Qt.platform.os === "android" && (backupDialog.visible || navigation.depth > 1)
+        enabled: Qt.platform.os === "android" && window.canNavigateBack
         onActivated: window.navigateBack()
     }
 
@@ -29,9 +32,11 @@ ApplicationWindow {
                 backupDialog.close()
             return
         }
+        const page = navigation.currentItem
+        if (page && typeof page.handleBack === "function" && page.handleBack())
+            return
         if (navigation.depth <= 1)
             return
-        const page = navigation.currentItem
         if (page && typeof page.closeEditor === "function")
             page.closeEditor()
         else
@@ -145,7 +150,7 @@ ApplicationWindow {
     }
 
     onClosing: function(close) {
-        if (!backupDialog.visible && navigation.depth <= 1)
+        if (!window.canNavigateBack)
             return
         close.accepted = false
         window.navigateBack()

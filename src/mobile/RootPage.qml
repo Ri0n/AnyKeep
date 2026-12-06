@@ -8,6 +8,11 @@ Page {
     signal openSettings()
 
     readonly property int headerButtonSize: 44
+    readonly property bool canHandleBack: notesPage.canHandleBack
+
+    function handleBack() {
+        return notesPage.handleBack()
+    }
 
     header: ToolBar {
         background: Rectangle { color: palette.window }
@@ -50,6 +55,7 @@ Page {
     }
 
     NotesPage {
+        id: notesPage
         anchors.fill: parent
     }
 }
