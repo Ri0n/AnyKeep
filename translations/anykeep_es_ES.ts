@@ -4046,22 +4046,22 @@ User: %2</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="65"/>
         <source>Unnamed device</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivo sin nombre</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="69"/>
         <source>Cannot be trusted yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Aún no se puede confiar en él</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="70"/>
         <source>Trusted</source>
-        <translation type="unfinished"></translation>
+        <translation>De confianza</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="71"/>
         <source>Needs confirmation</source>
-        <translation type="unfinished"></translation>
+        <translation>Requiere confirmación</translation>
     </message>
 </context>
 <context>
@@ -4069,13 +4069,13 @@ User: %2</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="211"/>
         <source>Approve AnyKeep device — AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Autorizar dispositivo de AnyKeep — AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="212"/>
         <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="256"/>
         <source>Repair XMPP note synchronization — AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Reparar sincronización de notas XMPP — AnyKeep</translation>
     </message>
 </context>
 <context>
@@ -4083,142 +4083,142 @@ User: %2</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="23"/>
         <source>Fingerprint unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Huella digital no disponible</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="233"/>
         <source>Found %1 OMEMO device(s) for this account.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivos OMEMO encontrados para esta cuenta: %1.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="234"/>
         <source>Found %1 OMEMO device(s). %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivos OMEMO encontrados: %1. %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="278"/>
         <source>Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>Continuar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="278"/>
         <source>Sync notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronizar notas</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="280"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Finalizar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="281"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Siguiente</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="298"/>
         <source>Removing OMEMO device %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminando dispositivo OMEMO %1…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="301"/>
         <source>Timed out while removing OMEMO device %1. Check the connection and retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se agotó el tiempo de espera al eliminar el dispositivo OMEMO %1. Comprueba la conexión y vuelve a intentarlo.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="308"/>
         <source>Could not remove OMEMO device %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo eliminar el dispositivo OMEMO %1: %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="312"/>
         <source>OMEMO device %1 was removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se ha eliminado el dispositivo OMEMO %1.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="347"/>
         <source>Select a known device and request storage keys again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un dispositivo conocido y vuelve a solicitar las claves de almacenamiento.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="357"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="393"/>
         <source>Creating a new storage key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Creando una nueva clave de almacenamiento…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="365"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="401"/>
         <source>Could not create a new storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo crear una nueva clave de almacenamiento.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="369"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="405"/>
         <source>This device (new key)</source>
-        <translation type="unfinished"></translation>
+        <translation>Este dispositivo (clave nueva)</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="375"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="409"/>
         <source>A new storage key is ready. Existing encrypted notes will be left unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>La nueva clave de almacenamiento está lista. Las notas cifradas existentes no se modificarán.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="376"/>
         <source>No published notes were found. A new storage key is ready to use.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se han encontrado notas publicadas. La nueva clave de almacenamiento está lista para usarse.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="468"/>
         <source>No other AnyKeep XMPP devices are online. Waiting for one to connect. Open AnyKeep on the device that has your notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay otros dispositivos AnyKeep con XMPP en línea. Esperando a que se conecte uno. Abre AnyKeep en el dispositivo que contiene tus notas.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="471"/>
         <source>Select an AnyKeep device whose fingerprint you recognize before requesting its storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un dispositivo AnyKeep cuya huella reconozcas antes de solicitar su clave de almacenamiento.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="477"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="528"/>
         <source>The XMPP recovery backend is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>El servicio de recuperación XMPP no está disponible.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="481"/>
         <source>Establishing trusted OMEMO sessions…</source>
-        <translation type="unfinished"></translation>
+        <translation>Estableciendo sesiones OMEMO de confianza…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="485"/>
         <source>Timed out while establishing OMEMO trust. Check the XMPP connection and retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se agotó el tiempo de espera al establecer la confianza OMEMO. Comprueba la conexión XMPP y vuelve a intentarlo.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="492"/>
         <source>Could not trust the selected device: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo establecer la confianza en el dispositivo seleccionado: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="501"/>
         <source>Select an available key before continuing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona una clave disponible antes de continuar.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="513"/>
         <source>A new local storage key is ready. Existing XMPP notes, if any, remain encrypted with their original key and have not been changed. Save your new recovery key from settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>La nueva clave local de almacenamiento está lista. Si existen notas XMPP, siguen cifradas con su clave original y no se han modificado. Guarda la nueva clave de recuperación desde los ajustes.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="515"/>
         <source>A new empty storage was created. %1 existing encrypted note(s) were left unchanged in XMPP because their old key is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se ha creado un almacén vacío. Las notas cifradas existentes en XMPP no se han modificado porque su clave antigua no está disponible. Número de notas: %1.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="536"/>
         <source>Preparing note synchronization…</source>
-        <translation type="unfinished"></translation>
+        <translation>Preparando la sincronización de notas…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="545"/>
@@ -4227,7 +4227,11 @@ Verified without changes: %3
 Re-encrypted: %4
 
 The local storage key will be updated when you finish this flow.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronización completada. %1 de %2 notas usan la clave seleccionada.
+Verificadas sin cambios: %3
+Cifradas de nuevo: %4
+
+La clave de almacenamiento local se actualizará al finalizar este proceso.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="553"/>
@@ -4238,95 +4242,102 @@ Re-encrypted: %3
 Notes found: %4
 
 The local storage key has not been changed. You can safely run this recovery flow again.</source>
-        <translation type="unfinished"></translation>
+        <translation>La recuperación está incompleta: %1
+
+Verificadas sin cambios: %2
+Cifradas de nuevo: %3
+Notas encontradas: %4
+
+La clave de almacenamiento local no se ha cambiado. Puedes repetir este proceso de recuperación de forma segura.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="567"/>
         <source>Note synchronization completed</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronización de notas completada</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="568"/>
         <source>Note synchronization stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronización de notas detenida: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="600"/>
         <source>Checking online resources for an available storage key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprobando los recursos en línea en busca de una clave de almacenamiento disponible…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="603"/>
         <source>The key request timed out. Waiting for an available device; check AnyKeep on the other device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se agotó el tiempo de espera de la solicitud de clave. Esperando un dispositivo disponible; comprueba AnyKeep en el otro dispositivo.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="611"/>
         <source>The last key request failed: %1. Waiting for a device to reconnect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Falló la última solicitud de clave: %1. Esperando a que se vuelva a conectar un dispositivo.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="630"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="721"/>
         <source>No other AnyKeep XMPP resources are online.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay otros recursos XMPP de AnyKeep en línea.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="631"/>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="722"/>
         <source>Online AnyKeep XMPP resources:</source>
-        <translation type="unfinished"></translation>
+        <translation>Recursos XMPP de AnyKeep en línea:</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="651"/>
         <source>No other AnyKeep XMPP device is online. Waiting; open AnyKeep on another device to automatically retry key synchronization.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay otros dispositivos AnyKeep con XMPP en línea. Esperando; abre AnyKeep en otro dispositivo para reintentar automáticamente la sincronización de claves.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="653"/>
         <source>No online resource provided a trusted key. Waiting for another device or a resource to reconnect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ningún recurso en línea proporcionó una clave de confianza. Esperando a otro dispositivo o a que se vuelva a conectar un recurso.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="694"/>
         <source>Could not check XMPP presence; retrying…</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo comprobar la presencia XMPP; reintentando…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="707"/>
         <source>Could not determine all online resources: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudieron determinar todos los recursos en línea: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="730"/>
         <source>An AnyKeep XMPP resource is online. Select a known OMEMO identity above to approve key synchronization.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hay un recurso XMPP de AnyKeep en línea. Selecciona arriba una identidad OMEMO conocida para autorizar la sincronización de claves.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="898"/>
         <source>No storage key and no published notes were found.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontraron claves de almacenamiento ni notas publicadas.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="900"/>
         <source>No storage key was received from the responding AnyKeep devices.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se recibió ninguna clave de almacenamiento de los dispositivos AnyKeep que respondieron.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="902"/>
         <source>All responding AnyKeep devices were queried successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se consultaron correctamente todos los dispositivos AnyKeep que respondieron.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="903"/>
         <source>Some devices could not provide a key:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Algunos dispositivos no pudieron proporcionar una clave:
+%1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="914"/>
         <source>No available canonical key is selected.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se ha seleccionado ninguna clave principal disponible.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="916"/>
@@ -4335,7 +4346,11 @@ The local storage key has not been changed. You can safely run this recovery flo
 AnyKeep will start with a new empty storage without searching other devices. Existing XMPP notes, if any, remain encrypted with their original key and will NOT be deleted or overwritten. The new key cannot read them.
 
 After finishing, save your new recovery key in XMPP settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nueva clave local: %1
+
+AnyKeep iniciará un almacén vacío sin buscar en otros dispositivos. Si existen notas XMPP, seguirán cifradas con su clave original y NO se eliminarán ni sobrescribirán. La nueva clave no permite leerlas.
+
+Al finalizar, guarda la nueva clave de recuperación en los ajustes de XMPP.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="923"/>
@@ -4343,7 +4358,10 @@ After finishing, save your new recovery key in XMPP settings.</source>
 Encrypted notes left unchanged: %2
 
 The old key is unavailable. AnyKeep will start with an empty storage and will not overwrite or delete the encrypted notes already in XMPP.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nueva clave: %1
+Notas cifradas sin cambios: %2
+
+La clave antigua no está disponible. AnyKeep iniciará un almacén vacío y no sobrescribirá ni eliminará las notas cifradas que ya están en XMPP.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="935"/>
@@ -4352,24 +4370,30 @@ Notes found: %2
 Notes whose key is unavailable: %3
 
 AnyKeep will download and verify accessible notes. Records already encrypted with the selected key will remain unchanged. Only records using another key will be re-encrypted and published, content before index when both need updating. Inaccessible notes are never overwritten or deleted. The operation can be safely resumed after interruption.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave principal: %1
+Notas encontradas: %2
+Notas cuya clave no está disponible: %3
+
+AnyKeep descargará y verificará las notas accesibles. Los registros ya cifrados con la clave seleccionada permanecerán sin cambios. Solo se volverán a cifrar y publicar los registros que usan otra clave; si hay que actualizar tanto el contenido como el índice, se publicará primero el contenido. Las notas inaccesibles nunca se sobrescriben ni eliminan. La operación se puede reanudar de forma segura tras una interrupción.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="957"/>
         <source>Saving the selected storage key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardando la clave de almacenamiento seleccionada…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="964"/>
         <source>Could not install the selected local storage key: %1
 
 Retry Finish to save the selected key.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo instalar la clave de almacenamiento local seleccionada: %1
+
+Vuelve a pulsar Finalizar para guardar la clave seleccionada.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="969"/>
         <source>Could not save the selected storage key</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo guardar la clave de almacenamiento seleccionada</translation>
     </message>
 </context>
 <context>
@@ -4390,139 +4414,140 @@ Retry Finish to save the selected key.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="496"/>
         <source>OMEMO device repaired</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivo OMEMO reparado</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="525"/>
         <source>OMEMO device trusted</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivo OMEMO autorizado</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="556"/>
         <source>OMEMO device %1 removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivo OMEMO %1 eliminado</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="17"/>
         <source>JID</source>
-        <translation type="unfinished"></translation>
+        <translation>JID</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="24"/>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>Contraseña</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="31"/>
         <source>Host override</source>
-        <translation type="unfinished"></translation>
+        <translation>Servidor personalizado</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="33"/>
         <source>leave empty to use DNS SRV</source>
-        <translation type="unfinished"></translation>
+        <translation>Dejar vacío para usar DNS SRV</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="38"/>
         <source>Port</source>
-        <translation type="unfinished"></translation>
+        <translation>Puerto</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="47"/>
         <source>Device name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del dispositivo</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="54"/>
         <source>PEP node</source>
-        <translation type="unfinished"></translation>
+        <translation>Nodo PEP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="61"/>
         <source>Operation timeout</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiempo de espera de la operación</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="92"/>
         <source>Not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin configurar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="131"/>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="144"/>
         <source>fingerprint unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>huella digital no disponible</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="132"/>
         <source>unnamed</source>
-        <translation type="unfinished"></translation>
+        <translation>sin nombre</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="134"/>
         <source>%1 (OMEMO label) — ID %2
 Identity key: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (etiqueta OMEMO) — ID %2
+Clave de identidad: %3</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="136"/>
         <source>Not initialized</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin inicializar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="143"/>
         <source>Unnamed device</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivo sin nombre</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="146"/>
         <source>OMEMO ID %1 — client label/resource: %2 — %3 — trust %4</source>
-        <translation type="unfinished"></translation>
+        <translation>ID OMEMO %1 — etiqueta/recurso del cliente: %2 — %3 — confianza %4</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="188"/>
         <source>No obsolete items found. %1 unsupported or authentication-protected items were left untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontraron elementos obsoletos. No se modificaron los %1 elementos no compatibles o protegidos por autenticación.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="190"/>
         <source>No obsolete items found.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontraron elementos obsoletos.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="192"/>
         <source>Found %1 obsolete items. %2 valid items were checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se encontraron %1 elementos obsoletos. Se comprobaron %2 elementos válidos.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="196"/>
         <source> %1 unsupported or authentication-protected items will not be deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation> No se eliminarán los %1 elementos no compatibles o protegidos por autenticación.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="208"/>
         <source>Removed %1 obsolete PubSub items.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se eliminaron %1 elementos PubSub obsoletos.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="211"/>
         <source> %1 items changed or were protected and were left untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation> No se modificaron %1 elementos que habían cambiado o estaban protegidos.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="222"/>
         <source>Scanning PubSub nodes…</source>
-        <translation type="unfinished"></translation>
+        <translation>Examinando nodos PubSub…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="232"/>
         <source>Deleting obsolete PubSub items…</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminando elementos PubSub obsoletos…</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="242"/>
         <source>The XMPP storage is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>El almacén XMPP ya no está disponible.</translation>
     </message>
 </context>
 <context>
@@ -4887,22 +4912,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="165"/>
         <source>Key not received</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave no recibida</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="169"/>
         <source>Unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>No disponible</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="170"/>
         <source>Current device</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivo actual</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="171"/>
         <source>Available</source>
-        <translation type="unfinished"></translation>
+        <translation>Disponible</translation>
     </message>
 </context>
 <context>
@@ -8844,248 +8869,248 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="24"/>
         <source>Set up encrypted XMPP notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurar notas XMPP cifradas</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="24"/>
         <source>AnyKeep found incompatible storage keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep ha encontrado claves de almacenamiento incompatibles</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="26"/>
         <source>Verify your AnyKeep devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Verifica tus dispositivos AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="28"/>
         <source>Choose the key to keep</source>
-        <translation type="unfinished"></translation>
+        <translation>Elegir la clave que se conservará</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="30"/>
         <source>Review new storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Revisar nuevo almacén</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="30"/>
         <source>Review synchronization</source>
-        <translation type="unfinished"></translation>
+        <translation>Revisar sincronización</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="32"/>
         <source>Synchronization result</source>
-        <translation type="unfinished"></translation>
+        <translation>Resultado de la sincronización</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="41"/>
         <source>Choose whether to use existing encrypted notes or start with a new key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige entre usar las notas cifradas existentes o empezar con una clave nueva.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="41"/>
         <source>Notes or another AnyKeep device use a different encryption key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hay notas u otro dispositivo AnyKeep que usan una clave de cifrado distinta.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="43"/>
         <source>Select devices you recognize. Their fingerprints are used only to establish encrypted OMEMO sessions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona los dispositivos que reconozcas. Sus huellas solo se usan para establecer sesiones OMEMO cifradas.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="45"/>
         <source>AnyKeep grouped existing notes and online devices by their storage-key fingerprint.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep ha agrupado las notas existentes y los dispositivos en línea por la huella de su clave de almacenamiento.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="47"/>
         <source>AnyKeep will start with a new empty storage without changing the old encrypted notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep iniciará un almacén vacío sin modificar las notas cifradas antiguas.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="47"/>
         <source>AnyKeep will verify accessible notes and re-encrypt only records using another key.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep verificará las notas accesibles y volverá a cifrar únicamente los registros que usan otra clave.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="64"/>
         <source>Set up XMPP notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurar notas XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="64"/>
         <source>Sync XMPP notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronizar notas XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="129"/>
         <source>%1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 / %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="173"/>
         <source>Is this your first AnyKeep device? Start with a new key. If you already used AnyKeep with this XMPP account, you can recover your existing notes instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Es tu primer dispositivo AnyKeep? Empieza con una clave nueva. Si ya has usado AnyKeep con esta cuenta XMPP, puedes recuperar tus notas existentes.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="173"/>
         <source>This recovery flow locates other AnyKeep devices, collects their keys, and safely moves accessible notes to one key you choose.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este proceso de recuperación localiza otros dispositivos AnyKeep, recopila sus claves y traslada de forma segura las notas accesibles a una única clave que elijas.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="185"/>
         <source>Use existing notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar notas existentes</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="193"/>
         <source>Find a key from another device where AnyKeep is already set up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar una clave en otro dispositivo que ya tenga AnyKeep configurado.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="201"/>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="394"/>
         <source>Start with a new key</source>
-        <translation type="unfinished"></translation>
+        <translation>Empezar con una clave nueva</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="208"/>
         <source>Use a new empty storage on this device. Existing encrypted notes, if any, cannot be read without their original key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar un almacén vacío en este dispositivo. Las notas cifradas existentes, si las hay, no se podrán leer sin su clave original.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="223"/>
         <source>No existing notes are deleted or overwritten while you choose. You can cancel and return to setup later.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se elimina ni sobrescribe ninguna nota existente mientras eliges. Puedes cancelar y volver a la configuración más adelante.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="283"/>
         <source>%1 — OMEMO ID %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — ID OMEMO %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="310"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="327"/>
         <source>No previously published OMEMO device identities found. This list is separate from online XMPP resources; bring an existing AnyKeep device online.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontraron identidades de dispositivos OMEMO publicadas anteriormente. Esta lista es independiente de los recursos XMPP en línea; conecta un dispositivo AnyKeep existente.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="353"/>
         <source>%1 — online</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — en línea</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="367"/>
         <source>Waiting for another AnyKeep device</source>
-        <translation type="unfinished"></translation>
+        <translation>Esperando a otro dispositivo AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="373"/>
         <source>Open AnyKeep on a device that already has your notes. When a new XMPP resource appears online, AnyKeep will request the key automatically. A resource that stays online will not receive repeated requests. You can also leave setup without changing the key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre AnyKeep en un dispositivo que ya tenga tus notas. Cuando aparezca un nuevo recurso XMPP en línea, AnyKeep solicitará la clave automáticamente. Un recurso que permanezca en línea no recibirá solicitudes repetidas. También puedes salir de la configuración sin cambiar la clave.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="385"/>
         <source>Check again</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprobar de nuevo</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="405"/>
         <source>Disable XMPP storage and continue</source>
-        <translation type="unfinished"></translation>
+        <translation>Desactivar el almacén XMPP y continuar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="406"/>
         <source>Close setup without changing XMPP</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar la configuración sin cambiar XMPP</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="420"/>
         <source>When you request the storage key, check another AnyKeep device logged into the same XMPP account. Approve the device-trust prompt there to allow key synchronization.</source>
-        <translation type="unfinished"></translation>
+        <translation>Al solicitar la clave de almacenamiento, comprueba otro dispositivo AnyKeep conectado a la misma cuenta XMPP. Autoriza allí la solicitud de confianza del dispositivo para permitir la sincronización de claves.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="427"/>
         <source>OMEMO identities may be offline. Online status is shown only for XMPP resources advertising AnyKeep key synchronization; XMPP does not reliably map a resource to an OMEMO device ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Las identidades OMEMO pueden estar desconectadas. El estado en línea solo se muestra para los recursos XMPP que anuncian la sincronización de claves de AnyKeep; XMPP no permite asociar de forma fiable un recurso con un ID de dispositivo OMEMO.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="499"/>
         <source>Available from: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Disponible desde: %1</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="506"/>
         <source>Notes: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Notas: %1 — %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="528"/>
         <source>No storage key was found</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró ninguna clave de almacenamiento</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="536"/>
         <source>No notes are published in XMPP yet, so it is safe to create a new key for this account.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aún no hay notas publicadas en XMPP, por lo que es seguro crear una clave nueva para esta cuenta.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="536"/>
         <source>Start AnyKeep on a device that still has access to your notes, then try again. If you saved a recovery key, return to XMPP settings and import it on this device. If the old key is permanently lost, you can start with an empty storage instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inicia AnyKeep en un dispositivo que aún tenga acceso a tus notas y vuelve a intentarlo. Si guardaste una clave de recuperación, vuelve a los ajustes de XMPP e impórtala en este dispositivo. Si has perdido definitivamente la clave antigua, puedes empezar con un almacén vacío.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="547"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver a intentar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="554"/>
         <source>Create a new storage key</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear una nueva clave de almacenamiento</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="564"/>
         <source>I no longer have the old key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ya no tengo la clave antigua</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="583"/>
         <source>Usually you should keep the key that owns the most notes. A key marked unavailable cannot be selected; bring one of its devices online or import its recovery key first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Normalmente conviene conservar la clave asociada al mayor número de notas. No se puede seleccionar una clave marcada como no disponible; conecta primero uno de sus dispositivos o importa su clave de recuperación.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="647"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="655"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Atrás</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="698"/>
         <source>Remove OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar dispositivo OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="703"/>
         <source>Remove %1 (OMEMO ID %2) from this XMPP account and delete its published bundle? Do this only for an old or lost client. Notes and the storage key are not deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Eliminar %1 (ID OMEMO %2) de esta cuenta XMPP y borrar su paquete de claves publicado? Hazlo solo si se trata de un cliente antiguo o perdido. No se eliminan las notas ni la clave de almacenamiento.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="720"/>
         <source>Create a new XMPP storage key?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Crear una nueva clave de almacenamiento XMPP?</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeyResolutionHost.qml" line="725"/>
         <source>A new key will be created for this device. Any existing encrypted XMPP notes will remain untouched but cannot be read with the new key. If you already have AnyKeep notes on another device, choose &apos;Use existing notes&apos; instead. You can recover the old notes later if you still have their original key. Save your new recovery key after setup. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Se creará una clave nueva para este dispositivo. Las notas XMPP cifradas existentes no se modificarán, pero no podrán leerse con la clave nueva. Si ya tienes notas AnyKeep en otro dispositivo, elige «Usar notas existentes». Podrás recuperar las notas antiguas más adelante si conservas su clave original. Guarda la nueva clave de recuperación al terminar la configuración. ¿Continuar?</translation>
     </message>
 </context>
 <context>
@@ -9093,32 +9118,32 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="25"/>
         <source>Trust an own AnyKeep device?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Confiar en un dispositivo AnyKeep propio?</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="32"/>
         <source>Another device on your XMPP account wants to synchronize the AnyKeep storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Otro dispositivo de tu cuenta XMPP quiere sincronizar la clave de almacenamiento de AnyKeep.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="38"/>
         <source>OMEMO fingerprint:</source>
-        <translation type="unfinished"></translation>
+        <translation>Huella digital OMEMO:</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="51"/>
         <source>Only approve this request if you recognize the device or can compare this fingerprint on both devices.</source>
-        <translation type="unfinished"></translation>
+        <translation>Autoriza esta solicitud solo si reconoces el dispositivo o puedes comparar esta huella en ambos dispositivos.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="64"/>
         <source>Reject</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechazar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppKeySyncTrustHost.qml" line="70"/>
         <source>Trust and send key</source>
-        <translation type="unfinished"></translation>
+        <translation>Confiar y enviar clave</translation>
     </message>
 </context>
 <context>
@@ -9126,123 +9151,123 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="49"/>
         <source>Advanced settings ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes avanzados ▾</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="49"/>
         <source>Advanced settings ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes avanzados ▸</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="74"/>
         <source>Storage encryption key</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave de cifrado del almacén</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="100"/>
         <source>Create key</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear clave</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="101"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="103"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="111"/>
         <source>Sync via OMEMO</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronizar mediante OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="117"/>
         <source>OMEMO devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivos OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="146"/>
         <source>The client label is published by the OMEMO client; AnyKeep normally uses its XMPP resource. OMEMO does not publish a reliable last-used time or guarantee that the label equals the resource.</source>
-        <translation type="unfinished"></translation>
+        <translation>La etiqueta del cliente la publica el cliente OMEMO; AnyKeep usa normalmente su recurso XMPP. OMEMO no publica una fecha fiable de último uso ni garantiza que la etiqueta coincida con el recurso.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="155"/>
         <source>Refresh devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar lista de dispositivos</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="157"/>
         <source>Trust selected device</source>
-        <translation type="unfinished"></translation>
+        <translation>Confiar en dispositivo seleccionado</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="162"/>
         <source>Remove selected device</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar dispositivo seleccionado</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="168"/>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="238"/>
         <source>Repair OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>Reparar dispositivo OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="176"/>
         <source>PubSub maintenance</source>
-        <translation type="unfinished"></translation>
+        <translation>Mantenimiento de PubSub</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="185"/>
         <source>Scan for obsolete pre-XML or malformed private-note items. Records using an unknown future version or a different encryption key are reported but never deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar elementos de notas privadas obsoletos anteriores a XML o mal formados. Los registros que usen una versión futura desconocida o una clave de cifrado distinta se notifican, pero nunca se eliminan.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="193"/>
         <source>Scan obsolete items</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar elementos obsoletos</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="198"/>
         <source>Delete %1 obsolete items</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar %1 elementos obsoletos</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="222"/>
         <source>Index metadata and note contents are end-to-end encrypted with independent derived keys. The recovery key grants access to the complete XMPP storage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los metadatos del índice y el contenido de las notas están cifrados de extremo a extremo con claves derivadas independientes. La clave de recuperación permite acceder a todo el almacén XMPP.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="229"/>
         <source>TLS is mandatory. Host and port should normally remain automatic.</source>
-        <translation type="unfinished"></translation>
+        <translation>TLS es obligatorio. Normalmente, el servidor y el puerto deben permanecer en modo automático.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="245"/>
         <source>The published bundle for this OMEMO device is incomplete. Repairing it creates a new OMEMO device ID and identity key, resets OMEMO sessions and trust decisions, and requires the new device to be trusted again on your other clients. The private-notes storage key is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>El paquete de claves publicado de este dispositivo OMEMO está incompleto. Repararlo crea un nuevo ID de dispositivo OMEMO y una nueva clave de identidad, restablece las sesiones y decisiones de confianza OMEMO, y requiere volver a autorizar el dispositivo en los demás clientes. La clave de almacenamiento de notas privadas no cambia.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="254"/>
         <source>Remove OMEMO device</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar dispositivo OMEMO</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="261"/>
         <source>Remove the selected OMEMO device from the account and delete its published bundle? Do this only for an old or lost client. This does not delete notes or rotate the private-notes storage key.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Eliminar de la cuenta el dispositivo OMEMO seleccionado y borrar su paquete de claves publicado? Hazlo solo si se trata de un cliente antiguo o perdido. Esto no elimina notas ni cambia la clave de almacenamiento de notas privadas.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="270"/>
         <source>Delete obsolete PubSub items</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar elementos PubSub obsoletos</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/XmppSettings.qml" line="277"/>
         <source>Delete %1 obsolete or malformed encrypted items from the XMPP PubSub nodes? The records are fetched and checked again immediately before deletion. Unsupported future formats and records protected by another key are left untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Eliminar %1 elementos cifrados obsoletos o mal formados de los nodos PubSub de XMPP? Los registros se vuelven a obtener y comprobar inmediatamente antes de eliminarlos. Los formatos futuros no compatibles y los registros protegidos por otra clave no se modifican.</translation>
     </message>
 </context>
 <context>
