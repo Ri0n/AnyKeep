@@ -1856,7 +1856,7 @@ You can quit and investigate the problem, or start with a new empty draft store.
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="478"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Hent</translation>
     </message>
     <message>
         <location filename="../libanykeep/anykeep.cpp" line="481"/>
@@ -2068,7 +2068,7 @@ Noter vil automatisk blive gemt i et specielt lager, så det behøver du ikke be
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="172"/>
         <source>Note exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Note eksporteret.</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobileapplication.cpp" line="227"/>
@@ -5276,7 +5276,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="31"/>
         <source>Confirm permanent deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>Bekræft permanent sletning</translation>
     </message>
     <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="36"/>

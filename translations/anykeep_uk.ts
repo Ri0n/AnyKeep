@@ -681,7 +681,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="306"/>
         <source>Search in text</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати в тексті</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="330"/>
@@ -2224,7 +2224,7 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="32"/>
         <source>Reads and writes notes using the Nextcloud Notes REST API</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає та записує нотатки за допомогою Nextcloud Notes REST API</translation>
     </message>
 </context>
 <context>
@@ -3246,7 +3246,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="261"/>
         <source>Incompatible metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Несумісні метадані</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="263"/>
@@ -3266,7 +3266,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="269"/>
         <source>Not a plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>Не є плагіном</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="272"/>
@@ -4280,7 +4280,7 @@ Retry Finish to save the selected key.</source>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="78"/>
         <source>XMPP Private Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Приватні нотатки XMPP</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="79"/>
@@ -5432,7 +5432,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="335"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/BackupDialog.qml" line="342"/>
@@ -5583,7 +5583,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="51"/>
         <source>Add to dictionary</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати до словника</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/editor/EditorContextMenu.qml" line="59"/>
@@ -7760,7 +7760,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1086"/>
         <source>Don&apos;t ask again</source>
-        <translation type="unfinished"></translation>
+        <translation>Не питати знову</translation>
     </message>
     <message>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1113"/>
@@ -7883,7 +7883,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/qml/NotesManagerWindow.qml" line="12"/>
         <source>Note Manager (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Менеджер нотаток (%1)</translation>
     </message>
 </context>
 <context>
@@ -8015,7 +8015,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="45"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти</translation>
     </message>
     <message>
         <location filename="../src/mobile/PluginSettingsPage.qml" line="66"/>
@@ -8598,7 +8598,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="46"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти</translation>
     </message>
     <message>
         <location filename="../src/mobile/StorageSettingsPage.qml" line="67"/>
