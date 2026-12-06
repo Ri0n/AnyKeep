@@ -2154,27 +2154,27 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="50"/>
         <source>Use HTTPS for Nextcloud. Plain HTTP is permitted only for loopback tests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Используйте HTTPS для Nextcloud. Незашифрованный HTTP разрешён только при локальных тестах через loopback.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="57"/>
         <source>User name</source>
-        <translation type="unfinished"></translation>
+        <translation>Имя пользователя</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="63"/>
         <source>App password</source>
-        <translation type="unfinished"></translation>
+        <translation>Пароль приложения</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="66"/>
         <source>Use a dedicated Nextcloud app password rather than the account password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Используйте отдельный пароль приложения Nextcloud вместо пароля учётной записи.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="71"/>
         <source>Operation timeout</source>
-        <translation type="unfinished"></translation>
+        <translation>Время ожидания операции</translation>
     </message>
 </context>
 <context>
@@ -2182,22 +2182,22 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="909"/>
         <source>Enter a valid HTTP or HTTPS Nextcloud server URL.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введите допустимый HTTP- или HTTPS-адрес сервера Nextcloud.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="920"/>
         <source>Nextcloud requires HTTPS except for loopback test servers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud требует HTTPS, кроме локальных тестовых серверов на loopback.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="926"/>
         <source>Enter the Nextcloud user name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введите имя пользователя Nextcloud.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="933"/>
         <source>Enter a Nextcloud app password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введите пароль приложения Nextcloud.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1007"/>
@@ -2217,96 +2217,97 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1105"/>
         <source>Nextcloud media publication is not available yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Публикация медиафайлов в Nextcloud пока недоступна.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1113"/>
         <source>Nextcloud media links require a completed native upload.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для ссылок на медиафайлы Nextcloud требуется завершённая загрузка через собственный API Nextcloud.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1145"/>
         <source>Could not import a Nextcloud category as a folder path: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось импортировать категорию Nextcloud как путь к папке: %1</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1164"/>
         <source>Could not merge Nextcloud folders: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось объединить папки Nextcloud: %1</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1343"/>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2131"/>
         <source>Note was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка не найдена</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1551"/>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1628"/>
         <source>Attempted to save a note owned by another storage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Попытка сохранить заметку, принадлежащую другому хранилищу.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1561"/>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1633"/>
         <source>The note is read-only and cannot be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка доступна только для чтения и не может быть сохранена.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1586"/>
         <source>Save conflict: this note was changed on the server. Your local text was not overwritten. Reload the note or save the local text as a new note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Конфликт сохранения: заметка была изменена на сервере. Ваш локальный текст не перезаписан. Перезагрузите заметку или сохраните локальный текст как новую заметку.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1634"/>
         <source>Load the note before saving it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузите заметку перед сохранением.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1647"/>
         <source>Media manifest contains an invalid or unreferenced attachment</source>
-        <translation type="unfinished"></translation>
+        <translation>Манифест медиафайлов содержит недопустимое вложение или вложение без ссылки</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1658"/>
         <source>Creating Nextcloud media requires a stable, recoverable draft identity</source>
-        <translation type="unfinished"></translation>
+        <translation>Для создания медиафайлов Nextcloud требуется стабильный восстанавливаемый идентификатор черновика</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1685"/>
         <source>A known ETag is required before publishing Nextcloud media.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перед публикацией медиафайлов Nextcloud необходимо знать ETag.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1977"/>
         <source>Attempted to move a note owned by another storage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Попытка переместить заметку, принадлежащую другому хранилищу.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1981"/>
         <source>The note must be saved before it can be moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перед перемещением заметку необходимо сохранить.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1985"/>
         <source>The note is read-only and cannot be moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка доступна только для чтения и не может быть перемещена.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2171"/>
         <source>Nextcloud Notes error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка Nextcloud Notes: %1</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2213"/>
         <source>Nextcloud Notes is not configured.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nextcloud Notes не настроен.</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="2216"/>
         <source>Server: %1
 User: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер: %1
+Пользователь: %2</translation>
     </message>
 </context>
 <context>
@@ -2357,7 +2358,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/editor/inline_formatting.cpp" line="750"/>
         <source>link</source>
-        <translation type="unfinished"></translation>
+        <translation>ссылка</translation>
     </message>
 </context>
 <context>
@@ -2365,7 +2366,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notemanager.cpp" line="324"/>
         <source>Storage was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище не найдено</translation>
     </message>
 </context>
 <context>
@@ -2373,7 +2374,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="109"/>
         <source>A publication rule requires unavailable note text</source>
-        <translation type="unfinished"></translation>
+        <translation>Правилу публикации требуется недоступный текст заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="121"/>
@@ -2384,17 +2385,17 @@ User: %2</source>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="126"/>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="300"/>
         <source>A rule refers to a folder that no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Правило ссылается на папку, которая больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="136"/>
         <source>Draft storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище черновиков недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteruleapplicationcontroller.cpp" line="286"/>
         <source>A folder rule could not evaluate note text</source>
-        <translation type="unfinished"></translation>
+        <translation>Правило назначения папки не смогло обработать текст заметки</translation>
     </message>
 </context>
 <context>
@@ -2402,20 +2403,20 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="128"/>
         <source>A rule with this ID already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Правило с таким идентификатором уже существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="130"/>
         <location filename="../libanykeep/noterulemanager.cpp" line="159"/>
         <source>New rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Новое правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="154"/>
         <location filename="../libanykeep/noterulemanager.cpp" line="183"/>
         <location filename="../libanykeep/noterulemanager.cpp" line="202"/>
         <source>A rule ID is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется идентификатор правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="157"/>
@@ -2423,18 +2424,18 @@ User: %2</source>
         <location filename="../libanykeep/noterulemanager.cpp" line="204"/>
         <location filename="../libanykeep/noterulemanager.cpp" line="233"/>
         <source>The rule was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Правило не найдено</translation>
     </message>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="206"/>
         <source>The insertion rule was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Правило вставки не найдено</translation>
     </message>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="279"/>
         <location filename="../libanykeep/noterulemanager.cpp" line="322"/>
         <source>A storage and note ID are required for rule tracking</source>
-        <translation type="unfinished"></translation>
+        <translation>Для отслеживания правил требуются идентификаторы хранилища и заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/noterulemanager.cpp" line="475"/>
@@ -2447,64 +2448,64 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="131"/>
         <source>Failed to initialize storage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось инициализировать хранилище %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="148"/>
         <source>Storage %1 is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище %1 недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="165"/>
         <source>Note was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка не найдена</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="170"/>
         <source>Failed to load note from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку из %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="207"/>
         <source>Failed to save note to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить заметку в %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="217"/>
         <source>This storage does not support folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Это хранилище не поддерживает папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="226"/>
         <source>This storage does not support a native folder catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Это хранилище не поддерживает собственный каталог папок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="257"/>
         <location filename="../libanykeep/notestorage.cpp" line="380"/>
         <source>This storage does not support manual note ordering</source>
-        <translation type="unfinished"></translation>
+        <translation>Это хранилище не поддерживает ручное упорядочивание заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="270"/>
         <source>A note cannot be reordered relative to itself</source>
-        <translation type="unfinished"></translation>
+        <translation>Нельзя изменить порядок заметки относительно неё самой</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="284"/>
         <location filename="../libanykeep/notestorage.cpp" line="411"/>
         <source>A note selected for reordering is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка, выбранная для изменения порядка, больше недоступна</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="299"/>
         <source>The note used as the reorder boundary is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка, задающая границу изменения порядка, больше недоступна</translation>
     </message>
     <message>
         <location filename="../libanykeep/notestorage.cpp" line="393"/>
         <source>The neighboring notes are too close in time for this storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Время соседних заметок слишком близко для этого хранилища</translation>
     </message>
 </context>
 <context>
@@ -2636,12 +2637,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notesindex.cpp" line="140"/>
         <source>Failed to initialize storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось инициализировать хранилище</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesindex.cpp" line="291"/>
         <source>Failed to load notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметки</translation>
     </message>
 </context>
 <context>
@@ -2654,22 +2655,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="228"/>
         <source>Choose backup destination folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите папку назначения резервной копии</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="228"/>
         <source>Choose backup directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите каталог резервной копии</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="236"/>
         <source>Choose backup archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите архив резервной копии</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="238"/>
         <source>Backup archives (*.zip *.akbackup);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Архивы резервных копий (*.zip *.akbackup);;Все файлы (*)</translation>
     </message>
 </context>
 <context>
@@ -2685,7 +2686,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="121"/>
         <source>Failed to load the note for moving</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку для перемещения</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="137"/>
@@ -2695,7 +2696,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="222"/>
         <source>Failed to load the note for copying</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку для копирования</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="260"/>
@@ -2707,7 +2708,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/transfer.cpp" line="301"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="405"/>
         <source>The note used as the drop boundary is no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка, задающая границу перетаскивания, больше недоступна</translation>
     </message>
     <message numerus="yes">
         <location filename="../libanykeep/workspace/transfer.cpp" line="382"/>
@@ -2721,37 +2722,37 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="414"/>
         <source>Select notes from one storage to reorder them together</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите заметки из одного хранилища для совместного изменения порядка</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="422"/>
         <source>This storage does not support manual note ordering</source>
-        <translation type="unfinished"></translation>
+        <translation>Это хранилище не поддерживает ручное упорядочивание заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="449"/>
         <source>Only saved notes with the same favorite status can be reordered together</source>
-        <translation type="unfinished"></translation>
+        <translation>Совместно изменять порядок можно только у сохранённых заметок с одинаковым статусом избранного</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="464"/>
         <source>The notes used for reordering are no longer available</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметки для изменения порядка больше недоступны</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="475"/>
         <source>Notes can only be reordered within their favorite group</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок заметок можно менять только внутри их группы избранного</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="506"/>
         <source>Failed to reorder the note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось изменить порядок заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="570"/>
         <source>The destination storage does not support this note format</source>
-        <translation type="unfinished"></translation>
+        <translation>Целевое хранилище не поддерживает этот формат заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="576"/>
@@ -2778,7 +2779,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="72"/>
         <source>The draft could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось открыть черновик</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="90"/>
@@ -2794,22 +2795,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="128"/>
         <source>Could not switch to the selected note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось переключиться на выбранную заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="144"/>
         <source>Could not acquire the shared note model</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось получить общую модель заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="168"/>
         <source>No writable note storage is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет доступного для записи хранилища заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="173"/>
         <source>Could not create a note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="232"/>
@@ -2824,7 +2825,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="45"/>
         <source>The parent folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Родительская папка больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="75"/>
@@ -2833,22 +2834,22 @@ User: %2</source>
         <location filename="../libanykeep/workspace/folders.cpp" line="121"/>
         <location filename="../libanykeep/workspace/folders.cpp" line="146"/>
         <source>A folder is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется папка</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="159"/>
         <source>A deletable folder is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется папка, которую можно удалить</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="165"/>
         <source>The folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Папка больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="187"/>
         <source>A note in this folder is open in another editor and the folder cannot be moved to the Recycle Bin yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка из этой папки открыта в другом редакторе, поэтому папку пока нельзя переместить в корзину</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="376"/>
@@ -2860,7 +2861,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="422"/>
         <source>No note is open</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет открытой заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="480"/>
@@ -2870,7 +2871,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="497"/>
         <source>The folder identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый идентификатор папки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="529"/>
@@ -2880,7 +2881,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="538"/>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="20"/>
@@ -2891,63 +2892,63 @@ User: %2</source>
         <location filename="../libanykeep/workspace/metadata.cpp" line="34"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="247"/>
         <source>Another bulk note operation is still running</source>
-        <translation type="unfinished"></translation>
+        <translation>Другая групповая операция с заметками ещё выполняется</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="38"/>
         <source>Select notes first</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала выберите заметки</translation>
     </message>
     <message numerus="yes">
         <location filename="../libanykeep/workspace/metadata.cpp" line="64"/>
         <source>%n selected note(s) could not be updated</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Не удалось обновить %n выбранную заметку</numerusform>
+            <numerusform>Не удалось обновить %n выбранные заметки</numerusform>
+            <numerusform>Не удалось обновить %n выбранных заметок</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="116"/>
         <source>Invalid or duplicate note selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый или повторяющийся выбор заметок</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="121"/>
         <source>Restore this note before changing its metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановите заметку, прежде чем изменять её метаданные</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="128"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="426"/>
         <source>The note storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище заметок недоступно</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="132"/>
         <source>The note storage is read-only</source>
-        <translation type="unfinished"></translation>
+        <translation>Хранилище заметок доступно только для чтения</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="136"/>
         <source>Favorites are not supported by this storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Это хранилище не поддерживает избранное</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="155"/>
         <source>The selected draft no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранный черновик больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="161"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="109"/>
         <source>Could not start loading the selected note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось начать загрузку выбранной заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="169"/>
         <source>Could not load note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку</translation>
     </message>
 </context>
 <context>
@@ -2955,12 +2956,12 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="24"/>
         <source>Transcribe this speech to text.</source>
-        <translation type="unfinished"></translation>
+        <translation>Преобразуй эту речь в текст.</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="28"/>
         <source>OpenAI API usage is paid. Transcription requests are billed to the OpenAI account that owns this API key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Использование OpenAI API платное. Запросы на расшифровку оплачиваются с учётной записи OpenAI, которой принадлежит этот ключ API.</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="289"/>
@@ -2975,7 +2976,7 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="331"/>
         <source>&lt;b&gt;Used:&lt;/b&gt; %1 seconds, %2 bytes sent</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Использовано:&lt;/b&gt; %1 с, отправлено %2 байт</translation>
     </message>
     <message>
         <location filename="../src/mobile/mobilebundledplugins.cpp" line="53"/>
@@ -3016,17 +3017,17 @@ User: %2</source>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="138"/>
         <source>OpenAI API key is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Пустой ключ OpenAI API</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="157"/>
         <source>Audio is too large for OpenAI transcription request</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудиоданные слишком велики для запроса расшифровки OpenAI</translation>
     </message>
     <message>
         <location filename="../plugins/openaiwhisper/openaiwhisperplugin.cpp" line="221"/>
         <source>OpenAI response did not contain recognized text</source>
-        <translation type="unfinished"></translation>
+        <translation>Ответ OpenAI не содержит распознанного текста</translation>
     </message>
 </context>
 <context>
@@ -3066,12 +3067,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="497"/>
         <source>The configured local notes directory or its media manifests could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать настроенный каталог локальных заметок или их манифесты медиафайлов.</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="500"/>
         <source>The local notes or their media manifests could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать локальные заметки или их манифесты медиафайлов.</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="581"/>
@@ -3081,17 +3082,17 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="678"/>
         <source>Invalid portable note identity</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимый идентификатор переносимой заметки</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="683"/>
         <source>Portable note file is missing or unsafe</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл переносимой заметки отсутствует или небезопасен</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="691"/>
         <source>Could not read portable note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать переносимую заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="794"/>
@@ -3101,27 +3102,27 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="882"/>
         <source>Attachment failed its integrity check</source>
-        <translation type="unfinished"></translation>
+        <translation>Вложение не прошло проверку целостности</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="972"/>
         <source>Failed to update PTF note metadata. The note content was saved, but its folder or favorite state may need recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось обновить метаданные заметки PTF. Содержимое сохранено, но может потребоваться восстановление папки или статуса избранного.</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1044"/>
         <source>The note file used for reordering was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл заметки для изменения порядка не найден</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1045"/>
         <source>Failed to update the note order: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось обновить порядок заметок: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1084"/>
         <source>Failed to update PTF note metadata after removing a note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось обновить метаданные заметок PTF после удаления заметки.</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1110"/>
@@ -3131,14 +3132,14 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1114"/>
         <source>The note used for the folder change no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка, для которой меняется папка, больше не существует</translation>
     </message>
     <message>
         <location filename="../libanykeep/ptfstorage.cpp" line="1119"/>
         <location filename="../libanykeep/ptfstorage.cpp" line="1237"/>
         <location filename="../libanykeep/ptfstorage.cpp" line="1270"/>
         <source>The PTF folder index is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Индекс папок PTF недоступен</translation>
     </message>
 </context>
 <context>
@@ -3146,7 +3147,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginhost.cpp" line="33"/>
         <source>Not initialized because %1 is the active spell checker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не инициализировано, поскольку активным средством проверки орфографии является %1.</translation>
     </message>
 </context>
 <context>
@@ -3154,42 +3155,42 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="259"/>
         <source>ABI mismatch</source>
-        <translation type="unfinished">Двоичный интерфейс не совпадает</translation>
+        <translation>Несовместимость ABI</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="261"/>
         <source>Incompatible metadata</source>
-        <translation type="unfinished">Несовместимые метаданные</translation>
+        <translation>Несовместимые метаданные</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="263"/>
         <source>Incompatible version</source>
-        <translation type="unfinished">Несовместимая версия</translation>
+        <translation>Несовместимая версия</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="265"/>
         <source>Loaded</source>
-        <translation type="unfinished">Загружен</translation>
+        <translation>Загружен</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="267"/>
         <source>Initialized</source>
-        <translation type="unfinished">Инициализирован</translation>
+        <translation>Инициализирован</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="269"/>
         <source>Not a plugin</source>
-        <translation type="unfinished">Не плагин</translation>
+        <translation>Не является плагином</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="272"/>
         <source>Not loaded</source>
-        <translation type="unfinished">Не загружен</translation>
+        <translation>Не загружен</translation>
     </message>
     <message>
         <location filename="../libanykeep/pluginlistmodel.cpp" line="276"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестно</translation>
     </message>
 </context>
 <context>
@@ -3231,12 +3232,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="178"/>
         <source>New rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Новое правило</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="255"/>
         <source>The rule was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Правило не найдено</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="295"/>
@@ -3261,7 +3262,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="303"/>
         <source>Unknown condition</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестное условие</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="310"/>
@@ -3281,7 +3282,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="316"/>
         <source>Unknown action</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестное действие</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="343"/>
@@ -3296,22 +3297,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="375"/>
         <source>A rule condition could not be read</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать условие правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="381"/>
         <source>A rule condition is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимое условие правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="394"/>
         <source>A rule action could not be read</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать действие правила</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="400"/>
         <source>A rule action is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимое действие правила</translation>
     </message>
 </context>
 <context>
@@ -3319,7 +3320,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/settingscontroller.cpp" line="100"/>
         <source>Failed to apply settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось применить настройки</translation>
     </message>
 </context>
 <context>
@@ -3368,13 +3369,13 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="43"/>
         <source>Recording %1:%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Запись %1:%2</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="50"/>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="167"/>
         <source>Initializing microphone…</source>
-        <translation type="unfinished"></translation>
+        <translation>Инициализация микрофона…</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="74"/>
@@ -3384,7 +3385,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="75"/>
         <source>Could not insert the audio recording into this note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось вставить аудиозапись в эту заметку.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="188"/>
@@ -3410,42 +3411,42 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="312"/>
         <source>The selected media block is no longer available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранный медиаблок больше недоступен.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="322"/>
         <source>The audio recording is not available locally.</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудиозапись недоступна локально.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="332"/>
         <source>The selected speech recognition provider does not accept this audio format.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбранная служба распознавания речи не поддерживает этот формат аудио.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="337"/>
         <source>Could not read the audio recording: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать аудиозапись: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="365"/>
         <source>Transcribing audio…</source>
-        <translation type="unfinished"></translation>
+        <translation>Расшифровка аудио…</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="382"/>
         <source>Could not attach the transcript to the audio recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прикрепить расшифровку к аудиозаписи.</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="463"/>
         <source>Finishing audio recording…</source>
-        <translation type="unfinished"></translation>
+        <translation>Завершение записи звука…</translation>
     </message>
     <message>
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="472"/>
         <source>Saving audio recording…</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранение аудиозаписи…</translation>
     </message>
 </context>
 <context>
@@ -3546,22 +3547,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="83"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>Не в сети</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="84"/>
         <source>Reconnecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Переподключение</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="85"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>В сети</translation>
     </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="86"/>
         <source>Needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>Требует внимания</translation>
     </message>
 </context>
 <context>
@@ -3569,22 +3570,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="209"/>
         <source>No Microsoft Store update is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет обновлений в Microsoft Store</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="214"/>
         <source>Microsoft Store cannot download this update silently</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить это обновление Microsoft Store без участия пользователя</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="278"/>
         <source>The Microsoft Store update has not been downloaded yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление Microsoft Store ещё не загружено</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="283"/>
         <source>Microsoft Store cannot install this update silently</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store не может установить это обновление без участия пользователя</translation>
     </message>
 </context>
 <context>
@@ -3615,7 +3616,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="201"/>
         <source>Downloading AnyKeep %1 from Microsoft Store…</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка AnyKeep %1 из Microsoft Store…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="202"/>
@@ -3630,7 +3631,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="207"/>
         <source>AnyKeep %1 is available in Microsoft Store</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 доступен в Microsoft Store</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="208"/>
@@ -3640,7 +3641,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="210"/>
         <source>Installing AnyKeep %1 from Microsoft Store…</source>
-        <translation type="unfinished"></translation>
+        <translation>Установка AnyKeep %1 из Microsoft Store…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="211"/>
@@ -3675,17 +3676,17 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="369"/>
         <source>This build is not managed by Microsoft Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Эта сборка не управляется Microsoft Store</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="374"/>
         <source>The Microsoft Store update is not ready to install</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление Microsoft Store не готово к установке</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="387"/>
         <source>Microsoft Store updates are available only on Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновления Microsoft Store доступны только в Windows</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="428"/>
@@ -3695,22 +3696,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="459"/>
         <source>Could not check Microsoft Store for updates: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось проверить обновления в Microsoft Store: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="497"/>
         <source>No Microsoft Store update is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет обновлений в Microsoft Store</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="538"/>
         <source>Microsoft Store could not download the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store не удалось загрузить обновление</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="581"/>
         <source>Microsoft Store could not install the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store не удалось установить обновление</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="612"/>
@@ -3721,7 +3722,7 @@ User: %2</source>
         <location filename="../libanykeep/updatecontroller.cpp" line="629"/>
         <location filename="../libanykeep/updatecontroller.cpp" line="1083"/>
         <source>AnyKeep %1 was rolled back because it did not start correctly. The previous version is running.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление до AnyKeep %1 отменено из-за ошибки запуска. Работает предыдущая версия.</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="656"/>
@@ -3813,37 +3814,37 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="846"/>
         <source>Could not create the temporary MSI extraction directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось создать временный каталог распаковки MSI</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="852"/>
         <source>Could not locate Windows Installer to prepare the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось найти Windows Installer для подготовки обновления</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="879"/>
         <source>Could not start Windows Installer to prepare the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось запустить Windows Installer для подготовки обновления</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="898"/>
         <source>Could not extract the downloaded MSI update</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось распаковать загруженное обновление MSI</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="905"/>
         <source>The MSI update does not contain the expected version payload</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновление MSI не содержит файлы ожидаемой версии</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="915"/>
         <source>Could not replace an incomplete temporary update</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось заменить неполное временное обновление</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="928"/>
         <source>Could not prepare the extracted MSI update</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось подготовить распакованное обновление MSI</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="1002"/>
@@ -3862,22 +3863,22 @@ User: %2</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="65"/>
         <source>Unnamed device</source>
-        <translation type="unfinished"></translation>
+        <translation>Безымянное устройство</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="69"/>
         <source>Cannot be trusted yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Пока невозможно установить доверие</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="70"/>
         <source>Trusted</source>
-        <translation type="unfinished"></translation>
+        <translation>Доверенное</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="71"/>
         <source>Needs confirmation</source>
-        <translation type="unfinished"></translation>
+        <translation>Требуется подтверждение</translation>
     </message>
 </context>
 <context>
@@ -3885,13 +3886,13 @@ User: %2</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="211"/>
         <source>Approve AnyKeep device — AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Подтверждение устройства AnyKeep — AnyKeep</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="212"/>
         <location filename="../plugins/xmpppubsub/xmppdialogpresenter.cpp" line="256"/>
         <source>Repair XMPP note synchronization — AnyKeep</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановление синхронизации заметок XMPP — AnyKeep</translation>
     </message>
 </context>
 <context>
@@ -3899,22 +3900,22 @@ User: %2</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="23"/>
         <source>Fingerprint unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Отпечаток недоступен</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="233"/>
         <source>Found %1 OMEMO device(s) for this account.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для этой учётной записи найдено устройств OMEMO: %1.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="234"/>
         <source>Found %1 OMEMO device(s). %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Найдено устройств OMEMO: %1. %2</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="278"/>
         <source>Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>Продолжить</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppkeyresolutioncontroller.cpp" line="278"/>
@@ -4256,7 +4257,7 @@ Retry Finish to save the selected key.</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="61"/>
         <source>Operation timeout</source>
-        <translation type="unfinished"></translation>
+        <translation>Время ожидания операции</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="92"/>
@@ -4288,7 +4289,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="143"/>
         <source>Unnamed device</source>
-        <translation type="unfinished"></translation>
+        <translation>Безымянное устройство</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/xmppsettingscontroller.cpp" line="146"/>
@@ -4538,7 +4539,7 @@ Identity key: %3</source>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="335"/>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="746"/>
         <source>Note was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Заметка не найдена</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="349"/>
@@ -4558,12 +4559,12 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="634"/>
         <source>Attempted to move a note owned by another storage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Попытка переместить заметку, принадлежащую другому хранилищу.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="638"/>
         <source>The note must be saved before it can be moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перед перемещением заметку необходимо сохранить.</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/crud.cpp" line="646"/>
@@ -4657,12 +4658,12 @@ Open storage settings and apply the configuration to retry.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="644"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>В сети</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="646"/>
         <source>Reconnecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Переподключение</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="646"/>
@@ -4672,12 +4673,12 @@ Open storage settings and apply the configuration to retry.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="648"/>
         <source>Needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>Требует внимания</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="650"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>Не в сети</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="652"/>
@@ -4687,7 +4688,7 @@ Open storage settings and apply the configuration to retry.</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="654"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестно</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/events_retry.cpp" line="656"/>
@@ -8133,22 +8134,22 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="62"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>В сети</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="65"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>Не в сети</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="68"/>
         <source>Reconnecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Переподключение</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="71"/>
         <source>Needs attention</source>
-        <translation type="unfinished"></translation>
+        <translation>Требует внимания</translation>
     </message>
     <message>
         <location filename="../libanykeep/trayiconutils.cpp" line="76"/>
@@ -8174,7 +8175,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="76"/>
         <source>Favorites are not supported by this storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Это хранилище не поддерживает избранное</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="80"/>
@@ -8189,7 +8190,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="100"/>
         <source>Could not load note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить заметку</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="105"/>
