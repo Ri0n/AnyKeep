@@ -18,7 +18,7 @@ if [[ "$(git branch --show-current)" != master ]]; then
     echo "Switch to master before publishing translations to the production Transifex resources." >&2
     exit 1
 fi
-if [[ -n "$(git status --porcelain -- .tx translations src/mobile/translations)" ]]; then
+if [[ -n "$(git status --porcelain -- .tx translations)" ]]; then
     echo "Commit translation and configuration changes before publishing." >&2
     exit 1
 fi

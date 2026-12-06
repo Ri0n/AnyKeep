@@ -12,11 +12,8 @@ No CMake configuration, Android SDK or enabled plugins are required.
 
 The script updates every existing `translations/anykeep_*.ts` catalog from
 the application's C++, UI and QML sources, including all plugins, Android
-and both Plasma applets. It also updates every existing
-`src/mobile/translations/anykeep_mobile_*.ts` catalog from the mobile shell
-and shared QML, preserving existing translations in the mobile catalogs.
-The Plasma applets use the shared AnyKeep catalogs; there is no separate TS
-directory for them.
+and both Plasma applets. All platforms use these shared application
+catalogs; there are no separate mobile or Plasma TS directories.
 
 Existing translations are retained when the context/source match, new messages
 are marked unfinished and obsolete messages are removed. Review the diff before
@@ -77,8 +74,7 @@ Set `LRELEASE` to select a matching Qt installation when needed.
 
 Review `report.json`, the staged TS files and the Qt tool logs in `$sync/merged`.
 The report includes superseded variants and historical messages. Copy the
-reviewed TS files from `$sync/merged/translations/` and
-`$sync/merged/src/mobile/translations/` to their matching paths in the checkout.
+reviewed TS files from `$sync/merged/translations/` to `translations/` in the checkout.
 Run `git diff --check` and keep the snapshot and backup until the synchronization
 has been verified. Plugin metadata takes its active keys from
 `translations/plugin_metadata_en.ts`.
@@ -126,12 +122,12 @@ concurrency guard: staging gives files fresh timestamps. Take a fresh snapshot
 immediately before publication, reconcile changes, coordinate with translators
 during the upload, inspect skips, and pull again to verify the published values.
 
-Do not create a separate Transifex resource for the mobile catalogs: 558 of
-the 566 active mobile keys already occur in the shared source catalog. The
-remaining eight are bundled plugin names and descriptions. Keep the mobile
-catalogs for runtime compatibility until their translations can be reconciled
-with the shared catalog and stable plugin metadata. Do not publish duplicate
-strings for translators to maintain twice.
+Android uses the same application catalogs as desktop. The former mobile
+catalogs were redundant: 558 of 566 keys matched exactly, and eight bundled
+plugin labels matched the fully qualified AnyKeep C++ class contexts. The
+migration verified all nonempty translations, their statuses and source
+locations before removing the redundant files. Do not create a separate
+mobile resource in Transifex.
 
 Transifex review status and Qt's `unfinished` flag are not equivalent. Import
 unreviewed translations; do not bulk-mark existing unfinished Qt messages as

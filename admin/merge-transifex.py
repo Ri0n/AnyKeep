@@ -336,7 +336,7 @@ def main():
         qm_dir = output / "qm"
         qm_dir.mkdir()
         with (output / "lrelease.log").open("w") as log:
-            paths = sorted(stage.glob("translations/*.ts")) + sorted(stage.glob("src/mobile/translations/*.ts"))
+            paths = sorted(stage.glob("translations/*.ts"))
             for path in paths:
                 original = ROOT / path.relative_to(stage)
                 if original.exists():
@@ -344,18 +344,12 @@ def main():
                     after = ET.parse(path).getroot()
                     if ET.tostring(before) == ET.tostring(after):
                         shutil.copy2(original, path)
-                    if path.parent == stage / "src/mobile/translations":
-                        updated = translations(read_catalog(after))
-                        for key, translation in translations(read_catalog(before)).items():
-                            if values(translation) != values(updated.get(key)):
-                                raise ValueError(f"{path.name}: mobile translation lost for {key}")
                 subprocess.run([qt_tool("lrelease"), path, "-qm", qm_dir / path.with_suffix(".qm").name],
                                stdout=log, stderr=subprocess.STDOUT, check=True)
-        for directory in ("translations", "src/mobile/translations"):
-            target = output / directory
-            target.mkdir(parents=True)
-            for path in (stage / directory).glob("*.ts"):
-                shutil.copy2(path, target)
+        target = output / "translations"
+        target.mkdir()
+        for path in paths:
+            shutil.copy2(path, target)
     (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                                         encoding="utf-8")
     print(f"Staged {len(paths)} catalogs in {output}")
