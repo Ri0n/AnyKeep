@@ -65,6 +65,13 @@ remain stable. If a correct minimal-impact solution requires a substantial
 architectural rewrite, postpone it as a separately scoped task rather than
 shipping a fragile workaround.
 
+## Translations
+
+Refresh Qt TS catalogs with `./admin/update-translations.sh` (see
+`admin/README.md`) rather than a build-specific lupdate target. Add `//:`
+translator context to ambiguous strings. Do not run lupdate over plugin
+metadata TS files, which are maintained separately.
+
 ## Commit messages and squash merges
 
 Write commit messages in English. Use a concise imperative subject describing

@@ -3,6 +3,7 @@
 #include "foldercatalogmanager.h"
 #include "localmediastore.h"
 #include "mediachunkscheduler.h"
+#include <QCoreApplication>
 #include <QNetworkReply>
 #include "mediarangeservice.h"
 #include "mediapartialchunkcache.h"
@@ -35,6 +36,8 @@
 
 namespace AnyKeep {
 class NextcloudSettingsController final : public SettingsController {
+    Q_DECLARE_TR_FUNCTIONS(AnyKeep::NextcloudSettingsController)
+
 public:
     explicit NextcloudSettingsController(NextcloudStorage *storage, QObject *parent = nullptr) :
         SettingsController(parent), storage_(storage)

@@ -225,8 +225,7 @@ qt_add_qml_module(
 # Android's package deployment would have to discover and copy.
 find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
 file(GLOB anykeep_mobile_translation_sources
-     "${CMAKE_SOURCE_DIR}/translations/anykeep_*.ts"
-     "${CMAKE_CURRENT_SOURCE_DIR}/translations/anykeep_mobile_*.ts")
+     "${CMAKE_SOURCE_DIR}/translations/anykeep_*.ts")
 if(Qt6LinguistTools_VERSION VERSION_LESS 6.7.0)
   qt_add_translation(anykeep_mobile_qm ${anykeep_mobile_translation_sources})
   qt_add_resources(anykeep_mobile anykeep_mobile_translations

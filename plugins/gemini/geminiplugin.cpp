@@ -1,5 +1,6 @@
 #include "geminiplugin.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QIcon>
 #include <QJsonArray>
@@ -265,6 +266,8 @@ private:
 };
 
 class GeminiSettingsController final : public SettingsController {
+    Q_DECLARE_TR_FUNCTIONS(AnyKeep::GeminiSettingsController)
+
 public:
     explicit GeminiSettingsController(GeminiPlugin *plugin, QObject *parent) :
         SettingsController(parent), plugin_(plugin)

@@ -144,6 +144,9 @@ MSIX launches `anykeep.exe` directly and lets Microsoft Store manage updates.
 
 https://app.transifex.com/rion/anykeep
 
+Refresh all Qt TS catalogs (desktop, Android and Plasma) with
+`./admin/update-translations.sh`; see [translation maintenance](admin/README.md#updating-qt-translation-catalogs).
+
 ## Architecture documentation
 
 - [Media storage, encrypted local blobs, drafts, and remote caches](docs/media-storage-architecture.md)
