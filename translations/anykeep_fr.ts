@@ -1684,27 +1684,27 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="53"/>
         <source>&amp;Quit</source>
-        <translation type="unfinished">&amp;Quitter</translation>
+        <translation>&amp;Quitter</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="54"/>
         <source>&amp;New</source>
-        <translation type="unfinished">&amp;Nouvelle</translation>
+        <translation>&amp;Nouvelle</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="55"/>
         <source>&amp;About</source>
-        <translation type="unfinished">&amp;À propos</translation>
+        <translation>&amp;À propos</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="56"/>
         <source>&amp;Options</source>
-        <translation type="unfinished">&amp;Options</translation>
+        <translation>&amp;Options</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="57"/>
         <source>&amp;Note Manager</source>
-        <translation type="unfinished">&amp;Gestionnaire de notes</translation>
+        <translation>&amp;Gestionnaire de notes</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="76"/>
@@ -2653,7 +2653,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="160"/>
         <source>Delete</source>
-        <translation type="unfinished">Supprimer</translation>
+        <translation>Supprimer</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="160"/>

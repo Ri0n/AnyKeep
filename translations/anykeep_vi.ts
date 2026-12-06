@@ -671,7 +671,7 @@ Phan Anh
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="295"/>
         <source>Notes</source>
-        <translation type="unfinished">Các ghi chú</translation>
+        <translation>Các ghi chú</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="302"/>
@@ -844,12 +844,12 @@ Phan Anh
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="54"/>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished">Tập tin văn bản (*.txt)</translation>
+        <translation>Tập tin văn bản (*.txt)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="55"/>
         <source>HTML files (*.html)</source>
-        <translation type="unfinished">Tập tin HTML (*.html)</translation>
+        <translation>Tập tin HTML (*.html)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="59"/>
@@ -1701,7 +1701,7 @@ Phan Anh
     <message>
         <location filename="../plugins/macosx/macosx.cpp" line="48"/>
         <source>Error</source>
-        <translation type="unfinished">Lỗi</translation>
+        <translation>Lỗi</translation>
     </message>
 </context>
 <context>
@@ -1709,37 +1709,37 @@ Phan Anh
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="53"/>
         <source>&amp;Quit</source>
-        <translation type="unfinished">&amp;Thoát</translation>
+        <translation>&amp;Thoát</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="54"/>
         <source>&amp;New</source>
-        <translation type="unfinished">&amp;Mới</translation>
+        <translation>&amp;Mới</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="55"/>
         <source>&amp;About</source>
-        <translation type="unfinished">&amp;Thông tin về</translation>
+        <translation>&amp;Thông tin về</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="56"/>
         <source>&amp;Options</source>
-        <translation type="unfinished">&amp;Tuỳ chọn</translation>
+        <translation>&amp;Tuỳ chọn</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="57"/>
         <source>&amp;Note Manager</source>
-        <translation type="unfinished">&amp;Trình quản lý ghi chú</translation>
+        <translation>&amp;Trình quản lý ghi chú</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="76"/>
         <source>More..</source>
-        <translation type="unfinished">Xem thêm...</translation>
+        <translation>Xem thêm...</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="105"/>
         <source>Notes</source>
-        <translation type="unfinished">Các ghi chú</translation>
+        <translation>Các ghi chú</translation>
     </message>
 </context>
 <context>
@@ -2671,22 +2671,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="132"/>
         <source>Copy</source>
-        <translation type="unfinished">Sao chép</translation>
+        <translation>Sao chép</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="132"/>
         <source>Copy note to clipboard</source>
-        <translation type="unfinished">Sao chép ghi chú vào clipboard</translation>
+        <translation>Sao chép ghi chú vào clipboard</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="168"/>
         <source>Print</source>
-        <translation type="unfinished">In</translation>
+        <translation>In</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="168"/>
         <source>Print note</source>
-        <translation type="unfinished">In ghi chú</translation>
+        <translation>In ghi chú</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="105"/>
@@ -2742,12 +2742,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="160"/>
         <source>Delete</source>
-        <translation type="unfinished">Xoá</translation>
+        <translation>Xoá</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="160"/>
         <source>Delete note</source>
-        <translation type="unfinished">Xoá ghi chú</translation>
+        <translation>Xoá ghi chú</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="405"/>
@@ -3405,7 +3405,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
-        <translation type="unfinished">&lt;b&gt;Tên tập tin:&lt;/b&gt; %1</translation>
+        <translation>&lt;b&gt;Tên tập tin:&lt;/b&gt; %1</translation>
     </message>
 </context>
 <context>
@@ -3742,7 +3742,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/stickynotewindow.cpp" line="88"/>
         <source>[No Title]</source>
-        <translation type="unfinished">[Chưa đặt tiêu đề]</translation>
+        <translation>[Chưa đặt tiêu đề]</translation>
     </message>
 </context>
 <context>
@@ -9381,7 +9381,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="32"/>
         <source>Notes</source>
-        <translation type="unfinished">Các ghi chú</translation>
+        <translation>Các ghi chú</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="37"/>

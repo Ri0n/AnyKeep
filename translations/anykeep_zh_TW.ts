@@ -690,7 +690,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="295"/>
         <source>Notes</source>
-        <translation type="unfinished">筆記</translation>
+        <translation>筆記</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="302"/>
@@ -863,12 +863,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="54"/>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished">文字檔(*.txt)</translation>
+        <translation>文字檔(*.txt)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="55"/>
         <source>HTML files (*.html)</source>
-        <translation type="unfinished">HTML檔案(*.html)</translation>
+        <translation>HTML檔案(*.html)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="59"/>
@@ -1720,7 +1720,7 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/macosx/macosx.cpp" line="48"/>
         <source>Error</source>
-        <translation type="unfinished">錯誤</translation>
+        <translation>錯誤</translation>
     </message>
 </context>
 <context>
@@ -1728,22 +1728,22 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="53"/>
         <source>&amp;Quit</source>
-        <translation type="unfinished">放棄</translation>
+        <translation>放棄</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="54"/>
         <source>&amp;New</source>
-        <translation type="unfinished">新開</translation>
+        <translation>新開</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="55"/>
         <source>&amp;About</source>
-        <translation type="unfinished">關於</translation>
+        <translation>關於</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="56"/>
         <source>&amp;Options</source>
-        <translation type="unfinished">選項</translation>
+        <translation>選項</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="57"/>
@@ -1753,12 +1753,12 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="76"/>
         <source>More..</source>
-        <translation type="unfinished">更多..</translation>
+        <translation>更多..</translation>
     </message>
     <message>
         <location filename="../plugins/macosx/macosxtray.cpp" line="105"/>
         <source>Notes</source>
-        <translation type="unfinished">筆記</translation>
+        <translation>筆記</translation>
     </message>
 </context>
 <context>
@@ -2690,22 +2690,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="132"/>
         <source>Copy</source>
-        <translation type="unfinished">複製</translation>
+        <translation>複製</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="132"/>
         <source>Copy note to clipboard</source>
-        <translation type="unfinished">複製剪貼簿</translation>
+        <translation>複製剪貼簿</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="168"/>
         <source>Print</source>
-        <translation type="unfinished">列印</translation>
+        <translation>列印</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="168"/>
         <source>Print note</source>
-        <translation type="unfinished">列印筆記</translation>
+        <translation>列印筆記</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="105"/>
@@ -2761,12 +2761,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="160"/>
         <source>Delete</source>
-        <translation type="unfinished">刪除</translation>
+        <translation>刪除</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="160"/>
         <source>Delete note</source>
-        <translation type="unfinished">刪除筆記</translation>
+        <translation>刪除筆記</translation>
     </message>
     <message>
         <location filename="../libanykeep/notewidget.cpp" line="405"/>
@@ -3761,7 +3761,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/stickynotewindow.cpp" line="88"/>
         <source>[No Title]</source>
-        <translation type="unfinished">筆記標題</translation>
+        <translation>筆記標題</translation>
     </message>
 </context>
 <context>
@@ -9400,7 +9400,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="32"/>
         <source>Notes</source>
-        <translation type="unfinished">筆記</translation>
+        <translation>筆記</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="37"/>

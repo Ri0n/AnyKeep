@@ -671,7 +671,7 @@ og til andre bidragydere, hvis navne er gået tabt eller endnu ikke er tilføjet
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="295"/>
         <source>Notes</source>
-        <translation type="unfinished">Noter</translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../plugins/baseintegration/baseintegrationtray.cpp" line="302"/>
@@ -868,12 +868,12 @@ og til andre bidragydere, hvis navne er gået tabt eller endnu ikke er tilføjet
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="54"/>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished">Tekstfiler (*.txt)</translation>
+        <translation>Tekstfiler (*.txt)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="55"/>
         <source>HTML files (*.html)</source>
-        <translation type="unfinished">HTMLfiler (*.html)</translation>
+        <translation>HTMLfiler (*.html)</translation>
     </message>
     <message>
         <location filename="../libanykeep/desktopnoteactions.cpp" line="59"/>
@@ -2810,7 +2810,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="72"/>
         <source>Settings</source>
-        <translation type="unfinished">Indstillinger</translation>
+        <translation>Indstillinger</translation>
     </message>
     <message>
         <location filename="../libanykeep/notesmanagerwindow.cpp" line="228"/>
@@ -3371,7 +3371,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/pluginmanager.cpp" line="703"/>
         <source>&lt;b&gt;Filename:&lt;/b&gt; %1</source>
-        <translation type="unfinished">&lt;b&gt;Filenavn:&lt;/b&gt; %1</translation>
+        <translation>&lt;b&gt;Filenavn:&lt;/b&gt; %1</translation>
     </message>
 </context>
 <context>
@@ -3716,7 +3716,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/stickynotewindow.cpp" line="88"/>
         <source>[No Title]</source>
-        <translation type="unfinished">[Ingen titel]</translation>
+        <translation>[Ingen titel]</translation>
     </message>
 </context>
 <context>
@@ -9351,7 +9351,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="32"/>
         <source>Notes</source>
-        <translation type="unfinished">Noter</translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/main.qml" line="37"/>
