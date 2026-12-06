@@ -151,7 +151,7 @@ def choose(key, local, remote, branch_changed, language, plural_count, note):
     return result
 
 
-def merge_catalog(path, local_path, template, remote_path, remote_source, base, resource):
+def merge_catalog(path, local_path, template, remote_path, remote_source, base, base_source, resource):
     exists = local_path.exists()
     remote_root = ET.parse(remote_path).getroot() if remote_path.exists() else ET.Element("TS")
     remote = read_catalog(remote_root)
@@ -172,7 +172,13 @@ def merge_catalog(path, local_path, template, remote_path, remote_source, base, 
         note = {}
         original = remote_source.get(key)
         source_text = values(original.find("translation")) if original is not None else ()
-        if previous is not None and state(base[key]) == "obsolete" and values(previous) == source_text:
+        # A source upload can remove retired keys from the remote template.
+        # Consult the pre-edit English catalog as well when identifying old
+        # untranslated template text mistakenly stored in target catalogs.
+        old_source = base_source.get(key)
+        old_source_text = values(old_source.find("translation")) if old_source is not None else ()
+        if (previous is not None and state(base[key]) == "obsolete"
+                and values(previous) in (source_text, old_source_text)):
             note["git_base_template_text"] = values(previous)
             previous = None
         if b is not None and state(remote[key]) in HISTORICAL:
@@ -313,6 +319,9 @@ def main():
             source = read_catalog(ET.parse(local_dir / source_name).getroot())
             templates[resource] = {key: m for key, m in source.items() if state(m) not in HISTORICAL}
             remote_source = read_catalog(ET.parse(remote_dir / source_name).getroot())
+            source_relative = f"translations/{source_name}"
+            base_source = (read_catalog(ET.fromstring(git("show", f"{base}:{source_relative}")))
+                           if source_relative in base_files else {})
             files = {p.name for directory in (local_dir, remote_dir)
                      for p in directory.glob(f"{resource}_*.ts")} - {source_name}
             if not any((remote_dir / name).exists() for name in files):
@@ -322,7 +331,8 @@ def main():
                 old = (read_catalog(ET.fromstring(git("show", f"{base}:{relative}")))
                        if relative in base_files else {})
                 inputs[name] = (resource, merge_catalog(local_dir / name, ROOT / relative, templates[resource],
-                                                       remote_dir / name, remote_source, old, resource))
+                                                       remote_dir / name, remote_source, old, base_source,
+                                                       resource))
             original = read_catalog(ET.parse(ROOT / "translations" / source_name).getroot())
             inputs[source_name] = (resource, (original, remote_source, {}, {}))
         with (output / "lupdate.log").open("a") as log:
