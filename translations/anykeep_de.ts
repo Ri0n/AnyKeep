@@ -3564,22 +3564,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="209"/>
         <source>No Microsoft Store update is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Keine Microsoft Store-Aktualisierung verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="214"/>
         <source>Microsoft Store cannot download this update silently</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store kann diese Aktualisierung nicht ohne Benutzereingriff herunterladen</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="278"/>
         <source>The Microsoft Store update has not been downloaded yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Microsoft Store-Aktualisierung wurde noch nicht heruntergeladen</translation>
     </message>
     <message>
         <location filename="../libanykeep/storeupdatebackend_win.cpp" line="283"/>
         <source>Microsoft Store cannot install this update silently</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store kann diese Aktualisierung nicht ohne Benutzereingriff installieren</translation>
     </message>
 </context>
 <context>
@@ -3595,261 +3595,261 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="195"/>
         <source>Automatic updates are unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatische Aktualisierungen sind nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="197"/>
         <source>Up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Auf dem neuesten Stand</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="199"/>
         <source>Checking for updates…</source>
-        <translation type="unfinished"></translation>
+        <translation>Es wird nach Aktualisierungen gesucht…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="201"/>
         <source>Downloading AnyKeep %1 from Microsoft Store…</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 wird aus dem Microsoft Store heruntergeladen…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="202"/>
         <source>Downloading AnyKeep %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 wird heruntergeladen…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="204"/>
         <source>Preparing AnyKeep %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 wird vorbereitet…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="207"/>
         <source>AnyKeep %1 is available in Microsoft Store</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 ist im Microsoft Store verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="208"/>
         <source>AnyKeep %1 is ready to install</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 ist zur Installation bereit</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="210"/>
         <source>Installing AnyKeep %1 from Microsoft Store…</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 wird aus dem Microsoft Store installiert…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="211"/>
         <source>Restarting into AnyKeep %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Neustart mit AnyKeep %1…</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="213"/>
         <source>Update failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktualisierung fehlgeschlagen</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="331"/>
         <source>No prepared update is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Keine vorbereitete Aktualisierung verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="339"/>
         <source>The prepared update does not contain AnyKeepUpdater.exe</source>
-        <translation type="unfinished"></translation>
+        <translation>Die vorbereitete Aktualisierung enthält keine AnyKeepUpdater.exe</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="350"/>
         <source>Could not start the AnyKeep updater</source>
-        <translation type="unfinished"></translation>
+        <translation>Das AnyKeep-Aktualisierungsprogramm konnte nicht gestartet werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="359"/>
         <source>Automatic updates are available only on Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatische Aktualisierungen sind nur unter Windows verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="369"/>
         <source>This build is not managed by Microsoft Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Build wird nicht vom Microsoft Store verwaltet</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="374"/>
         <source>The Microsoft Store update is not ready to install</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Microsoft Store-Aktualisierung ist noch nicht zur Installation bereit</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="387"/>
         <source>Microsoft Store updates are available only on Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store-Aktualisierungen sind nur unter Windows verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="428"/>
         <source>The update manifest URL is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Die URL des Aktualisierungsmanifests ist ungültig</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="459"/>
         <source>Could not check Microsoft Store for updates: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store konnte nicht auf Aktualisierungen geprüft werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="497"/>
         <source>No Microsoft Store update is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Keine Microsoft Store-Aktualisierung verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="538"/>
         <source>Microsoft Store could not download the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store konnte die Aktualisierung nicht herunterladen</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="581"/>
         <source>Microsoft Store could not install the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft Store konnte die Aktualisierung nicht installieren</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="612"/>
         <source>Could not check for updates: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Es konnte nicht nach Aktualisierungen gesucht werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="629"/>
         <location filename="../libanykeep/updatecontroller.cpp" line="1083"/>
         <source>AnyKeep %1 was rolled back because it did not start correctly. The previous version is running.</source>
-        <translation type="unfinished"></translation>
+        <translation>AnyKeep %1 wurde zurückgesetzt, da es nicht ordnungsgemäß gestartet werden konnte. Die vorherige Version wird ausgeführt.</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="656"/>
         <source>The update manifest is not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Aktualisierungsmanifest ist kein gültiges JSON: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="663"/>
         <source>The update manifest schema is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Schema des Aktualisierungsmanifests wird nicht unterstützt</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="670"/>
         <source>This update requires a newer AnyKeep installer</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Aktualisierung erfordert ein neueres AnyKeep-Installationsprogramm</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="677"/>
         <source>The update manifest contains an invalid version</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Aktualisierungsmanifest enthält eine ungültige Version</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="690"/>
         <source>The Windows update package description is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Beschreibung des Windows-Aktualisierungspakets ist unvollständig</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="698"/>
         <source>The update package URL is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>Die URL des Aktualisierungspakets ist ungültig</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="721"/>
         <source>Could not create the update download file</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Datei zum Herunterladen der Aktualisierung konnte nicht erstellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="753"/>
         <source>Could not write the downloaded update</source>
-        <translation type="unfinished"></translation>
+        <translation>Die heruntergeladene Aktualisierung konnte nicht geschrieben werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="785"/>
         <source>Could not download the update: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Aktualisierung konnte nicht heruntergeladen werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="797"/>
         <source>Could not finalize the downloaded update</source>
-        <translation type="unfinished"></translation>
+        <translation>Die heruntergeladene Aktualisierung konnte nicht fertiggestellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="810"/>
         <source>Could not read the downloaded update</source>
-        <translation type="unfinished"></translation>
+        <translation>Die heruntergeladene Aktualisierung konnte nicht gelesen werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="758"/>
         <location filename="../libanykeep/updatecontroller.cpp" line="815"/>
         <source>The downloaded update has an unexpected size</source>
-        <translation type="unfinished"></translation>
+        <translation>Die heruntergeladene Aktualisierung hat eine unerwartete Größe</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="821"/>
         <source>Could not verify the downloaded update</source>
-        <translation type="unfinished"></translation>
+        <translation>Die heruntergeladene Aktualisierung konnte nicht überprüft werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="826"/>
         <source>The downloaded update failed its SHA-256 check</source>
-        <translation type="unfinished"></translation>
+        <translation>Die SHA-256-Prüfung der heruntergeladenen Aktualisierung ist fehlgeschlagen</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="977"/>
         <source>The update package does not contain the required executables</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Aktualisierungspaket enthält nicht die erforderlichen ausführbaren Dateien</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="990"/>
         <source>Could not replace an incomplete prepared update</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine unvollständige vorbereitete Aktualisierung konnte nicht ersetzt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="919"/>
         <location filename="../libanykeep/updatecontroller.cpp" line="997"/>
         <source>Could not create the versions directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Versionsverzeichnis konnte nicht erstellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="846"/>
         <source>Could not create the temporary MSI extraction directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Das temporäre MSI-Entpackverzeichnis konnte nicht erstellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="852"/>
         <source>Could not locate Windows Installer to prepare the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows Installer zur Vorbereitung der Aktualisierung wurde nicht gefunden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="879"/>
         <source>Could not start Windows Installer to prepare the update</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows Installer zur Vorbereitung der Aktualisierung konnte nicht gestartet werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="898"/>
         <source>Could not extract the downloaded MSI update</source>
-        <translation type="unfinished"></translation>
+        <translation>Die heruntergeladene MSI-Aktualisierung konnte nicht entpackt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="905"/>
         <source>The MSI update does not contain the expected version payload</source>
-        <translation type="unfinished"></translation>
+        <translation>Die MSI-Aktualisierung enthält nicht die Dateien der erwarteten Version</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="915"/>
         <source>Could not replace an incomplete temporary update</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine unvollständige temporäre Aktualisierung konnte nicht ersetzt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="928"/>
         <source>Could not prepare the extracted MSI update</source>
-        <translation type="unfinished"></translation>
+        <translation>Die entpackte MSI-Aktualisierung konnte nicht vorbereitet werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="1002"/>
         <source>Could not finalize the prepared update directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Verzeichnis der vorbereiteten Aktualisierung konnte nicht fertiggestellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/updatecontroller.cpp" line="1014"/>
         <location filename="../libanykeep/updatecontroller.cpp" line="1025"/>
         <source>Could not save the prepared update state</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zustand der vorbereiteten Aktualisierung konnte nicht gespeichert werden</translation>
     </message>
 </context>
 <context>
