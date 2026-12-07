@@ -82,7 +82,7 @@ if(NOT TARGET Qt6Keychain::Qt6Keychain)
   find_package(Qt6Keychain REQUIRED)
 endif()
 
-# Linux uses the system package; Windows uses Conan. CI supplies a static SDK on Android/macOS.
+# Linux uses the system package, Windows and Android use Conan; macOS CI supplies a static SDK.
 if(NOT TARGET LibArchive::LibArchive)
   find_package(LibArchive REQUIRED)
 endif()

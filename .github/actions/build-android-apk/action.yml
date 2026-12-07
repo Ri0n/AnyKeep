@@ -139,9 +139,10 @@ runs:
     - name: Install Conan for Android target dependencies
       shell: bash
       run: |
-        python3 -m pip install --user 'conan>=2,<3'
-        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-        "$HOME/.local/bin/conan" profile detect --force
+        python3 -m venv "$RUNNER_TEMP/anykeep-conan"
+        "$RUNNER_TEMP/anykeep-conan/bin/python" -m pip install 'conan>=2,<3'
+        echo "$RUNNER_TEMP/anykeep-conan/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/anykeep-conan/bin/conan" profile detect --force
 
     - name: Provision Android OpenSSL
       shell: bash

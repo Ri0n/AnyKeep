@@ -94,7 +94,7 @@ function(anykeep_setup_conan_dependencies)
   if(ANDROID)
     # Spellchecker is currently excluded from mobile; don't resolve Hunspell
     # or another OpenSSL runtime. Conan owns libarchive's ZIP dependencies.
-    string(REPLACE "hunspell/1.7.2\n" "" _conanfile_contents "${_conanfile_contents}")
+    string(REGEX REPLACE "(^|\n)hunspell/[^\n]+\n" "\\1" _conanfile_contents "${_conanfile_contents}")
     string(REPLACE "libarchive/*:with_acl=False" "libarchive/*:with_acl=False\nlibarchive/*:with_iconv=False"
                    _conanfile_contents "${_conanfile_contents}")
   endif()
@@ -174,9 +174,17 @@ function(anykeep_setup_conan_dependencies)
     endif()
   endforeach()
 
+  set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/conanfile.txt")
+
   if(ANDROID)
     # Resolve the generated target packages explicitly. Do not allow a host
     # package or the Android sysroot to replace Conan's transitive dependency.
+    # These paths are generated for this target profile, not host packages.
+    set(ZLIB_DIR "${_conan_output_dir}")
+    set(LibArchive_DIR "${_conan_output_dir}")
     find_package(ZLIB CONFIG REQUIRED PATHS "${_conan_output_dir}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
     find_package(LibArchive CONFIG REQUIRED PATHS "${_conan_output_dir}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
     return()
@@ -192,8 +200,4 @@ function(anykeep_setup_conan_dependencies)
   set(CMAKE_MODULE_PATH
       "${CMAKE_MODULE_PATH}"
       PARENT_SCOPE)
-  set_property(
-    DIRECTORY
-    APPEND
-    PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/conanfile.txt")
 endfunction()
