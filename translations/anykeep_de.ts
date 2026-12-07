@@ -865,27 +865,27 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="179"/>
         <source>A note was removed remotely and its local recovery copy could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Notiz wurde auf der Gegenseite gelöscht, und ihre lokale Wiederherstellungskopie konnte nicht gespeichert werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="184"/>
         <source>A note was removed from its storage while open. The local editing copy was preserved for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine geöffnete Notiz wurde aus ihrem Speicher gelöscht. Die lokale Bearbeitungskopie wurde zur Wiederherstellung beibehalten.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="205"/>
         <source>Failed to preserve the unreadable draft store for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der nicht lesbare Entwurfsspeicher konnte nicht zur Wiederherstellung beibehalten werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="175"/>
         <source>A cancelled publication completed remotely, but cleanup could not be queued: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine abgebrochene Veröffentlichung wurde auf der Gegenseite abgeschlossen, aber die Bereinigung konnte nicht vorgemerkt werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="236"/>
         <source>A late publication acknowledgement could not be recorded safely: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine verspätete Veröffentlichungsbestätigung konnte nicht sicher gespeichert werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="273"/>
@@ -901,91 +901,91 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/drafts/transfer.cpp" line="151"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="189"/>
         <source>Draft store is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Entwurfsspeicher ist gesperrt</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="275"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="728"/>
         <source>Draft identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Entwurfskennung ist leer</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="280"/>
         <source>No note draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>Kein Notizentwurf gefunden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="289"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="699"/>
         <source>Storage or note identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Speicher- oder Notizkennung ist leer</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="302"/>
         <source>No pending draft was found for this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Kein ausstehender Entwurf für diese Notiz gefunden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="440"/>
         <source>The pre-publication handler changed the draft identity</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Vorverarbeitung hat die Identität des Entwurfs geändert</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="549"/>
         <source>The previous remote note no longer exists; the recovered draft will be routed again</source>
-        <translation type="unfinished"></translation>
+        <translation>Die vorherige entfernte Notiz existiert nicht mehr; dem wiederhergestellten Entwurf wird erneut ein Ziel zugeordnet</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="586"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="629"/>
         <source>Failed to preserve a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein in Konflikt stehender Entwurf konnte nicht beibehalten werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="597"/>
         <source>Failed to load a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein in Konflikt stehender Entwurf konnte nicht geladen werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="607"/>
         <source>%1 (conflict copy)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (Konfliktkopie)</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="635"/>
         <source>Failed to discard a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein in Konflikt stehender Entwurf konnte nicht verworfen werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="657"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="864"/>
         <source>Target storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Zielspeicher ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="662"/>
         <source>The target storage does not support a compatible note format</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zielspeicher unterstützt kein kompatibles Notizformat</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="674"/>
         <source>Target note could not be created or loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Zielnotiz konnte nicht erstellt oder geladen werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="947"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorgang abgebrochen</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="957"/>
         <source>The storage plugin was disabled; deletion is still pending</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Speichererweiterung wurde deaktiviert; die Löschung steht noch aus</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="976"/>
         <source>The storage plugin was disabled; the remote original was left unchanged</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Speichererweiterung wurde deaktiviert; das entfernte Original blieb unverändert</translation>
     </message>
     <message numerus="yes">
         <location filename="../libanykeep/drafts/publication.cpp" line="986"/>
@@ -998,93 +998,93 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="55"/>
         <source>Could not capture an active note editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zustand eines aktiven Notizeditors konnte nicht erfasst werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="62"/>
         <source>An active editor has an unresolved deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein aktiver Editor hat einen ungeklärten Löschvorgang</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="143"/>
         <source>Invalid metadata update</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungültige Metadatenaktualisierung</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="145"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungültiger Schlagwortname</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="151"/>
         <source>Cannot modify a deletion draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Löschentwurf kann nicht geändert werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="153"/>
         <source>The note is still being edited</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Notiz wird noch bearbeitet</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="447"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="450"/>
         <source>Could not close all editors for the note</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicht alle Editoren der Notiz konnten geschlossen werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="460"/>
         <source>Could not close all editors for the draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicht alle Editoren des Entwurfs konnten geschlossen werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="512"/>
         <source>No active editing draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>Kein aktiver Bearbeitungsentwurf gefunden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="524"/>
         <source>Only publish drafts can be resumed for editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Veröffentlichungsentwürfe können weiter bearbeitet werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="531"/>
         <source>A draft being permanently deleted cannot be resumed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Entwurf, der endgültig gelöscht wird, kann nicht weiter bearbeitet werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="576"/>
         <source>Failed to preserve a conflicting note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine in Konflikt stehende Notiz konnte nicht beibehalten werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="617"/>
         <source>This draft cannot be made publishable</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Entwurf kann nicht zur Veröffentlichung vorbereitet werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="658"/>
         <source>Only note drafts can be assigned to folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Notizentwürfe können Ordnern zugeordnet werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="677"/>
         <source>Only note drafts can be published</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Notizentwürfe können veröffentlicht werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="679"/>
         <source>A draft being permanently deleted cannot be published</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Entwurf, der endgültig gelöscht wird, kann nicht veröffentlicht werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="734"/>
         <source>Only note drafts can be deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Notizentwürfe können gelöscht werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="797"/>
         <source>Recycle folder identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Papierkorb-Ordnerkennung ist leer</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="809"/>
@@ -1094,94 +1094,94 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="985"/>
         <source>The remote note was removed while this local copy was open</source>
-        <translation type="unfinished"></translation>
+        <translation>Die entfernte Notiz wurde gelöscht, während diese lokale Kopie geöffnet war</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="50"/>
         <source>A source note and destination storage are required</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Quellnotiz und ein Zielspeicher sind erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="53"/>
         <source>The source and destination storage are the same</source>
-        <translation type="unfinished"></translation>
+        <translation>Quell- und Zielspeicher sind identisch</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="57"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="300"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zielspeicher ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="63"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="302"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zielspeicher unterstützt keine Notizanhänge</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="68"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Zielnotiz konnte nicht erstellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="109"/>
         <source>Only a live editing draft can change storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur der Entwurf einer laufenden Bearbeitung kann den Speicher wechseln</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="135"/>
         <source>Only note drafts can be moved between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Notizentwürfe können zwischen Speichern verschoben werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="158"/>
         <source>Only note drafts can be copied between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Notizentwürfe können zwischen Speichern kopiert werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="205"/>
         <source>A detached loaded recovery snapshot is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein geladener, unabhängiger Wiederherstellungs-Snapshot ist erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="211"/>
         <source>The recovery destination is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Wiederherstellungsziel ist nicht eingerichtet</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="216"/>
         <source>The recovery destination does not support attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Wiederherstellungsziel unterstützt keine Anhänge</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="251"/>
         <source>Recovery draft write failed and some new drafts could not be rolled back: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Wiederherstellungsentwurf konnte nicht geschrieben werden, und einige neue Entwürfe konnten nicht zurückgenommen werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="293"/>
         <source>A draft is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Entwurf ist erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="296"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Zielspeicher ist erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="305"/>
         <source>The draft transfer source is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Quelle der Entwurfsübertragung ist unvollständig</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="314"/>
         <source>The transfer destination was already published and cannot be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Übertragungsziel wurde bereits veröffentlicht und kann nicht geändert werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="354"/>
         <source>The draft source storage is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Quellspeicher des Entwurfs fehlt</translation>
     </message>
 </context>
 <context>
@@ -2326,22 +2326,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="445"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Zielspeicher ist erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="451"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zielspeicher ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="458"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Zielnotiz konnte nicht erstellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="734"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungültiger Schlagwortname</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="798"/>
@@ -2757,7 +2757,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/transfer.cpp" line="260"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="556"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zielspeicher ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="301"/>
@@ -2811,12 +2811,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="576"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zielspeicher unterstützt keine Notizanhänge</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="582"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Zielnotiz konnte nicht erstellt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/folders.cpp" line="45"/>
@@ -2882,7 +2882,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="20"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungültiger Schlagwortname</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="34"/>
@@ -3533,7 +3533,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storagejob.cpp" line="21"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorgang abgebrochen</translation>
     </message>
 </context>
 <context>
@@ -6211,37 +6211,37 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="30"/>
         <source>Local note saving is unavailable. Previously saved notes have not been changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das lokale Speichern von Notizen ist nicht verfügbar. Zuvor gespeicherte Notizen wurden nicht geändert.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="34"/>
         <source>Failed to access the secure keychain: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Zugriff auf den sicheren Schlüsselbund fehlgeschlagen: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="59"/>
         <source> The backup of previous local data could not be restored.</source>
-        <translation type="unfinished"></translation>
+        <translation> Die Sicherung früherer lokaler Daten konnte nicht wiederhergestellt werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="137"/>
         <source>The local encryption key must be initialized on the application thread.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der lokale Verschlüsselungsschlüssel muss im Anwendungsthread initialisiert werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="186"/>
         <source>No secure system keychain is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kein sicherer Systemschlüsselbund verfügbar.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="211"/>
         <source>A secure local data key could not be generated.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein sicherer lokaler Datenschlüssel konnte nicht erzeugt werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="244"/>
         <source>The local data encryption key is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Verschlüsselungsschlüssel für lokale Daten ist ungültig.</translation>
     </message>
 </context>
 <context>
@@ -6249,7 +6249,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="843"/>
         <source>Exclusive access to the media profile is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Exklusiver Zugriff auf das Medienprofil ist nicht möglich.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="852"/>
@@ -6259,84 +6259,84 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="860"/>
         <source>The media directory is unavailable or unsafe.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Medienverzeichnis ist nicht verfügbar oder unsicher.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="885"/>
         <source>An active attachment has invalid media metadata.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein aktiver Anhang enthält ungültige Medienmetadaten.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="891"/>
         <source>Reading note, draft and provider ownership manifests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zuordnungsmanifeste für Notizen, Entwürfe und Anbieter werden gelesen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="907"/>
         <source>Could not read external media locator %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Externer Medienverweis %1 konnte nicht gelesen werden: %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="916"/>
         <source>Invalid locator identity.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungültige Verweiskennung.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="920"/>
         <source>Unexpected locator path or file type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unerwarteter Verweispfad oder Dateityp.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="933"/>
         <source>Invalid authenticated locator metadata.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungültige authentifizierte Verweismetadaten.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="970"/>
         <source>Reading authenticated external media locators.</source>
-        <translation type="unfinished"></translation>
+        <translation>Authentifizierte externe Medienverweise werden gelesen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="975"/>
         <source>An external media locator directory could not be scanned.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Verzeichnis externer Medienverweise konnte nicht durchsucht werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="995"/>
         <source>Checking unused media: %1 live blobs, %2 attachment identities.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicht verwendete Medien werden geprüft: %1 verwendete Blobs, %2 Anhangskennungen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1010"/>
         <location filename="../libanykeep/localmediastore.cpp" line="1125"/>
         <source>Checked %1 unused entries; reclaimed %2 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 nicht verwendete Einträge geprüft; %2 Bytes freigegeben.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1149"/>
         <location filename="../libanykeep/localmediastore.cpp" line="1194"/>
         <source>The local media store must be initialized on the application thread.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der lokale Medienspeicher muss im Anwendungsthread initialisiert werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1048"/>
         <source>Blob %1 (%2 bytes, magic %3): %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Blob %1 (%2 Bytes, Kennung %3): %4</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1080"/>
         <source>Some unused media files could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Einige nicht verwendete Mediendateien konnten nicht entfernt werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1124"/>
         <source>Some media directories could not be scanned.</source>
-        <translation type="unfinished"></translation>
+        <translation>Einige Medienverzeichnisse konnten nicht durchsucht werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1129"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 nicht verwendete Medienblobs konnten nicht authentifiziert werden. %2</translation>
     </message>
 </context>
 <context>

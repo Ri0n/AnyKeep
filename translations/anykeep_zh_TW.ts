@@ -906,27 +906,27 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="179"/>
         <source>A note was removed remotely and its local recovery copy could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>筆記已在遠端刪除，且無法儲存本機復原副本。</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="184"/>
         <source>A note was removed from its storage while open. The local editing copy was preserved for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>筆記開啟時已從儲存空間中刪除。本機編輯副本已保留，以供復原。</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/core.cpp" line="205"/>
         <source>Failed to preserve the unreadable draft store for recovery.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法保留無法讀取的草稿儲存空間以供復原。</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="175"/>
         <source>A cancelled publication completed remotely, but cleanup could not be queued: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已取消的發布在遠端完成，但無法將清理作業加入佇列：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="236"/>
         <source>A late publication acknowledgement could not be recorded safely: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無法安全記錄延遲的發布確認：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="273"/>
@@ -942,91 +942,91 @@ and to other contributors whose names have been lost or not yet added.
         <location filename="../libanykeep/drafts/transfer.cpp" line="151"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="189"/>
         <source>Draft store is locked</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿儲存空間已鎖定</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="275"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="728"/>
         <source>Draft identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿識別碼為空</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="280"/>
         <source>No note draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到筆記草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="289"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="699"/>
         <source>Storage or note identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存空間或筆記識別碼為空</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="302"/>
         <source>No pending draft was found for this note</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到此筆記的待處理草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="440"/>
         <source>The pre-publication handler changed the draft identity</source>
-        <translation type="unfinished"></translation>
+        <translation>發布前處理常式變更了草稿識別資訊</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="549"/>
         <source>The previous remote note no longer exists; the recovered draft will be routed again</source>
-        <translation type="unfinished"></translation>
+        <translation>先前的遠端筆記已不存在；將重新指派已復原草稿的目的地</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="586"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="629"/>
         <source>Failed to preserve a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無法保留發生衝突的草稿：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="597"/>
         <source>Failed to load a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無法載入發生衝突的草稿：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="607"/>
         <source>%1 (conflict copy)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（衝突副本）</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="635"/>
         <source>Failed to discard a conflicting draft: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無法捨棄發生衝突的草稿：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="657"/>
         <location filename="../libanykeep/drafts/publication.cpp" line="864"/>
         <source>Target storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>目的儲存空間無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="662"/>
         <source>The target storage does not support a compatible note format</source>
-        <translation type="unfinished"></translation>
+        <translation>目的儲存空間不支援相容的筆記格式</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="674"/>
         <source>Target note could not be created or loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>無法建立或載入目的筆記</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="947"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>操作已取消</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="957"/>
         <source>The storage plugin was disabled; deletion is still pending</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存外掛程式已停用；刪除作業仍待處理</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/publication.cpp" line="976"/>
         <source>The storage plugin was disabled; the remote original was left unchanged</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存外掛程式已停用；遠端原始筆記未被修改</translation>
     </message>
     <message numerus="yes">
         <location filename="../libanykeep/drafts/publication.cpp" line="986"/>
@@ -1038,190 +1038,190 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="55"/>
         <source>Could not capture an active note editor</source>
-        <translation type="unfinished"></translation>
+        <translation>無法取得作用中筆記編輯器的狀態</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="62"/>
         <source>An active editor has an unresolved deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>作用中編輯器有尚未解決的刪除作業</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="143"/>
         <source>Invalid metadata update</source>
-        <translation type="unfinished"></translation>
+        <translation>無效的中繼資料更新</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="145"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>無效的標籤名稱</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="151"/>
         <source>Cannot modify a deletion draft</source>
-        <translation type="unfinished"></translation>
+        <translation>無法修改刪除草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="153"/>
         <source>The note is still being edited</source>
-        <translation type="unfinished"></translation>
+        <translation>筆記仍在編輯中</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="447"/>
         <location filename="../libanykeep/drafts/sessions.cpp" line="450"/>
         <source>Could not close all editors for the note</source>
-        <translation type="unfinished"></translation>
+        <translation>無法關閉此筆記的所有編輯器</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="460"/>
         <source>Could not close all editors for the draft</source>
-        <translation type="unfinished"></translation>
+        <translation>無法關閉此草稿的所有編輯器</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="512"/>
         <source>No active editing draft was found</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到作用中的編輯草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="524"/>
         <source>Only publish drafts can be resumed for editing</source>
-        <translation type="unfinished"></translation>
+        <translation>僅可繼續編輯發布草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="531"/>
         <source>A draft being permanently deleted cannot be resumed</source>
-        <translation type="unfinished"></translation>
+        <translation>無法繼續編輯正在永久刪除的草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="576"/>
         <source>Failed to preserve a conflicting note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無法保留發生衝突的筆記：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="617"/>
         <source>This draft cannot be made publishable</source>
-        <translation type="unfinished"></translation>
+        <translation>無法將此草稿設為可發布狀態</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="658"/>
         <source>Only note drafts can be assigned to folders</source>
-        <translation type="unfinished"></translation>
+        <translation>僅可將筆記草稿指派至資料夾</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="677"/>
         <source>Only note drafts can be published</source>
-        <translation type="unfinished"></translation>
+        <translation>僅可發布筆記草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="679"/>
         <source>A draft being permanently deleted cannot be published</source>
-        <translation type="unfinished"></translation>
+        <translation>無法發布正在永久刪除的草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="734"/>
         <source>Only note drafts can be deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>僅可刪除筆記草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="797"/>
         <source>Recycle folder identifier is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>資源回收筒資料夾識別碼為空</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="809"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿識別碼無效</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/sessions.cpp" line="985"/>
         <source>The remote note was removed while this local copy was open</source>
-        <translation type="unfinished"></translation>
+        <translation>此本機副本開啟時，遠端筆記已被刪除</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="50"/>
         <source>A source note and destination storage are required</source>
-        <translation type="unfinished"></translation>
+        <translation>需要來源筆記與目的儲存空間</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="53"/>
         <source>The source and destination storage are the same</source>
-        <translation type="unfinished"></translation>
+        <translation>來源與目的儲存空間相同</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="57"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="300"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>目的儲存空間無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="63"/>
         <location filename="../libanykeep/drafts/transfer.cpp" line="302"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>目的儲存空間不支援筆記附件</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="68"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>無法建立目的筆記</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="109"/>
         <source>Only a live editing draft can change storage</source>
-        <translation type="unfinished"></translation>
+        <translation>僅正在編輯的草稿可變更儲存空間</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="135"/>
         <source>Only note drafts can be moved between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>僅可在儲存空間之間移動筆記草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="158"/>
         <source>Only note drafts can be copied between storages</source>
-        <translation type="unfinished"></translation>
+        <translation>僅可在儲存空間之間複製筆記草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="205"/>
         <source>A detached loaded recovery snapshot is required</source>
-        <translation type="unfinished"></translation>
+        <translation>需要已載入的獨立復原快照</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="211"/>
         <source>The recovery destination is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>復原目的地尚未設定</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="216"/>
         <source>The recovery destination does not support attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>復原目的地不支援附件</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="251"/>
         <source>Recovery draft write failed and some new drafts could not be rolled back: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>寫入復原草稿失敗，且部分新草稿無法回復：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="293"/>
         <source>A draft is required</source>
-        <translation type="unfinished"></translation>
+        <translation>需要草稿</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="296"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>需要目的儲存空間</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="305"/>
         <source>The draft transfer source is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿傳輸來源不完整</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="314"/>
         <source>The transfer destination was already published and cannot be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>傳輸目的地已發布，無法變更</translation>
     </message>
     <message>
         <location filename="../libanykeep/drafts/transfer.cpp" line="354"/>
         <source>The draft source storage is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿來源儲存空間遺失</translation>
     </message>
 </context>
 <context>
@@ -2485,22 +2485,22 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="445"/>
         <source>A destination storage is required</source>
-        <translation type="unfinished"></translation>
+        <translation>需要目的儲存空間</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="451"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>目的儲存空間無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="458"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>無法建立目的筆記</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="734"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>無效的標籤名稱</translation>
     </message>
     <message>
         <location filename="../libanykeep/noteeditor.cpp" line="798"/>
@@ -2895,7 +2895,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/notes.cpp" line="288"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="55"/>
         <source>The draft identifier is invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>草稿識別碼無效</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/notes.cpp" line="68"/>
@@ -3012,7 +3012,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="20"/>
         <source>Invalid tag name</source>
-        <translation type="unfinished"></translation>
+        <translation>無效的標籤名稱</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/metadata.cpp" line="34"/>
@@ -3093,7 +3093,7 @@ User: %2</source>
         <location filename="../libanykeep/workspace/transfer.cpp" line="260"/>
         <location filename="../libanykeep/workspace/transfer.cpp" line="556"/>
         <source>The destination storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>目的儲存空間無法使用</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="301"/>
@@ -3146,12 +3146,12 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="576"/>
         <source>The destination storage does not support note attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>目的儲存空間不支援筆記附件</translation>
     </message>
     <message>
         <location filename="../libanykeep/workspace/transfer.cpp" line="582"/>
         <source>Could not create the destination note</source>
-        <translation type="unfinished"></translation>
+        <translation>無法建立目的筆記</translation>
     </message>
 </context>
 <context>
@@ -3787,7 +3787,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/storagejob.cpp" line="21"/>
         <source>Operation cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>操作已取消</translation>
     </message>
 </context>
 <context>
@@ -6509,37 +6509,37 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="30"/>
         <source>Local note saving is unavailable. Previously saved notes have not been changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法儲存本機筆記。先前儲存的筆記未被修改。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="34"/>
         <source>Failed to access the secure keychain: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無法存取安全鑰匙圈：%1</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="59"/>
         <source> The backup of previous local data could not be restored.</source>
-        <translation type="unfinished"></translation>
+        <translation> 無法還原先前本機資料的備份。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="137"/>
         <source>The local encryption key must be initialized on the application thread.</source>
-        <translation type="unfinished"></translation>
+        <translation>必須在應用程式執行緒中初始化本機加密金鑰。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="186"/>
         <source>No secure system keychain is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>沒有可用的系統安全鑰匙圈。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="211"/>
         <source>A secure local data key could not be generated.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法產生安全的本機資料金鑰。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localdatakeystore.cpp" line="244"/>
         <source>The local data encryption key is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>本機資料加密金鑰無效。</translation>
     </message>
 </context>
 <context>
@@ -6547,7 +6547,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="843"/>
         <source>Exclusive access to the media profile is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法獨佔存取媒體設定檔。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="852"/>
@@ -6557,84 +6557,84 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="860"/>
         <source>The media directory is unavailable or unsafe.</source>
-        <translation type="unfinished"></translation>
+        <translation>媒體目錄無法使用或不安全。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="885"/>
         <source>An active attachment has invalid media metadata.</source>
-        <translation type="unfinished"></translation>
+        <translation>作用中附件的媒體中繼資料無效。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="891"/>
         <source>Reading note, draft and provider ownership manifests.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在讀取筆記、草稿及提供者的歸屬清單。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="907"/>
         <source>Could not read external media locator %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>無法讀取外部媒體定位資訊 %1：%2</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="916"/>
         <source>Invalid locator identity.</source>
-        <translation type="unfinished"></translation>
+        <translation>定位資訊識別碼無效。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="920"/>
         <source>Unexpected locator path or file type.</source>
-        <translation type="unfinished"></translation>
+        <translation>定位資訊路徑或檔案類型異常。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="933"/>
         <source>Invalid authenticated locator metadata.</source>
-        <translation type="unfinished"></translation>
+        <translation>已驗證的定位資訊中繼資料無效。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="970"/>
         <source>Reading authenticated external media locators.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在讀取已驗證的外部媒體定位資訊。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="975"/>
         <source>An external media locator directory could not be scanned.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法掃描外部媒體定位資訊目錄。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="995"/>
         <source>Checking unused media: %1 live blobs, %2 attachment identities.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在檢查未使用的媒體：%1 個使用中的 blob，%2 個附件識別碼。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1010"/>
         <location filename="../libanykeep/localmediastore.cpp" line="1125"/>
         <source>Checked %1 unused entries; reclaimed %2 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>已檢查 %1 個未使用的項目；回收 %2 位元組。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1149"/>
         <location filename="../libanykeep/localmediastore.cpp" line="1194"/>
         <source>The local media store must be initialized on the application thread.</source>
-        <translation type="unfinished"></translation>
+        <translation>必須在應用程式執行緒中初始化本機媒體儲存空間。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1048"/>
         <source>Blob %1 (%2 bytes, magic %3): %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Blob %1（%2 位元組，魔術數字 %3）：%4</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1080"/>
         <source>Some unused media files could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法刪除部分未使用的媒體檔案。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1124"/>
         <source>Some media directories could not be scanned.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法掃描部分媒體目錄。</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="1129"/>
         <source>Could not authenticate %1 unused media blobs. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>無法驗證 %1 個未使用媒體 blob 的真實性。%2</translation>
     </message>
 </context>
 <context>
