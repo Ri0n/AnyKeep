@@ -220,8 +220,16 @@ void NotesManagerQmlTest::noteUpdatesKeepVisibleRowsAndCollapsedStorages()
     QCOMPARE(recentTree->property("contentY").toDouble(), recentScroll);
 }
 
+void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages_data()
+{
+    QTest::addColumn<int>("count");
+    QTest::newRow("initial-five") << 5;
+    QTest::newRow("multiple-pages") << 45;
+}
+
 void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages()
 {
+    QFETCH(int, count);
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
     class TestStorage final : public PTFStorage {
@@ -230,7 +238,6 @@ void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages()
         bool init() override { return isAccessible(); }
         const QString systemName() const override { return QStringLiteral("grouped-page-identity"); }
     };
-    constexpr int count = 45;
     for (int row = 0; row < count; ++row) {
         QFile file(directory.filePath(QStringLiteral("note-%1.md").arg(row)));
         QVERIFY(file.open(QIODevice::WriteOnly));
@@ -276,8 +283,12 @@ void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages()
         QStringList ids;
         for (int row = 0; row < fixture.tree->property("rows").toInt(); ++row) {
             QModelIndex index;
-            if (!QMetaObject::invokeMethod(fixture.tree, "modelIndex", Q_RETURN_ARG(QModelIndex, index),
-                                           Q_ARG(QPoint, QPoint(0, row))) || !index.isValid())
+            const bool mapped = fixture.tree->metaObject()->indexOfMethod("modelIndex(QPoint)") >= 0
+                ? QMetaObject::invokeMethod(fixture.tree, "modelIndex", Q_RETURN_ARG(QModelIndex, index),
+                                            Q_ARG(QPoint, QPoint(0, row)))
+                : QMetaObject::invokeMethod(fixture.tree, "modelIndex", Q_RETURN_ARG(QModelIndex, index),
+                                            Q_ARG(int, row), Q_ARG(int, 0));
+            if (!mapped || !index.isValid())
                 return QStringList { QStringLiteral("invalid-view-index") };
             if (index.data(NotesModel::StorageIdRole).toString() == storageId
                 && index.data(NotesModel::ItemTypeRole).toInt() == NotesModel::ItemNote)
