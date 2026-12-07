@@ -47,6 +47,24 @@ class UploadTest(unittest.TestCase):
         r[-1].text = ""
         self.assertIsNone(M["plural_for_upload"]("pl", t, r))
 
+    def test_reviewed_fractional_forms(self):
+        for lang, text in (("ru", "Осталось %n секунды"), ("pl", "Pozostało %n sekundy")):
+            local = root(msg("%n second(s) left", plural("%n a", "%n b", "%n c"), 'numerus="yes"'))
+            remote = root(msg("%n second(s) left", plural("", "", "", ""), 'numerus="yes"'))
+            out, report = delta(local, read(remote), read(remote), lang, True)
+            self.assertFalse(report)
+            self.assertEqual(values(next(iter(read(out).values())).find("translation"))[-1], (text,))
+
+    def test_import_plural_roundtrip(self):
+        choose = M["M"]["choose"]
+        for lang, n in (("pl", 3), ("ru", 3), ("tr", 1)):
+            local = ET.fromstring("<translation>" + plural(*(["%n a"] * n)) + "</translation>")
+            remote = ET.fromstring("<translation>" + plural(*(["%n a"] * (n + 1))) + "</translation>")
+            note = {}
+            result = choose(("", "%n item", "", "", True), local, remote, False, lang, n, note)
+            self.assertEqual(values(result), values(local))
+            self.assertIn("transifex_extra_plural", note)
+
     def test_verify(self):
         a, b, c, d = ("a",), ("b",), ("c",), ("d",)
         self.assertEqual(M["verify_values"]({a: 1, b: 2, c: 3}, {b: 4, d: 5}, {b: 4, c: 6}),

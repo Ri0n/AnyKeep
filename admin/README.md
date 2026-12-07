@@ -127,8 +127,10 @@ differ, and live uploads containing plurals failed in December 2026. For a
 separate experimental upload, use `--plurals --language de` in a fresh output
 directory (repeat `--language` to select additional locales).
 It accepts only complete forms matching the remote exported shape (including
-the preserved fourth form for Russian, Ukrainian and Polish); it never guesses
-an absent fractional form. Review the report and test one language before
+the preserved fourth form for Russian, Ukrainian and Polish). If the fourth
+form is empty, the explicit translations in `admin/transifex-plural-other.json`
+may supply it for known sources; other messages are deferred. The import
+records the unused fractional form and collapses identical Turkish forms. Review the report and test one language before
 publishing further. Existing nonempty plural translations are protected too.
 Do not consider the plural path production-validated until a live round trip.
 

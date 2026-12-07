@@ -111,11 +111,19 @@ def choose(key, local, remote, branch_changed, language, plural_count, note):
     if remote is None:
         return local
     if key[-1] and len(forms(remote)) != plural_count:
-        if language in {"ru", "uk"} and len(forms(remote)) == 4 and plural_count == 3:
+        if language in {"ru", "uk", "pl"} and len(forms(remote)) == 4 and plural_count == 3:
             # Transifex exports CLDR one/few/many/other. Qt takes an integer %n.
             note["transifex_extra_plural"] = values(remote)[3:]
             remote = deepcopy(remote)
             remote.remove(forms(remote)[3])
+        elif language == "tr" and len(forms(remote)) == 2 and plural_count == 1:
+            # Qt uses a single integer form. Collapse only identical forms.
+            if values(remote)[0] != values(remote)[1]:
+                note["transifex_deferred"] = "Turkish CLDR forms differ"
+                return local
+            note["transifex_extra_plural"] = values(remote)[1:]
+            remote = deepcopy(remote)
+            remote.remove(forms(remote)[1])
         elif plural_count is not None:
             note["transifex_deferred"] = "Plural form count differs from Qt"
             return local

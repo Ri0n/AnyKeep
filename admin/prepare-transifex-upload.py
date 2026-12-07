@@ -16,6 +16,7 @@ ROOT = M["ROOT"]
 read, state, values = M["read_catalog"], M["state"], M["values"]
 historical, translated = M["HISTORICAL"], M["translated"]
 resources = M["RESOURCES"]
+OTHER_FORMS = json.loads(Path(__file__).with_name("transifex-plural-other.json").read_text(encoding="utf-8"))
 
 
 def catalog(path):
@@ -42,7 +43,7 @@ def safe_values(t, key):
     )
 
 
-def plural_for_upload(language, local, remote):
+def plural_for_upload(language, local, remote, source=None):
     """Use the server's exported shape; never invent a missing fractional form."""
     if remote is None:
         return None
@@ -54,9 +55,14 @@ def plural_for_upload(language, local, remote):
     result = deepcopy(local)
     if language in {"ru", "uk", "pl"} and len(a) == 3 and len(b) == 4:
         # CLDR one/few/many cover Qt's integer forms; retain the server's other.
-        if not M["qt_text"](b[3]).strip():
-            return None
-        result.append(deepcopy(b[3]))
+        if M["qt_text"](b[3]).strip():
+            result.append(deepcopy(b[3]))
+        else:
+            # Explicitly translated fractional forms, not a generic plural guess.
+            other = OTHER_FORMS.get(language, {}).get(source)
+            if not other:
+                return None
+            ET.SubElement(result, "numerusform").text = other
         return result
     if language == "tr" and len(a) == 1 and len(b) == 2:
         # Turkish uses the same noun form with all numeric quantities.
@@ -84,7 +90,7 @@ def delta(local_root, source, remote, language, plurals=False):
         elif not safe_values(t, key):
             reason = "incomplete-or-placeholder-mismatch"
         elif key[-1]:
-            adapted = plural_for_upload(language, t, rt)
+            adapted = plural_for_upload(language, t, rt, key[1])
             if adapted is not None and values(adapted) == b:
                 continue
             if not plurals:
