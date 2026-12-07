@@ -124,7 +124,8 @@ or changes the checkout. Do not use `--all` or `--force` for target uploads.
 
 Plural entries are deferred by default: Qt and Transifex CLDR form counts can
 differ, and live uploads containing plurals failed in December 2026. For a
-separate experimental upload, use `--plurals` in a fresh output directory.
+separate experimental upload, use `--plurals --language de` in a fresh output
+directory (repeat `--language` to select additional locales).
 It accepts only complete forms matching the remote exported shape (including
 the preserved fourth form for Russian, Ukrainian and Polish); it never guesses
 an absent fractional form. Review the report and test one language before
