@@ -122,17 +122,24 @@ tool; review both variants in the report and resolve in Transifex separately.
 The output must be new and outside the checkout. The script never runs tx
 or changes the checkout. Do not use `--all` or `--force` for target uploads.
 
-Plural entries are deferred by default: Qt and Transifex CLDR form counts can
-differ, and live uploads containing plurals failed in December 2026. For a
-separate experimental upload, use `--plurals --language de` in a fresh output
-directory (repeat `--language` to select additional locales).
-It accepts only complete forms matching the remote exported shape (including
-the preserved fourth form for Russian, Ukrainian and Polish). If the fourth
-form is empty, the explicit translations in `admin/transifex-plural-other.json`
-may supply it for known sources; other messages are deferred. The import
-records the unused fractional form and collapses identical Turkish forms. Review the report and test one language before
-publishing further. Existing nonempty plural translations are protected too.
-Do not consider the plural path production-validated until a live round trip.
+Plural entries are deferred by default and are published separately because
+Qt and Transifex CLDR form counts can differ. Use `--plurals` in a fresh
+output directory, optionally limiting the upload to one or more languages
+with repeated `--language LANG` options.
+
+The plural upload accepts only complete forms matching the remote exported
+shape (including the preserved fourth form for Russian, Ukrainian and Polish).
+If the fourth form is empty, the explicit translations in
+`admin/transifex-plural-other.json` may supply it for known sources; other
+messages are deferred. The import records the unused fractional form and
+collapses identical Turkish forms. Existing nonempty plural translations are
+protected too.
+
+Separate plural uploads for German, Polish, Russian and Turkish were
+round-trip verified against Transifex on December 7, 2026. All 26 catalogs
+retained their existing active translations, and a repeated plural preparation
+produced no uploads or deferred entries. This does not establish compatibility
+with untested plural shapes; those remain deferred for review.
 
 After publishing, use a new isolated snapshot (same pull commands as above),
 then verify the result:

@@ -226,7 +226,7 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("--new-language", action="append", default=[])
     p.add_argument("--language", action="append", default=[], help="Limit preparation to this language (repeatable)")
-    p.add_argument("--plurals", action="store_true", help="Experimental: only compatible missing plurals")
+    p.add_argument("--plurals", action="store_true", help="Prepare only compatible missing plurals")
     v = commands.add_parser("verify")
     for name in ("before", "upload", "after"):
         v.add_argument(name, type=Path)
