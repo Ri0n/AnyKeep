@@ -104,23 +104,55 @@ metadata=o:rion:p:anykeep:r:ddf1633a0e1074b98a0ad511c40ce794
 Verify the updated source files and all existing translations with another
 isolated pull before uploading target languages. Check that the upload completed
 for both resources, and reconcile translations added since the previous snapshot.
-When preparing target uploads, review the plural forms and all differences from
-the fresh snapshot. Use `lconvert -no-obsolete -no-untranslated` on the approved
-catalogs in a separate upload directory if they contain history. Copy
-`.tx/config` and only the approved catalog files to the upload directory.
-With this directory layout the CLI uses the files for existing target languages.
-In CLI 1.6.17, both `--all` and explicit `--languages` can add missing languages.
+Prepare a differential target upload from the clean, committed checkout.
+The snapshot must be a fresh translator-mode pull of both resources, including
+their sources. A missing target requires explicit approval with
+`--new-language LANG` (repeat for multiple languages).
 
 ```bash
-(cd "$upload" && tx push --translation --all "$app" "$metadata")
+upload="$sync/upload"
+python3 admin/prepare-transifex-upload.py prepare "$sync/snapshot" "$upload"
 ```
 
-Only use `--all` in the isolated upload directory with approved files: it can
-register new target languages (for example Turkish). Do not use it in the
-checkout. Keep CLI timestamp checks enabled, but do not treat them as a
-concurrency guard: staging gives files fresh timestamps. Take a fresh snapshot
-immediately before publication, reconcile changes, coordinate with translators
-during the upload, inspect skips, and pull again to verify the published values.
+Review `$upload/report.json` before running the resource-specific, explicit
+language commands printed by the script. Only finished, nonempty translations
+for existing source keys with matching placeholders are staged. Divergent
+nonempty server values are reported as conflicts, never overwritten by this
+tool; review both variants in the report and resolve in Transifex separately.
+The output must be new and outside the checkout. The script never runs tx
+or changes the checkout. Do not use `--all` or `--force` for target uploads.
+
+Plural entries are deferred by default and are published separately because
+Qt and Transifex CLDR form counts can differ. Use `--plurals` in a fresh
+output directory, optionally limiting the upload to one or more languages
+with repeated `--language LANG` options.
+
+The plural upload accepts only complete forms matching the remote exported
+shape (including the preserved fourth form for Russian, Ukrainian and Polish).
+If the fourth form is empty, the explicit translations in
+`admin/transifex-plural-other.json` may supply it for known sources; other
+messages are deferred. The import records the unused fractional form and
+collapses identical Turkish forms. Existing nonempty plural translations are
+protected too.
+
+Separate plural uploads for German, Polish, Russian and Turkish were
+round-trip verified against Transifex on December 7, 2026. All 26 catalogs
+retained their existing active translations, and a repeated plural preparation
+produced no uploads or deferred entries. This does not establish compatibility
+with untested plural shapes; those remain deferred for review.
+
+After publishing, use a new isolated snapshot (same pull commands as above),
+then verify the result:
+
+```bash
+python3 admin/prepare-transifex-upload.py verify "$sync/snapshot" "$upload" "$verify"
+```
+
+The verifier fails for lost active translations, unexpected value changes,
+unconfirmed uploads or changed source keys. Retain both snapshots and reports.
+Coordinate with translators during publication: CLI timestamp checks are not
+a concurrency guard. If other translators make legitimate concurrent changes,
+review them rather than rerunning the upload blindly.
 
 Android uses the same application catalogs as desktop. The former mobile
 catalogs were redundant: 558 of 566 keys matched exactly, and eight bundled

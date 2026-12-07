@@ -64,6 +64,9 @@ jobs:
       - name: Test Android system Back navigation
         run: python3 -m unittest discover -s .github/scripts -p 'test_mobile_back_navigation.py'
 
+      - name: Test safe Transifex upload preparation
+        run: python3 -m unittest discover -s .github/scripts -p 'test_transifex_upload.py'
+
       - name: Test Android settings and localization
         run: python3 -m unittest discover -s .github/scripts -p 'test_mobile_localization.py'
 

@@ -1,0 +1,14 @@
+{
+  "ru": {
+    "%n note(s) could not be published because storage “%1” was disabled. The remote originals were left unchanged; local drafts will be routed as new notes.": "Не удалось опубликовать %n заметки, поскольку хранилище «%1» было отключено. Исходные заметки в удалённом хранилище не изменены; локальные черновики будут направлены как новые заметки.",
+    "%n second(s) left": "Осталось %n секунды",
+    "%n selected note(s) could not be queued for moving": "Не удалось поставить в очередь на перенос %n заметки",
+    "%n selected note(s) could not be updated": "Не удалось обновить %n выбранной заметки"
+  },
+  "pl": {
+    "%n note(s) could not be published because storage “%1” was disabled. The remote originals were left unchanged; local drafts will be routed as new notes.": "Nie udało się opublikować %n notatki, ponieważ magazyn „%1” został wyłączony. Zdalne oryginały pozostały bez zmian; lokalne szkice zostaną skierowane jako nowe notatki.",
+    "%n second(s) left": "Pozostało %n sekundy",
+    "%n selected note(s) could not be queued for moving": "Nie udało się dodać %n wybranej notatki do kolejki przenoszenia",
+    "%n selected note(s) could not be updated": "Nie udało się zaktualizować %n wybranej notatki"
+  }
+}
