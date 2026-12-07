@@ -203,11 +203,10 @@ void NotesManagerWindow::revealAfterInitialFrame()
 
 bool NotesManagerWindow::close()
 {
-    if (!requestWorkspaceClose())
-        return false;
-    if (window_)
-        window_->close();
-    return true;
+    // The window's closing handler owns the backup veto and final editor
+    // close. Do not release the editor before it has accepted the request,
+    // and propagate the actual outcome to the application quit path.
+    return window_ ? window_->close() : requestWorkspaceClose();
 }
 
 bool NotesManagerWindow::requestWorkspaceClose()
