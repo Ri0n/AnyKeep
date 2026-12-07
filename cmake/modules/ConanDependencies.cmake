@@ -4,7 +4,7 @@ include_guard(GLOBAL)
 # setup below instead, so a newly configured Windows build resolves the dependencies selected for its backend without
 # relying on a previously generated build directory.
 set(_anykeep_use_conan_default OFF)
-if(WIN32)
+if(WIN32 OR ANDROID)
   set(_anykeep_use_conan_default ON)
 endif()
 option(ANYKEEP_USE_CONAN "Resolve conanfile.txt dependencies during CMake configure" ${_anykeep_use_conan_default})
@@ -12,6 +12,56 @@ unset(_anykeep_use_conan_default)
 set(ANYKEEP_CONAN_BUILD_POLICY
     "missing"
     CACHE STRING "Value passed to Conan's --build option")
+
+# Conan builds target libraries; Qt Creator remains the application toolchain owner.
+function(_anykeep_android_conan_profile output)
+  set(_abi "${CMAKE_ANDROID_ARCH_ABI}")
+  if(NOT _abi)
+    set(_abi "${ANDROID_ABI}")
+  endif()
+  if(_abi STREQUAL "arm64-v8a")
+    set(_arch armv8)
+  elseif(_abi STREQUAL "armeabi-v7a")
+    set(_arch armv7)
+  elseif(_abi STREQUAL "x86_64")
+    set(_arch x86_64)
+  elseif(_abi STREQUAL "x86")
+    set(_arch x86)
+  else()
+    message(FATAL_ERROR "Unsupported Android ABI for Conan: ${_abi}")
+  endif()
+
+  set(_ndk "${CMAKE_ANDROID_NDK}")
+  if(NOT _ndk)
+    set(_ndk "${ANDROID_NDK}")
+  endif()
+  if(NOT EXISTS "${_ndk}/build/cmake/android.toolchain.cmake")
+    message(FATAL_ERROR "Conan requires the Android kit's NDK path")
+  endif()
+  file(TO_CMAKE_PATH "${_ndk}" _ndk)
+  set(_api "${CMAKE_SYSTEM_VERSION}")
+  if(ANDROID_PLATFORM MATCHES "^android-([0-9]+)$")
+    set(_api "${CMAKE_MATCH_1}")
+  endif()
+  string(REGEX MATCH "^[0-9]+" _clang "${CMAKE_CXX_COMPILER_VERSION}")
+  if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR NOT _clang OR NOT _api MATCHES "^[0-9]+$")
+    message(FATAL_ERROR "Cannot derive Android Conan compiler/API settings from the active kit")
+  endif()
+
+  set(_stl "${ANDROID_STL}")
+  if(NOT _stl)
+    set(_stl "${CMAKE_ANDROID_STL_TYPE}")
+  endif()
+  if(NOT _stl)
+    set(_stl "c++_shared")
+  endif()
+  if(NOT _stl MATCHES "^c[+][+]_(shared|static)$")
+    message(FATAL_ERROR "Unsupported Android STL for Conan: ${_stl}")
+  endif()
+
+  set(_profile "[settings]\nos=Android\nos.api_level=${_api}\narch=${_arch}\ncompiler=clang\ncompiler.version=${_clang}\ncompiler.libcxx=${_stl}\ncompiler.cppstd=${CMAKE_CXX_STANDARD}\n[conf]\ntools.android:ndk_path=${_ndk}\ntools.cmake.cmaketoolchain:generator=Ninja\n")
+  set(${output} "${_profile}" PARENT_SCOPE)
+endfunction()
 
 function(anykeep_setup_conan_dependencies)
   if(NOT ANYKEEP_USE_CONAN)
@@ -41,6 +91,13 @@ function(anykeep_setup_conan_dependencies)
   set(_conan_output_dir "${CMAKE_BINARY_DIR}/conan")
   file(MAKE_DIRECTORY "${_conan_output_dir}")
   file(READ "${CMAKE_SOURCE_DIR}/conanfile.txt" _conanfile_contents)
+  if(ANDROID)
+    # Spellchecker is currently excluded from mobile; don't resolve Hunspell
+    # or another OpenSSL runtime. Conan owns libarchive's ZIP dependencies.
+    string(REPLACE "hunspell/1.7.2\n" "" _conanfile_contents "${_conanfile_contents}")
+    string(REPLACE "libarchive/*:with_acl=False" "libarchive/*:with_acl=False\nlibarchive/*:with_iconv=False"
+                   _conanfile_contents "${_conanfile_contents}")
+  endif()
   if(ANYKEEP_CONAN_EXTRA_REQUIRES)
     string(JOIN "\n" _conan_extra_requires ${ANYKEEP_CONAN_EXTRA_REQUIRES})
     string(REPLACE "# ANYKEEP_CMAKE_EXTRA_REQUIRES" "${_conan_extra_requires}\n# ANYKEEP_CMAKE_EXTRA_REQUIRES"
@@ -50,7 +107,13 @@ function(anykeep_setup_conan_dependencies)
   set(_conan_common_args --profile:host=default --profile:build=default "--build=${ANYKEEP_CONAN_BUILD_POLICY}" "-s:h"
                          "compiler.cppstd=${CMAKE_CXX_STANDARD}")
 
-  if(MSVC)
+  if(ANDROID)
+    _anykeep_android_conan_profile(_android_profile)
+    set(_host_profile "${_conan_output_dir}/android-host.profile")
+    file(WRITE "${_host_profile}" "${_android_profile}")
+    set(_conan_common_args "--profile:host=${_host_profile}" --profile:build=default
+                           "--build=${ANYKEEP_CONAN_BUILD_POLICY}")
+  elseif(MSVC)
     string(REGEX MATCH "^19\\.([0-9]+)" _msvc_version_match "${CMAKE_CXX_COMPILER_VERSION}")
     if(_msvc_version_match)
       set(_msvc_minor "${CMAKE_MATCH_1}")
@@ -85,7 +148,7 @@ function(anykeep_setup_conan_dependencies)
       endif()
     endif()
 
-    string(JOIN ";" _conan_signature_input "${_conan_version}" "${_conanfile_contents}" "${_conan_args}")
+    string(JOIN ";" _conan_signature_input "${_conan_version}" "${_conanfile_contents}" "${_conan_args}" "${_android_profile}")
     string(SHA256 _conan_signature "${_conan_signature_input}")
     string(TOLOWER "${_build_type}" _build_type_lower)
     set(_conan_stamp "${_conan_output_dir}/.anykeep-${_build_type_lower}.stamp")
@@ -95,7 +158,8 @@ function(anykeep_setup_conan_dependencies)
       set(_installed_signature "")
     endif()
 
-    if(NOT _installed_signature STREQUAL _conan_signature)
+    if(NOT _installed_signature STREQUAL _conan_signature OR
+       (ANDROID AND NOT EXISTS "${_conan_output_dir}/LibArchiveConfig.cmake"))
       message(STATUS "Conan: installing AnyKeep dependencies for ${_build_type}")
       execute_process(
         COMMAND "${ANYKEEP_CONAN_COMMAND}" install "${_conan_output_dir}/conanfile.txt"
@@ -109,6 +173,14 @@ function(anykeep_setup_conan_dependencies)
       message(STATUS "Conan: dependencies for ${_build_type} are up to date")
     endif()
   endforeach()
+
+  if(ANDROID)
+    # Resolve the generated target packages explicitly. Do not allow a host
+    # package or the Android sysroot to replace Conan's transitive dependency.
+    find_package(ZLIB CONFIG REQUIRED PATHS "${_conan_output_dir}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+    find_package(LibArchive CONFIG REQUIRED PATHS "${_conan_output_dir}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+    return()
+  endif()
 
   list(PREPEND CMAKE_PREFIX_PATH "${_conan_output_dir}")
   list(PREPEND CMAKE_MODULE_PATH "${_conan_output_dir}")

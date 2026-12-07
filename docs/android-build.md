@@ -103,7 +103,18 @@ checks alone cannot prove every dynamically loaded QML component works.
    Creator install the SDK, NDK and build tools required by that Qt version.
 3. Open the repository's root `CMakeLists.txt` and select the generated Android
    `arm64-v8a` kit.
-4. Configure the project. `ANYKEEP_BUILD_MOBILE` is enabled automatically when
+4. Install Conan 2 and run `conan profile detect` once for the build-machine
+   profile. Make sure Conan is in Qt Creator's PATH. Android kits enable
+   `ANYKEEP_USE_CONAN` by default; if updating an existing kit, set it to ON
+   in the CMake configuration. AnyKeep generates a target profile from the
+   active NDK, ABI, API level, Clang and STL, and consumes CMakeDeps targets
+   without replacing Qt's toolchain. Only libarchive and its ZIP dependencies
+   are resolved for mobile. The first configure may build missing packages.
+   To use an independently built static SDK instead, set
+   `ANYKEEP_USE_CONAN=OFF` and provide `LibArchive_INCLUDE_DIR` and
+   `LibArchive_LIBRARY`.
+
+   Configure the project. `ANYKEEP_BUILD_MOBILE` is enabled automatically when
    the Android toolchain sets `ANDROID`; the build target is `anykeep_mobile`.
 5. Select an emulator or a device with USB debugging enabled, then Build and
    Run. Qt Creator invokes `androiddeployqt` and packages the target as an APK.
