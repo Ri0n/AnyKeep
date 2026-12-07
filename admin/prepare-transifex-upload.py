@@ -72,7 +72,7 @@ def delta(local_root, source, remote, language, plurals=False):
     keep = set()
     for key, msg in read(result).items():
         t = msg.find("translation")
-        if state(msg) != "finished" or not translated(t):
+        if state(msg) != "finished" or not translated(t) or (plurals and not key[-1]):
             continue
         rt = translation(remote, key)
         a, b = values(t), values(rt)
@@ -122,7 +122,9 @@ def files(directory, resource):
             if p.name != resource + "_en.ts"}
 
 
-def prepare(snapshot, output, new_languages, plurals):
+def prepare(snapshot, output, new_languages, plurals, languages):
+    if M["git"]("status", "--porcelain", "--", ".tx", "translations").strip():
+        raise ValueError("Commit translation and configuration changes before preparation")
     snapshot = snapshot.resolve() / "translations"
     output = output.resolve()
     if output.is_relative_to(ROOT):
@@ -144,6 +146,8 @@ def prepare(snapshot, output, new_languages, plurals):
             raise ValueError(f"{resource}: missing target snapshot")
         for name, path in sorted(local.items()):
             language = name[len(resource) + 1:-3]
+            if languages and language not in languages:
+                continue
             if name not in remote and language not in new_languages:
                 raise ValueError(f"{name}: missing snapshot; explicitly approve a new language")
             root, _ = catalog(path)
@@ -215,13 +219,14 @@ def main():
     p.add_argument("snapshot", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--new-language", action="append", default=[])
-    p.add_argument("--plurals", action="store_true", help="Experimental: include compatible missing plurals")
+    p.add_argument("--language", action="append", default=[], help="Limit preparation to this language (repeatable)")
+    p.add_argument("--plurals", action="store_true", help="Experimental: only compatible missing plurals")
     v = commands.add_parser("verify")
     for name in ("before", "upload", "after"):
         v.add_argument(name, type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.snapshot, args.output, args.new_language, args.plurals)
+        prepare(args.snapshot, args.output, args.new_language, args.plurals, args.language)
         return 0
     return verify(args.before, args.upload, args.after)
 
