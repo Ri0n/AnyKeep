@@ -274,14 +274,10 @@ void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages()
     };
     const auto viewIds = [&]() {
         QStringList ids;
-        // index(row, column) was introduced in Qt 6.4.3; retain the
-        // original TreeView API for the older system Qt build.
-        const char *method = fixture.tree->metaObject()->indexOfMethod("index(int,int)") >= 0
-            ? "index" : "modelIndex";
         for (int row = 0; row < fixture.tree->property("rows").toInt(); ++row) {
             QModelIndex index;
-            if (!QMetaObject::invokeMethod(fixture.tree, method, Q_RETURN_ARG(QModelIndex, index),
-                                           Q_ARG(int, row), Q_ARG(int, 0)) || !index.isValid())
+            if (!QMetaObject::invokeMethod(fixture.tree, "modelIndex", Q_RETURN_ARG(QModelIndex, index),
+                                           Q_ARG(QPoint, QPoint(0, row))) || !index.isValid())
                 return QStringList { QStringLiteral("invalid-view-index") };
             if (index.data(NotesModel::StorageIdRole).toString() == storageId
                 && index.data(NotesModel::ItemTypeRole).toInt() == NotesModel::ItemNote)

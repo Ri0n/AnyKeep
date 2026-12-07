@@ -224,11 +224,33 @@ Item {
         onWidthChanged: Qt.callLater(function() { treeView.forceLayout() })
         onContentYChanged: collection.scheduleIncrementalFetch()
         onContentHeightChanged: collection.scheduleIncrementalFetch()
-        Component.onCompleted: Qt.callLater(function() {
-            if (collection.nativeModelHierarchy && treeView.model)
-                expandRecursively(-1, 1)
-            collection.scheduleIncrementalFetch()
-        })
+        // TreeView connects its internal tree-to-table adapter in setModel,
+        // before emitting modelChanged. Subscribe only after that connection:
+        // expanding a newly populated group before the adapter handles
+        // rowsInserted would insert the same children into it twice.
+        property bool expansionConnectionReady: false
+        onModelChanged: {
+            if (expansionConnectionReady)
+                insertedRowsConnection.target = model
+        }
+        Connections {
+            id: insertedRowsConnection
+            target: null
+            enabled: collection.nativeModelHierarchy
+
+            function onRowsInserted(parent, first, last) {
+                collection.expandInsertedGroups(parent, first, last)
+            }
+        }
+        Component.onCompleted: {
+            expansionConnectionReady = true
+            insertedRowsConnection.target = model
+            Qt.callLater(function() {
+                if (collection.nativeModelHierarchy && treeView.model)
+                    expandRecursively(-1, 1)
+                collection.scheduleIncrementalFetch()
+            })
+        }
         delegate: TreeNoteListRow {
             collection: treeView.collectionOwner
         }
