@@ -176,192 +176,192 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="73"/>
         <source>PTF directory</source>
-        <translation type="unfinished"></translation>
+        <translation>PTF-Verzeichnis</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="74"/>
         <source>Encrypted PTF directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Verschlüsseltes PTF-Verzeichnis</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="75"/>
         <source>ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP-Archiv</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="76"/>
         <source>Encrypted ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Verschlüsseltes ZIP-Archiv</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="77"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekanntes Sicherungsformat</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="102"/>
         <source>Could not create the private backup staging parent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das übergeordnete Verzeichnis des privaten Sicherungsbereichs konnte nicht erstellt werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="116"/>
         <source>Choose a valid backup name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie einen gültigen Sicherungsnamen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="128"/>
         <source>Choose a local destination folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie einen lokalen Zielordner.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="136"/>
         <source>Choose a destination outside the private backup staging directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie ein Ziel außerhalb des privaten Sicherungsbereichs.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="143"/>
         <source>The backup destination already exists. Choose a new name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Sicherungsziel ist bereits vorhanden. Wählen Sie einen anderen Namen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="174"/>
         <source>Choose a supported backup file or directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie eine unterstützte Sicherungsdatei oder ein Sicherungsverzeichnis.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="198"/>
         <source>Writing note %1 of %2, including attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Notiz %1 von %2 einschließlich Anhängen wird geschrieben</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="199"/>
         <source>Written %1 notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Geschriebene Notizen: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="201"/>
         <source>Encryption progress: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Verschlüsselungsfortschritt: %1 von %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="230"/>
         <source>Collecting notes from storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Notizen werden aus den Speichern gesammelt</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="231"/>
         <source>Initializing local media storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokaler Medienspeicher wird initialisiert</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="232"/>
         <source>Writing PTF backup</source>
-        <translation type="unfinished"></translation>
+        <translation>PTF-Sicherung wird geschrieben</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="233"/>
         <source>Encrypting backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Sicherung wird verschlüsselt</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="234"/>
         <source>Creating ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP-Archiv wird erstellt</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="235"/>
         <source>Writing and verifying the external document</source>
-        <translation type="unfinished"></translation>
+        <translation>Externes Dokument wird geschrieben und geprüft</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="239"/>
         <source>Verifying backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Sicherung wird geprüft</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="240"/>
         <source>Comparing notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Notizen werden verglichen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="241"/>
         <source>Choose notes to recover</source>
-        <translation type="unfinished"></translation>
+        <translation>Notizen zur Wiederherstellung auswählen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="242"/>
         <source>Preparing attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Anhänge werden vorbereitet</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="243"/>
         <source>Recovering attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Anhänge werden wiederhergestellt</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="244"/>
         <source>Saving recovered drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederhergestellte Entwürfe werden gespeichert</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="245"/>
         <source>Authenticating backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Authentizität der Sicherung wird geprüft</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="246"/>
         <source>Extracting ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP-Archiv wird entpackt</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="247"/>
         <source>Reading the external document</source>
-        <translation type="unfinished"></translation>
+        <translation>Externes Dokument wird gelesen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="262"/>
         <source>Unrouted draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Entwurf ohne Zielzuordnung</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="298"/>
         <source>Identical to the current note</source>
-        <translation type="unfinished"></translation>
+        <translation>Identisch mit der aktuellen Notiz</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="380"/>
         <source>Backup completed: %1 notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sicherung abgeschlossen. Notizen: %1.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="381"/>
         <source>Incomplete backup: %1 notes, %2 unavailable attachments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unvollständige Sicherung: %1 Notizen, %2 nicht verfügbare Anhänge.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="384"/>
         <source>Recovered %1 drafts; skipped %2 notes. No notes were published.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederhergestellte Entwürfe: %1; übersprungene Notizen: %2. Es wurden keine Notizen veröffentlicht.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="388"/>
         <source>Backup operation cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sicherungsvorgang abgebrochen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="394"/>
         <source>The folder catalog was already merged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ordnerkatalog wurde bereits zusammengeführt.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="396"/>
         <source>%1 recovered drafts may remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>Möglicherweise sind noch %1 wiederhergestellte Entwürfe vorhanden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="398"/>
         <source>Unused recovered attachments may remain in the local store.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicht verwendete wiederhergestellte Anhänge können im lokalen Speicher verbleiben.</translation>
     </message>
 </context>
 <context>
@@ -369,38 +369,38 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="64"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekanntes Sicherungsformat</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="70"/>
         <source>A document directory requires a backup name</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Dokumentverzeichnis erfordert einen Sicherungsnamen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="75"/>
         <source>A backup password is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Sicherungskennwort ist erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="84"/>
         <source>An existing private staging directory is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein vorhandenes privates Arbeitsverzeichnis ist erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="107"/>
         <location filename="../libanykeep/backupexportjob.cpp" line="125"/>
         <source>Reading local drafts and folder catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale Entwürfe und Ordnerkatalog werden gelesen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="267"/>
         <source>Could not verify the external backup document; an incomplete backup may remain: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Externes Sicherungsdokument konnte nicht geprüft werden; eine unvollständige Sicherung kann zurückbleiben: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="305"/>
         <source>Cancellation requested</source>
-        <translation type="unfinished"></translation>
+        <translation>Abbruch angefordert</translation>
     </message>
 </context>
 <context>
@@ -408,64 +408,64 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="50"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekanntes Sicherungsformat</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="58"/>
         <source>An existing private staging directory and any required password are needed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein vorhandenes privates Arbeitsverzeichnis und gegebenenfalls ein Kennwort sind erforderlich</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="201"/>
         <location filename="../libanykeep/backuprestorejob.cpp" line="208"/>
         <location filename="../libanykeep/backuprestorejob.cpp" line="242"/>
         <source>The recovery profile is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Wiederherstellungsprofil ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="244"/>
         <source>Every backup note needs an explicit recovery choice</source>
-        <translation type="unfinished"></translation>
+        <translation>Für jede gesicherte Notiz muss eine Wiederherstellungsoption ausgewählt werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="259"/>
         <source>Unknown recovery action</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekannte Wiederherstellungsaktion</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="265"/>
         <source>A selected note refers to an unavailable folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine ausgewählte Notiz verweist auf einen nicht verfügbaren Ordner</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="270"/>
         <source>The selected destination is no longer configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Das ausgewählte Ziel ist nicht mehr eingerichtet</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="272"/>
         <source>The selected destination does not support attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Das ausgewählte Ziel unterstützt keine Anhänge</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="281"/>
         <source>Recovery is not awaiting a selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Wiederherstellung wartet nicht auf eine Auswahl</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="283"/>
         <source>Confirm the incomplete backup before restoring it</source>
-        <translation type="unfinished"></translation>
+        <translation>Bestätigen Sie die unvollständige Sicherung vor der Wiederherstellung</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="394"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ordnerkatalog ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="405"/>
         <source>The draft manager is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Entwurfsverwaltung ist nicht verfügbar</translation>
     </message>
 </context>
 <context>
@@ -473,63 +473,63 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="141"/>
         <source>The draft manager became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Entwurfsverwaltung ist nicht mehr verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="183"/>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="231"/>
         <source>The draft manager is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Entwurfsverwaltung ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="242"/>
         <source>A current local editing or deletion intent refers to this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Für diese Notiz liegt eine lokale Bearbeitungs- oder Löschabsicht vor</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="246"/>
         <source>No original storage was recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Es wurde kein ursprünglicher Speicher erfasst</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="251"/>
         <source>The original storage is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Der ursprüngliche Speicher ist nicht eingerichtet</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="255"/>
         <source>The original draft was not published</source>
-        <translation type="unfinished"></translation>
+        <translation>Der ursprüngliche Entwurf wurde nicht veröffentlicht</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="264"/>
         <source>The original storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der ursprüngliche Speicher ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="275"/>
         <source>The original storage was removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Der ursprüngliche Speicher wurde entfernt</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="294"/>
         <source>The original storage became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der ursprüngliche Speicher ist nicht mehr verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="298"/>
         <source>The original note was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Die ursprüngliche Notiz wurde nicht gefunden</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="303"/>
         <source>Could not compare the original note</source>
-        <translation type="unfinished"></translation>
+        <translation>Die ursprüngliche Notiz konnte nicht verglichen werden</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="312"/>
         <source>The backup and the current note contain different versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Sicherung und aktuelle Notiz enthalten unterschiedliche Versionen</translation>
     </message>
 </context>
 <context>
@@ -537,72 +537,72 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="55"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ordnerkatalog ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="81"/>
         <source>Could not read the local draft snapshots: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale Entwurfs-Snapshots konnten nicht gelesen werden: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="98"/>
         <source>Local drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale Entwürfe</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="178"/>
         <source>Storage %1 of %2: listing notes (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>Speicher %1 von %2: Notizen werden aufgelistet (%3)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="185"/>
         <source>Note list received in %1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>Notizliste nach %1 ms empfangen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="186"/>
         <source>Could not retrieve the complete note list (%1 ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vollständige Notizliste konnte nicht abgerufen werden (%1 ms)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="227"/>
         <source>Storage %1: %2 notes to collect</source>
-        <translation type="unfinished"></translation>
+        <translation>Speicher %1: %2 Notizen zu sammeln</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="250"/>
         <source>Storage %1: collected %2 notes; %3 unavailable%4</source>
-        <translation type="unfinished"></translation>
+        <translation>Speicher %1: %2 Notizen gesammelt; %3 nicht verfügbar%4</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="252"/>
         <source> (incomplete)</source>
-        <translation type="unfinished"></translation>
+        <translation> (unvollständig)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="271"/>
         <source>Storage %1: loading note %2 of %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Speicher %1: Notiz %2 von %3 wird geladen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="278"/>
         <source>Note load failed after %1 ms; retaining available cached data</source>
-        <translation type="unfinished"></translation>
+        <translation>Laden der Notiz nach %1 ms fehlgeschlagen; verfügbare Cache-Daten bleiben erhalten</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="301"/>
         <source>The folder catalog became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ordnerkatalog ist nicht mehr verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="336"/>
         <source>Excluded %1 recycled note and draft versions</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Versionen von Notizen und Entwürfen im Papierkorb ausgeschlossen</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="337"/>
         <source>Note and folder collection finished</source>
-        <translation type="unfinished"></translation>
+        <translation>Sammeln von Notizen und Ordnern abgeschlossen</translation>
     </message>
 </context>
 <context>
@@ -1863,73 +1863,73 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="78"/>
         <source>A local publication or recovery manifest could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein lokales Veröffentlichungs- oder Wiederherstellungsmanifest konnte nicht gelesen werden.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="166"/>
         <source>Checking local media…</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale Medien werden geprüft…</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="167"/>
         <source>Starting media cleanup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Medienbereinigung wird gestartet.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="172"/>
         <source>The local media key is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der lokale Medienschlüssel ist nicht verfügbar.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="180"/>
         <source>Preparing local provider manifests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale Anbietermanifeste werden vorbereitet.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="279"/>
         <source>Pass reclaimed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>In diesem Durchlauf freigegeben: %1.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="283"/>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="298"/>
         <source>Local media changed during cleanup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale Medien wurden während der Bereinigung geändert.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="288"/>
         <source>Local media changed. Cleanup will retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale Medien wurden geändert. Die Bereinigung wird wiederholt.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="294"/>
         <source>Freed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 freigegeben.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="160"/>
         <source>Inspecting media ownership…</source>
-        <translation type="unfinished"></translation>
+        <translation>Medienzuordnungen werden geprüft…</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="261"/>
         <source>Media changed during inspection. Refresh to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Medien wurden während der Prüfung geändert. Aktualisieren Sie die Ansicht, um es erneut zu versuchen.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="267"/>
         <source>Snapshot: %1 — %2 ownership entries.</source>
-        <translation type="unfinished"></translation>
+        <translation>Snapshot: %1 — %2 Zuordnungseinträge.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="296"/>
         <source>Some files were kept for safety. See the cleanup log for details.</source>
-        <translation type="unfinished"></translation>
+        <translation>Einige Dateien wurden aus Sicherheitsgründen beibehalten. Einzelheiten stehen im Bereinigungsprotokoll.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="264"/>
         <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Prüfung der Zuordnungen konnte nicht abgeschlossen werden. Einzelheiten stehen im Bereinigungsprotokoll.</translation>
     </message>
 </context>
 <context>
@@ -2206,7 +2206,7 @@ You can show this tutorial again later from **About AnyKeep**.</source>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1063"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ordnerkatalog ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1070"/>
@@ -3282,7 +3282,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="343"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ordnerkatalog ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="347"/>
@@ -4341,7 +4341,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="99"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ordnerkatalog ist nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="106"/>
@@ -6254,7 +6254,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="852"/>
         <source>The local media key is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der lokale Medienschlüssel ist nicht verfügbar.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="860"/>

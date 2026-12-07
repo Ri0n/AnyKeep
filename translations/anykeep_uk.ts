@@ -198,192 +198,192 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="73"/>
         <source>PTF directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Папка PTF</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="74"/>
         <source>Encrypted PTF directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрована папка PTF</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="75"/>
         <source>ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP-архів</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="76"/>
         <source>Encrypted ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Зашифрований ZIP-архів</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="77"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий формат резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="102"/>
         <source>Could not create the private backup staging parent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити батьківську папку приватної області підготовки резервної копії.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="116"/>
         <source>Choose a valid backup name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть коректну назву резервної копії.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="128"/>
         <source>Choose a local destination folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть локальну папку призначення.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="136"/>
         <source>Choose a destination outside the private backup staging directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть місце призначення поза приватною папкою підготовки резервної копії.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="143"/>
         <source>The backup destination already exists. Choose a new name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервна копія за цим шляхом уже існує. Виберіть іншу назву.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="174"/>
         <source>Choose a supported backup file or directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть підтримуваний файл або папку резервної копії.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="198"/>
         <source>Writing note %1 of %2, including attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис нотатки %1 з %2 разом із вкладеннями</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="199"/>
         <source>Written %1 notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Записано нотаток: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="201"/>
         <source>Encryption progress: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Хід шифрування: %1 з %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="230"/>
         <source>Collecting notes from storages</source>
-        <translation type="unfinished"></translation>
+        <translation>Збирання нотаток зі сховищ</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="231"/>
         <source>Initializing local media storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Ініціалізація локального медіасховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="232"/>
         <source>Writing PTF backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис резервної копії PTF</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="233"/>
         <source>Encrypting backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Шифрування резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="234"/>
         <source>Creating ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Створення ZIP-архіву</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="235"/>
         <source>Writing and verifying the external document</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис і перевірка зовнішнього документа</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="239"/>
         <source>Verifying backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="240"/>
         <source>Comparing notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Порівняння нотаток</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="241"/>
         <source>Choose notes to recover</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть нотатки для відновлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="242"/>
         <source>Preparing attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Підготовка вкладень</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="243"/>
         <source>Recovering attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновлення вкладень</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="244"/>
         <source>Saving recovered drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Збереження відновлених чернеток</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="245"/>
         <source>Authenticating backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка автентичності резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="246"/>
         <source>Extracting ZIP archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпакування ZIP-архіву</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="247"/>
         <source>Reading the external document</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання зовнішнього документа</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="262"/>
         <source>Unrouted draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Чернетка без призначеного сховища</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="298"/>
         <source>Identical to the current note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ідентична поточній нотатці</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="380"/>
         <source>Backup completed: %1 notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервне копіювання завершено. Нотаток: %1.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="381"/>
         <source>Incomplete backup: %1 notes, %2 unavailable attachments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Неповна резервна копія: нотаток — %1, недоступних вкладень — %2.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="384"/>
         <source>Recovered %1 drafts; skipped %2 notes. No notes were published.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновлено чернеток: %1; пропущено нотаток: %2. Жодної нотатки не опубліковано.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="388"/>
         <source>Backup operation cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Операцію резервного копіювання скасовано.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="394"/>
         <source>The folder catalog was already merged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок уже об&apos;єднано.</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="396"/>
         <source>%1 recovered drafts may remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>Можливо, залишилися відновлені чернетки (%1).</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupcontroller.cpp" line="398"/>
         <source>Unused recovered attachments may remain in the local store.</source>
-        <translation type="unfinished"></translation>
+        <translation>У локальному сховищі можуть залишитися невикористані відновлені вкладення.</translation>
     </message>
 </context>
 <context>
@@ -391,38 +391,38 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="64"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий формат резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="70"/>
         <source>A document directory requires a backup name</source>
-        <translation type="unfinished"></translation>
+        <translation>Для папки документів потрібна назва резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="75"/>
         <source>A backup password is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Потрібен пароль резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="84"/>
         <source>An existing private staging directory is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Потрібна наявна приватна папка підготовки</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="107"/>
         <location filename="../libanykeep/backupexportjob.cpp" line="125"/>
         <source>Reading local drafts and folder catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання локальних чернеток і каталогу папок</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="267"/>
         <source>Could not verify the external backup document; an incomplete backup may remain: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося перевірити зовнішній документ резервної копії; може залишитися неповна копія: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupexportjob.cpp" line="305"/>
         <source>Cancellation requested</source>
-        <translation type="unfinished"></translation>
+        <translation>Надіслано запит на скасування</translation>
     </message>
 </context>
 <context>
@@ -430,64 +430,64 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="50"/>
         <source>Unknown backup format</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий формат резервної копії</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="58"/>
         <source>An existing private staging directory and any required password are needed</source>
-        <translation type="unfinished"></translation>
+        <translation>Потрібні наявна приватна папка підготовки та пароль, якщо він необхідний</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="201"/>
         <location filename="../libanykeep/backuprestorejob.cpp" line="208"/>
         <location filename="../libanykeep/backuprestorejob.cpp" line="242"/>
         <source>The recovery profile is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Профіль відновлення недоступний</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="244"/>
         <source>Every backup note needs an explicit recovery choice</source>
-        <translation type="unfinished"></translation>
+        <translation>Для кожної нотатки резервної копії потрібно явно вибрати спосіб відновлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="259"/>
         <source>Unknown recovery action</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідома дія відновлення</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="265"/>
         <source>A selected note refers to an unavailable folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрана нотатка посилається на недоступну папку</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="270"/>
         <source>The selected destination is no longer configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибране місце призначення більше не налаштовано</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="272"/>
         <source>The selected destination does not support attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибране місце призначення не підтримує вкладень</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="281"/>
         <source>Recovery is not awaiting a selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновлення не очікує вибору</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="283"/>
         <source>Confirm the incomplete backup before restoring it</source>
-        <translation type="unfinished"></translation>
+        <translation>Підтвердьте неповну резервну копію перед її відновленням</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="394"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок недоступний</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorejob.cpp" line="405"/>
         <source>The draft manager is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Менеджер чернеток недоступний</translation>
     </message>
 </context>
 <context>
@@ -495,63 +495,63 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="141"/>
         <source>The draft manager became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Менеджер чернеток став недоступним</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="183"/>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="231"/>
         <source>The draft manager is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Менеджер чернеток недоступний</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="242"/>
         <source>A current local editing or deletion intent refers to this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї нотатки є поточний локальний намір редагування або видалення</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="246"/>
         <source>No original storage was recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкове сховище не записано</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="251"/>
         <source>The original storage is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкове сховище не налаштовано</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="255"/>
         <source>The original draft was not published</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкову чернетку не опубліковано</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="264"/>
         <source>The original storage is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкове сховище недоступне</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="275"/>
         <source>The original storage was removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкове сховище вилучено</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="294"/>
         <source>The original storage became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкове сховище стало недоступним</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="298"/>
         <source>The original note was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкову нотатку не знайдено</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="303"/>
         <source>Could not compare the original note</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося порівняти початкову нотатку</translation>
     </message>
     <message>
         <location filename="../libanykeep/backuprestorepreviewjob.cpp" line="312"/>
         <source>The backup and the current note contain different versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервна копія та поточна нотатка містять різні версії</translation>
     </message>
 </context>
 <context>
@@ -559,72 +559,72 @@ and to other contributors whose names have been lost or not yet added.
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="55"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок недоступний</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="81"/>
         <source>Could not read the local draft snapshots: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати знімки локальних чернеток: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="98"/>
         <source>Local drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальні чернетки</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="178"/>
         <source>Storage %1 of %2: listing notes (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище %1 з %2: отримання списку нотаток (%3)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="185"/>
         <source>Note list received in %1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>Список нотаток отримано за %1 мс</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="186"/>
         <source>Could not retrieve the complete note list (%1 ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося отримати повний список нотаток (%1 мс)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="227"/>
         <source>Storage %1: %2 notes to collect</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище %1: нотаток для збирання — %2</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="250"/>
         <source>Storage %1: collected %2 notes; %3 unavailable%4</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище %1: зібрано нотаток — %2; недоступних — %3%4</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="252"/>
         <source> (incomplete)</source>
-        <translation type="unfinished"></translation>
+        <translation> (неповне)</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="271"/>
         <source>Storage %1: loading note %2 of %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище %1: завантаження нотатки %2 з %3</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="278"/>
         <source>Note load failed after %1 ms; retaining available cached data</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося завантажити нотатку за %1 мс; доступні кешовані дані збережено</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="301"/>
         <source>The folder catalog became unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок став недоступним</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="336"/>
         <source>Excluded %1 recycled note and draft versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Виключено версій нотаток із кошика та чернеток: %1</translation>
     </message>
     <message>
         <location filename="../libanykeep/backupsnapshotjob.cpp" line="337"/>
         <source>Note and folder collection finished</source>
-        <translation type="unfinished"></translation>
+        <translation>Збирання нотаток і папок завершено</translation>
     </message>
 </context>
 <context>
@@ -1947,48 +1947,48 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="78"/>
         <source>A local publication or recovery manifest could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати локальний маніфест публікації або відновлення.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="166"/>
         <source>Checking local media…</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка локальних медіа…</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="167"/>
         <source>Starting media cleanup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Початок очищення медіа.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="172"/>
         <source>The local media key is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальний ключ медіа недоступний.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="180"/>
         <source>Preparing local provider manifests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Підготовка маніфестів локальних постачальників.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="279"/>
         <source>Pass reclaimed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>За цей прохід звільнено %1.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="283"/>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="298"/>
         <source>Local media changed during cleanup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальні медіа змінилися під час очищення.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="288"/>
         <source>Local media changed. Cleanup will retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальні медіа змінилися. Очищення буде повторено.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="294"/>
         <source>Freed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Звільнено %1.</translation>
     </message>
     <message>
         <location filename="../libanykeep/mediagarbagecollector.cpp" line="160"/>
@@ -2290,7 +2290,7 @@ Notes will be automatically saved to special storage, so you should not worry ab
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1063"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок недоступний</translation>
     </message>
     <message>
         <location filename="../plugins/nextcloud/nextcloudstorage.cpp" line="1070"/>
@@ -3373,7 +3373,7 @@ User: %2</source>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="343"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок недоступний</translation>
     </message>
     <message>
         <location filename="../libanykeep/rulescontroller.cpp" line="347"/>
@@ -4433,7 +4433,7 @@ Identity key: %3</source>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="99"/>
         <source>The folder catalog is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог папок недоступний</translation>
     </message>
     <message>
         <location filename="../plugins/xmpppubsub/storage/cache_folders.cpp" line="106"/>
@@ -6346,7 +6346,7 @@ Encryption: end-to-end, key %4</source>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="852"/>
         <source>The local media key is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальний ключ медіа недоступний.</translation>
     </message>
     <message>
         <location filename="../libanykeep/localmediastore.cpp" line="860"/>
