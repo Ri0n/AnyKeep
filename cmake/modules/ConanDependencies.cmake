@@ -1,8 +1,7 @@
 include_guard(GLOBAL)
 
-# Qt Creator's package-manager helper is intentionally skipped for this project on Windows. Use the self-contained Conan
-# setup below instead, so a newly configured Windows build resolves the dependencies selected for its backend without
-# relying on a previously generated build directory.
+# Resolve dependencies using explicit per-build profiles; never modify the user's default profile.
+# Qt Creator retains ownership of the application toolchain.
 set(_anykeep_use_conan_default OFF)
 if(WIN32 OR ANDROID)
   set(_anykeep_use_conan_default ON)
@@ -12,6 +11,9 @@ unset(_anykeep_use_conan_default)
 set(ANYKEEP_CONAN_BUILD_POLICY
     "missing"
     CACHE STRING "Value passed to Conan's --build option")
+
+set(ANYKEEP_CONAN_BUILD_PROFILE "" CACHE FILEPATH "Optional Conan build-machine profile; empty detects a local profile")
+set(ANYKEEP_CONAN_HOST_PROFILE "" CACHE FILEPATH "Optional Conan target profile; empty derives one from the active kit")
 
 # Conan builds target libraries; Qt Creator remains the application toolchain owner.
 function(_anykeep_android_conan_profile output)
@@ -60,6 +62,17 @@ function(_anykeep_android_conan_profile output)
   endif()
 
   set(_profile "[settings]\nos=Android\nos.api_level=${_api}\narch=${_arch}\ncompiler=clang\ncompiler.version=${_clang}\ncompiler.libcxx=${_stl}\ncompiler.cppstd=${CMAKE_CXX_STANDARD}\n[conf]\ntools.android:ndk_path=${_ndk}\ntools.cmake.cmaketoolchain:generator=Ninja\n")
+  # Use the kit's actual tools, including when Qt Creator bundles its own Ninja.
+  if(CMAKE_GENERATOR MATCHES "Ninja" AND IS_ABSOLUTE "${CMAKE_MAKE_PROGRAM}")
+    file(TO_CMAKE_PATH "${CMAKE_MAKE_PROGRAM}" _ninja)
+  else()
+    find_program(_ninja NAMES ninja ninja-build NO_CMAKE_FIND_ROOT_PATH NO_CACHE REQUIRED)
+    file(TO_CMAKE_PATH "${_ninja}" _ninja)
+  endif()
+  file(TO_CMAKE_PATH "${CMAKE_COMMAND}" _cmake)
+  string(REPLACE "'" "\\'" _ninja "${_ninja}")
+  string(APPEND _profile "tools.cmake:cmake_program=${_cmake}\n"
+         "tools.cmake.cmaketoolchain:extra_variables={'CMAKE_MAKE_PROGRAM': {'value': '${_ninja}', 'cache': True, 'type': 'FILEPATH', 'force': True}}\n")
   set(${output} "${_profile}" PARENT_SCOPE)
 endfunction()
 
@@ -71,7 +84,7 @@ function(anykeep_setup_conan_dependencies)
     message(FATAL_ERROR "ANYKEEP_USE_CONAN is ON, but conanfile.txt is missing")
   endif()
 
-  find_program(ANYKEEP_CONAN_COMMAND NAMES conan REQUIRED)
+  find_program(ANYKEEP_CONAN_COMMAND NAMES conan NO_CMAKE_FIND_ROOT_PATH REQUIRED)
   execute_process(
     COMMAND "${ANYKEEP_CONAN_COMMAND}" --version
     RESULT_VARIABLE _conan_version_result
@@ -82,14 +95,51 @@ function(anykeep_setup_conan_dependencies)
     message(FATAL_ERROR "Could not run Conan: ${_conan_version_error}")
   endif()
 
-  execute_process(COMMAND "${ANYKEEP_CONAN_COMMAND}" profile path default RESULT_VARIABLE _conan_profile_result
-                                                                                          OUTPUT_QUIET ERROR_QUIET)
-  if(NOT _conan_profile_result EQUAL 0)
-    message(FATAL_ERROR "Conan's default profile is missing. Run 'conan profile detect' once, " "then configure again.")
+  if(NOT _conan_version MATCHES "^Conan version 2[.]")
+    message(FATAL_ERROR "AnyKeep requires Conan 2, found: ${_conan_version}")
   endif()
 
   set(_conan_output_dir "${CMAKE_BINARY_DIR}/conan")
   file(MAKE_DIRECTORY "${_conan_output_dir}")
+  if(ANYKEEP_CONAN_BUILD_PROFILE)
+    get_filename_component(_build_profile "${ANYKEEP_CONAN_BUILD_PROFILE}" ABSOLUTE BASE_DIR "${CMAKE_SOURCE_DIR}")
+  else()
+    set(_build_profile "${_conan_output_dir}/build.profile")
+    # Conan accepts an absolute profile path. Clear cross-compiler environment
+    # variables when detecting native build tools for an Android kit.
+    set(_detect_command "${ANYKEEP_CONAN_COMMAND}")
+    if(ANDROID)
+      set(_detect_command "${CMAKE_COMMAND}" -E env --unset=CC --unset=CXX "${ANYKEEP_CONAN_COMMAND}")
+    endif()
+    execute_process(
+      COMMAND ${_detect_command} profile detect --name "${_build_profile}" --force
+      RESULT_VARIABLE _detect_result OUTPUT_QUIET ERROR_VARIABLE _detect_error)
+    if(NOT _detect_result EQUAL 0)
+      message(FATAL_ERROR "Could not detect AnyKeep's local Conan build profile: ${_detect_error}")
+    endif()
+  endif()
+  if(NOT EXISTS "${_build_profile}")
+    message(FATAL_ERROR "Conan build profile not found: ${_build_profile}")
+  endif()
+
+  if(ANYKEEP_CONAN_HOST_PROFILE)
+    get_filename_component(_host_profile "${ANYKEEP_CONAN_HOST_PROFILE}" ABSOLUTE BASE_DIR "${CMAKE_SOURCE_DIR}")
+  else()
+    set(_host_profile "${_conan_output_dir}/host.profile")
+    if(ANDROID)
+      _anykeep_android_conan_profile(_host_profile_contents)
+    else()
+      # Native builds use the detected compiler as a base; MSVC target
+      # settings are refined below from CMake's selected toolchain.
+      file(READ "${_build_profile}" _host_profile_contents)
+    endif()
+    file(WRITE "${_host_profile}" "${_host_profile_contents}")
+  endif()
+  if(NOT EXISTS "${_host_profile}")
+    message(FATAL_ERROR "Conan host profile not found: ${_host_profile}")
+  endif()
+  message(STATUS "Conan: build profile ${_build_profile}; host profile ${_host_profile}")
+
   file(READ "${CMAKE_SOURCE_DIR}/conanfile.txt" _conanfile_contents)
   if(ANDROID)
     # Spellchecker is currently excluded from mobile; don't resolve Hunspell
@@ -104,16 +154,17 @@ function(anykeep_setup_conan_dependencies)
                    _conanfile_contents "${_conanfile_contents}")
   endif()
   file(WRITE "${_conan_output_dir}/conanfile.txt" "${_conanfile_contents}")
-  set(_conan_common_args --profile:host=default --profile:build=default "--build=${ANYKEEP_CONAN_BUILD_POLICY}" "-s:h"
-                         "compiler.cppstd=${CMAKE_CXX_STANDARD}")
+  set(_conan_common_args "--profile:host=${_host_profile}" "--profile:build=${_build_profile}"
+                         "--build=${ANYKEEP_CONAN_BUILD_POLICY}" "-s:h" "compiler.cppstd=${CMAKE_CXX_STANDARD}")
 
-  if(ANDROID)
-    _anykeep_android_conan_profile(_android_profile)
-    set(_host_profile "${_conan_output_dir}/android-host.profile")
-    file(WRITE "${_host_profile}" "${_android_profile}")
-    set(_conan_common_args "--profile:host=${_host_profile}" --profile:build=default
-                           "--build=${ANYKEEP_CONAN_BUILD_POLICY}")
-  elseif(MSVC)
+  if(MSVC AND NOT ANYKEEP_CONAN_HOST_PROFILE)
+    if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
+      list(APPEND _conan_common_args "-s:h" "arch=armv8")
+    elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
+      list(APPEND _conan_common_args "-s:h" "arch=x86")
+    elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+      list(APPEND _conan_common_args "-s:h" "arch=x86_64")
+    endif()
     string(REGEX MATCH "^19\\.([0-9]+)" _msvc_version_match "${CMAKE_CXX_COMPILER_VERSION}")
     if(_msvc_version_match)
       set(_msvc_minor "${CMAKE_MATCH_1}")
@@ -140,7 +191,7 @@ function(anykeep_setup_conan_dependencies)
 
   foreach(_build_type IN LISTS _conan_build_types)
     set(_conan_args ${_conan_common_args} "-s:h" "build_type=${_build_type}")
-    if(MSVC)
+    if(MSVC AND NOT ANYKEEP_CONAN_HOST_PROFILE)
       if(_build_type STREQUAL "Debug")
         list(APPEND _conan_args "-s:h" "compiler.runtime_type=Debug")
       else()
@@ -148,7 +199,17 @@ function(anykeep_setup_conan_dependencies)
       endif()
     endif()
 
-    string(JOIN ";" _conan_signature_input "${_conan_version}" "${_conanfile_contents}" "${_conan_args}" "${_android_profile}")
+    # Hash the resolved profiles (including any included files and settings
+    # overrides), rather than just their paths.
+    set(_profile_args ${_conan_args})
+    list(FILTER _profile_args EXCLUDE REGEX "^--build=")
+    execute_process(
+      COMMAND "${ANYKEEP_CONAN_COMMAND}" profile show ${_profile_args} --format=json
+      RESULT_VARIABLE _profile_result OUTPUT_VARIABLE _resolved_profiles ERROR_VARIABLE _profile_error)
+    if(NOT _profile_result EQUAL 0)
+      message(FATAL_ERROR "Could not resolve AnyKeep Conan profiles: ${_profile_error}")
+    endif()
+    string(JOIN ";" _conan_signature_input "${_conan_version}" "${_conanfile_contents}" "${_conan_args}" "${_resolved_profiles}")
     string(SHA256 _conan_signature "${_conan_signature_input}")
     string(TOLOWER "${_build_type}" _build_type_lower)
     set(_conan_stamp "${_conan_output_dir}/.anykeep-${_build_type_lower}.stamp")
@@ -178,6 +239,12 @@ function(anykeep_setup_conan_dependencies)
     DIRECTORY
     APPEND
     PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/conanfile.txt")
+
+  foreach(_profile IN ITEMS ANYKEEP_CONAN_BUILD_PROFILE ANYKEEP_CONAN_HOST_PROFILE)
+    if(${_profile})
+      set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${${_profile}}")
+    endif()
+  endforeach()
 
   if(ANDROID)
     # Resolve the generated target packages explicitly. Do not allow a host

@@ -142,7 +142,6 @@ runs:
         python3 -m venv "$RUNNER_TEMP/anykeep-conan"
         "$RUNNER_TEMP/anykeep-conan/bin/python" -m pip install 'conan>=2,<3'
         echo "$RUNNER_TEMP/anykeep-conan/bin" >> "$GITHUB_PATH"
-        "$RUNNER_TEMP/anykeep-conan/bin/conan" profile detect --force
 
     - name: Provision Android OpenSSL
       shell: bash

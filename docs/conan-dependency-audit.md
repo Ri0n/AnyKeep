@@ -23,3 +23,13 @@ host SDK/package manager.
 The QSourceHighlite integration deliberately does not add a Git checkout to the
 main source tree. A package supplied by Conan or another package manager wins;
 otherwise the pinned source revision is fetched and built in the build tree.
+
+## Profile isolation
+
+The CMake integration detects a native build profile and derives an Android
+host profile from the active kit, storing both in the build directory. Native
+builds refine the detected host settings from the CMake toolchain (MSVC).
+Explicit profile file overrides are supported. No global default profile is
+read or rewritten by the integration. Conan's cache, remotes and global
+configuration remain shared; resolved profile settings contribute to the
+per-build dependency fingerprint.
