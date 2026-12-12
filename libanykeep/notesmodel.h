@@ -89,6 +89,8 @@ public slots:
 
 signals:
     void statsChanged();
+    // All structural notifications for the current storage projection are complete.
+    void projectionSettled();
     void pageSizeChanged();
     void notesDropRequested(const QStringList &sourceStorageIds, const QStringList &noteIds,
                             const QString &destinationStorageId);

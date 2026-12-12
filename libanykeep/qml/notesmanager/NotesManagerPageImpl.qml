@@ -1459,13 +1459,6 @@ Item {
     }
 
     Connections {
-        target: root.workspace.groupedNotesModel
-        function onRowsInserted(parent, first, last) {
-            groupedNotes.expandInsertedGroups(parent, first, last)
-        }
-    }
-
-    Connections {
         target: root.Window.window
         function onActiveFocusItemChanged() {
             Qt.callLater(function() {

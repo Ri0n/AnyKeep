@@ -591,6 +591,7 @@ void NotesModel::storageChanged(const NoteStorage::Ptr &storage)
         emit dataChanged(modelIndex, modelIndex, parentRoles);
     if (!childRoles.isEmpty() && !item->children.isEmpty())
         emit dataChanged(index(0, 0, modelIndex), index(item->children.size() - 1, 0, modelIndex), childRoles);
+    emit projectionSettled();
 }
 
 void NotesModel::storageReady(const NoteStorage::Ptr &storage) { storageChanged(storage); }
@@ -706,6 +707,7 @@ void NotesModel::reconcileVisibleNotes(NMMItem *storageItem, int desiredCount)
         parentRoles.append(HasMoreRole);
     if (!parentRoles.isEmpty())
         emit dataChanged(parentIndex, parentIndex, parentRoles);
+    emit projectionSettled();
 }
 
 QList<NMMNote> NotesModel::projectStorageNotes(const NMMItem *storageItem) const

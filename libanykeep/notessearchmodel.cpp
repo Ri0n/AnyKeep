@@ -3,6 +3,8 @@
 #include "notemanager.h"
 #include "notesmodel.h"
 
+#include <utility>
+
 namespace AnyKeep {
 
 NotesSearchModel::NotesSearchModel(QObject *parent) : QSortFilterProxyModel(parent)
@@ -12,6 +14,49 @@ NotesSearchModel::NotesSearchModel(QObject *parent) : QSortFilterProxyModel(pare
     setFilterRole(NotesModel::TitleRole);
     setRecursiveFilteringEnabled(true);
     setAutoAcceptChildRows(false);
+    connect(this, &QAbstractItemModel::rowsInserted, this, &NotesSearchModel::rememberInsertedGroups);
+}
+
+void NotesSearchModel::setSourceModel(QAbstractItemModel *source)
+{
+    if (source == sourceModel())
+        return;
+    disconnect(projectionConnection_);
+    readyGroups_.clear();
+    QSortFilterProxyModel::setSourceModel(source);
+    if (auto *notes = qobject_cast<NotesModel *>(source))
+        projectionConnection_ = connect(notes, &NotesModel::projectionSettled, this,
+                                        &NotesSearchModel::publishReadyGroups);
+}
+
+void NotesSearchModel::rememberInsertedGroups(const QModelIndex &parent, int first, int last)
+{
+    // Do not expand from rowsInserted: the view's own tree adaptor may
+    // still be processing this notification or further proxy insertions.
+    const auto remember = [this](const QModelIndex &index) {
+        const QPersistentModelIndex persistent(index);
+        if (persistent.isValid() && !readyGroups_.contains(persistent))
+            readyGroups_.append(persistent);
+    };
+    if (parent.isValid()) {
+        if (rowCount(parent) == last - first + 1)
+            remember(parent);
+    } else {
+        for (int row = first; row <= last; ++row)
+            remember(index(row, 0));
+    }
+}
+
+void NotesSearchModel::publishReadyGroups()
+{
+    // This runs after the source projection or filter operation returns,
+    // not inside its structural notifications. Persistent indices survive
+    // intervening proxy moves/removals; no timer or view reset is needed.
+    const auto groups = std::exchange(readyGroups_, {});
+    for (const auto &group : groups) {
+        if (group.isValid() && rowCount(group) > 0)
+            emit storageGroupReady(group);
+    }
 }
 
 bool NotesSearchModel::hasBodyMatch(const QString &storageId, const QString &noteId) const
@@ -133,6 +178,7 @@ void NotesSearchModel::invalidateRowsFilter()
 #else
     invalidateFilter();
 #endif
+    publishReadyGroups();
 }
 
 } // namespace AnyKeep

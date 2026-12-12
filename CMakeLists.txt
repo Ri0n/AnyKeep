@@ -145,7 +145,7 @@ unset(_anykeep_bundled_omemo_c_default)
 
 set(ANYKEEP_CONAN_EXTRA_REQUIRES)
 # Windows Iris uses native QCA providers. QXmpp and other platforms still need OpenSSL.
-if(NOT WIN32 OR ANYKEEP_XMPP_BACKEND STREQUAL "QXMPP")
+if(NOT ANDROID AND (NOT WIN32 OR ANYKEEP_XMPP_BACKEND STREQUAL "QXMPP"))
   list(APPEND ANYKEEP_CONAN_EXTRA_REQUIRES "openssl/4.0.1")
 endif()
 # Bundled Iris needs zlib on Windows; prebuilt SDKs own their dependency closure.

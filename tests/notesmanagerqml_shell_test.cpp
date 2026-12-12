@@ -1,4 +1,6 @@
+#include <QAbstractProxyModel>
 #include <QElapsedTimer>
+#include <QSet>
 #include <QJsonDocument>
 #include <QPalette>
 #include <QQmlComponent>
@@ -216,6 +218,98 @@ void NotesManagerQmlTest::noteUpdatesKeepVisibleRowsAndCollapsedStorages()
     QVERIFY(recentDelegate->hasActiveFocus());
     QVERIFY(recentDelegate->property("noteSelected").toBool());
     QCOMPARE(recentTree->property("contentY").toDouble(), recentScroll);
+}
+
+void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages_data()
+{
+    QTest::addColumn<int>("count");
+    QTest::newRow("initial-five") << 5;
+    QTest::newRow("multiple-pages") << 45;
+}
+
+void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages()
+{
+    QFETCH(int, count);
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    class TestStorage final : public PTFStorage {
+    public:
+        explicit TestStorage(const QString &path) { notesDir.setPath(path); }
+        bool init() override { return isAccessible(); }
+        const QString systemName() const override { return QStringLiteral("grouped-page-identity"); }
+    };
+    for (int row = 0; row < count; ++row) {
+        QFile file(directory.filePath(QStringLiteral("note-%1.md").arg(row)));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QVERIFY(file.write("# Same title\n\nBody\n") > 0);
+    }
+
+    DraftManager drafts(std::make_unique<MemoryDraftStore>());
+    NotesWorkspaceController workspace(nullptr, &drafts, nullptr);
+    auto *proxy = qobject_cast<QAbstractProxyModel *>(workspace.groupedNotesModel());
+    QVERIFY(proxy);
+    auto *source = proxy->sourceModel();
+    QVERIFY(source);
+    ManagerInteractionFixture fixture(proxy, workspace.recentNotesModel());
+    QVERIFY2(fixture.isReady(), qPrintable(fixture.errorString()));
+    QVERIFY(fixture.page->setProperty("workspace", QVariant::fromValue(static_cast<QObject *>(&workspace))));
+    QVERIFY(fixture.page->setProperty("touchActions", true));
+
+    auto *manager = NoteManager::instance();
+    auto storage = std::make_unique<TestStorage>(directory.path());
+    auto *raw = storage.get();
+    const auto storageId = raw->systemName();
+    manager->registerStorage(std::move(storage));
+    const auto cleanup = qScopeGuard([manager, raw] { manager->unregisterStorage(raw); });
+    const auto group = [&]() {
+        for (int row = 0; row < proxy->rowCount(); ++row) {
+            const auto index = proxy->index(row, 0);
+            if (index.data(NotesModel::StorageIdRole).toString() == storageId)
+                return index;
+        }
+        return QModelIndex();
+    };
+    QTRY_VERIFY(group().isValid());
+    QTRY_COMPARE(group().data(NotesModel::NoteCountRole).toInt(), count);
+    QTRY_VERIFY(proxy->rowCount(group()) > 0);
+
+    const auto modelIds = [](QAbstractItemModel *model, const QModelIndex &parent) {
+        QStringList ids;
+        for (int row = 0; row < model->rowCount(parent); ++row)
+            ids.append(model->index(row, 0, parent).data(NotesModel::NoteIdRole).toString());
+        return ids;
+    };
+    const auto viewIds = [&]() {
+        QStringList ids;
+        for (int row = 0; row < fixture.tree->property("rows").toInt(); ++row) {
+            QModelIndex index;
+            const bool mapped = fixture.tree->metaObject()->indexOfMethod("modelIndex(QPoint)") >= 0
+                ? QMetaObject::invokeMethod(fixture.tree, "modelIndex", Q_RETURN_ARG(QModelIndex, index),
+                                            Q_ARG(QPoint, QPoint(0, row)))
+                : QMetaObject::invokeMethod(fixture.tree, "modelIndex", Q_RETURN_ARG(QModelIndex, index),
+                                            Q_ARG(int, row), Q_ARG(int, 0));
+            if (!mapped || !index.isValid())
+                return QStringList { QStringLiteral("invalid-view-index") };
+            if (index.data(NotesModel::StorageIdRole).toString() == storageId
+                && index.data(NotesModel::ItemTypeRole).toInt() == NotesModel::ItemNote)
+                ids.append(index.data(NotesModel::NoteIdRole).toString());
+        }
+        return ids;
+    };
+    const auto initialIds = modelIds(proxy, group());
+    QCOMPARE(modelIds(source, proxy->mapToSource(group())), initialIds);
+    QCOMPARE(QSet<QString>(initialIds.cbegin(), initialIds.cend()).size(), initialIds.size());
+    QTRY_COMPARE(viewIds(), modelIds(proxy, group()));
+
+    if (proxy->rowCount(group()) < count) {
+        const auto tail = proxy->index(proxy->rowCount(group()) - 1, 0, group());
+        QVERIFY(workspace.fetchMoreGroupedNotes(storageId, tail.data(NotesModel::NoteIdRole).toString()));
+    }
+    QTRY_COMPARE(proxy->rowCount(group()), count);
+    const auto allIds = modelIds(proxy, group());
+    QCOMPARE(modelIds(source, proxy->mapToSource(group())), allIds);
+    QCOMPARE(QSet<QString>(allIds.cbegin(), allIds.cend()).size(), count);
+    QTRY_COMPARE(viewIds(), allIds);
 }
 
 void NotesManagerQmlTest::notesManagerFoldersTabInstantiatesInOwnerContext()

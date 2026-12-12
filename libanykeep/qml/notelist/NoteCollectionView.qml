@@ -224,6 +224,17 @@ Item {
         onWidthChanged: Qt.callLater(function() { treeView.forceLayout() })
         onContentYChanged: collection.scheduleIncrementalFetch()
         onContentHeightChanged: collection.scheduleIncrementalFetch()
+        Connections {
+            target: collection.nativeModelHierarchy ? treeView.model : null
+            // Generic collection fixtures can use ordinary item models.
+            ignoreUnknownSignals: true
+
+            function onStorageGroupReady(index) {
+                const row = treeView.rowAtIndex(index)
+                if (row >= 0)
+                    treeView.expand(row)
+            }
+        }
         Component.onCompleted: Qt.callLater(function() {
             if (collection.nativeModelHierarchy && treeView.model)
                 expandRecursively(-1, 1)
@@ -279,26 +290,6 @@ Item {
             return false
         treeView.positionViewAtCell(Qt.point(0, targetRow), Qt.AlignVCenter)
         return true
-    }
-
-    function expandInsertedGroups(parentIndex, first, last) {
-        if (!nativeModelHierarchy || !treeView.model)
-            return
-        if (parentIndex.valid) {
-            // Opening a storage when its first page arrives is the default.
-            // Later insertions must respect the user's expansion state.
-            if (treeView.model.rowCount(parentIndex) === last - first + 1) {
-                const row = treeView.rowAtIndex(parentIndex)
-                if (row >= 0)
-                    treeView.expand(row)
-            }
-            return
-        }
-        for (let modelRow = first; modelRow <= last; ++modelRow) {
-            const row = treeView.rowAtIndex(treeView.model.index(modelRow, 0))
-            if (row >= 0)
-                treeView.expand(row)
-        }
     }
 
     function visibleItems() {

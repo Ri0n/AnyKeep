@@ -136,15 +136,12 @@ runs:
         test -f qtkeychain-sdk/lib/libqt6keychain.a
         echo "Android QtKeychain: ${qtkeychain_version} (${qtkeychain_commit})"
 
-    - name: Build pinned Android libarchive
+    - name: Install Conan for Android target dependencies
       shell: bash
-      env:
-        ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
       run: |
-        bash .github/scripts/build-libarchive-sdk.sh \
-          -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
-          -DANDROID_ABI="${{ inputs.abi }}" \
-          -DANDROID_PLATFORM="android-${{ inputs.android-api }}"
+        python3 -m venv "$RUNNER_TEMP/anykeep-conan"
+        "$RUNNER_TEMP/anykeep-conan/bin/python" -m pip install 'conan>=2,<3'
+        echo "$RUNNER_TEMP/anykeep-conan/bin" >> "$GITHUB_PATH"
 
     - name: Provision Android OpenSSL
       shell: bash
@@ -267,8 +264,7 @@ runs:
           -DANYKEEP_QCA_SDK_ROOT="$qca_root" \
           -DANYKEEP_IRIS_SDK_ROOT="$PWD/iris-sdk" \
           -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$PWD/qtkeychain-sdk" \
-          -DLibArchive_INCLUDE_DIR="$PWD/libarchive-sdk/include" \
-          -DLibArchive_LIBRARY="$PWD/libarchive-sdk/lib/libarchive.a" \
+          -DANYKEEP_USE_CONAN=ON \
           -DANYKEEP_BUILD_BUNDLED_QCA="$bundled_qca" \
           -DANYKEEP_BUILD_BUNDLED_IRIS=OFF \
           -DANYKEEP_BUILD_BUNDLED_QXMPP=OFF \
