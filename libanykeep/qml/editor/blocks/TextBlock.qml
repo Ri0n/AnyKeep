@@ -44,10 +44,10 @@ Editor.NoteBlockTextArea {
 
     // A fence is a whole empty body line, not an inline code span, a title
     // or a literal inside a structural code editor.
-    function codeFenceRange(end, count) {
+    function codeFenceRange(end, count, checkSelection = true) {
         if (!activeFocus || titleDocument || readOnly || syncingSourceText || inputMethodComposing
                 || !editorView.blockModel || !editorView.blockModel.markdown
-                || selectionStart !== selectionEnd || end < count
+                || (checkSelection && selectionStart !== selectionEnd) || end < count
                 || editorView.selectionSpansEditors || editorView.wholeDocumentSelected)
             return null
         const plain = normalizedTagLinePlainText()
@@ -75,7 +75,8 @@ Editor.NoteBlockTextArea {
         if (current.substring(position, position + added) !== "`".repeat(added)
                 || current.substring(position + added) !== previous.substring(position))
             return false
-        const range = codeFenceRange(position + added, 3)
+        // During textChanged Qt may not have updated its cursor/selection yet.
+        const range = codeFenceRange(position + added, 3, false)
         if (!range)
             return false
         if (codeFenceImeQueued)
