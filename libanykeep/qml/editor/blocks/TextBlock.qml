@@ -15,7 +15,7 @@ Editor.NoteBlockTextArea {
                 & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)
         if (event.text === "`" && !(inputModifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
             const range = codeFenceRange(cursorPosition, 2)
-            if (range && editorView.replaceTypedCodeFence(textCell, range.start, range.end, false))
+            if (range && editorView.replaceTypedCodeFence(textCell, range.start, range.end))
                 return true
         }
         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
@@ -39,19 +39,25 @@ Editor.NoteBlockTextArea {
     }
     property bool deferredTagLineForce: false
     property bool titleImeSplitQueued: false
-    property bool codeFenceImeQueued: false
-    finalizeInputMethodEdit: function() { return scheduleTitleImeSplit() || scheduleCodeFenceIme() }
+    finalizeInputMethodEdit: function() { return scheduleTitleImeSplit() }
+
+    Component.onCompleted: {
+        if (editorView.editorBackend && typeof editorView.editorBackend.registerCodeFenceInput === "function")
+            editorView.editorBackend.registerCodeFenceInput(textCell)
+    }
 
     // A fence is a whole empty body line, not an inline code span, a title
-    // or a literal inside a structural code editor.
-    function codeFenceRange(end, count, checkSelection = true) {
-        if (!activeFocus || titleDocument || readOnly || syncingSourceText || inputMethodComposing
+    // or a literal inside a structural code editor. Preedit is not included
+    // in currentPlainText(); it is cleared by the IME filter before mutation.
+    function codeFenceRange(end, count, allowPreedit = false) {
+        if (!activeFocus || titleDocument || readOnly || syncingSourceText
+                || (!allowPreedit && inputMethodComposing)
                 || !editorView.blockModel || !editorView.blockModel.markdown
-                || (checkSelection && selectionStart !== selectionEnd) || end < count
+                || selectionStart !== selectionEnd || end < count
                 || editorView.selectionSpansEditors || editorView.wholeDocumentSelected)
             return null
         const plain = normalizedTagLinePlainText()
-        const start = plain.lastIndexOf("\n", end - 1) + 1
+        const start = end === 0 ? 0 : plain.lastIndexOf("\n", end - 1) + 1
         if (end > plain.length || end - start !== count
                 || plain.substring(start, end) !== "`".repeat(count)
                 || (end < plain.length && plain.charAt(end) !== "\n"))
@@ -59,43 +65,13 @@ Editor.NoteBlockTextArea {
         return { start: start, end: end }
     }
 
-    // A soft keyboard can commit one or all three characters without a key
-    // event. Only recognize a new insertion, never loaded or restored text.
-    function scheduleCodeFenceIme() {
-        if (!androidImeWorkaround || !observedPlainTextInitialized || inputMethodComposing)
-            return false
-        const previous = observedPlainText
-        const current = currentPlainText()
-        const added = current.length - previous.length
-        if (added < 1 || added > 3)
-            return false
-        let position = 0
-        while (position < previous.length && current.charAt(position) === previous.charAt(position))
-            ++position
-        if (current.substring(position, position + added) !== "`".repeat(added)
-                || current.substring(position + added) !== previous.substring(position))
-            return false
-        // During textChanged Qt may not have updated its cursor/selection yet.
-        const range = codeFenceRange(position + added, 3, false)
-        if (!range)
-            return false
-        if (codeFenceImeQueued)
-            return true
-        codeFenceImeQueued = true
-        // Leave the input-method event before replacing its QTextDocument.
-        // Do not commit the transient fence to the model in the meantime.
-        Qt.callLater(function() {
-            if (!textCell)
-                return
-            textCell.codeFenceImeQueued = false
-            if (textCell.currentPlainText() !== current || textCell.observedPlainText !== previous)
-                return
-            if (textCell.cursorPosition === range.end && textCell.codeFenceRange(range.end, 3)
-                    && editorView.replaceTypedCodeFence(textCell, range.start, range.end, true))
-                return
-            textCell.commitChangedText(textCell.activeFocus)
-        })
-        return true
+    function codeFenceCommitRange(count) {
+        return codeFenceRange(cursorPosition, 3 - count, true)
+    }
+
+    function acceptCodeFenceCommit(count) {
+        const range = codeFenceRange(cursorPosition, 3 - count)
+        return range ? editorView.replaceTypedCodeFence(textCell, range.start, range.end) : false
     }
 
     // Soft keyboards can commit Return via QInputMethodEvent without sending
@@ -269,7 +245,7 @@ Editor.NoteBlockTextArea {
         // observe the pre-space document and miss "#tag ".  Defer only
         // plausible tag-line candidates to the next event-loop turn;
         // ordinary text keeps its existing immediate commit path.
-        if (androidImeWorkaround && (scheduleTitleImeSplit() || scheduleCodeFenceIme()))
+        if (androidImeWorkaround && scheduleTitleImeSplit())
             return
         if (tagLineCandidate(false))
             scheduleTagLinePromotion(false)

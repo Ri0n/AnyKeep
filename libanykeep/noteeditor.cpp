@@ -15,6 +15,7 @@
 #include "notetagline.h"
 #include "videothumbnailgenerator.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QGuiApplication>
 #include <QInputMethodEvent>
@@ -977,14 +978,60 @@ void NoteEditor::updateShortcutWindows()
     shortcutWindows_ = std::move(windows);
 }
 
+void NoteEditor::registerCodeFenceInput(QObject *item)
+{
+    if (item)
+        item->installEventFilter(this);
+}
+
 bool NoteEditor::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() != QEvent::ShortcutOverride && event->type() != QEvent::KeyPress
         && event->type() != QEvent::InputMethod)
         return false;
     auto *window = qobject_cast<QQuickWindow *>(watched);
-    if (!window || viewLeases_ <= 0)
+    if (viewLeases_ <= 0)
         return false;
+    if (!window) {
+        // Text blocks register this filter on the actual input item so the
+        // committed text is available before QQuickTextEdit mutates its
+        // document. This also covers direct IME delivery to the item.
+        if (event->type() != QEvent::InputMethod || !isMarkdown())
+            return false;
+        auto *item = qobject_cast<QQuickItem *>(watched);
+        if (!item || !item->hasActiveFocus())
+            return false;
+        const auto *input = static_cast<QInputMethodEvent *>(event);
+        const auto commit = input->commitString();
+        if (commit.isEmpty() || commit.size() > 3 || !input->preeditString().isEmpty()
+            || input->replacementStart() != 0 || input->replacementLength() != 0
+            || std::any_of(commit.cbegin(), commit.cend(), [](QChar ch) { return ch != QLatin1Char('`'); }))
+            return false;
+
+        QVariant candidate;
+        if (!QMetaObject::invokeMethod(item, "codeFenceCommitRange", Q_RETURN_ARG(QVariant, candidate),
+                                       Q_ARG(QVariant, int(commit.size())))
+            || candidate.toMap().isEmpty())
+            return false;
+
+        // The preedit is not part of the document. Clear it before changing
+        // the focused delegate, without committing the fence as plain text.
+        const QPointer<QQuickItem> target(item);
+        if (item->property("inputMethodComposing").toBool()) {
+            QInputMethodEvent clearPreedit;
+            QCoreApplication::sendEvent(item, &clearPreedit);
+        }
+        if (!target)
+            return false;
+        QVariant handled;
+        if (QMetaObject::invokeMethod(target.data(), "acceptCodeFenceCommit", Q_RETURN_ARG(QVariant, handled),
+                                      Q_ARG(QVariant, int(commit.size())))
+            && handled.toBool()) {
+            event->accept();
+            return true;
+        }
+        return false;
+    }
     if (event->type() == QEvent::InputMethod) {
         const auto *input = static_cast<QInputMethodEvent *>(event);
         if (input->commitString().isEmpty() && input->preeditString().isEmpty() && input->replacementLength() == 0)

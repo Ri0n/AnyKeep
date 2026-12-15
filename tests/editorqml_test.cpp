@@ -2774,6 +2774,7 @@ private slots:
         QTest::newRow("hardware") << 0;
         QTest::newRow("ime-commit") << 1;
         QTest::newRow("ime-preedit") << 2;
+        QTest::newRow("ime-whole-fence") << 3;
     }
 
     void typedCodeFenceReplacesOnlyTheTargetRow()
@@ -2810,8 +2811,10 @@ private slots:
         QSignalSpy added(editor.model(), &QAbstractItemModel::rowsInserted);
         QVERIFY(body->setProperty("androidImeWorkaround", inputMode != 0));
 
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("``"));
-        QTRY_VERIFY(!editor.model()->blockTextAt(2).isEmpty());
+        if (inputMode != 3) {
+            QTest::keyClicks(host.quickWidget(), QStringLiteral("``"));
+            QTRY_VERIFY(!editor.model()->blockTextAt(2).isEmpty());
+        }
         QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Text));
         const QString beforeFence = editor.model()->contents();
 
@@ -2824,7 +2827,7 @@ private slots:
                 QCOMPARE(editor.model()->contents(), beforeFence);
             }
             QInputMethodEvent commit;
-            commit.setCommitString(QStringLiteral("`"));
+            commit.setCommitString(inputMode == 3 ? QStringLiteral("```") : QStringLiteral("`"));
             QCoreApplication::sendEvent(body, &commit);
         }
 

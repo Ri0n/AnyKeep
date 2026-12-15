@@ -130,6 +130,7 @@ public:
 
     Q_INVOKABLE void        registerEditorView(QObject *view);
     Q_INVOKABLE void        unregisterEditorView(QObject *view);
+    Q_INVOKABLE void        registerCodeFenceInput(QObject *item);
     Q_INVOKABLE void        beginHistoryTransaction(const QString &kind, const QVariantMap &beforeView = {});
     Q_INVOKABLE void        endHistoryTransaction(const QVariantMap &afterView = {});
     Q_INVOKABLE void        updateHistoryViewState(const QVariantMap &viewState, bool breakMerge = false);

@@ -682,7 +682,7 @@ ListView {
         })
     }
 
-    function replaceTypedCodeFence(editor, start, end, committedByIme) {
+    function replaceTypedCodeFence(editor, start, end) {
         if (!editorBackend || !blockModel || !blockModel.markdown || !editor
                 || editor.titleDocument || editor.blockIndex <= 0
                 || blockModel.blockTypeAt(editor.blockIndex) !== NoteBlockType.Text)
@@ -692,8 +692,8 @@ ListView {
         const after = editor.markdownRange(end, editor.length).trim()
         return runEditTransaction("typed-code-fence", function() {
             // Reuse the same single-row structural replacement as dropping
-            // code at a text cursor. The IME's uncommitted fence must not be
-            // flushed by the generic structural mutation preparation.
+            // code at a text cursor. Both keyboard and IME input are intercepted
+            // before the final character reaches the text document.
             prepareForStructuralMutation(editor)
             const insertedRow = editorBackend.insertDroppedCodeBlock(row, before, after, "", "")
             if (insertedRow < 0)
@@ -701,7 +701,7 @@ ListView {
             pendingInsertionBoundary = -1
             focusBlock(insertedRow, false, 0)
             return true
-        }, !committedByIme)
+        })
     }
 
     function insertCodeBlock(language) {
