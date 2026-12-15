@@ -4,6 +4,7 @@
 #include "anykeep_export.h"
 
 #include <QHash>
+#include <QPersistentModelIndex>
 #include <QPointer>
 #include <QSortFilterProxyModel>
 #include <QStringList>
@@ -20,6 +21,7 @@ class ANYKEEP_EXPORT NotesSearchModel final : public QSortFilterProxyModel {
 
 public:
     explicit NotesSearchModel(QObject *parent = nullptr);
+    void setSourceModel(QAbstractItemModel *source) override;
 
     QString searchText() const { return text_; }
     bool    searchInBody() const { return searchInBody_; }
@@ -34,6 +36,7 @@ signals:
     void searchTextChanged();
     void searchInBodyChanged();
     void searchingChanged();
+    void storageGroupReady(const QModelIndex &index);
 
 protected:
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
@@ -46,7 +49,11 @@ private:
     void restartBodySearch();
     void setSearching(bool searching);
     void invalidateRowsFilter();
+    void publishReadyGroups();
+    void rememberInsertedGroups(const QModelIndex &parent, int first, int last);
 
+    QList<QPersistentModelIndex> readyGroups_;
+    QMetaObject::Connection projectionConnection_;
     bool                        searchInBody_ { false };
     bool                        searching_ { false };
     QString                     text_;

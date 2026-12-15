@@ -9,6 +9,8 @@ private slots:
     void loadsNotesManagerQmlShell();
     void notesManagerFoldersTabInstantiatesInOwnerContext();
     void noteUpdatesKeepVisibleRowsAndCollapsedStorages();
+    void groupedRowsRetainUniqueIdentityAcrossPages_data();
+    void groupedRowsRetainUniqueIdentityAcrossPages();
     void recentDragChangesTheNoteTimestamp_data();
     void recentDragChangesTheNoteTimestamp();
     void notesManagerContextMenusAndSelectionWork();
