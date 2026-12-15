@@ -69,10 +69,12 @@ function(_anykeep_android_conan_profile output)
     find_program(_ninja NAMES ninja ninja-build NO_CMAKE_FIND_ROOT_PATH NO_CACHE REQUIRED)
     file(TO_CMAKE_PATH "${_ninja}" _ninja)
   endif()
-  file(TO_CMAKE_PATH "${CMAKE_COMMAND}" _cmake)
   string(REPLACE "'" "\\'" _ninja "${_ninja}")
-  string(APPEND _profile "tools.cmake:cmake_program=${_cmake}\n"
-         "tools.cmake.cmaketoolchain:extra_variables={'CMAKE_MAKE_PROGRAM': {'value': '${_ninja}', 'cache': True, 'type': 'FILEPATH', 'force': True}}\n")
+  string(APPEND _profile "tools.cmake.cmaketoolchain:extra_variables={'CMAKE_MAKE_PROGRAM': {'value': '${_ninja}', 'cache': True, 'type': 'FILEPATH', 'force': True}}\n")
+  # Keep Conan's dependency build tool compatible with the NDK's legacy
+  # try_compile toolchain. CMake 4.5.1 fails the compiler ABI check on r27c.
+  # This does not change the application/Qt Creator CMake version.
+  string(APPEND _profile "[replace_tool_requires]\ncmake/*: cmake/3.31.12\n")
   set(${output} "${_profile}" PARENT_SCOPE)
 endfunction()
 

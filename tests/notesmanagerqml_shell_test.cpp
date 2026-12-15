@@ -1,5 +1,8 @@
 #include <QAbstractProxyModel>
 #include <QElapsedTimer>
+#include <QQuickWindow>
+#include <QQmlApplicationEngine>
+#include <QEvent>
 #include <QSet>
 #include <QJsonDocument>
 #include <QPalette>
@@ -37,6 +40,32 @@ void NotesManagerQmlTest::loadsNotesManagerQmlShell()
     DraftManager       drafts(std::make_unique<MemoryDraftStore>());
     NotesManagerWindow manager;
     QVERIFY(manager.isReady());
+
+    auto *engine = manager.findChild<QQmlApplicationEngine *>();
+    QVERIFY(engine);
+    QVERIFY(!engine->rootObjects().isEmpty());
+    auto *window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
+    QVERIFY(window);
+    manager.show();
+    QVERIFY(manager.isVisible());
+
+    // A native/QML close veto must reach Main::exitAnyKeep as false.
+    class CloseVeto final : public QObject {
+        bool eventFilter(QObject *watched, QEvent *event) override
+        {
+            if (event->type() == QEvent::Close) {
+                event->ignore();
+                return true;
+            }
+            return QObject::eventFilter(watched, event);
+        }
+    } veto;
+    window->installEventFilter(&veto);
+    QVERIFY(!manager.close());
+    QVERIFY(manager.isVisible());
+    window->removeEventFilter(&veto);
+    QVERIFY(manager.close());
+    QVERIFY(!manager.isVisible());
 }
 
 void NotesManagerQmlTest::recentDragChangesTheNoteTimestamp_data()
