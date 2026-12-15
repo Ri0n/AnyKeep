@@ -13,6 +13,11 @@ Editor.NoteBlockTextArea {
     keyHandler: function(event) {
         const inputModifiers = event.modifiers
                 & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)
+        if (event.text === "`" && !(inputModifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            const range = codeFenceRange(cursorPosition, 2)
+            if (range && editorView.replaceTypedCodeFence(textCell, range.start, range.end, false))
+                return true
+        }
         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                 && !inputModifiers && selectionStart === selectionEnd
                 && tagLineCandidate(true)) {
@@ -34,7 +39,63 @@ Editor.NoteBlockTextArea {
     }
     property bool deferredTagLineForce: false
     property bool titleImeSplitQueued: false
-    finalizeInputMethodEdit: function() { return scheduleTitleImeSplit() }
+    property bool codeFenceImeQueued: false
+    finalizeInputMethodEdit: function() { return scheduleTitleImeSplit() || scheduleCodeFenceIme() }
+
+    // A fence is a whole empty body line, not an inline code span, a title
+    // or a literal inside a structural code editor.
+    function codeFenceRange(end, count) {
+        if (!activeFocus || titleDocument || readOnly || syncingSourceText || inputMethodComposing
+                || !editorView.blockModel || !editorView.blockModel.markdown
+                || selectionStart !== selectionEnd || end < count
+                || editorView.selectionSpansEditors || editorView.wholeDocumentSelected)
+            return null
+        const plain = normalizedTagLinePlainText()
+        const start = plain.lastIndexOf("\n", end - 1) + 1
+        if (end > plain.length || end - start !== count
+                || plain.substring(start, end) !== "`".repeat(count)
+                || (end < plain.length && plain.charAt(end) !== "\n"))
+            return null
+        return { start: start, end: end }
+    }
+
+    // A soft keyboard can commit one or all three characters without a key
+    // event. Only recognize a new insertion, never loaded or restored text.
+    function scheduleCodeFenceIme() {
+        if (!androidImeWorkaround || !observedPlainTextInitialized || inputMethodComposing)
+            return false
+        const previous = observedPlainText
+        const current = currentPlainText()
+        const added = current.length - previous.length
+        if (added < 1 || added > 3)
+            return false
+        let position = 0
+        while (position < previous.length && current.charAt(position) === previous.charAt(position))
+            ++position
+        if (current.substring(position, position + added) !== "`".repeat(added)
+                || current.substring(position + added) !== previous.substring(position))
+            return false
+        const range = codeFenceRange(position + added, 3)
+        if (!range)
+            return false
+        if (codeFenceImeQueued)
+            return true
+        codeFenceImeQueued = true
+        // Leave the input-method event before replacing its QTextDocument.
+        // Do not commit the transient fence to the model in the meantime.
+        Qt.callLater(function() {
+            if (!textCell)
+                return
+            textCell.codeFenceImeQueued = false
+            if (textCell.currentPlainText() !== current || textCell.observedPlainText !== previous)
+                return
+            if (textCell.cursorPosition === range.end && textCell.codeFenceRange(range.end, 3)
+                    && editorView.replaceTypedCodeFence(textCell, range.start, range.end, true))
+                return
+            textCell.commitChangedText(textCell.activeFocus)
+        })
+        return true
+    }
 
     // Soft keyboards can commit Return via QInputMethodEvent without sending
     // Qt.Key_Return. If the title keeps that newline, the title TextArea and
@@ -207,7 +268,7 @@ Editor.NoteBlockTextArea {
         // observe the pre-space document and miss "#tag ".  Defer only
         // plausible tag-line candidates to the next event-loop turn;
         // ordinary text keeps its existing immediate commit path.
-        if (androidImeWorkaround && scheduleTitleImeSplit())
+        if (androidImeWorkaround && (scheduleTitleImeSplit() || scheduleCodeFenceIme()))
             return
         if (tagLineCandidate(false))
             scheduleTagLinePromotion(false)
