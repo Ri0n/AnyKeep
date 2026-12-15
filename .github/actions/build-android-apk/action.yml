@@ -160,23 +160,27 @@ runs:
         test -f "android-openssl/ssl_3/${{ inputs.abi }}/libcrypto_3.so"
         test -f "android-openssl/ssl_3/${{ inputs.abi }}/libssl_3.so"
 
-    - name: Cache Qt's Gradle distribution
+    - name: Identify Java for Gradle cache
+      id: gradle-cache-jdk
+      shell: bash
+      run: |
+        set -euo pipefail
+        java -version
+        version=$(java -version 2>&1 | sha256sum | cut -c1-16)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - name: Cache portable Gradle dependencies
       uses: actions/cache@v4
       with:
-        path: ~/.gradle/wrapper/dists
-        key: anykeep-gradle-wrapper-${{ runner.os }}-qt-${{ inputs.qt-version }}
-
-    # The Gradle wrapper cache only avoids downloading Gradle itself.
-    # Cache resolved Maven artifacts too: fresh GitHub runners otherwise fetch
-    # the entire Android Gradle Plugin graph on every APK build and can hit
-    # Maven Central's HTTP 429 rate limit.
-    - name: Cache Android Gradle dependencies
-      uses: actions/cache@v4
-      with:
-        path: ~/.gradle/caches/modules-2
-        key: anykeep-gradle-maven-${{ runner.os }}-qt-${{ inputs.qt-version }}-v1-${{ hashFiles('dependencies.lock.json') }}
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+          !~/.gradle/caches/modules-2/**/*.lock
+          !~/.gradle/caches/modules-2/**/gc.properties
+          !~/.gradle/wrapper/dists/**/*.lck
+          !~/.gradle/wrapper/dists/**/*.part
+        key: gradle-deps-v3-${{ runner.os }}-${{ runner.arch }}-jdk${{ steps.gradle-cache-jdk.outputs.version }}-qt${{ inputs.qt-version }}-apk-${{ hashFiles('src/mobile/android/**/build.gradle*', 'src/mobile/android/**/settings.gradle*', 'src/mobile/android/**/gradle-wrapper.properties', 'src/mobile/android/**/gradle.properties', 'src/mobile/android/**/libs.versions.toml') }}
         restore-keys: |
-          anykeep-gradle-maven-${{ runner.os }}-qt-${{ inputs.qt-version }}-v1-
+          gradle-deps-v3-${{ runner.os }}-${{ runner.arch }}-jdk${{ steps.gradle-cache-jdk.outputs.version }}-qt${{ inputs.qt-version }}-apk-
 
     - name: Configure and build APK
       shell: bash
