@@ -65,8 +65,8 @@ Editor.NoteBlockTextArea {
         return { start: start, end: end }
     }
 
-    function codeFenceCommitRange(count) {
-        return codeFenceRange(cursorPosition, 3 - count, true)
+    function canAcceptCodeFenceCommit(count) {
+        return codeFenceRange(cursorPosition, 3 - count, true) !== null
     }
 
     function acceptCodeFenceCommit(count) {

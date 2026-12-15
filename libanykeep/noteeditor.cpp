@@ -1009,9 +1009,9 @@ bool NoteEditor::eventFilter(QObject *watched, QEvent *event)
             return false;
 
         QVariant candidate;
-        if (!QMetaObject::invokeMethod(item, "codeFenceCommitRange", Q_RETURN_ARG(QVariant, candidate),
+        if (!QMetaObject::invokeMethod(item, "canAcceptCodeFenceCommit", Q_RETURN_ARG(QVariant, candidate),
                                        Q_ARG(QVariant, int(commit.size())))
-            || candidate.toMap().isEmpty())
+            || !candidate.toBool())
             return false;
 
         // The preedit is not part of the document. Clear it before changing
@@ -1021,8 +1021,10 @@ bool NoteEditor::eventFilter(QObject *watched, QEvent *event)
             QInputMethodEvent clearPreedit;
             QCoreApplication::sendEvent(item, &clearPreedit);
         }
-        if (!target)
-            return false;
+        if (!target) {
+            event->accept();
+            return true;
+        }
         QVariant handled;
         if (QMetaObject::invokeMethod(target.data(), "acceptCodeFenceCommit", Q_RETURN_ARG(QVariant, handled),
                                       Q_ARG(QVariant, int(commit.size())))
