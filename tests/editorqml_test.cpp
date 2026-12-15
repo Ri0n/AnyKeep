@@ -2768,6 +2768,134 @@ private slots:
         verifyBoundary(3);
     }
 
+    void typedCodeFenceReplacesOnlyTheTargetRow_data()
+    {
+        QTest::addColumn<int>("inputMode");
+        QTest::newRow("hardware") << 0;
+        QTest::newRow("ime-commit") << 1;
+        QTest::newRow("ime-preedit") << 2;
+        QTest::newRow("ime-whole-fence") << 3;
+    }
+
+    void typedCodeFenceReplacesOnlyTheTargetRow()
+    {
+        QFETCH(int, inputMode);
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QStringLiteral("## before\n\n## after"), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(620, 540);
+        host.show();
+        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        QVERIFY(root);
+        QQuickItem *previous = nullptr;
+        QTRY_VERIFY((previous = textEditorForBlock(root, 1)));
+        auto *blockEditor = ancestorWithProperty(previous, "currentFindText");
+        QVERIFY(blockEditor);
+        QVariant inserted;
+        QVERIFY(QMetaObject::invokeMethod(blockEditor, "insertParagraphAtBoundary",
+                                          Q_RETURN_ARG(QVariant, inserted), Q_ARG(QVariant, 2)));
+        QVERIFY(inserted.toBool());
+        QTRY_COMPARE(editor.model()->rowCount(), 4);
+
+        QQuickItem *body = nullptr;
+        QQuickItem *following = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(root, 2)) && body->hasActiveFocus());
+        QTRY_VERIFY((following = textEditorForBlock(root, 3)));
+        const QPointer<QQuickItem> beforeEditor(previous), afterEditor(following);
+        const QPersistentModelIndex beforeIndex(editor.model()->index(1)), afterIndex(editor.model()->index(3));
+        QSignalSpy resets(editor.model(), &QAbstractItemModel::modelReset);
+        QSignalSpy removed(editor.model(), &QAbstractItemModel::rowsRemoved);
+        QSignalSpy added(editor.model(), &QAbstractItemModel::rowsInserted);
+        QVERIFY(body->setProperty("androidImeWorkaround", inputMode != 0));
+
+        if (inputMode != 3) {
+            QTest::keyClicks(host.quickWidget(), QStringLiteral("``"));
+            QTRY_VERIFY(!editor.model()->blockTextAt(2).isEmpty());
+        }
+        QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Text));
+        const QString beforeFence = editor.model()->contents();
+
+        if (inputMode == 0) {
+            QTest::keyClick(host.quickWidget(), Qt::Key_QuoteLeft);
+        } else {
+            if (inputMode == 2) {
+                QInputMethodEvent preedit(QStringLiteral("`"), {});
+                QCoreApplication::sendEvent(body, &preedit);
+                QCOMPARE(editor.model()->contents(), beforeFence);
+            }
+            QInputMethodEvent commit;
+            commit.setCommitString(inputMode == 3 ? QStringLiteral("```") : QStringLiteral("`"));
+            QCoreApplication::sendEvent(body, &commit);
+        }
+
+        QTRY_COMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::CodeBlock));
+        QCOMPARE(editor.model()->rowCount(), 4);
+        QCOMPARE(editor.model()->blockTextAt(2), QString());
+        QCOMPARE(resets.count(), 0);
+        QCOMPARE(removed.count(), 1);
+        QCOMPARE(added.count(), 1);
+        QCOMPARE(removed.at(0).at(1).toInt(), 2);
+        QCOMPARE(removed.at(0).at(2).toInt(), 2);
+        QCOMPARE(added.at(0).at(1).toInt(), 2);
+        QCOMPARE(added.at(0).at(2).toInt(), 2);
+        QVERIFY(beforeIndex.isValid());
+        QVERIFY(afterIndex.isValid());
+        QCOMPARE(beforeIndex.row(), 1);
+        QCOMPARE(afterIndex.row(), 3);
+        QVERIFY(beforeEditor);
+        QVERIFY(afterEditor);
+        QCOMPARE(textEditorForBlock(root, 1), beforeEditor.data());
+        QCOMPARE(textEditorForBlock(root, 3), afterEditor.data());
+
+        QQuickItem *code = nullptr;
+        QTRY_VERIFY((code = textEditorForBlock(root, 2)) && code->property("codeDocument").toBool()
+                    && code->hasActiveFocus());
+        QCOMPARE(code->property("cursorPosition").toInt(), 0);
+
+        QVERIFY(editor.undo());
+        QTRY_COMPARE(editor.model()->contents(), beforeFence);
+        QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Text));
+        QVERIFY(editor.redo());
+        QTRY_COMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::CodeBlock));
+        QTRY_VERIFY((code = textEditorForBlock(root, 2)) && code->property("codeDocument").toBool()
+                    && code->hasActiveFocus());
+        QTest::keyClicks(host.quickWidget(), QStringLiteral("```"));
+        QTRY_COMPARE(editor.model()->blockTextAt(2), QStringLiteral("```"));
+        QCOMPARE(editor.model()->rowCount(), 4);
+        QCOMPARE(resets.count(), 0);
+        QVERIFY(beforeIndex.isValid());
+        QVERIFY(afterIndex.isValid());
+    }
+
+    void typedBackticksInsideProseStayLiteral()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QStringLiteral("prose "), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(520, 360);
+        host.show();
+        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        QVERIFY(root);
+        QQuickItem *body = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(root, 1)));
+        body->forceActiveFocus();
+        QTRY_VERIFY(body->hasActiveFocus());
+        body->setProperty("cursorPosition", body->property("length"));
+        const int oldLength = body->property("length").toInt();
+        QSignalSpy resets(editor.model(), &QAbstractItemModel::modelReset);
+        QTest::keyClicks(host.quickWidget(), QStringLiteral("```"));
+        QTRY_COMPARE(body->property("length").toInt(), oldLength + 3);
+        QCOMPARE(editor.model()->rowCount(), 2);
+        QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Text));
+        QCOMPARE(resets.count(), 0);
+    }
+
     void upFromFirstCodeLineInsertsTemporaryTitleParagraph()
     {
         Note note(new NoteData(nullptr));

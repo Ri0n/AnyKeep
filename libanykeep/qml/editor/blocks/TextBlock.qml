@@ -13,6 +13,11 @@ Editor.NoteBlockTextArea {
     keyHandler: function(event) {
         const inputModifiers = event.modifiers
                 & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)
+        if (event.text === "`" && !(inputModifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            const range = codeFenceRange(cursorPosition, 2)
+            if (range && editorView.replaceTypedCodeFence(textCell, range.start, range.end))
+                return true
+        }
         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                 && !inputModifiers && selectionStart === selectionEnd
                 && tagLineCandidate(true)) {
@@ -35,6 +40,39 @@ Editor.NoteBlockTextArea {
     property bool deferredTagLineForce: false
     property bool titleImeSplitQueued: false
     finalizeInputMethodEdit: function() { return scheduleTitleImeSplit() }
+
+    Component.onCompleted: {
+        if (editorView.editorBackend && typeof editorView.editorBackend.registerCodeFenceInput === "function")
+            editorView.editorBackend.registerCodeFenceInput(textCell)
+    }
+
+    // A fence is a whole empty body line, not an inline code span, a title
+    // or a literal inside a structural code editor. Preedit is not included
+    // in currentPlainText(); it is cleared by the IME filter before mutation.
+    function codeFenceRange(end, count, allowPreedit = false) {
+        if (!activeFocus || titleDocument || readOnly || syncingSourceText
+                || (!allowPreedit && inputMethodComposing)
+                || !editorView.blockModel || !editorView.blockModel.markdown
+                || selectionStart !== selectionEnd || end < count
+                || editorView.selectionSpansEditors || editorView.wholeDocumentSelected)
+            return null
+        const plain = normalizedTagLinePlainText()
+        const start = end === 0 ? 0 : plain.lastIndexOf("\n", end - 1) + 1
+        if (end > plain.length || end - start !== count
+                || plain.substring(start, end) !== "`".repeat(count)
+                || (end < plain.length && plain.charAt(end) !== "\n"))
+            return null
+        return { start: start, end: end }
+    }
+
+    function canAcceptCodeFenceCommit(count) {
+        return codeFenceRange(cursorPosition, 3 - count, true) !== null
+    }
+
+    function acceptCodeFenceCommit(count) {
+        const range = codeFenceRange(cursorPosition, 3 - count)
+        return range ? editorView.replaceTypedCodeFence(textCell, range.start, range.end) : false
+    }
 
     // Soft keyboards can commit Return via QInputMethodEvent without sending
     // Qt.Key_Return. If the title keeps that newline, the title TextArea and

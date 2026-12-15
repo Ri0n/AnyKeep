@@ -27,7 +27,7 @@ considered supported merely because `QTextDocument` happens to render it.
 | Tables | Structured | Rectangular GFM tables with one header row. Inline formatting, links and `<br>` inside cells are supported. Alignment markers, captions, row/column spans and multiple header rows are not. |
 | Standalone images | Structured | Markdown image blocks and AnyKeep media references. Images mixed inline with paragraph text are not yet supported. |
 | Block quotes | Structured | Single-level block quotes are edited as dedicated blocks. Nested quotes and complex child blocks are not yet supported. |
-| Fenced code blocks | Structured | Backtick and tilde fences are accepted. Output uses a backtick fence longer than every backtick run in the literal code. The first info-string token is preserved as the language identifier; supported languages receive syntax highlighting. Code text bypasses inline Markdown, list, table and hard-break normalization. |
+| Fenced code blocks | Structured | Backtick and tilde fences are accepted. Output uses a backtick fence longer than every backtick run in the literal code. The first info-string token is preserved as the language identifier; supported languages receive syntax highlighting. Code text bypasses inline Markdown, list, table and hard-break normalization. Typing three backticks on an otherwise empty body line in Markdown mode creates an empty code block immediately; the caret enters it without Return. |
 | Emphasis | Inline | `*italic*`; editable with `Ctrl+I`. |
 | Strong emphasis | Inline | `**bold**`; editable with `Ctrl+B`. |
 | Strikethrough | Inline | `~~text~~`; editable with `Ctrl+Shift+S`. |

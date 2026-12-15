@@ -52,6 +52,16 @@ inputs:
 runs:
   using: composite
   steps:
+    # Use a known compatible CMake for the NDK and Conan recipes that do not
+    # declare a CMake tool requirement (notably zlib).
+    - name: Install Android build CMake
+      shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/anykeep-android-cmake"
+        "$RUNNER_TEMP/anykeep-android-cmake/bin/python" -m pip install 'cmake==3.31.6'
+        "$RUNNER_TEMP/anykeep-android-cmake/bin/cmake" --version
+        echo "$RUNNER_TEMP/anykeep-android-cmake/bin" >> "$GITHUB_PATH"
+
     - name: Set up Android NDK
       id: setup-ndk
       uses: nttld/setup-ndk@v1

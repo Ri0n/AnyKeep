@@ -682,6 +682,28 @@ ListView {
         })
     }
 
+    function replaceTypedCodeFence(editor, start, end) {
+        if (!editorBackend || !blockModel || !blockModel.markdown || !editor
+                || editor.titleDocument || editor.blockIndex <= 0
+                || blockModel.blockTypeAt(editor.blockIndex) !== NoteBlockType.Text)
+            return false
+        const row = editor.blockIndex
+        const before = editor.markdownRange(0, start).trim()
+        const after = editor.markdownRange(end, editor.length).trim()
+        return runEditTransaction("typed-code-fence", function() {
+            // Reuse the same single-row structural replacement as dropping
+            // code at a text cursor. Both keyboard and IME input are intercepted
+            // before the final character reaches the text document.
+            prepareForStructuralMutation(editor)
+            const insertedRow = editorBackend.insertDroppedCodeBlock(row, before, after, "", "")
+            if (insertedRow < 0)
+                return false
+            pendingInsertionBoundary = -1
+            focusBlock(insertedRow, false, 0)
+            return true
+        })
+    }
+
     function insertCodeBlock(language) {
         return runEditTransaction("insert-code-block", function() {
             const row = insertionBlockIndex()
