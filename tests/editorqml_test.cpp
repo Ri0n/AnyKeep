@@ -230,6 +230,64 @@ private slots:
         QCOMPARE(host.model(), editor.model());
     }
 
+    void touchTextFocusTransfersDirectly()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QStringLiteral("Paragraph\n\n## Heading\n\n- List item"), Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        QQuickView   view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(480, 580);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto       *root      = view.rootObject();
+        QQuickItem *paragraph = nullptr;
+        QQuickItem *heading   = nullptr;
+        QQuickItem *item      = nullptr;
+        QTRY_VERIFY((paragraph = textEditorForBlock(root, 1)));
+        QTRY_VERIFY((heading = textEditorForBlock(root, 2)));
+        QTRY_VERIFY((item = quickItemByNameAndProperty(root, QStringLiteral("noteBlockTextArea"), "listItemIndex", 0)));
+        auto      *device = QTest::createTouchDevice();
+        const auto tap    = [&view, device](QQuickItem *target) {
+            const QPoint point = target->mapToScene(QPointF(target->width() / 2, target->height() / 2)).toPoint();
+            QTest::touchEvent(&view, device).press(0, point);
+            QTest::touchEvent(&view, device).release(0, point);
+        };
+
+        // The mobile pointer handler, not TextEdit's FocusIn event, owns the
+        // software panel. Every handoff must go straight to the next editor.
+        tap(paragraph);
+        QTRY_COMPARE(view.activeFocusItem(), paragraph);
+        QSignalSpy focusChanges(&view, &QWindow::focusObjectChanged);
+        for (auto *target : { heading, item, paragraph }) {
+            QVERIFY(!target->property("activeFocusOnPress").toBool());
+            focusChanges.clear();
+            tap(target);
+            QTRY_COMPARE(view.activeFocusItem(), target);
+            QCOMPARE(focusChanges.count(), 1);
+            QCOMPARE(focusChanges.first().first().value<QObject *>(), static_cast<QObject *>(target));
+            QInputMethodQueryEvent query(Qt::ImEnabled);
+            QCoreApplication::sendEvent(target, &query);
+            QVERIFY(query.value(Qt::ImEnabled).toBool());
+        }
+
+        // Tapping the same field again must not churn the input target.
+        focusChanges.clear();
+        tap(paragraph);
+        QCOMPARE(view.activeFocusItem(), paragraph);
+        QCOMPARE(focusChanges.count(), 0);
+    }
+
     void touchSelectionExtendsAcrossMediaAndListItems()
     {
         FavoriteEditorStorage storage;
