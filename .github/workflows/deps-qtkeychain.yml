@@ -2,6 +2,11 @@ name: QtKeychain dependency bundles
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - dependencies.lock.json
+      - .github/actions/load-dependencies/action.yml
+      - .github/workflows/deps-qtkeychain.yml
   push:
     branches:
       - master
@@ -11,10 +16,10 @@ on:
       - .github/workflows/deps-qtkeychain.yml
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: qtkeychain-dependency-bundles
+  group: qtkeychain-dependency-bundles-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
   cancel-in-progress: false
 
 env:
@@ -25,6 +30,8 @@ env:
 
 jobs:
   prepare:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.vars.outputs.tag }}
@@ -39,6 +46,7 @@ jobs:
         run: echo "tag=$QTKEYCHAIN_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Create dependency release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.vars.outputs.tag }}
@@ -52,6 +60,8 @@ jobs:
               --prerelease
 
   build:
+    permissions:
+      contents: write
     needs: prepare
     strategy:
       fail-fast: false
@@ -61,20 +71,22 @@ jobs:
             platform: windows-x64
             kind: windows
             qt-arch: win64_msvc2022_64
-          - os: macos-15
+          - os: ubuntu-24.04
             platform: macos-arm64
             kind: macos
-          - os: macos-15-intel
+            arch: arm64
+          - os: ubuntu-24.04
             platform: macos-x86_64
             kind: macos
+            arch: x86_64
           - os: ubuntu-24.04
             platform: android-arm64-v8a
             kind: android
-            qt-arch: android_arm64_v8a
+            arch: arm64-v8a
           - os: ubuntu-24.04
             platform: android-x86_64
             kind: android
-            qt-arch: android_x86_64
+            arch: x86_64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -99,7 +111,9 @@ jobs:
           ASSET: ${{ steps.asset.outputs.name }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"; then
+          if [[ "${{ github.event_name }}" == pull_request ]]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -114,29 +128,24 @@ jobs:
           aqtsource: ${{ env.AQT_QT6_SOURCE }}
           cache: true
 
-      - name: Install Qt / macOS
+      - name: Set up macOS cross-compilation
         if: steps.existing.outputs.skip != 'true' && matrix.kind == 'macos'
-        uses: jurplel/install-qt-action@v4
+        id: macos
+        uses: Ri0n/ci-toolkit/actions/setup-osxcross@327a640f5ab9e80e5fd93ecaa62d92c403358ab2
         with:
-          version: ${{ env.QT_VERSION }}
-          cache: true
+          qt-version: ${{ env.QT_VERSION }}
+          qt-modules: ''
 
-      - name: Install Qt / Android
+      - name: Set up Android cross-compilation
         if: steps.existing.outputs.skip != 'true' && matrix.kind == 'android'
-        uses: jurplel/install-qt-action@v4
+        uses: Ri0n/ci-toolkit/actions/setup-android@327a640f5ab9e80e5fd93ecaa62d92c403358ab2
         with:
-          version: ${{ env.QT_VERSION }}
-          host: all_os
-          target: android
-          arch: ${{ matrix.qt-arch }}
-          cache: true
-
-      - name: Set up Android NDK
-        if: steps.existing.outputs.skip != 'true' && matrix.kind == 'android'
-        id: setup-ndk
-        uses: nttld/setup-ndk@v1
-        with:
+          qt-version: ${{ env.QT_VERSION }}
+          qt-modules: ''
+          android-abis: ${{ matrix.arch }}
+          shell-abi: ${{ matrix.arch }}
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
+          accept-sdk-licenses: 'yes'
 
       - name: Set up MSVC environment
         if: steps.existing.outputs.skip != 'true' && matrix.kind == 'windows'
@@ -156,7 +165,7 @@ jobs:
           grep -F "set(QTKEYCHAIN_VERSION ${QTKEYCHAIN_VERSION})" source/CMakeLists.txt
 
       - name: Configure and build desktop QtKeychain
-        if: steps.existing.outputs.skip != 'true' && matrix.kind != 'android'
+        if: steps.existing.outputs.skip != 'true' && matrix.kind == 'windows'
         run: |
           set -euo pipefail
           cmake -S source -B build -G Ninja \
@@ -172,10 +181,28 @@ jobs:
           cmake --build build --parallel 4
           cmake --install build
 
+      - name: Configure and build macOS QtKeychain
+        if: steps.existing.outputs.skip != 'true' && matrix.kind == 'macos'
+        env:
+          IMAGE: ${{ steps.macos.outputs.image }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e ARCH \
+            -v "$PWD:$PWD" -w "$PWD" "$IMAGE" bash -euo pipefail -c '
+              OSXCROSS_SOURCE_DIR="$PWD/source" OSXCROSS_BUILD_DIR="$PWD/build" \
+                bash /opt/ci-toolkit/osxcross/configure.sh "$ARCH" 14.4 \
+                -DCMAKE_INSTALL_PREFIX="$PWD/bundle" \
+                -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_INCLUDEDIR=include \
+                -DBUILD_SHARED_LIBS=OFF -DBUILD_WITH_QT6=ON \
+                -DBUILD_TEST_APPLICATION=OFF -DBUILD_TRANSLATIONS=OFF -DLIBSECRET_SUPPORT=OFF
+              cmake --build build --parallel 4
+              cmake --install build
+            '
+
       - name: Configure and build Android QtKeychain
         if: steps.existing.outputs.skip != 'true' && matrix.kind == 'android'
-        env:
-          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+        shell: ci-android {0}
         run: |
           set -euo pipefail
           qt_cmake=$(find "$QT_ROOT_DIR" -type f -name qt-cmake -print -quit)
@@ -208,10 +235,8 @@ jobs:
             test -f bundle/lib/libqt6keychain.a
           fi
 
-      - name: Verify SDK can be consumed
+      - name: Create SDK consumer fixture
         if: steps.existing.outputs.skip != 'true'
-        env:
-          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           set -euo pipefail
           mkdir verify
@@ -231,19 +256,39 @@ jobs:
               return job.autoDelete() ? 0 : 1;
           }
           CPP
-          if [[ '${{ matrix.kind }}' == android ]]; then
-            qt_cmake=$(find "$QT_ROOT_DIR" -type f -name qt-cmake -print -quit)
-            "$qt_cmake" -S verify -B verify-build -G Ninja \
-              -DCMAKE_BUILD_TYPE=Release \
-              -DQt6Keychain_DIR="$PWD/bundle/lib/cmake/Qt6Keychain" \
-              -DANDROID_NDK="$ANDROID_NDK_ROOT" \
-              -DANDROID_PLATFORM="android-$ANDROID_API"
-          else
-            cmake -S verify -B verify-build -G Ninja \
-              -DCMAKE_BUILD_TYPE=Release \
-              -DCMAKE_PREFIX_PATH="$PWD/bundle"
-          fi
+
+      - name: Verify Windows SDK can be consumed
+        if: steps.existing.outputs.skip != 'true' && matrix.kind == 'windows'
+        run: |
+          cmake -S verify -B verify-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/bundle"
           cmake --build verify-build --parallel 4
+
+      - name: Verify Android SDK can be consumed
+        if: steps.existing.outputs.skip != 'true' && matrix.kind == 'android'
+        shell: ci-android {0}
+        run: |
+          "$QT_ROOT_DIR/bin/qt-cmake" -S verify -B verify-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DQt6Keychain_DIR="$PWD/bundle/lib/cmake/Qt6Keychain" \
+            -DANDROID_NDK="$ANDROID_NDK_ROOT" \
+            -DANDROID_PLATFORM="android-$ANDROID_API"
+          cmake --build verify-build --parallel 4
+
+      - name: Verify macOS SDK can be consumed
+        if: steps.existing.outputs.skip != 'true' && matrix.kind == 'macos'
+        env:
+          IMAGE: ${{ steps.macos.outputs.image }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e ARCH \
+            -v "$PWD:$PWD" -w "$PWD" "$IMAGE" bash -euo pipefail -c '
+              OSXCROSS_SOURCE_DIR="$PWD/verify" OSXCROSS_BUILD_DIR="$PWD/verify-build" \
+                OSXCROSS_EXTRA_ROOTS="$PWD/bundle" \
+                bash /opt/ci-toolkit/osxcross/configure.sh "$ARCH" 14.4 \
+                -DQt6Keychain_DIR="$PWD/bundle/lib/cmake/Qt6Keychain"
+              cmake --build verify-build --parallel 4
+            '
 
       - name: Record bundle metadata and license
         if: steps.existing.outputs.skip != 'true'
@@ -266,8 +311,16 @@ jobs:
           ASSET: ${{ steps.asset.outputs.name }}
         run: tar -czf "$ASSET" -C bundle .
 
+      - name: Upload test bundle
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.asset.outputs.name }}
+          path: ${{ steps.asset.outputs.name }}
+          if-no-files-found: error
+
       - name: Publish dependency bundle
-        if: steps.existing.outputs.skip != 'true'
+        if: github.event_name != 'pull_request' && steps.existing.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
