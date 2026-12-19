@@ -601,13 +601,11 @@ jobs:
         uses: ./.github/actions/build-android-apk
         with:
           abi: ${{ matrix.abi }}
-          qt-arch: ${{ matrix.qt-arch }}
           qt-version: ${{ env.QT_VERSION }}
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
           android-api: ${{ env.ANDROID_API }}
           qca-tag: ${{ env.QCA_TAG }}
           iris-tag: ${{ env.IRIS_TAG }}
-          aqt-source: ${{ env.AQT_QT6_SOURCE }}
           github-token: ${{ github.token }}
           signing-keystore-base64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
           signing-key-alias: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}

@@ -4,9 +4,6 @@ inputs:
   abi:
     description: Android ABI used by dependency assets and the output APK name
     required: true
-  qt-arch:
-    description: Qt Android architecture name used by aqtinstall
-    required: true
   qt-version:
     description: Qt version or series
     required: true
@@ -25,9 +22,6 @@ inputs:
     default: 'false'
   iris-tag:
     description: Iris release tag
-    required: true
-  aqt-source:
-    description: aqtinstall source used for Qt 6.12 Android repositories
     required: true
   github-token:
     description: GitHub token used to download dependency release assets
@@ -52,32 +46,17 @@ inputs:
 runs:
   using: composite
   steps:
-    # Use a known compatible CMake for the NDK and Conan recipes that do not
-    # declare a CMake tool requirement (notably zlib).
-    - name: Install Android build CMake
-      shell: bash
-      run: |
-        python3 -m venv "$RUNNER_TEMP/anykeep-android-cmake"
-        "$RUNNER_TEMP/anykeep-android-cmake/bin/python" -m pip install 'cmake==3.31.6'
-        "$RUNNER_TEMP/anykeep-android-cmake/bin/cmake" --version
-        echo "$RUNNER_TEMP/anykeep-android-cmake/bin" >> "$GITHUB_PATH"
-
-    - name: Set up Android NDK
-      id: setup-ndk
-      uses: nttld/setup-ndk@v1
+    # Keep the CMake version required by the NDK and Conan's zlib recipe.
+    - name: Set up shared Android build environment
+      uses: Ri0n/ci-toolkit/actions/setup-android@327a640f5ab9e80e5fd93ecaa62d92c403358ab2
       with:
+        qt-version: ${{ inputs.qt-version }}
+        qt-modules: qtmultimedia qttasktree
+        android-abis: ${{ inputs.abi }}
+        shell-abi: ${{ inputs.abi }}
         ndk-version: ${{ inputs.ndk-version }}
-
-    - name: Install Qt Android
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: ${{ inputs.qt-version }}
-        host: all_os
-        target: android
-        arch: ${{ inputs.qt-arch }}
-        modules: qtmultimedia qttasktree
-        aqtsource: ${{ inputs.aqt-source }}
-        cache: true
+        cmake-version: '3.31.6'
+        accept-sdk-licenses: 'yes'
 
     - name: Download QCA/Iris SDKs
       shell: bash
@@ -102,9 +81,7 @@ runs:
     # Keep desktop packages on their existing pinned SDK and build the modern,
     # Android-only backend from the commit pinned in dependencies.lock.json.
     - name: Build pinned Android QtKeychain
-      shell: bash
-      env:
-        ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+      shell: ci-android {0}
       run: |
         set -euo pipefail
         read -r qtkeychain_version qtkeychain_commit < <(python3 - <<'PY'
@@ -115,8 +92,6 @@ runs:
         PY
         )
         test "${#qtkeychain_commit}" -eq 40
-        sudo apt-get update -qq
-        sudo apt-get install -y -qq --no-install-recommends extra-cmake-modules
         curl --fail --location --retry 5 --retry-all-errors \
           "https://github.com/frankosterfeld/qtkeychain/archive/${qtkeychain_commit}.tar.gz" \
           -o qtkeychain-android-source.tar.gz
@@ -147,11 +122,11 @@ runs:
         echo "Android QtKeychain: ${qtkeychain_version} (${qtkeychain_commit})"
 
     - name: Install Conan for Android target dependencies
-      shell: bash
+      shell: ci-android {0}
       run: |
         python3 -m venv "$RUNNER_TEMP/anykeep-conan"
         "$RUNNER_TEMP/anykeep-conan/bin/python" -m pip install 'conan>=2,<3'
-        echo "$RUNNER_TEMP/anykeep-conan/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/anykeep-conan/bin/conan" --version
 
     - name: Provision Android OpenSSL
       shell: bash
@@ -169,7 +144,7 @@ runs:
 
     - name: Identify Java for Gradle cache
       id: gradle-cache-jdk
-      shell: bash
+      shell: ci-android {0}
       run: |
         set -euo pipefail
         java -version
@@ -190,23 +165,11 @@ runs:
           gradle-deps-v3-${{ runner.os }}-${{ runner.arch }}-jdk${{ steps.gradle-cache-jdk.outputs.version }}-qt${{ inputs.qt-version }}-apk-
 
     - name: Configure and build APK
-      shell: bash
-      env:
-        ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
-        ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
-        ANYKEEP_SIGNING_KEYSTORE_BASE64: ${{ inputs.signing-keystore-base64 }}
-        ANYKEEP_SIGNING_KEY_ALIAS: ${{ inputs.signing-key-alias }}
-        ANYKEEP_SIGNING_STORE_PASSWORD: ${{ inputs.signing-store-password }}
-        ANYKEEP_SIGNING_KEY_PASSWORD: ${{ inputs.signing-key-password }}
-        ANYKEEP_ALLOW_DEBUG_SIGNING: ${{ inputs.allow-debug-signing }}
+      id: build-apk
+      shell: ci-android {0}
       run: |
         set -euo pipefail
-        if [[ "$ANYKEEP_ALLOW_DEBUG_SIGNING" != true ]]; then
-          : "${ANYKEEP_SIGNING_KEYSTORE_BASE64:?ANDROID_SIGNING_KEYSTORE_BASE64 secret is required}"
-          : "${ANYKEEP_SIGNING_KEY_ALIAS:?ANDROID_SIGNING_KEY_ALIAS secret is required}"
-          : "${ANYKEEP_SIGNING_STORE_PASSWORD:?ANDROID_SIGNING_STORE_PASSWORD secret is required}"
-          : "${ANYKEEP_SIGNING_KEY_PASSWORD:?ANDROID_SIGNING_KEY_PASSWORD secret is required}"
-        fi
+        export PATH="$RUNNER_TEMP/anykeep-conan/bin:$PATH"
         python3 -m unittest discover -s .github/scripts -p 'test_xmpp_qml_theme.py'
         python3 -m unittest discover -s .github/scripts -p 'test_inspect_android_apk.py'
         qt_cmake=$(find "$QT_ROOT_DIR" -type f -name qt-cmake -print -quit)
@@ -333,6 +296,29 @@ runs:
           exit 1
         fi
 
+        echo "app_size=$app_size" >> "$GITHUB_OUTPUT"
+
+    - name: Sign and inspect APK
+      shell: ci-android {0}
+      env:
+        CI_ANDROID_ENV: ANYKEEP_SIGNING_KEYSTORE_BASE64 ANYKEEP_SIGNING_KEY_ALIAS ANYKEEP_SIGNING_STORE_PASSWORD ANYKEEP_SIGNING_KEY_PASSWORD ANYKEEP_ALLOW_DEBUG_SIGNING
+        ANYKEEP_SIGNING_KEYSTORE_BASE64: ${{ inputs.signing-keystore-base64 }}
+        ANYKEEP_SIGNING_KEY_ALIAS: ${{ inputs.signing-key-alias }}
+        ANYKEEP_SIGNING_STORE_PASSWORD: ${{ inputs.signing-store-password }}
+        ANYKEEP_SIGNING_KEY_PASSWORD: ${{ inputs.signing-key-password }}
+        ANYKEEP_ALLOW_DEBUG_SIGNING: ${{ inputs.allow-debug-signing }}
+      run: |
+        set -euo pipefail
+        if [[ "$ANYKEEP_ALLOW_DEBUG_SIGNING" != true ]]; then
+          : "${ANYKEEP_SIGNING_KEYSTORE_BASE64:?ANDROID_SIGNING_KEYSTORE_BASE64 secret is required}"
+          : "${ANYKEEP_SIGNING_KEY_ALIAS:?ANDROID_SIGNING_KEY_ALIAS secret is required}"
+          : "${ANYKEEP_SIGNING_STORE_PASSWORD:?ANDROID_SIGNING_STORE_PASSWORD secret is required}"
+          : "${ANYKEEP_SIGNING_KEY_PASSWORD:?ANDROID_SIGNING_KEY_PASSWORD secret is required}"
+        fi
+        app_size="${{ steps.build-apk.outputs.app_size }}"
+        [[ "$app_size" =~ ^[0-9]+$ ]]
+        readelf_tool="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+        test -x "$readelf_tool"
         mkdir -p packages
         mapfile -t apks < <(
           find "build/android-${{ inputs.abi }}" -type f -path '*/outputs/apk/release/*.apk' -print
