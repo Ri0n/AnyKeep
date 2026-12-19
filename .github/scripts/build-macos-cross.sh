@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Build and stage the application with target libraries only.
+set -euo pipefail
+target=$(cat macos-target.txt)
+case "$ARCH" in arm64|x86_64) ;; *) exit 2 ;; esac
+sdks=(/osxcross/SDK/MacOSX*.sdk)
+test "${#sdks[@]}" -eq 1
+sdk="${sdks[0]}"
+export MACOSX_DEPLOYMENT_TARGET="$target"
+python3 /opt/ci-toolkit/osxcross/macos_macho.py "$ARCH" "$target" \
+  qca-sdk/lib/libcrypto.3.dylib qca-sdk/lib/libssl.3.dylib \
+  openssl-sdk/lib/libcrypto.3.dylib openssl-sdk/lib/libssl.3.dylib
+# Preserve the compiler and target-only CMake discovery for libarchive.
+ANYKEEP_OSXCROSS_ARCH="$ARCH" bash .github/scripts/build-libarchive-sdk.sh \
+  -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+  -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
+  -DICONV_INCLUDE_DIR="$sdk/usr/include" \
+  -DLIBICONV_PATH="$sdk/usr/lib/libiconv.tbd"
+
+# Some release ZIP tools omit dylib aliases. Restore the conventional QCA
+# aliases needed by its exported CMake target and Mach-O load records.
+shopt -s nullglob
+qca_versions=(qca-sdk/lib/libqca3-qt6.*.*.*.dylib)
+test "${#qca_versions[@]}" -eq 1
+for alias in libqca3-qt6.3.dylib libqca3-qt6.dylib; do
+  if [[ ! -e "qca-sdk/lib/$alias" ]]; then
+    ln -s "$(basename "${qca_versions[0]}")" "qca-sdk/lib/$alias"
+  fi
+done
+export OSXCROSS_EXTRA_ROOTS="$PWD/qca-sdk;$PWD/iris-sdk;$PWD/qtkeychain-sdk;$PWD/openssl-sdk;$PWD/libarchive-sdk"
+export OSXCROSS_BUILD_DIR="$PWD/build/package"
+bash /opt/ci-toolkit/osxcross/configure.sh "$ARCH" "$target" \
+  -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
+  -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
+  -DIconv_INCLUDE_DIR="$sdk/usr/include" \
+  -DIconv_LIBRARY="$sdk/usr/lib/libiconv.tbd" \
+  -DLibArchive_INCLUDE_DIR="$PWD/libarchive-sdk/include" \
+  -DLibArchive_LIBRARY="$PWD/libarchive-sdk/lib/libarchive.a" \
+  -DOPENSSL_ROOT_DIR="$PWD/openssl-sdk" \
+  -DOPENSSL_INCLUDE_DIR="$PWD/openssl-sdk/include" \
+  -DOPENSSL_CRYPTO_LIBRARY="$PWD/qca-sdk/lib/libcrypto.3.dylib" \
+  -DOPENSSL_SSL_LIBRARY="$PWD/qca-sdk/lib/libssl.3.dylib" \
+  -DOPENSSL_USE_STATIC_LIBS=OFF \
+  -DANYKEEP_XMPP_BACKEND=IRIS \
+  -DANYKEEP_QCA_SDK_ROOT="$PWD/qca-sdk" \
+  -DANYKEEP_IRIS_SDK_ROOT="$PWD/iris-sdk" \
+  -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$PWD/qtkeychain-sdk" \
+  -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
+  -DANYKEEP_BUILD_BUNDLED_IRIS=OFF \
+  -DANYKEEP_BUILD_BUNDLED_QXMPP=OFF \
+  -DANYKEEP_BUILD_BUNDLED_QCORO=OFF \
+  -DANYKEEP_BUILD_BUNDLED_QTKEYCHAIN=OFF \
+  -DANYKEEP_INSTALL_PREBUILT_SDK_RUNTIME=ON \
+  -DBUILD_TESTING=OFF
+cmake --build build/package --parallel 4
+cmake --install build/package --prefix "$PWD/stage"
+
+app="$PWD/stage/anykeep.app"
+test -d "$app"
+frameworks="$app/Contents/Frameworks"
+providers="$app/Contents/PlugIns/qca3-qt6/crypto"
+mkdir -p "$frameworks" "$app/Contents/plugins" "$providers" "$app/Contents/Resources/licenses"
+find stage/lib -maxdepth 1 \( -type f -o -type l \) -name 'libanykeep*.dylib' -exec cp -a {} "$frameworks/" \;
+if [[ -d stage/lib/anykeep ]]; then
+  cp -a stage/lib/anykeep/. "$app/Contents/plugins/"
+fi
+find qca-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libqca*.dylib*' -exec cp -a {} "$frameworks/" \;
+find iris-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libiris*.dylib*' -exec cp -a {} "$frameworks/" \;
+find qca-sdk/lib/qca3-qt6/crypto -maxdepth 1 -type f -name '*.dylib' -exec cp -a {} "$providers/" \;
+cp -a qca-sdk/lib/libcrypto.3.dylib qca-sdk/lib/libssl.3.dylib "$frameworks/"
+cp qca-sdk/share/licenses/qca3/openssl/OpenSSL-LICENSE.txt "$app/Contents/Resources/licenses/"
+test -s "$providers/libqca-ossl.dylib"
+test -s "$frameworks/libqca3-qt6.3.dylib"
+test -n "$(find "$frameworks" -type f -name 'libiris*.dylib' -print -quit)"
+test -n "$(find "$frameworks" -type f -name 'libanykeep*.dylib' -print -quit)"
+install_name_tool=$(sed -n 's/^CMAKE_INSTALL_NAME_TOOL:FILEPATH=//p' build/package/CMakeCache.txt)
+test -x "$install_name_tool"
+args=("$app" /opt/qt-target/current "$ARCH" "$target" "$install_name_tool"
+      --qt-host /opt/qt-host/current --qml-root "$PWD/libanykeep/qml"
+      --qml-module QtQuick.Controls --sqlite)
+python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}"
+rcodesign sign "$app"
+python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}" --verify-only

@@ -11,6 +11,12 @@ on:
         options:
           - nightly
           - stable
+  pull_request:
+    paths:
+      - .github/workflows/packages.yml
+      - .github/scripts/build-macos-cross.sh
+      - .github/scripts/download-macos-openssl.sh
+      - .github/scripts/build-libarchive-sdk.sh
   schedule:
     - cron: "0 3 * * *"
   # Stable release tags are created only by release-gate.yml, which
@@ -75,6 +81,10 @@ jobs:
               prerelease=true
             fi
             echo "HEAD is tagged as $tagged_release; selecting stable."
+          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            channel=stable
+            release_tag=stable
+            echo "PR package validation uses the exact dependency lock without publication."
           elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             channel="${{ inputs.update_channel }}"
             release_tag="$channel"
@@ -173,7 +183,7 @@ jobs:
   debian:
     name: Debian package / Ubuntu ${{ matrix.ubuntu-version }}
     needs: plan
-    if: ${{ needs.plan.outputs.should_build == 'true' }}
+    if: ${{ github.event_name != 'pull_request' && needs.plan.outputs.should_build == 'true' }}
     env:
       IRIS_TAG: ${{ needs.plan.outputs.iris_tag }}
       QCA_TAG: ${{ needs.plan.outputs.qca_tag }}
@@ -208,7 +218,7 @@ jobs:
   debian13:
     name: Debian package / Debian 13
     needs: plan
-    if: ${{ needs.plan.outputs.should_build == 'true' }}
+    if: ${{ github.event_name != 'pull_request' && needs.plan.outputs.should_build == 'true' }}
     runs-on: ubuntu-latest
     container: debian:13
     timeout-minutes: 120
@@ -246,7 +256,7 @@ jobs:
   windows:
     name: Windows x64 package
     needs: plan
-    if: ${{ needs.plan.outputs.should_build == 'true' }}
+    if: ${{ github.event_name != 'pull_request' && needs.plan.outputs.should_build == 'true' }}
     runs-on: windows-2022
     env:
       QT_VERSION: ${{ needs.plan.outputs.qt_version }}
@@ -366,29 +376,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
-    runs-on: ${{ matrix.runner }}
+        arch: [arm64, x86_64]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+      - name: Set up Qt and osxcross
+        id: cross
+        uses: Ri0n/ci-toolkit/actions/setup-osxcross@75ac264b4f872ae50fe3d4a073999c47178eb82b
         with:
-          version: ${{ env.QT_VERSION }}
-          modules: qtmultimedia qttasktree
-          cache: true
-
-      - name: Install OpenSSL
-        run: |
-          brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
-          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          qt-version: ${{ env.QT_VERSION }}
+          qt-modules: qtmultimedia qttasktree
 
       - name: Download QCA/Iris/QtKeychain SDKs
         shell: bash
@@ -414,161 +415,32 @@ jobs:
           test -f qtkeychain-sdk/lib/cmake/Qt6Keychain/Qt6KeychainConfig.cmake
           test -f qtkeychain-sdk/lib/libqt6keychain.a
 
-      - name: Build pinned macOS libarchive
+      - name: Download matching OpenSSL headers and SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
         shell: bash
+        run: bash .github/scripts/download-macos-openssl.sh
+
+      - name: Restore compiler cache
+        uses: actions/cache@v5
+        with:
+          path: .ccache-osxcross
+          key: anykeep-osxcross-${{ matrix.arch }}-qt${{ env.QT_VERSION }}-${{ hashFiles('.github/scripts/build-macos-cross.sh', 'dependencies.lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            anykeep-osxcross-${{ matrix.arch }}-qt${{ env.QT_VERSION }}-
+
+      - name: Cross-build and deploy signed macOS app
+        env:
+          IMAGE: ${{ steps.cross.outputs.image }}
+          ARCH: ${{ matrix.arch }}
         run: |
-          sdk=$(xcrun --show-sdk-path)
-          bash .github/scripts/build-libarchive-sdk.sh \
-            -DCMAKE_OSX_SYSROOT="$sdk" \
-            -DCMAKE_MAKE_PROGRAM="$(command -v ninja)" \
-            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
-            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
-            -DICONV_INCLUDE_DIR="$sdk/usr/include" \
-            -DLIBICONV_PATH="$sdk/usr/lib/libiconv.tbd" \
-            -DCMAKE_IGNORE_PREFIX_PATH="$(brew --prefix)"
-
-      - name: Configure and build
-        shell: bash
-        run: |
-          set -euo pipefail
-          sdk=$(xcrun --show-sdk-path)
-          cmake -S . -B build/package -G Ninja \
-            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
-            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
-            -DIconv_INCLUDE_DIR="$sdk/usr/include" \
-            -DIconv_LIBRARY="$sdk/usr/lib/libiconv.tbd" \
-            -DLibArchive_INCLUDE_DIR="$PWD/libarchive-sdk/include" \
-            -DLibArchive_LIBRARY="$PWD/libarchive-sdk/lib/libarchive.a" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" \
-            -DANYKEEP_XMPP_BACKEND=IRIS \
-            -DANYKEEP_QCA_SDK_ROOT="$PWD/qca-sdk" \
-            -DANYKEEP_IRIS_SDK_ROOT="$PWD/iris-sdk" \
-            -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$PWD/qtkeychain-sdk" \
-            -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
-            -DANYKEEP_BUILD_BUNDLED_IRIS=OFF \
-            -DANYKEEP_BUILD_BUNDLED_QXMPP=OFF \
-            -DANYKEEP_BUILD_BUNDLED_QCORO=OFF \
-            -DANYKEEP_BUILD_BUNDLED_QTKEYCHAIN=OFF \
-            -DANYKEEP_INSTALL_PREBUILT_SDK_RUNTIME=ON \
-            -DBUILD_TESTING=OFF
-          cmake --build build/package --parallel 4
-          cmake --install build/package --prefix "$PWD/stage"
-
-      - name: Assemble standalone app bundle
-        shell: bash
-        run: |
-          set -euo pipefail
-          app="$PWD/stage/anykeep.app"
-          test -d "$app"
-          mkdir -p "$app/Contents/Frameworks" "$app/Contents/plugins" "$app/Contents/PlugIns/qca3-qt6/crypto"
-
-          find stage/lib -maxdepth 1 \( -type f -o -type l \) -name 'libanykeep*.dylib' \
-            -exec cp -a {} "$app/Contents/Frameworks/" \;
-          if [ -d stage/lib/anykeep ]; then
-            cp -a stage/lib/anykeep/. "$app/Contents/plugins/"
-          fi
-          find qca-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libqca*.dylib*' \
-            -exec cp -a {} "$app/Contents/Frameworks/" \;
-          find iris-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libiris*.dylib*' \
-            -exec cp -a {} "$app/Contents/Frameworks/" \;
-          find qca-sdk/lib/qca3-qt6/crypto -maxdepth 1 -type f -name '*.dylib' \
-            -exec cp -a {} "$app/Contents/PlugIns/qca3-qt6/crypto/" \;
-
-          # QCA 3.5.2 supplies the exact shared OpenSSL runtime used by its
-          # macOS crypto providers. Ship that runtime for QCA and QtNetwork;
-          # do not substitute Homebrew binaries with a different build target.
-          openssl_lib="$PWD/qca-sdk/lib"
-          crypto="$openssl_lib/libcrypto.3.dylib"
-          ssl="$openssl_lib/libssl.3.dylib"
-          test -f "$crypto"
-          test -f "$ssl"
-          cp -a "$crypto" "$ssl" "$app/Contents/Frameworks/"
-          mkdir -p "$app/Contents/Resources/licenses"
-          cp qca-sdk/share/licenses/qca3/openssl/OpenSSL-LICENSE.txt \
-            "$app/Contents/Resources/licenses/OpenSSL-LICENSE.txt"
-
-          python3 -m unittest discover -s .github/scripts -p 'test_relocate_macos_libs.py'
-
-          # First make our non-Qt libraries relocatable, so macdeployqt does
-          # not attempt to resolve them in the Qt SDK. Let macdeployqt use its
-          # default Qt framework search path: -libpath points it away from Qt.
-          python3 .github/scripts/relocate-macos-libs.py patch "$app"
-          "$QT_ROOT_DIR/bin/macdeployqt" "$app" "-qmldir=$PWD/libanykeep/qml" \
-            -always-overwrite -no-codesign
-
-          # macdeployqt deploys every available SQL driver when QtSql is used.
-          # AnyKeep needs SQLite only; other drivers depend on external DB
-          # client libraries that are not shipped with the standalone bundle.
-          sql_plugins="$app/Contents/PlugIns/sqldrivers"
-          if [ ! -f "$sql_plugins/libqsqlite.dylib" ]; then
-            echo 'Qt SQLite driver is missing from the macOS app bundle' >&2
-            exit 1
-          fi
-          find "$sql_plugins" -mindepth 1 -maxdepth 1 \
-            ! -name 'libqsqlite.dylib' -print -exec rm -rf {} +
-          if [ "$(find "$sql_plugins" -mindepth 1 -maxdepth 1 | wc -l | tr -d '[:space:]')" != 1 ]; then
-            echo 'Unexpected SQL drivers remain in the macOS app bundle' >&2
-            exit 1
-          fi
-          echo 'Bundled Qt SQL driver: libqsqlite.dylib'
-
-          # macdeployqt may copy new Qt plugins or overwrite staged binaries.
-          python3 .github/scripts/relocate-macos-libs.py patch "$app"
-
-          crypto_name="$(basename "$crypto")"
-          ssl_name="$(basename "$ssl")"
-          bundled_crypto="$app/Contents/Frameworks/$crypto_name"
-          bundled_ssl="$app/Contents/Frameworks/$ssl_name"
-          install_name_tool -id "@rpath/$crypto_name" "$bundled_crypto"
-          install_name_tool -id "@rpath/$ssl_name" "$bundled_ssl"
-
-          # libssl and QCA providers are not Qt-owned dependencies, so macdeployqt
-          # does not relocate their Homebrew OpenSSL install names for us. Keep
-          # the provider independent of the main executable's LC_RPATH and make
-          # libssl resolve libcrypto next to itself.
-          while IFS= read -r dependency; do
-            case "$dependency" in
-              */libcrypto.3.dylib)
-                install_name_tool -change "$dependency" "@loader_path/$crypto_name" "$bundled_ssl"
-                ;;
-            esac
-          done < <(otool -L "$bundled_ssl" | tail -n +2 | sed -E 's/^[[:space:]]*([^[:space:]]+).*/\1/')
-
-          while IFS= read -r -d '' provider; do
-            while IFS= read -r dependency; do
-              case "$dependency" in
-                */libcrypto.3.dylib)
-                  install_name_tool -change "$dependency" "@loader_path/../../../Frameworks/$crypto_name" "$provider"
-                  ;;
-                */libssl.3.dylib)
-                  install_name_tool -change "$dependency" "@loader_path/../../../Frameworks/$ssl_name" "$provider"
-                  ;;
-              esac
-            done < <(otool -L "$provider" | tail -n +2 | sed -E 's/^[[:space:]]*([^[:space:]]+).*/\1/')
-          done < <(find "$app/Contents/PlugIns/qca3-qt6/crypto" -type f -name '*.dylib' -print0)
-
-          bad_dependencies="$(
-            find "$app" -type f -print0 | while IFS= read -r -d '' binary; do
-              file "$binary" | grep -q 'Mach-O' || continue
-              # Dependency records are indented. Ignore otool architecture
-              # headers such as "... (architecture arm64):", which contain
-              # the bundle path itself and otherwise cause false positives.
-              otool -L "$binary" | sed -nE 's/^[[:space:]]+([^[:space:]]+).*/\1/p'
-            done | grep -E "$PWD/(qca-sdk|iris-sdk|build|stage)|/(opt/homebrew|usr/local)/opt/openssl" || true
-          )"
-          if [ -n "$bad_dependencies" ]; then
-            echo 'Non-relocatable dependency remains in the app bundle:' >&2
-            printf '%s\n' "$bad_dependencies" >&2
-            exit 1
-          fi
-          python3 .github/scripts/relocate-macos-libs.py verify "$app"
-
-          # macdeployqt signs before our OpenSSL/install_name_tool rewrites;
-          # sign the complete final bundle instead and verify nested frameworks.
-          codesign --force --deep --sign - "$app"
-          codesign --verify --deep --strict --verbose=2 "$app"
-          ditto -c -k --sequesterRsrc --keepParent "$app" "anykeep-macos-${{ matrix.arch }}.zip"
+          mkdir -p .ccache-osxcross
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e ARCH \
+            -e CCACHE_DIR="$PWD/.ccache-osxcross" -e CCACHE_MAXSIZE=2G \
+            -v "$PWD:$PWD" -w "$PWD" "$IMAGE" bash .github/scripts/build-macos-cross.sh
+          (cd stage && zip -q -y -r "../anykeep-macos-$ARCH.zip" anykeep.app)
+          test -s "anykeep-macos-$ARCH.zip"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -581,7 +453,7 @@ jobs:
   android:
     name: Android / ${{ matrix.abi }} APK
     needs: plan
-    if: ${{ needs.plan.outputs.should_build == 'true' }}
+    if: ${{ github.event_name != 'pull_request' && needs.plan.outputs.should_build == 'true' }}
     env:
       QT_VERSION: ${{ needs.plan.outputs.qt_version }}
       QT_SDK_SUFFIX: ${{ needs.plan.outputs.qt_sdk_suffix }}
@@ -630,11 +502,33 @@ jobs:
           compression-level: 0
 
 
+  audit-macos:
+    name: Native macOS signature audit / ${{ matrix.arch }}
+    if: github.event_name == 'pull_request'
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: anykeep-macos-${{ matrix.arch }}
+      - name: Verify shipped archive using Apple tooling
+        run: |
+          ditto -x -k "anykeep-macos-${{ matrix.arch }}.zip" unpacked
+          codesign --verify --deep --strict --verbose=2 unpacked/anykeep.app
+          executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' unpacked/anykeep.app/Contents/Info.plist)
+          test "$(lipo -archs "unpacked/anykeep.app/Contents/MacOS/$executable")" = "${{ matrix.arch }}"
+
   publish-package-release:
     name: Publish complete package release
     needs: [plan, debian, debian13, windows, macos, android]
     if: >-
       ${{ always()
+          && github.event_name != 'pull_request'
           && needs.plan.outputs.should_build == 'true'
           && needs.debian.result == 'success'
           && needs.debian13.result == 'success'
