@@ -31,13 +31,17 @@ class QtLockTest(unittest.TestCase):
                 self.assertNotRegex(content, r"qt6\.[0-9]+-(?:android|windows|macos)")
 
     def test_explicit_patch_toolchain_selector(self):
-        qt = qt_configuration(self.lock)
-        self.assertEqual(qt["version"], "6.12.0")
-        self.assertEqual(qt["series"], "6.12")
-        self.assertEqual(qt["sdk_suffix"], "qt6.12")
-        data = copy.deepcopy(self.lock)
-        data["qt"]["toolchain_version"] = "6.12.*"
-        self.assertEqual(qt_configuration(data)["version"], "6.12.*")
+        # Exercise representative selectors independently of the live lock.
+        data = {
+            "qt": {"toolchain_version": "6.12.0",
+                   "minimum_mobile": "6.11", "minimum_desktop": "6.4"},
+            "qtkeychain": {"tag": "deps-qtkeychain-test-qt6.12"},
+        }
+        for version in ("6.12.0", "6.12.1", "6.12.*"):
+            with self.subTest(version=version):
+                data["qt"]["toolchain_version"] = version
+                self.assertEqual(qt_configuration(data),
+                                 {"version": version, "series": "6.12", "sdk_suffix": "qt6.12"})
         data["qt"]["toolchain_version"] = "6.12.1"
         data["qt"]["minimum_mobile"] = "6.12.2"
         with self.assertRaisesRegex(ValueError, "exceeds"):
