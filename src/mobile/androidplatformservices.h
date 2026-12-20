@@ -3,19 +3,30 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QQueue>
+#include <memory>
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <functional>
 
 class QJniObject;
+class QIODevice;
 
 namespace AnyKeep {
 
 struct SharedInputFile {
-    QByteArray data;
-    QString    name;
-    QString    mediaType;
+    QUrl uri;
+    QString name;
+    QString mediaType;
+    qint64 size { -1 };
+    QString localPath; // Only a verified, directly readable shared-storage file.
+};
+
+struct SharedInputRequest {
+    QList<SharedInputFile> files;
+    QString text;
+    QString error;
 };
 
 class AndroidShareIntentListener;
@@ -40,31 +51,41 @@ public:
     bool requestPhoto();
     bool addHomeScreenShortcut(const QString &storageId, const QString &noteId, const QString &title);
     QUrl pendingLaunchUrl() const;
-    bool takePendingShare(QList<SharedInputFile> *files, QString *text);
+    bool hasPendingShare() const { return !pendingShares_.isEmpty(); }
+    SharedInputRequest takePendingShare();
+    // Call on a worker: providers may perform network I/O even for metadata.
+    static bool describeInputFile(SharedInputFile *file, QString *error);
+    static std::unique_ptr<QIODevice> openInputFile(const SharedInputFile &file);
+    bool externalActivityPending() const { return externalActivities_ > 0; }
+    bool screenLocked() const;
     void setKeepScreenOn(bool enabled);
 
 signals:
     void speechRecognized(const QString &text);
     void imageSelected(const QByteArray &data, const QString &name, const QString &mediaType);
-    void fileSelected(const QByteArray &data, const QString &name, const QString &mediaType);
+    void fileSelected(const AnyKeep::SharedInputFile &file);
     void operationFailed(const QString &message);
     void exportCompleted();
     void backupDocumentSelected(const QUrl &url, bool exporting, bool directory);
     void shareIntentAvailable();
+    void externalActivityFinished();
 
 private:
 #ifdef Q_OS_ANDROID
     friend class AndroidShareIntentListener;
     bool handleAndroidShareIntent(const QJniObject &intent);
-    void clearActivityShareIntent();
+    void collectInitialShare();
+    void enqueueShare(SharedInputRequest request);
+    void startExternalActivity(const QJniObject &intent, int requestCode,
+                               std::function<void(int, int, const QJniObject &)> result = {});
 #endif
+    bool requestInputFile(const QString &mimeType);
     bool                   requestDocument(const QString &fileName, bool directory, bool write, const QString &mimeType,
                                            std::function<void(QUrl)> selected);
     bool                   backupPickerPending_ { false };
     bool                   keepScreenOn_ { false };
-    QList<SharedInputFile> pendingSharedFiles_;
-    QString                pendingSharedText_;
-    bool                   pendingShareAvailable_ { false };
+    QQueue<SharedInputRequest> pendingShares_;
+    int externalActivities_ { 0 };
 #ifdef Q_OS_ANDROID
     AndroidShareIntentListener *newIntentListener_ { nullptr };
 #endif

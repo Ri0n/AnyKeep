@@ -230,19 +230,7 @@ Rectangle {
 
     function openOptionsMenu() {
         codeOptionsMenu.rebuild()
-        const overlay = Overlay.overlay
-        if (!overlay) {
-            codeOptionsMenu.open()
-            return
-        }
-        const point = codeMenuButton.mapToItem(overlay, codeMenuButton.width, codeMenuButton.height)
-        const inset = 8
-        const menuWidth = Math.max(1, codeOptionsMenu.width)
-        const menuHeight = Math.max(1, codeOptionsMenu.height)
-        const edgeInset = Math.max(inset, codeOptionsMenu.topMargin)
-        const x = Math.max(edgeInset, Math.min(overlay.width - menuWidth - edgeInset, point.x - menuWidth))
-        const y = Math.max(edgeInset, Math.min(overlay.height - menuHeight - edgeInset, point.y + 6))
-        codeOptionsMenu.popup(overlay, x, y)
+        codeOptionsMenu.popupBelow(codeMenuButton)
     }
 
     Shared.AdaptiveMenuImpl {

@@ -100,9 +100,11 @@ MediaGarbageCollector *MediaGarbageCollector::instance()
     return collector;
 }
 
-void MediaGarbageCollector::registerProvider(const QString &id, PrepareProvider prepare)
+void MediaGarbageCollector::registerProvider(const QString &id, PrepareProvider prepare, CachedMediaFactory cachedMedia)
 {
     providers_.insert(id, std::move(prepare));
+    if (cachedMedia)
+        LocalMediaStore::registerCachedMediaFactory(id, QCoreApplication::instance(), std::move(cachedMedia));
 }
 
 void MediaGarbageCollector::start()

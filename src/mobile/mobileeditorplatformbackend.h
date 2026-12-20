@@ -12,12 +12,13 @@
 namespace AnyKeep {
 
 class AndroidPlatformServices;
+class MobileMediaImporter;
 
 class MobileEditorPlatformBackend final : public EditorPlatformBackend {
     Q_OBJECT
 
 public:
-    explicit MobileEditorPlatformBackend(AndroidPlatformServices *services, QObject *parent = nullptr);
+    explicit MobileEditorPlatformBackend(AndroidPlatformServices *services, MobileMediaImporter *importer, QObject *parent = nullptr);
 
     Q_INVOKABLE bool insertMedia(int row = -1) override;
     Q_INVOKABLE bool insertPhoto(int row = -1);
@@ -30,6 +31,7 @@ private:
     void openAttachmentReference(const MediaReference &reference, MediaSourceFactory offlineSource = {}) override;
     void requestMediaExport(MediaReference reference, MediaSourceFactory factory);
     AndroidPlatformServices       *services_ { nullptr };
+    MobileMediaImporter *importer_ { nullptr };
     QPointer<NoteEditor>           pendingPhotoEditor_;
     int                            pendingPhotoRow_ { -1 };
     QPointer<NoteEditor>           pendingMediaEditor_;

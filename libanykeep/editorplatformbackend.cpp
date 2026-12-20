@@ -706,6 +706,17 @@ bool EditorPlatformBackend::insertRasterImage(const QImage &image, const QString
     return insertMediaData(encoded, name, QStringLiteral("image/png"), row);
 }
 
+EditorPlatformBackend::FileImportChoice EditorPlatformBackend::fileImportChoice(const QString &fileName)
+{
+    return { tr("Store file"),
+             fileName.isEmpty() ? tr("How should AnyKeep use these files?")
+                                : tr("How should AnyKeep use %1?").arg(fileName),
+             tr("Copying into encrypted storage makes the note independent of the original file. "
+                "Keeping the file in place avoids another full copy, but the note will depend on that "
+                "file remaining available and unchanged."),
+             tr("Copy into encrypted storage"), tr("Keep file in place"), tr("Cancel") };
+}
+
 bool EditorPlatformBackend::insertMediaFiles(const QStringList &fileNames, int row, QString *error,
                                              MediaFileImportMode mode)
 {

@@ -14,19 +14,24 @@ namespace AnyKeep {
 class AndroidKeyboardInsets final : public QObject {
     Q_OBJECT
     Q_PROPERTY(qreal keyboardTop READ keyboardTop NOTIFY keyboardTopChanged)
+    Q_PROPERTY(bool available READ available NOTIFY keyboardTopChanged)
 public:
     explicit AndroidKeyboardInsets(QObject *parent = nullptr);
     ~AndroidKeyboardInsets() override;
 
     void  observeWindow(QWindow *window);
     qreal keyboardTop() const { return keyboardTop_; }
-    void  updateKeyboardTop(int pixels);
+    bool available() const { return available_; }
+    void updateKeyboardTop(qint64 generation, int pixels);
 
 signals:
     void keyboardTopChanged();
 
 private:
     QPointer<QWindow> window_;
+    QMetaObject::Connection windowDestroyed_;
+    qint64 generation_ { 0 };
+    bool available_ { false };
     qreal             keyboardTop_ { -1 };
 };
 

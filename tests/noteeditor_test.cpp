@@ -967,7 +967,7 @@ private slots:
 
         QObject owner;
         LocalMediaStore::registerCachedMediaFactory(
-            &owner, [id = reference.id, bytes](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
+            QStringLiteral("test.cache"), &owner, [id = reference.id, bytes](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
                 if (candidate.id != id)
                     return {};
                 return std::make_unique<MemoryMediaSource>(bytes);

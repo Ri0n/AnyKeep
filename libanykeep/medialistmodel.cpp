@@ -91,7 +91,7 @@ std::unique_ptr<MediaSource> MediaListModel::localSource(const MediaReference &r
         if (auto source = factory(reference))
             return source;
     }
-    return {};
+    return LocalMediaStore::cachedMediaSource(reference);
 }
 
 MediaSourceFactory MediaListModel::sourceFactory(int row) const

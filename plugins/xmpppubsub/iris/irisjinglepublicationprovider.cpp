@@ -1158,8 +1158,6 @@ namespace {
 
 void IrisJinglePublicationProvider::registerMediaRoots()
 {
-    LocalMediaStore::registerCachedMediaFactory(
-        QCoreApplication::instance(), [](const MediaReference &reference) { return cachedMediaSource(reference); });
     MediaGarbageCollector::instance()->registerProvider(
         QStringLiteral("xmpp"),
         [](QObject *context, const QString &profile, std::function<void(MediaGarbageCollector::Provider)> ready) {
@@ -1217,7 +1215,7 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                     };
                     ready(std::move(provider));
                 });
-        });
+        }, cachedMediaSource);
 }
 
 QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, const XmppConfig &config,

@@ -15,10 +15,11 @@ import org.qtproject.qt.android.bindings.QtActivity;
 public class AnyKeepActivity extends QtActivity {
     private View keyboardWindow;
     private ViewTreeObserver.OnPreDrawListener keyboardObserver;
+    private long keyboardGeneration;
     private int lastKeyboardTop = Integer.MIN_VALUE;
     private final int[] keyboardWindowLocation = new int[2];
     private final Set<WindowInsetsAnimation> imeAnimations = new HashSet<>();
-    private static native void nativeKeyboardTopChanged(int pixels);
+    private static native void nativeKeyboardTopChanged(long generation, int pixels);
 
     @Override
     public void onDestroy() {
@@ -28,12 +29,13 @@ public class AnyKeepActivity extends QtActivity {
 
     // Observe the actual Qt window without replacing Qt's own decor-view
     // listener, input connection or resize policy.
-    public static void observeKeyboard(Context context, View view) {
+    public static void observeKeyboard(Context context, View view, long generation) {
         if (!(context instanceof AnyKeepActivity) || view == null)
             return;
         AnyKeepActivity activity = (AnyKeepActivity) context;
         activity.removeKeyboardObserver();
         activity.keyboardWindow = view;
+        activity.keyboardGeneration = generation;
         activity.lastKeyboardTop = Integer.MIN_VALUE;
         activity.keyboardObserver = () -> {
             activity.reportKeyboardTop();
@@ -43,6 +45,14 @@ public class AnyKeepActivity extends QtActivity {
         if (Build.VERSION.SDK_INT >= 30)
             activity.observeKeyboardAnimation(view);
         activity.reportKeyboardTop();
+    }
+
+    public static void stopObservingKeyboard(Context context, long generation) {
+        if (context instanceof AnyKeepActivity) {
+            AnyKeepActivity activity = (AnyKeepActivity) context;
+            if (activity.keyboardGeneration == generation)
+                activity.removeKeyboardObserver();
+        }
     }
 
     // API 30+ supplies the interpolated IME boundary in both directions. Put
@@ -121,15 +131,22 @@ public class AnyKeepActivity extends QtActivity {
             Rect visible = new Rect();
             view.getWindowVisibleDisplayFrame(visible);
             view.getLocationOnScreen(keyboardWindowLocation);
-            publishKeyboardTop(visible.isEmpty() ? -1
-                : Math.max(0, visible.bottom - keyboardWindowLocation[1]));
+            if (visible.isEmpty())
+                return;
+            WindowInsets insets = view.getRootWindowInsets();
+            int navigationInset = insets == null ? 0 : insets.getStableInsetBottom();
+            int top = visible.bottom - keyboardWindowLocation[1];
+            // A normally visible system navigation bar is not an IME.
+            // If adjustResize already resized the Qt view, its bottom is
+            // also sufficient and no separate keyboard inset is necessary.
+            publishKeyboardTop(view.getHeight() - top <= navigationInset ? -1 : Math.max(0, top));
         }
     }
 
     private void publishKeyboardTop(int top) {
         if (lastKeyboardTop != top) {
             lastKeyboardTop = top;
-            nativeKeyboardTopChanged(top);
+            nativeKeyboardTopChanged(keyboardGeneration, top);
         }
     }
 }

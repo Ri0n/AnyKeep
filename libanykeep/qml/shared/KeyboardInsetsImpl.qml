@@ -18,7 +18,7 @@ QtObject {
         if (!area || top < 0)
             return area ? area.height : 0
         const y = area.mapFromItem(null, 0, top).y
-        return y > 0 ? Math.min(area.height, y) : area.height
+        return Math.max(0, Math.min(area.height, y))
     }
 
     function keyboardTop(area, rectangle, visible, platform, devicePixelRatio) {

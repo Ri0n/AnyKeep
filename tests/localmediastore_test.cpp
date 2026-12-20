@@ -17,6 +17,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QMessageAuthenticationCode>
 #include <QSemaphore>
 #include <QTemporaryDir>
@@ -74,6 +75,35 @@ public:
 private:
     QByteArray bytes_;
 };
+// Deliberately short, sequential reads, with no seek or reported size.
+class GeneratedMediaInput final : public QIODevice {
+public:
+    GeneratedMediaInput(qint64 size, int seed, qint64 *largestRead) :
+        remaining_(size), seed_(seed), largestRead_(largestRead)
+    {
+        open(QIODevice::ReadOnly | QIODevice::Unbuffered);
+    }
+    bool isSequential() const override { return true; }
+
+protected:
+    qint64 readData(char *data, qint64 maxSize) override
+    {
+        *largestRead_ = qMax(*largestRead_, maxSize);
+        const qint64 count = qMin(qMin(maxSize, remaining_), qint64(8191));
+        for (qint64 i = 0; i < count; ++i)
+            data[i] = char((position_ + i + seed_) % 251);
+        position_ += count;
+        remaining_ -= count;
+        return count;
+    }
+    qint64 writeData(const char *, qint64) override { return -1; }
+
+private:
+    qint64 remaining_;
+    int seed_;
+    qint64 *largestRead_;
+    qint64 position_ { 0 };
+};
 } // namespace
 
 class LocalMediaStoreTest : public QObject {
@@ -87,6 +117,7 @@ private slots:
     void garbageCollectionRejectsIncompleteOrChangedRoots();
     void mediaStreamReadsAndSeeks();
     void managedChunkedMediaStreamsVerifiedRanges();
+    void sequentialImportIsBoundedAndAtomic();
     void legacyManagedEnvelopeRemainsReadable();
     void externalFileReferenceStreamsBeforeFingerprinting();
     void externalSourceIsDetectedWithoutTheKey();
@@ -120,7 +151,7 @@ void LocalMediaStoreTest::completeRemoteCacheIsMaterializedThroughProviderFactor
 
     QObject owner;
     LocalMediaStore::registerCachedMediaFactory(
-        &owner, [id = reference.id, content](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
+        QStringLiteral("test.cache"), &owner, [id = reference.id, content](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
             if (candidate.id != id)
                 return {};
             return std::make_unique<MemoryMediaSource>(content);
@@ -639,6 +670,64 @@ void LocalMediaStoreTest::mediaStreamReadsAndSeeks()
 
     stream.close();
     QVERIFY(!stream.isOpen());
+}
+
+void LocalMediaStoreTest::sequentialImportIsBoundedAndAtomic()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto root = directory.filePath(QStringLiteral("media"));
+    LocalMediaStore store(root, SecureEnvelope::generateMasterKey());
+    const qint64 size = LocalMediaStore::ManagedChunkSize * 2 + 137;
+    qint64 largestRead = 0;
+    int opens = 0;
+    const LocalMediaStore::InputFactory open = [&] {
+        ++opens;
+        return std::make_unique<GeneratedMediaInput>(size, 1, &largestRead);
+    };
+    const auto imported = store.importSource(open, QStringLiteral("video.mp4"), QStringLiteral("video/mp4"));
+    QVERIFY2(imported, qPrintable(imported.error));
+    QCOMPARE(opens, 2);
+    QCOMPARE(imported.value.size, size);
+    QVERIFY(largestRead <= LocalMediaStore::ManagedChunkSize);
+    const qint64 offset = LocalMediaStore::ManagedChunkSize - 7;
+    const auto range = store.readManagedRange(imported.value, offset, 32);
+    QVERIFY2(range, qPrintable(range.error));
+    QByteArray expected;
+    for (qint64 i = 0; i < 32; ++i)
+        expected.append(char((offset + i + 1) % 251));
+    QCOMPARE(range.value, expected);
+    QVERIFY(!store.data(imported.value, size - 1));
+
+    opens = 0;
+    const auto deduplicated = store.importSource(open, QStringLiteral("same.mp4"), QStringLiteral("video/mp4"), size);
+    QVERIFY2(deduplicated, qPrintable(deduplicated.error));
+    QCOMPARE(deduplicated.value.blobId, imported.value.blobId);
+    QCOMPARE(opens, 1);
+
+    // Do not install a partially written blob when the provider changes, the
+    // user cancels the second pass, or advertised length differs.
+    const auto changed = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        return std::make_unique<GeneratedMediaInput>(size, ++opens + 5, &largestRead);
+    }, QStringLiteral("changed.bin"), QStringLiteral("application/octet-stream"));
+    QVERIFY(!changed);
+    opens = 0;
+    const auto cancelled = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        ++opens;
+        return std::make_unique<GeneratedMediaInput>(size, 12, &largestRead);
+    }, QStringLiteral("cancelled.bin"), QStringLiteral("application/octet-stream"), size, {},
+        [&](qint64 delta) { return opens < 2 || delta == 0; });
+    QVERIFY(!cancelled);
+    QCOMPARE(opens, 2);
+    QVERIFY(!store.importSource(open, QStringLiteral("wrong-size.bin"), QStringLiteral("application/octet-stream"), size + 1));
+
+    QDirIterator blobs(root, QStringList() << QStringLiteral("*.blob"), QDir::Files, QDirIterator::Subdirectories);
+    int count = 0;
+    while (blobs.hasNext()) {
+        blobs.next();
+        ++count;
+    }
+    QCOMPARE(count, 1);
 }
 
 void LocalMediaStoreTest::managedChunkedMediaStreamsVerifiedRanges()

@@ -11,7 +11,8 @@ QString DialogService::title() const { return active_ ? current_.title : QString
 QString DialogService::message() const { return active_ ? current_.message : QString(); }
 QString DialogService::acceptText() const { return active_ ? current_.acceptText : QString(); }
 QString DialogService::rejectText() const { return active_ ? current_.rejectText : QString(); }
-bool    DialogService::destructive() const { return active_ && current_.destructive; }
+QString DialogService::alternativeText() const { return active_ ? current_.alternativeText : QString(); }
+bool DialogService::destructive() const { return active_ && current_.destructive; }
 
 quint64 DialogService::confirm(const QString &title, const QString &message, const QString &acceptText,
                                const QString &rejectText, bool destructive)
@@ -34,8 +35,41 @@ quint64 DialogService::inform(const QString &title, const QString &message, cons
     return enqueue(std::move(request));
 }
 
-void DialogService::accept() { finish(true); }
-void DialogService::reject() { finish(false); }
+quint64 DialogService::choose(const QString &title, const QString &message, const QString &acceptText,
+                               const QString &alternativeText, const QString &rejectText)
+{
+    Request request;
+    request.title = title;
+    request.message = message;
+    request.acceptText = acceptText;
+    request.alternativeText = alternativeText;
+    request.rejectText = rejectText;
+    return enqueue(std::move(request));
+}
+
+void DialogService::cancel(quint64 requestId)
+{
+    if (active_ && current_.id == requestId) {
+        finish(0);
+        return;
+    }
+    for (auto it = pending_.begin(); it != pending_.end(); ++it) {
+        if (it->id == requestId) {
+            pending_.erase(it);
+            emit completed(requestId, false);
+            emit choiceCompleted(requestId, 0);
+            return;
+        }
+    }
+}
+
+void DialogService::accept() { finish(1); }
+void DialogService::reject() { finish(0); }
+void DialogService::chooseAlternative()
+{
+    if (active_ && !current_.alternativeText.isEmpty())
+        finish(2);
+}
 
 quint64 DialogService::enqueue(Request request)
 {
@@ -48,7 +82,7 @@ quint64 DialogService::enqueue(Request request)
     return id;
 }
 
-void DialogService::finish(bool accepted)
+void DialogService::finish(int choice)
 {
     if (!active_)
         return;
@@ -56,7 +90,8 @@ void DialogService::finish(bool accepted)
     current_      = {};
     active_       = false;
     emit activeChanged();
-    emit completed(id, accepted);
+    emit completed(id, choice == 1);
+    emit choiceCompleted(id, choice);
     showNext();
 }
 

@@ -44,6 +44,21 @@ Menu {
     width: Math.min(adaptiveAvailableWidth, Math.max(preferredMinimumWidth, implicitWidth))
     height: Math.min(implicitHeight, adaptiveAvailableHeight)
 
+    // One placement policy for overflow menus opened from a button.
+    function popupBelow(anchor) {
+        const overlay = Overlay.overlay
+        if (!overlay || !anchor) {
+            open()
+            return
+        }
+        const point = anchor.mapToItem(overlay, anchor.width, anchor.height)
+        const edgeInset = Math.max(8, topMargin)
+        const x = Math.max(edgeInset, Math.min(overlay.width - Math.max(1, width) - edgeInset,
+                                                point.x - width))
+        const y = Math.max(edgeInset, Math.min(overlay.height - Math.max(1, height) - edgeInset, point.y + 6))
+        popup(overlay, x, y)
+    }
+
     Binding {
         target: control.contentItem
         property: "spacing"

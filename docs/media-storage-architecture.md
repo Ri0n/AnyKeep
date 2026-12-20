@@ -1029,3 +1029,17 @@ partial progress. Legacy single-object and HTTP-only transports currently
 have no per-record durable progress feed; locally materialized files can
 still report completion. Extending the provider-neutral observation
 contract to other storage backends requires no changes to the shared UI.
+
+## Android incoming documents and shares
+
+The platform adapter queues content URI descriptors without reading provider
+data on the UI thread. The same worker import coordinator handles the Android
+picker and incoming shares. An original can be kept in place only when a
+durable ordinary shared-storage path can be independently opened and verified
+against the descriptor; otherwise copy into the encrypted store. Copying
+uses the common `LocalMediaStore::importSource` opening factory: a bounded
+fingerprint pass followed (for new content) by a bounded authenticated
+chunk-writing pass into a QSaveFile. No full plaintext staging or file-sized
+buffer is required. The writing pass verifies the content identity before
+commit; a canceled or failed import never installs a partial blob. The
+returned attachment references retain leases until the document checkpoints.

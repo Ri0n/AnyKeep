@@ -29,13 +29,13 @@ Page {
                 Layout.preferredWidth: root.headerButtonSize
                 Layout.preferredHeight: root.headerButtonSize
                 visible: root.shareMode
-                enabled: visible && !mobileApp.shareBusy
+                enabled: visible && mobileApp.shareCanCancel
                 padding: 0
                 text: qsTr("‹")
                 font.pixelSize: 27
                 Accessible.name: qsTr("Cancel sharing")
                 onClicked: {
-                    if (!mobileApp.shareBusy)
+                    if (mobileApp.shareCanCancel)
                         mobileApp.cancelPendingShare()
                 }
             }

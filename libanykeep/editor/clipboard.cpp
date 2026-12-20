@@ -52,7 +52,7 @@ NoteFragment NoteEditor::withMedia(NoteFragment fragment) const
         && fragment.media.constFirst().reference.mediaType.startsWith(QLatin1String("image/"))) {
         const MediaReference &reference = fragment.media.constFirst().reference;
         if (reference.size <= 0 || reference.size <= NoteTransferController::PortableImageDataLimit) {
-            const auto data = LocalMediaStore::instance()->data(reference);
+            const auto data = LocalMediaStore::instance()->data(reference, NoteTransferController::PortableImageDataLimit);
             if (!data) {
                 qInfo() << "Clipboard image is not fully available locally:" << data.error;
             } else if (data.value.size() <= NoteTransferController::PortableImageDataLimit) {

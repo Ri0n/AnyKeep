@@ -42,7 +42,7 @@ public:
     ~MediaGarbageCollector() override;
 
     void             start();
-    void             registerProvider(const QString &id, PrepareProvider prepare);
+    void             registerProvider(const QString &id, PrepareProvider prepare, CachedMediaFactory cachedMedia = {});
     void             schedule();
     Q_INVOKABLE void clean();
     Q_INVOKABLE void inspectOwnership();

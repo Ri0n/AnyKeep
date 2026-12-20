@@ -28,7 +28,7 @@ ApplicationWindow {
 
     function navigateBack() {
         if (mobileApp.sharePending) {
-            if (!mobileApp.shareBusy)
+            if (mobileApp.shareCanCancel)
                 mobileApp.cancelPendingShare()
             return
         }
@@ -93,29 +93,68 @@ ApplicationWindow {
         dialogService: mobileApp.dialogs
     }
 
+    function showCurrentEditor() {
+        if (!mobileApp.currentNoteEditor || mobileApp.sharePending)
+            return
+        const page = navigation.currentItem
+        if (navigation.depth === 1) {
+            navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
+        } else if (page && typeof page.editor !== "undefined"
+                   && page.editor !== mobileApp.currentNoteEditor) {
+            navigation.pop(null, StackView.Immediate)
+            navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
+        }
+    }
+
+    function closeForExternalNavigation() {
+        if (!mobileApp.currentNoteEditor)
+            return true
+        const page = navigation.currentItem
+        return page && typeof page.closeForExternalNavigation === "function"
+                ? page.closeForExternalNavigation() : mobileApp.closeCurrentNote()
+    }
+
+    function startPendingShare() {
+        if (!mobileApp.canStartPendingShare())
+            return false
+        // Flush the IME and checkpoint through the normal close path before
+        // taking a queued request or changing the navigation stack.
+        if (!closeForExternalNavigation())
+            return false
+        if (!mobileApp.processPendingShareIntent())
+            return false
+        navigation.pop(null, StackView.Immediate)
+        return true
+    }
+
+    function handleActivation() {
+        if (startPendingShare() || mobileApp.sharePending)
+            return
+        mobileApp.processPendingLaunchIntent()
+        showCurrentEditor()
+        if (navigation.depth === 1)
+            mobileApp.offerRecovery()
+    }
+
     Connections {
         target: mobileApp
+        function onShareRequestAvailable() { window.startPendingShare() }
         function onCurrentNoteEditorChanged() {
+            if (mobileApp.sharePending)
+                return
             if (mobileApp.currentNoteEditor) {
-                const page = navigation.currentItem
-                if (navigation.depth === 1) {
-                    navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
-                } else if (page && typeof page.editor !== "undefined"
-                           && page.editor !== mobileApp.currentNoteEditor) {
-                    navigation.pop(null, StackView.Immediate)
-                    navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
-                }
+                window.showCurrentEditor()
                 return
             }
-            // A note can be removed from the list, another window or during
-            // synchronization. Never leave a page bound to a discarded editor.
-            // Defer so an explicit Back request from the editor cannot pop
-            // the next page a second time.
+            // An explicit close may already pop the page. Only remove the
+            // page that used the released editor, never a later page.
             const page = navigation.currentItem
             if (page && typeof page.closeEditor === "function") {
                 Qt.callLater(function() {
                     if (navigation.currentItem === page && !mobileApp.currentNoteEditor)
                         navigation.pop()
+                    if (!window.startPendingShare() && navigation.depth === 1)
+                        mobileApp.offerRecovery()
                 })
             }
         }
@@ -130,12 +169,11 @@ ApplicationWindow {
                 backupDialog.chooseSource(url)
         }
         function onSharePendingChanged() {
-            if (!mobileApp.sharePending)
+            if (mobileApp.sharePending)
                 return
-            // Show the standard notes list as the share target picker.
-            if (mobileApp.currentNoteEditor)
-                mobileApp.closeCurrentNote()
-            navigation.pop(null, StackView.Immediate)
+            window.showCurrentEditor()
+            if (!window.startPendingShare() && navigation.depth === 1)
+                mobileApp.offerRecovery()
         }
         function onOperationFailed(message) {
             mobileApp.dialogs.inform(qsTr("AnyKeep"), message)
@@ -149,12 +187,19 @@ ApplicationWindow {
         target: Qt.application
         function onStateChanged() {
             if (Qt.application.state === Qt.ApplicationActive) {
-                mobileApp.processPendingLaunchIntent()
-                mobileApp.processPendingShareIntent()
+                window.handleActivation()
                 return
             }
             if (!mobileApp.currentNoteEditor)
                 return
+            if (mobileApp.shouldCloseEditorOnBackground()) {
+                // A normal background/lock is a logical close on the phone.
+                // DraftManager performs routing and makes the final draft
+                // publishable; a failed close must retain its editor.
+                if (window.closeForExternalNavigation())
+                    navigation.pop(null, StackView.Immediate)
+                return
+            }
             const page = navigation.currentItem
             if (page && typeof page.checkpointEditor === "function")
                 page.checkpointEditor()
@@ -163,12 +208,7 @@ ApplicationWindow {
         }
     }
 
-    Component.onCompleted: {
-        mobileApp.processPendingLaunchIntent()
-        mobileApp.processPendingShareIntent()
-        if (mobileApp.currentNoteEditor && navigation.depth === 1)
-            navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
-    }
+    Component.onCompleted: handleActivation()
 
     onClosing: function(close) {
         if (!window.canNavigateBack)

@@ -43,7 +43,7 @@ namespace {
 
     struct CachedMediaFactoryRegistry {
         QMutex                         mutex;
-        QList<CachedMediaFactoryEntry> factories;
+        QHash<QString, CachedMediaFactoryEntry> factories;
     };
 
     CachedMediaFactoryRegistry &cachedMediaFactoryRegistry()
@@ -53,49 +53,32 @@ namespace {
         return *registry;
     }
 
-    LocalMediaDataResult completeCachedMediaData(const MediaReference &reference)
+    LocalMediaDataResult completeCachedMediaData(const MediaReference &reference, qint64 maxBytes)
     {
-        QList<LocalMediaStore::CachedMediaFactory> factories;
-        {
-            auto              &registry = cachedMediaFactoryRegistry();
-            const QMutexLocker lock(&registry.mutex);
-            for (const auto &entry : registry.factories) {
-                if (entry.owner)
-                    factories.append(entry.factory);
-            }
-        }
-
-        for (const auto &factory : factories) {
-            auto source = factory(reference);
-            if (!source)
-                continue;
-            QString error;
-            if (!source->open(&error)) {
+        if (reference.size < 0 || reference.size > maxBytes
+            || reference.size > qint64(std::numeric_limits<qsizetype>::max()))
+            return { {}, QStringLiteral("The media source exceeds the requested size limit") };
+        auto source = LocalMediaStore::cachedMediaSource(reference);
+        if (!source)
+            return { {}, QStringLiteral("The local media cache is incomplete") };
+        QString error;
+        if (!source->open(&error))
+            return { {}, error.isEmpty() ? QStringLiteral("The local media cache is incomplete") : error };
+        if (source->size() != reference.size)
+            return { {}, QStringLiteral("The local media cache size does not match its reference") };
+        QByteArray result(qsizetype(source->size()), Qt::Uninitialized);
+        qint64 position = 0;
+        while (position < source->size()) {
+            const qint64 requested = qMin<qint64>(LocalMediaStore::ManagedChunkSize, source->size() - position);
+            const qint64 count = source->read(position, result.data() + position, requested, &error);
+            if (count <= 0 || count > requested)
                 return { {}, error.isEmpty() ? QStringLiteral("The local media cache is incomplete") : error };
-            }
-            if (source->size() != reference.size) {
-                return { {}, QStringLiteral("The local media cache size does not match its reference") };
-            }
-            if (source->size() > qint64(std::numeric_limits<qsizetype>::max()))
-                return { {}, QStringLiteral("The local media source is too large to materialize in memory") };
-
-            QByteArray result(qsizetype(source->size()), Qt::Uninitialized);
-            qint64     position = 0;
-            while (position < source->size()) {
-                const qint64 requested = qMin<qint64>(LocalMediaStore::ManagedChunkSize, source->size() - position);
-                const qint64 count     = source->read(position, result.data() + position, requested, &error);
-                if (count <= 0 || count > requested) {
-                    return { {}, error.isEmpty() ? QStringLiteral("The local media cache is incomplete") : error };
-                }
-                position += count;
-            }
-            if (!reference.checksum.isEmpty()
-                && QCryptographicHash::hash(result, QCryptographicHash::Sha256) != reference.checksum) {
-                return { {}, QStringLiteral("The local media cache failed its integrity check") };
-            }
-            return { result, {} };
+            position += count;
         }
-        return { {}, QStringLiteral("The local media cache is incomplete") };
+        if (!reference.checksum.isEmpty()
+            && QCryptographicHash::hash(result, QCryptographicHash::Sha256) != reference.checksum)
+            return { {}, QStringLiteral("The local media cache failed its integrity check") };
+        return { result, {} };
     }
 
 } // namespace
@@ -408,8 +391,31 @@ namespace {
         return true;
     }
 
+    // QIODevice::read(maxSize) may return a short read on a sequential
+    // provider. Fill the chunk or reach EOF, and never confuse an I/O error
+    // with an empty file.
+    bool readInputChunk(QIODevice &device, qint64 size, QByteArray *chunk, QString *error)
+    {
+        chunk->resize(qsizetype(size));
+        qint64 total = 0;
+        while (total < size) {
+            const auto count = device.read(chunk->data() + total, size - total);
+            if (count < 0) {
+                if (error)
+                    *error = device.errorString().isEmpty() ? QStringLiteral("Could not read media source")
+                                                           : device.errorString();
+                return false;
+            }
+            if (!count)
+                break;
+            total += count;
+        }
+        chunk->resize(qsizetype(total));
+        return true;
+    }
+
     bool fingerprintDevice(QIODevice &device, const QByteArray &idKey, Fingerprint *fingerprint, QString *error,
-                           bool keepChunkHashes = false)
+                           bool keepChunkHashes = false, const LocalMediaStore::ImportProgress &progress = {})
     {
         if (!fingerprint || idKey.isEmpty()) {
             if (error)
@@ -430,14 +436,20 @@ namespace {
                                                                             QCA::SymmetricKey(idKey));
         }
         qint64 total = 0;
-        while (!device.atEnd()) {
-            const QByteArray chunk = device.read(LocalMediaStore::ManagedChunkSize);
-            if (chunk.isEmpty()) {
-                if (device.atEnd())
-                    break;
+        for (;;) {
+            if (progress && !progress(0)) {
                 if (error)
-                    *error = device.errorString().isEmpty() ? QStringLiteral("Could not read media source")
-                                                            : device.errorString();
+                    *error = QStringLiteral("Media import cancelled");
+                return false;
+            }
+            QByteArray chunk;
+            if (!readInputChunk(device, LocalMediaStore::ManagedChunkSize, &chunk, error))
+                return false;
+            if (chunk.isEmpty())
+                break;
+            if (progress && !progress(chunk.size())) {
+                if (error)
+                    *error = QStringLiteral("Media import cancelled");
                 return false;
             }
             if (total > std::numeric_limits<qint64>::max() - chunk.size()) {
@@ -494,7 +506,7 @@ namespace {
 
     QString writeManagedChunkedBlob(QIODevice &plain, qint64 plainSize, QIODevice &output, const QByteArray &masterKey,
                                     const QByteArray &idKey, const QByteArray &expectedBlobId,
-                                    const QByteArray &expectedChecksum)
+                                    const QByteArray &expectedChecksum, const LocalMediaStore::ImportProgress &progress = {})
     {
         if (plainSize < 0 || masterKey.size() != SecureEnvelope::MasterKeySize || idKey.isEmpty()
             || expectedBlobId.size() != 32 || expectedChecksum.size() != 32) {
@@ -513,10 +525,14 @@ namespace {
         QByteArray firstEnvelope;
         if (header.chunkCount > 0) {
             const qint64     expected = expectedChunkSize(header, 0);
-            const QByteArray chunk    = plain.read(expected);
-            if (chunk.size() != expected)
-                return plain.errorString().isEmpty() ? QStringLiteral("Could not read media source")
-                                                     : plain.errorString();
+            QByteArray chunk;
+            QString error;
+            if (progress && !progress(0))
+                return QStringLiteral("Media import cancelled");
+            if (!readInputChunk(plain, expected, &chunk, &error) || chunk.size() != expected)
+                return error.isEmpty() ? QStringLiteral("Could not read media source") : error;
+            if (progress && !progress(chunk.size()))
+                return QStringLiteral("Media import cancelled");
             blobHash.addData(chunk);
             checksumHash.addData(chunk);
             const auto sealed = SecureEnvelope::seal(chunk, masterKey, managedChunkContext(expectedBlobId, header, 0));
@@ -548,10 +564,14 @@ namespace {
 
         for (quint64 index = 1; index < header.chunkCount; ++index) {
             const qint64     expected = expectedChunkSize(header, index);
-            const QByteArray chunk    = plain.read(expected);
-            if (chunk.size() != expected)
-                return plain.errorString().isEmpty() ? QStringLiteral("Could not read media source")
-                                                     : plain.errorString();
+            QByteArray chunk;
+            QString error;
+            if (progress && !progress(0))
+                return QStringLiteral("Media import cancelled");
+            if (!readInputChunk(plain, expected, &chunk, &error) || chunk.size() != expected)
+                return error.isEmpty() ? QStringLiteral("Could not read media source") : error;
+            if (progress && !progress(chunk.size()))
+                return QStringLiteral("Media import cancelled");
             blobHash.addData(chunk);
             checksumHash.addData(chunk);
             const auto sealed
@@ -567,8 +587,11 @@ namespace {
                                                       : output.errorString();
         }
 
-        const QByteArray extra = plain.read(1);
-        if (!extra.isEmpty() || !plain.atEnd())
+        QByteArray extra;
+        QString readError;
+        if (!readInputChunk(plain, 1, &extra, &readError))
+            return readError;
+        if (!extra.isEmpty())
             return QStringLiteral("Media source changed while it was being imported");
         if (blobHash.result() != expectedBlobId || checksumHash.result() != expectedChecksum)
             return QStringLiteral("Media source changed while it was being imported");
@@ -1357,46 +1380,65 @@ LocalMediaStore::opaqueMediaCache(const QString &provider, const QString &immuta
     return cache->isValid() ? cache : std::shared_ptr<MediaPartialChunkCache> {};
 }
 
-LocalMediaResult LocalMediaStore::importFile(const QString &fileName, const QUuid &attachmentId)
+LocalMediaResult LocalMediaStore::importFile(const QString &fileName, const QUuid &attachmentId,
+                                             const ImportProgress &progress)
 {
     const QFileInfo before(fileName);
     if (!before.isFile())
         return { {}, QStringLiteral("The selected media source is not a regular file") };
-    const QString mediaType = mediaTypeForFile(before.absoluteFilePath());
+    const QString path = before.absoluteFilePath();
+    const auto open = [before, path]() -> std::unique_ptr<QIODevice> {
+        const QFileInfo current(path);
+        if (!current.isFile() || current.size() != before.size() || current.lastModified() != before.lastModified())
+            return {};
+        auto file = std::make_unique<QFile>(path);
+        return file->open(QIODevice::ReadOnly) ? std::move(file) : nullptr;
+    };
+    auto result = importSource(open, before.fileName(), mediaTypeForFile(path), before.size(), attachmentId, progress);
+    const QFileInfo after(path);
+    if (result && (after.size() != before.size() || after.lastModified() != before.lastModified()))
+        return { {}, QStringLiteral("The selected media source changed while it was being imported") };
+    return result;
+}
 
-    QFile file(before.absoluteFilePath());
-    if (!file.open(QIODevice::ReadOnly))
-        return { {}, file.errorString() };
-
-    QString    keyError;
+LocalMediaResult LocalMediaStore::importSource(const InputFactory &open, const QString &originalName,
+                                               const QString &mediaType, qint64 expectedSize,
+                                               const QUuid &attachmentId, const ImportProgress &progress)
+{
+    if (!open || (progress && !progress(0)))
+        return { {}, QStringLiteral("Media import cancelled") };
+    QString keyError;
     const auto key = masterKey(&keyError);
     if (key.isEmpty())
         return { {}, keyError };
     const auto idKey = SecureEnvelope::deriveKey(key, KeyDomain::LocalMedia);
-
+    auto input = open();
+    if (!input || !input->isReadable())
+        return { {}, QStringLiteral("Could not open media source") };
     Fingerprint fingerprint;
-    QString     fingerprintError;
-    if (!fingerprintDevice(file, idKey, &fingerprint, &fingerprintError))
-        return { {}, fingerprintError };
-    const QFileInfo afterFingerprint(before.absoluteFilePath());
-    if (fingerprint.size != before.size() || afterFingerprint.size() != before.size()
-        || afterFingerprint.lastModified() != before.lastModified()) {
-        return { {}, QStringLiteral("The selected media source changed while it was being imported") };
-    }
+    QString error;
+    if (!fingerprintDevice(*input, idKey, &fingerprint, &error, false, progress))
+        return { {}, error };
+    input.reset();
+    if (expectedSize >= 0 && fingerprint.size != expectedSize)
+        return { {}, QStringLiteral("The media source size changed while it was being imported") };
 
     MediaReference reference;
-    reference.id           = attachmentId.isNull() ? QUuid::createUuid() : attachmentId;
-    reference.blobId       = fingerprint.blobId;
-    reference.originalName = before.fileName();
+    reference.id = attachmentId.isNull() ? QUuid::createUuid() : attachmentId;
+    reference.blobId = fingerprint.blobId;
+    reference.originalName = QFileInfo(originalName).fileName();
     reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
-    reference.mediaType    = mediaType;
-    reference.size         = fingerprint.size;
-    reference.checksum     = fingerprint.checksum;
+    reference.mediaType = mediaType;
+    reference.size = fingerprint.size;
+    reference.checksum = fingerprint.checksum;
     retain(reference);
-    const QString path = blobPath(fingerprint.blobId);
+    if (progress && !progress(0))
+        return { {}, QStringLiteral("Media import cancelled") };
+    const auto path = blobPath(reference.blobId);
     if (!QFileInfo::exists(path)) {
-        if (!file.seek(0))
-            return { {}, file.errorString() };
+        input = open();
+        if (!input || !input->isReadable())
+            return { {}, QStringLiteral("Could not reopen media source") };
         if (!QDir().mkpath(QFileInfo(path).absolutePath()))
             return { {}, QStringLiteral("Failed to create local media directory") };
         QSaveFile output(path);
@@ -1404,14 +1446,15 @@ LocalMediaResult LocalMediaStore::importFile(const QString &fileName, const QUui
         if (!output.open(QIODevice::WriteOnly))
             return { {}, output.errorString() };
         output.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        const QString writeError = writeManagedChunkedBlob(file, fingerprint.size, output, key, idKey,
-                                                           fingerprint.blobId, fingerprint.checksum);
-        if (!writeError.isEmpty())
-            return { {}, writeError };
+        error = writeManagedChunkedBlob(*input, fingerprint.size, output, key, idKey,
+                                        fingerprint.blobId, fingerprint.checksum, progress);
+        if (!error.isEmpty())
+            return { {}, error };
+        if (progress && !progress(0))
+            return { {}, QStringLiteral("Media import cancelled") };
         if (!output.commit())
             return { {}, output.errorString() };
     }
-
     return { reference, {} };
 }
 
@@ -1901,36 +1944,66 @@ bool LocalMediaStore::hasExternalSource(const MediaReference &reference) const
     return !reference.blobId.isEmpty() && QFileInfo::exists(contentSourcePath(reference.blobId));
 }
 
-void LocalMediaStore::registerCachedMediaFactory(QObject *owner, CachedMediaFactory factory)
+void LocalMediaStore::registerCachedMediaFactory(const QString &provider, QObject *owner, CachedMediaFactory factory)
 {
-    if (!owner || !factory)
+    if (provider.isEmpty() || !owner || !factory)
         return;
     auto &registry = cachedMediaFactoryRegistry();
     {
         const QMutexLocker lock(&registry.mutex);
-        registry.factories.append({ owner, std::move(factory) });
+        const auto previous = registry.factories.constFind(provider);
+        const bool alreadyConnected = previous != registry.factories.cend() && previous->owner == owner;
+        registry.factories.insert(provider, { owner, std::move(factory) });
+        if (alreadyConnected)
+            return;
     }
-    QObject::connect(owner, &QObject::destroyed, [owner] {
-        auto              &registry = cachedMediaFactoryRegistry();
+    QObject::connect(owner, &QObject::destroyed, [provider, owner] {
+        auto &registry = cachedMediaFactoryRegistry();
         const QMutexLocker lock(&registry.mutex);
-        registry.factories.removeIf([owner](const CachedMediaFactoryEntry &entry) { return entry.owner == owner; });
+        const auto found = registry.factories.find(provider);
+        if (found != registry.factories.end() && found->owner == owner)
+            registry.factories.erase(found);
     });
 }
 
-LocalMediaDataResult LocalMediaStore::data(const MediaReference &reference) const
+std::unique_ptr<MediaSource> LocalMediaStore::cachedMediaSource(const MediaReference &reference)
+{
+    if (reference.remoteData.isEmpty())
+        return {};
+    QList<CachedMediaFactory> factories;
+    {
+        auto &registry = cachedMediaFactoryRegistry();
+        const QMutexLocker lock(&registry.mutex);
+        for (const auto &entry : registry.factories)
+            factories.append(entry.factory);
+    }
+    for (const auto &factory : factories) {
+        auto source = factory(reference);
+        if (!source)
+            continue;
+        QString error;
+        if (source->open(&error) && source->size() == reference.size) {
+            source->close();
+            return source;
+        }
+    }
+    return {};
+}
+
+LocalMediaDataResult LocalMediaStore::data(const MediaReference &reference, qint64 maxBytes) const
 {
     auto held = reference;
     retain(held);
     if (const auto managed = managedReference(reference); managed)
-        return data(managed.value.blobId);
+        return data(managed.value.blobId, maxBytes);
 
     const auto source = externalSource(reference);
     if (!source) {
         if (!reference.remoteData.isEmpty())
-            return completeCachedMediaData(reference);
+            return completeCachedMediaData(reference, maxBytes);
         return { {}, source.error };
     }
-    if (source.value.size > qint64(std::numeric_limits<qsizetype>::max()))
+    if (source.value.size > maxBytes || source.value.size > qint64(std::numeric_limits<qsizetype>::max()))
         return { {}, QStringLiteral("The external media source is too large to materialize in memory") };
 
     QFile file(source.value.fileName);
@@ -1965,7 +2038,7 @@ LocalMediaDataResult LocalMediaStore::data(const MediaReference &reference) cons
     return { result, {} };
 }
 
-LocalMediaDataResult LocalMediaStore::data(const QByteArray &blobId) const
+LocalMediaDataResult LocalMediaStore::data(const QByteArray &blobId, qint64 maxBytes) const
 {
     MediaReference held;
     held.blobId = blobId;
@@ -1976,7 +2049,7 @@ LocalMediaDataResult LocalMediaStore::data(const QByteArray &blobId) const
             const auto probe = readManagedRangeImpl(blobId, 0, 0);
             if (!probe)
                 return { {}, probe.error };
-            if (probe.totalSize > qint64(std::numeric_limits<qsizetype>::max()))
+            if (probe.totalSize > maxBytes || probe.totalSize > qint64(std::numeric_limits<qsizetype>::max()))
                 return { {}, QStringLiteral("The local media source is too large to materialize in memory") };
             const auto all = readManagedRangeImpl(blobId, 0, probe.totalSize);
             return all ? LocalMediaDataResult { all.value, {} } : LocalMediaDataResult { {}, all.error };
@@ -1988,7 +2061,14 @@ LocalMediaDataResult LocalMediaStore::data(const QByteArray &blobId) const
             return { {}, keyError };
         if (!managed.open(QIODevice::ReadOnly))
             return { {}, managed.errorString() };
-        return openLegacyManagedBlob(managed, key, blobId);
+        // The legacy envelope is materialized as a whole; check its encrypted
+        // size before reading (conservatively includes the envelope overhead).
+        if (managed.size() > maxBytes)
+            return { {}, QStringLiteral("The media source exceeds the requested size limit") };
+        auto loaded = openLegacyManagedBlob(managed, key, blobId);
+        if (loaded && loaded.value.size() > maxBytes)
+            return { {}, QStringLiteral("The media source exceeds the requested size limit") };
+        return loaded;
     }
 
     // Legacy external sources were content-addressed. New lazy external sources
@@ -2003,7 +2083,7 @@ LocalMediaDataResult LocalMediaStore::data(const QByteArray &blobId) const
         return { {}, source.error };
     legacyReference.size     = source.value.size;
     legacyReference.checksum = source.value.checksum;
-    return data(legacyReference);
+    return data(legacyReference, maxBytes);
 }
 
 bool LocalMediaStore::containsManagedBlob(const QByteArray &blobId) const

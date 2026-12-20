@@ -15,8 +15,10 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <limits>
 
 class QObject;
+class QIODevice;
 
 namespace AnyKeep {
 
@@ -145,7 +147,17 @@ public:
     static constexpr qint64 ManagedChunkSize  = 1024 * 1024;
     static constexpr qint64 ExternalChunkSize = 1024 * 1024;
 
-    LocalMediaResult importFile(const QString &fileName, const QUuid &attachmentId = {});
+    // Open a fresh readable device for each pass. The first pass computes the
+    // content identity, the second writes authenticated chunks (unless deduplicated).
+    // Both passes are bounded to one chunk and may use a sequential device.
+    // Progress gets a byte delta; return false to cancel before committing the blob.
+    using InputFactory = std::function<std::unique_ptr<QIODevice>()>;
+    using ImportProgress = std::function<bool(qint64)>;
+    LocalMediaResult importSource(const InputFactory &open, const QString &originalName, const QString &mediaType,
+                                  qint64 expectedSize = -1, const QUuid &attachmentId = {},
+                                  const ImportProgress &progress = {});
+    LocalMediaResult importFile(const QString &fileName, const QUuid &attachmentId = {},
+                                const ImportProgress &progress = {});
     // Keep the original file in place. Linking is metadata-only: content
     // fingerprinting is deferred until publication/integrity requires it.
     LocalMediaResult referenceFile(const QString &fileName, const QUuid &attachmentId = {});
@@ -168,8 +180,9 @@ public:
     // available locally: a managed blob, an external file, or a complete
     // downloaded remote cache. Partial remote caches return an error; this
     // method never starts network I/O.
-    LocalMediaDataResult  data(const QByteArray &blobId) const;
-    LocalMediaDataResult  data(const MediaReference &reference) const;
+    LocalMediaDataResult  data(const QByteArray &blobId, qint64 maxBytes = std::numeric_limits<qint64>::max()) const;
+    LocalMediaDataResult  data(const MediaReference &reference,
+                                qint64 maxBytes = std::numeric_limits<qint64>::max()) const;
     LocalMediaRangeResult readManagedRange(const QByteArray &blobId, qint64 offset, qint64 maxSize) const;
     LocalMediaRangeResult readManagedRange(const MediaReference &reference, qint64 offset, qint64 maxSize) const;
     LocalMediaExternalSourceResult externalSource(const MediaReference &reference) const;
@@ -204,7 +217,8 @@ public:
     // workers), must be thread-safe, must not perform network I/O, and return
     // null when the cache is incomplete or the reference is not theirs.
     using CachedMediaFactory = std::function<std::unique_ptr<MediaSource>(const MediaReference &)>;
-    static void registerCachedMediaFactory(QObject *owner, CachedMediaFactory factory);
+    static void registerCachedMediaFactory(const QString &provider, QObject *owner, CachedMediaFactory factory);
+    static std::unique_ptr<MediaSource> cachedMediaSource(const MediaReference &reference);
 
 private:
     friend class IrisProgressiveMediaLiveTest;

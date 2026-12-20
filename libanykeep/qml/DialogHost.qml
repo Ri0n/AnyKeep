@@ -49,21 +49,43 @@ Item {
             }
         }
 
-        footer: RowLayout {
-            spacing: 8
-
-            Item { Layout.fillWidth: true }
+        footer: ColumnLayout {
+            id: buttons
+            spacing: 4
+            readonly property bool hasAlternative: root.dialogService
+                                                  && (root.dialogService.alternativeText || "").length > 0
 
             Button {
-                visible: root.dialogService && root.dialogService.rejectText.length > 0
-                text: root.dialogService ? root.dialogService.rejectText : ""
-                onClicked: root.dialogService.reject()
+                Layout.fillWidth: true
+                visible: buttons.hasAlternative
+                text: root.dialogService ? root.dialogService.acceptText : ""
+                onClicked: root.dialogService.accept()
+            }
+            Button {
+                Layout.fillWidth: true
+                visible: buttons.hasAlternative
+                text: root.dialogService ? root.dialogService.alternativeText : ""
+                onClicked: root.dialogService.chooseAlternative()
             }
 
-            Button {
-                text: root.dialogService ? root.dialogService.acceptText : ""
-                highlighted: root.dialogService && root.dialogService.destructive
-                onClicked: root.dialogService.accept()
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Item { Layout.fillWidth: true }
+
+                Button {
+                    visible: root.dialogService && root.dialogService.rejectText.length > 0
+                    text: root.dialogService ? root.dialogService.rejectText : ""
+                    onClicked: root.dialogService.reject()
+                }
+
+                Button {
+                    text: root.dialogService ? root.dialogService.acceptText : ""
+                    visible: !buttons.hasAlternative
+                    highlighted: root.dialogService && root.dialogService.destructive
+                    onClicked: root.dialogService.accept()
+                }
             }
         }
     }

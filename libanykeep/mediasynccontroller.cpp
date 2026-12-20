@@ -139,6 +139,7 @@ QVariantMap MediaSyncController::statusForUri(const QString &uri) const
     return { { QStringLiteral("valid"), true },
              { QStringLiteral("progress"), fraction },
              { QStringLiteral("state"), int(snapshot.state) },
+             { QStringLiteral("complete"), snapshot.state == MediaSyncSnapshot::Complete },
              { QStringLiteral("error"), snapshot.error } };
 }
 } // namespace AnyKeep

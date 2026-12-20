@@ -219,6 +219,8 @@ qt_add_qml_module(
   androidplatformservices.h
   mobileapplication.cpp
   mobileapplication.h
+  mobilemediaimporter.cpp
+  mobilemediaimporter.h
   mobileeditorplatformbackend.cpp
   mobileeditorplatformbackend.h
   mobilebundledplugins.cpp

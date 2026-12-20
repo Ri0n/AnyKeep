@@ -14,6 +14,7 @@ Page {
     readonly property var keyboardInsets: Shared.KeyboardInsetsImpl {}
     readonly property bool hasNativeKeyboardInsets:
         typeof nativeKeyboardInsets !== "undefined" && nativeKeyboardInsets !== null
+        && nativeKeyboardInsets.available
     // The Android keyboard may overlap the Qt window instead of resizing it.
     // Work in content-item coordinates so the action strip never hides beneath
     // the IME, with no double offset on devices using adjustResize. Prefer the
@@ -67,6 +68,11 @@ Page {
         }
         if (editorPane.closeEditor())
             backRequested()
+    }
+    function closeForExternalNavigation() {
+        if (editorPane.blockEditor.mediaFullScreen)
+            editorPane.blockEditor.exitMediaFullScreen()
+        return editorPane.closeEditor()
     }
     function shareEditor() {
         if (checkpointEditor())

@@ -32,13 +32,38 @@ FocusScope {
     // partial remote cache cannot produce a clipboard image, so keep the action
     // absent while MediaSyncService is still waiting/transferring/failed.
     readonly property bool imageFullyAvailable:
-        Boolean(mediaRoot.syncStatus.valid) && Number(mediaRoot.syncStatus.state) === 3
+        Boolean(mediaRoot.syncStatus.valid) && Boolean(mediaRoot.syncStatus.complete)
     readonly property bool canCopyImage: image && mediaRoot.imageFullyAvailable
                                          && !!mediaRoot.editorView.editorBackend
                                          && typeof mediaRoot.editorView.editorBackend.copyBlockToClipboard === "function"
     readonly property bool canConvertToAttachment:
         image && !!mediaRoot.editorView.editorBackend
         && typeof mediaRoot.editorView.editorBackend.convertImageToAttachment === "function"
+    readonly property bool canResetPresentation:
+        block.mediaDisplayWidth > 0 || normalizedAlignment !== "center"
+    Action {
+        id: copyImageAction
+        text: qsTr("Copy")
+        enabled: mediaRoot.canCopyImage
+        onTriggered: mediaRoot.copyImage()
+    }
+    Action {
+        id: convertImageAction
+        text: qsTr("Convert to file")
+        enabled: mediaRoot.canConvertToAttachment
+        onTriggered: mediaRoot.convertToAttachment()
+    }
+    Action {
+        id: resetImageAction
+        text: qsTr("Reset size and alignment")
+        enabled: mediaRoot.canResetPresentation
+        onTriggered: mediaRoot.resetPresentation()
+    }
+    Action {
+        id: removeMediaAction
+        text: qsTr("Remove Media")
+        onTriggered: mediaRoot.editorView.removeMediaBlock(mediaRoot.block.index, true)
+    }
     property bool contextMenuCanView: false
     property bool contextMenuManaged: false
     property bool contextMenuKeptInPlace: false
@@ -170,19 +195,7 @@ FocusScope {
     }
 
     function openImageActionsMenu() {
-        const overlay = Overlay.overlay
-        if (!overlay) {
-            mediaImageActionsMenu.open()
-            return
-        }
-        const point = imageMenuButton.mapToItem(overlay, imageMenuButton.width, imageMenuButton.height)
-        const inset = 8
-        const menuWidth = Math.max(1, mediaImageActionsMenu.width)
-        const menuHeight = Math.max(1, mediaImageActionsMenu.height)
-        const edgeInset = Math.max(inset, mediaImageActionsMenu.topMargin)
-        const x = Math.max(edgeInset, Math.min(overlay.width - menuWidth - edgeInset, point.x - menuWidth))
-        const y = Math.max(edgeInset, Math.min(overlay.height - menuHeight - edgeInset, point.y + 6))
-        mediaImageActionsMenu.popup(overlay, x, y)
+        mediaImageActionsMenu.popupBelow(imageMenuButton)
     }
 
     function beginResize(direction) {
@@ -658,7 +671,7 @@ FocusScope {
                 fallbackTintMode: String(convertToAttachmentButton.palette.buttonText)
                 pixelSize: 20
             }
-            onClicked: mediaRoot.convertToAttachment()
+            action: convertImageAction
         }
 
         ToolButton {
@@ -669,7 +682,6 @@ FocusScope {
             height: imageActions.height
             padding: 4
             display: AbstractButton.IconOnly
-            enabled: mediaRoot.block.mediaDisplayWidth > 0 || mediaRoot.normalizedAlignment !== "center"
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Reset media size and alignment")
             contentItem: Shared.ThemedIconImpl {
@@ -680,7 +692,7 @@ FocusScope {
                 fallbackTintMode: String(resetImageButton.palette.buttonText)
                 pixelSize: 20
             }
-            onClicked: mediaRoot.resetPresentation()
+            action: resetImageAction
         }
 
         ToolButton {
@@ -756,29 +768,24 @@ FocusScope {
 
         MenuItem {
             objectName: "mediaCopyMenuItem-" + mediaRoot.block.index
-            text: qsTr("Copy")
+            action: copyImageAction
             visible: mediaRoot.canCopyImage
-            onTriggered: mediaRoot.copyImage()
         }
         MenuItem {
             objectName: "mediaConvertToAttachmentMenuItem-" + mediaRoot.block.index
-            text: qsTr("Convert to file")
+            action: convertImageAction
             visible: mediaRoot.canConvertToAttachment
-            onTriggered: mediaRoot.convertToAttachment()
         }
         MenuItem {
             objectName: "mediaResetPresentationMenuItem-" + mediaRoot.block.index
-            text: qsTr("Reset size and alignment")
-            enabled: mediaRoot.block.mediaDisplayWidth > 0 || mediaRoot.normalizedAlignment !== "center"
-            onTriggered: mediaRoot.resetPresentation()
+            action: resetImageAction
         }
         MenuSeparator {
             objectName: "mediaActionsRemoveSeparator-" + mediaRoot.block.index
         }
         MenuItem {
             objectName: "mediaActionsRemoveMenuItem-" + mediaRoot.block.index
-            text: qsTr("Remove Media")
-            onTriggered: mediaRoot.editorView.removeMediaBlock(mediaRoot.block.index, true)
+            action: removeMediaAction
         }
     }
 
@@ -791,10 +798,9 @@ FocusScope {
         // hover. Only Copy/View share the first section (no separator).
         MenuItem {
             objectName: "mediaContextCopyItem-" + mediaRoot.block.index
-            text: qsTr("Copy")
+            action: copyImageAction
             visible: mediaRoot.canCopyImage
             height: visible ? implicitHeight : 0
-            onTriggered: mediaRoot.copyImage()
         }
         MenuItem {
             objectName: "mediaContextViewItem-" + mediaRoot.block.index
@@ -854,11 +860,9 @@ FocusScope {
         }
         MenuItem {
             objectName: "mediaContextResetItem-" + mediaRoot.block.index
-            text: qsTr("Reset Size and Alignment")
+            action: resetImageAction
             visible: mediaRoot.visual
             height: visible ? implicitHeight : 0
-            enabled: mediaRoot.block.mediaDisplayWidth > 0 || mediaRoot.normalizedAlignment !== "center"
-            onTriggered: mediaRoot.resetPresentation()
         }
         MenuItem {
             objectName: "mediaContextShowTranscriptItem-" + mediaRoot.block.index
@@ -884,8 +888,7 @@ FocusScope {
         }
         MenuItem {
             objectName: "mediaContextRemoveItem-" + mediaRoot.block.index
-            text: qsTr("Remove Media")
-            onTriggered: mediaRoot.editorView.removeMediaBlock(mediaRoot.block.index, true)
+            action: removeMediaAction
         }
     }
 }
