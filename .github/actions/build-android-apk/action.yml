@@ -48,7 +48,7 @@ runs:
   steps:
     # Keep the CMake version required by the NDK and Conan's zlib recipe.
     - name: Set up shared Android build environment
-      uses: Ri0n/ci-toolkit/actions/setup-android@327a640f5ab9e80e5fd93ecaa62d92c403358ab2
+      uses: Ri0n/ci-toolkit/actions/setup-android@dcd0ccf65cf04d04e9e0ffe1ddfa4aacf002698a
       with:
         qt-version: ${{ inputs.qt-version }}
         qt-modules: qtmultimedia qttasktree
@@ -64,7 +64,7 @@ runs:
         GH_TOKEN: ${{ inputs.github-token }}
       run: |
         set -euo pipefail
-        mkdir -p qca-sdk iris-sdk qtkeychain-sdk
+        mkdir -p qca-sdk iris-sdk
 
         gh release download "${{ inputs.qca-tag }}" --repo psi-im/qca \
           -p "qca3-qt6-android-${{ inputs.abi }}.zip" -O qca.zip
@@ -76,11 +76,8 @@ runs:
         test -d qca-sdk/lib/cmake/Qca3-qt6
         test -d iris-sdk/lib/cmake/Iris
 
-    # QtKeychain 0.14.3 uses the deprecated Android KeyPairGeneratorSpec
-    # backend. It can fail to retrieve the RSA key even on a clean install.
-    # Keep desktop packages on their existing pinned SDK and build the modern,
-    # Android-only backend from the commit pinned in dependencies.lock.json.
-    - name: Build pinned Android QtKeychain
+    # Use the exact modern Android KeyStore backend pinned in the lock.
+    - name: Verify prebuilt QtKeychain SDK
       shell: ci-android {0}
       run: |
         set -euo pipefail
@@ -91,35 +88,16 @@ runs:
         print(android['version'], android['commit'])
         PY
         )
-        test "${#qtkeychain_commit}" -eq 40
-        curl --fail --location --retry 5 --retry-all-errors \
-          "https://github.com/frankosterfeld/qtkeychain/archive/${qtkeychain_commit}.tar.gz" \
-          -o qtkeychain-android-source.tar.gz
-        mkdir -p qtkeychain-source
-        tar -xzf qtkeychain-android-source.tar.gz --strip-components=1 -C qtkeychain-source
-        grep -F "set(QTKEYCHAIN_VERSION ${qtkeychain_version})" qtkeychain-source/CMakeLists.txt
-        grep -F "using android::security::keystore::KeyGenParameterSpec;" \
-          qtkeychain-source/qtkeychain/keychain_android.cpp
-        qt_cmake=$(find "$QT_ROOT_DIR" -type f -name qt-cmake -print -quit)
-        test -x "$qt_cmake"
-        "$qt_cmake" -S qtkeychain-source -B qtkeychain-build -G Ninja \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_INSTALL_PREFIX="$PWD/qtkeychain-sdk" \
-          -DCMAKE_INSTALL_LIBDIR=lib \
-          -DCMAKE_INSTALL_INCLUDEDIR=include \
-          -DANDROID_NDK="$ANDROID_NDK_ROOT" \
-          -DANDROID_PLATFORM="android-${{ inputs.android-api }}" \
-          -DBUILD_SHARED_LIBS=OFF \
-          -DBUILD_TEST_APPLICATION=OFF \
-          -DBUILD_TRANSLATIONS=OFF \
-          -DBUILD_TESTING=OFF \
-          -DLIBSECRET_SUPPORT=OFF
-        cmake --build qtkeychain-build --parallel 4
-        cmake --install qtkeychain-build
-        test -f qtkeychain-sdk/include/qt6keychain/keychain.h
-        test -f qtkeychain-sdk/lib/cmake/Qt6Keychain/Qt6KeychainConfig.cmake
-        test -f qtkeychain-sdk/lib/libqt6keychain.a
-        echo "Android QtKeychain: ${qtkeychain_version} (${qtkeychain_commit})"
+        metadata="$QT_ROOT_DIR/share/ci-toolkit/qtkeychain/sdk.txt"
+        grep -Fx "version=$qtkeychain_version" "$metadata"
+        grep -Fx "commit=$qtkeychain_commit" "$metadata"
+        grep -Fx "abi=${{ inputs.abi }}" "$metadata"
+        min_api=$(sed -n 's/^min-api=//p' "$metadata")
+        [[ "$min_api" =~ ^[0-9]+$ ]]
+        (( min_api <= ${{ inputs.android-api }} ))
+        test -f "$QT_ROOT_DIR/include/qt6keychain/keychain.h"
+        test -f "$QT_ROOT_DIR/lib/cmake/Qt6Keychain/Qt6KeychainConfig.cmake"
+        test -f "$QT_ROOT_DIR/lib/libqt6keychain.a"
 
     - name: Install Conan for Android target dependencies
       shell: ci-android {0}
@@ -240,7 +218,7 @@ runs:
           -DANYKEEP_XMPP_BACKEND=IRIS \
           -DANYKEEP_QCA_SDK_ROOT="$qca_root" \
           -DANYKEEP_IRIS_SDK_ROOT="$PWD/iris-sdk" \
-          -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$PWD/qtkeychain-sdk" \
+          -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$QT_ROOT_DIR" \
           -DANYKEEP_USE_CONAN=ON \
           -DANYKEEP_BUILD_BUNDLED_QCA="$bundled_qca" \
           -DANYKEEP_BUILD_BUNDLED_IRIS=OFF \
