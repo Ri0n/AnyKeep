@@ -35,6 +35,7 @@
     "qtkeychain": {
         "tag": "deps-qtkeychain-0.14.3-r1-qt6.12",
         "version": "0.14.3",
+        "commit": "38ff50766c7e4ec490fecb2d9939b7cdc4b74b8e",
         "revision": "r1",
         "nightly_compatibility": "same-minor",
         "android_source": {

@@ -27,7 +27,25 @@ for alias in libqca3-qt6.3.dylib libqca3-qt6.dylib; do
     ln -s "$(basename "${qca_versions[0]}")" "qca-sdk/lib/$alias"
   fi
 done
-export OSXCROSS_EXTRA_ROOTS="$PWD/qca-sdk;$PWD/iris-sdk;$PWD/qtkeychain-sdk;$PWD/openssl-sdk;$PWD/libarchive-sdk"
+keychain="/opt/qtkeychain/$ARCH"
+read -r keychain_version keychain_commit < <(python3 - <<'PY'
+import json
+with open("dependencies.lock.json", encoding="utf-8") as f:
+    keychain = json.load(f)["qtkeychain"]
+print(keychain["version"], keychain["commit"])
+PY
+)
+metadata="$keychain/share/ci-toolkit/qtkeychain/sdk.txt"
+grep -Fx "version=$keychain_version" "$metadata"
+grep -Fx "commit=$keychain_commit" "$metadata"
+grep -Fx "arch=$ARCH" "$metadata"
+# The package deployment target must not be older than the SDK's.
+keychain_min=$(sed -n 's/^min-macos=//p' "$metadata")
+[[ "$keychain_min" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+test "$(printf '%s\n' "$keychain_min" "$target" | sort -V | head -n 1)" = "$keychain_min"
+test -f "$keychain/lib/cmake/Qt6Keychain/Qt6KeychainConfig.cmake"
+test -f "$keychain/lib/libqt6keychain.a"
+export OSXCROSS_EXTRA_ROOTS="$PWD/qca-sdk;$PWD/iris-sdk;$PWD/openssl-sdk;$PWD/libarchive-sdk"
 export OSXCROSS_BUILD_DIR="$PWD/build/package"
 bash /opt/ci-toolkit/osxcross/configure.sh "$ARCH" "$target" \
   -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
@@ -44,7 +62,7 @@ bash /opt/ci-toolkit/osxcross/configure.sh "$ARCH" "$target" \
   -DANYKEEP_XMPP_BACKEND=IRIS \
   -DANYKEEP_QCA_SDK_ROOT="$PWD/qca-sdk" \
   -DANYKEEP_IRIS_SDK_ROOT="$PWD/iris-sdk" \
-  -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$PWD/qtkeychain-sdk" \
+  -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$keychain" \
   -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
   -DANYKEEP_BUILD_BUNDLED_IRIS=OFF \
   -DANYKEEP_BUILD_BUNDLED_QXMPP=OFF \

@@ -386,34 +386,28 @@ jobs:
 
       - name: Set up Qt and osxcross
         id: cross
-        uses: Ri0n/ci-toolkit/actions/setup-osxcross@75ac264b4f872ae50fe3d4a073999c47178eb82b
+        uses: Ri0n/ci-toolkit/actions/setup-osxcross@dcd0ccf65cf04d04e9e0ffe1ddfa4aacf002698a
         with:
           qt-version: ${{ env.QT_VERSION }}
           qt-modules: qtmultimedia qttasktree
 
-      - name: Download QCA/Iris/QtKeychain SDKs
+      - name: Download QCA/Iris SDKs
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir qca-sdk iris-sdk qtkeychain-sdk
+          mkdir qca-sdk iris-sdk
           gh release download "$QCA_TAG" --repo psi-im/qca \
             -p "qca3-qt6-macos-${{ matrix.arch }}.zip" -O qca.zip
           gh release download "$IRIS_TAG" --repo psi-im/iris \
             -p "iris-qt6-macos-${{ matrix.arch }}.zip" -O iris.zip
-          qtkeychain_asset="qtkeychain-${QTKEYCHAIN_VERSION}-${QTKEYCHAIN_REVISION}-${QT_SDK_SUFFIX}-macos-${{ matrix.arch }}.tar.gz"
-          gh release download "$QTKEYCHAIN_TAG" --repo "$GITHUB_REPOSITORY" \
-            -p "$qtkeychain_asset" -O qtkeychain.tar.gz
           (cd qca-sdk && cmake -E tar xvf ../qca.zip)
           (cd iris-sdk && cmake -E tar xvf ../iris.zip)
-          tar -xzf qtkeychain.tar.gz -C qtkeychain-sdk
           test -d qca-sdk/lib/cmake/Qca3-qt6
           test -f qca-sdk/lib/libcrypto.3.dylib
           test -f qca-sdk/lib/libssl.3.dylib
           test -d iris-sdk/lib/cmake/Iris
-          test -f qtkeychain-sdk/lib/cmake/Qt6Keychain/Qt6KeychainConfig.cmake
-          test -f qtkeychain-sdk/lib/libqt6keychain.a
 
       - name: Download matching OpenSSL headers and SDK
         env:
