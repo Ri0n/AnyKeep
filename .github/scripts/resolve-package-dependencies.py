@@ -130,13 +130,9 @@ def latest_compatible_qtkeychain(locked: dict, qt_sdk_suffix: str) -> tuple[str,
         version_text = ".".join(str(part) for part in version)
         revision_text = f"r{revision}"
         prefix = f"qtkeychain-{version_text}-{revision_text}-{qt_sdk_suffix}"
-        required_assets = {
-            f"{prefix}-windows-x64.tar.gz",
-            f"{prefix}-macos-arm64.tar.gz",
-            f"{prefix}-macos-x86_64.tar.gz",
-            f"{prefix}-android-arm64-v8a.tar.gz",
-            f"{prefix}-android-x86_64.tar.gz",
-        }
+        # Only Windows consumes QtKeychain release assets; the cross images
+        # carry Android/macOS SDKs and native macOS CI builds the locked source.
+        required_assets = {f"{prefix}-windows-x64.tar.gz"}
         assets = {asset.get("name", "") for asset in release.get("assets", [])}
         if not required_assets.issubset(assets):
             continue

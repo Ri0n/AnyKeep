@@ -30,8 +30,11 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertIn("navigation.currentItem.canHandleBack", main)
         self.assertIn("canHandleBack: notesPage.canHandleBack", root)
         self.assertIn("return notesPage.handleBack()", root)
-        self.assertIn("canHandleBack: manager.searchExpanded", notes)
-        self.assertRegex(notes, r'if \(!canHandleBack\)\s*return false\s*'
+        self.assertIn("canHandleBack: shareMode || manager.searchExpanded", notes)
+        self.assertRegex(notes, r'function handleBack\(\)\s*\{\s*'
+                                r'if \(mobileApp\.sharePending\)\s*\{\s*'
+                                r'if \(!mobileApp\.shareBusy\)\s*mobileApp\.cancelPendingShare\(\)\s*return true\s*\}'
+                                r'\s*if \(!manager\.searchExpanded\)\s*return false\s*'
                                 r'manager\.closeSearch\(\)\s*Qt\.inputMethod\.hide\(\)\s*return true')
 
     def test_android_back_uses_same_safe_close_path_as_window_close(self):
@@ -39,6 +42,8 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertRegex(
             qml,
             r'function navigateBack\(\)\s*\{\s*'
+            r'if \(mobileApp\.sharePending\)\s*\{\s*'
+            r'if \(!mobileApp\.shareBusy\)\s*mobileApp\.cancelPendingShare\(\)\s*return\s*\}\s*'
             r'if \(backupDialog\.visible\)\s*\{\s*'
             r'if \(!mobileApp\.backupController\.busy\)\s*'
             r'backupDialog\.close\(\)\s*return\s*\}\s*'

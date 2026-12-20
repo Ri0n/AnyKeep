@@ -1107,8 +1107,8 @@ private slots:
         QCOMPARE(open->mapToItem(root, QPointF()), openBefore);
         QCOMPARE(save->mapToItem(root, QPointF()), saveBefore);
         QCOMPARE(remove->mapToItem(root, QPointF()), removeBefore);
-        const QRectF cardRect   = card->mapToItem(root, QRectF(0, 0, card->width(), card->height()));
-        const QRectF removeRect = remove->mapToItem(root, QRectF(0, 0, remove->width(), remove->height()));
+        const QRectF cardRect   = card->mapRectToItem(root, QRectF(0, 0, card->width(), card->height()));
+        const QRectF removeRect = remove->mapRectToItem(root, QRectF(0, 0, remove->width(), remove->height()));
         QVERIFY(cardRect.contains(removeRect));
     }
 
