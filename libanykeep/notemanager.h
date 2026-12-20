@@ -69,6 +69,7 @@ public:
     void registerStorage(std::unique_ptr<NoteStorage> storage);
     void unregisterStorage(NoteStorage *storage);
     bool loadAll();
+    void setBackgroundSuspended(bool suspended);
 
     virtual QList<Note> noteList(int count = -1) const; // virtual for plugins
     QList<Note>         noteList(int offset, int limit, const QString &titleFilter) const;
@@ -109,6 +110,7 @@ private:
     mutable std::list<NoteStorage::Ptr>             _prioCache;
     std::map<QString, std::unique_ptr<NoteStorage>> _ownedStorages;
     NotesIndex                                     *_notesIndex;
+    bool                                            backgroundSuspended_ { false };
 };
 
 }

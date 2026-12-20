@@ -37,7 +37,7 @@ public:
 
     bool supportsMedia() const override { return mediaSupported; }
     void checkMediaPublicationsAsync(XmppRemoteNote note) override { checkedMediaNotes.append(std::move(note)); }
-    void start() override {}
+    void start() override { ++startCalls; }
     void setConfig(const XmppConfig &config) override { config_ = config; }
     void shutdown() override { ++shutdownCalls; }
     void checkConnectionAfterResume() override { ++wakeupProbes; }
@@ -160,6 +160,7 @@ public:
     QList<StatusCallback>                   pendingConnects;
     int                                     fullSaveCount { 0 };
     int                                     shutdownCalls { 0 };
+    int                                     startCalls { 0 };
     int                                     wakeupProbes { 0 };
     int                                     indexUpdateCount { 0 };
     QList<XmppRemoteNote>                   indexRequests;
@@ -216,6 +217,7 @@ private slots:
     void failedRefreshReportsTerminalActivity();
     void syncHistoryIsBoundedAndAvailableToNewSettings();
     void shutdownCancelsRefreshAndRejectsNewJobs();
+    void backgroundSuspensionStopsTransportAndResumes();
     void mixedKeyIndexRequiresRecovery_data();
     void mixedKeyIndexRequiresRecovery();
     void sameKeyAuthenticationFailureIsNotForeignKeyRecovery();
@@ -844,6 +846,30 @@ void XmppStorageTest::shutdownCancelsRefreshAndRejectsNewJobs()
     QVERIFY(!progress.last().at(2).toBool());
     QCOMPARE(storage.refreshNotesAsync()->state(), StorageJob::Cancelled);
     QCOMPARE(storage.initAsync()->state(), StorageJob::Cancelled);
+}
+
+void XmppStorageTest::backgroundSuspensionStopsTransportAndResumes()
+{
+    auto *backend = new FakeXmppBackend;
+    backend->deferLists = true;
+    XmppStorage storage(nullptr, backend);
+    backend->simulateConnection(true);
+    auto *job = storage.refreshNotesAsync();
+    QTRY_COMPARE(backend->pendingLists.size(), 1);
+    const auto starts = backend->startCalls;
+    storage.setBackgroundSuspended(true);
+    QCOMPARE(job->state(), StorageJob::Cancelled);
+    QCOMPARE(storage.connectivityState(), NoteStorage::ConnectivityState::Offline);
+    QCOMPARE(storage.refreshNotesAsync()->state(), StorageJob::Cancelled);
+    QCOMPARE(storage.initAsync()->state(), StorageJob::Cancelled);
+    QVERIFY(QMetaObject::invokeMethod(&storage, "onApplicationResumed", Qt::DirectConnection));
+    QCOMPARE(backend->wakeupProbes, 0);
+    storage.setBackgroundSuspended(true);
+    QCOMPARE(backend->shutdownCalls, 1);
+    storage.setBackgroundSuspended(false);
+    QCOMPARE(backend->startCalls, starts + 1);
+    storage.setBackgroundSuspended(false);
+    QCOMPARE(backend->startCalls, starts + 1);
 }
 
 QTEST_MAIN(XmppStorageTest)

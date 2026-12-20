@@ -41,7 +41,7 @@ public:
     bool            isAccessible() const override;
     ConnectivityState connectivityState() const override
     {
-        return accessible_ ? ConnectivityState::Online : ConnectivityState::Offline;
+        return accessible_ && !backgroundSuspended_ ? ConnectivityState::Online : ConnectivityState::Offline;
     }
 
     QList<Note::Format> availableFormats() const override;
@@ -70,6 +70,7 @@ public:
 
 private:
     friend class NextcloudSettingsController;
+    void applyBackgroundSuspension(bool suspended);
     NextcloudConfig readConfig() const;
     std::shared_ptr<MediaPartialChunkCache> partialCacheFor(
         const MediaReference &reference, const NextcloudConfig &config, QString *error);
@@ -104,6 +105,8 @@ private:
     QHash<quint64, quint64> mediaChunkTickets_;
     quint64              nextMediaReadId_ { 0 };
     bool                 shuttingDown_ { false };
+    bool                 backgroundSuspended_ { false };
+    quint64              backgroundGeneration_ { 0 };
     QHash<QString, Note>  cache_;
     // Successful writes may briefly be absent from an eventually consistent
     // list response. Keep them until the server snapshot acknowledges them.

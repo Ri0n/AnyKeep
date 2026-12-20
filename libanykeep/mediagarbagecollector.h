@@ -43,6 +43,7 @@ public:
     ~MediaGarbageCollector() override;
 
     void             start();
+    void             setBackgroundSuspended(bool suspended);
     void             registerProvider(const QString &id, PrepareProvider prepare, CachedMediaFactory cachedMedia = {});
     void             schedule();
     Q_INVOKABLE void clean();
@@ -73,6 +74,7 @@ private:
     QTimer                          timer_;
     QThread                        *worker_ { nullptr };
     bool                            started_ { false };
+    bool                            backgroundSuspended_ { false };
     Mode                            mode_ { Mode::Idle };
     bool                            pending_ { false };
     int                             retries_ { 0 };

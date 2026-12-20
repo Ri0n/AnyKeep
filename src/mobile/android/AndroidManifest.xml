@@ -45,6 +45,10 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
 
+            <!-- Finish a durable publication after the display turns off.
+                 The mobile lifecycle controller stops remote work at idle. -->
+            <meta-data android:name="android.app.background_running" android:value="true" />
+
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="-- %%INSERT_APP_LIB_NAME%% --" />

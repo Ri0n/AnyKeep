@@ -179,6 +179,8 @@ private:
     void           refreshSpeechProvider();
     void           applyColorScheme();
     void           updateVideoScreenOn();
+    void           scheduleBackgroundActivityUpdate();
+    void           updateBackgroundActivity();
     bool           startShareTarget(const QString &storageId, const QString &noteId, const QString &comment,
                                     bool newNote);
     void           openShareTarget(const QString &storageId, const QString &noteId, const QString &comment,
@@ -214,6 +216,8 @@ private:
     QUuid                        recoveryDraftId_;
     bool                         sharePending_ { false };
     bool                         shareBusy_ { false };
+    bool                         backgroundSuspended_ { false };
+    bool                         backgroundUpdateQueued_ { false };
     bool                         askBeforeDelete_ { true };
     bool                         androidSpeechEnabled_ { false };
     VoiceInputMode               microphoneMode_ { AndroidSpeech };

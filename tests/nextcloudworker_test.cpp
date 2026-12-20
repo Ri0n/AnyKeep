@@ -19,6 +19,7 @@ private slots:
     void asyncWebDavRangeUsesPinnedAccountDuringConfigChange();
     void asyncSettingsLookupIsPinnedAndNonBlocking();
     void abortingAsyncWebDavReplyFailsClosedOnce();
+    void backgroundSuspensionCancelsAndRejectsRequestsUntilResume();
 };
 
 namespace {
@@ -270,6 +271,50 @@ void NextcloudWorkerTest::abortingAsyncWebDavReplyFailsClosedOnce()
     QVERIFY(result.data.isEmpty());
     QTest::qWait(10);
     QCOMPARE(completions, 1);
+}
+
+void NextcloudWorkerTest::backgroundSuspensionCancelsAndRejectsRequestsUntilResume()
+{
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost));
+    int requests = 0;
+    connect(&server, &QTcpServer::newConnection, &server, [&] {
+        auto *socket = server.nextPendingConnection();
+        ++requests;
+        connect(socket, &QTcpSocket::readyRead, socket, [socket] { socket->readAll(); });
+    });
+    NextcloudConfig config;
+    config.serverUrl = QUrl(QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()));
+    config.userName = QStringLiteral("alice");
+    config.appPassword = QStringLiteral("secret");
+    config.timeoutMs = 3000;
+    NextcloudWorker worker;
+    worker.setConfig(config);
+    int completions = 0;
+    bool successful = true;
+    const auto read = [&] {
+        return worker.readWebDavRangeAsync(config, QStringLiteral("Notes/media.bin"), 0, 16, {},
+                                           [&](NextcloudWebDavRangeResult result) {
+            ++completions;
+            successful = result.ok;
+        });
+    };
+    QVERIFY(read());
+    QTRY_COMPARE(requests, 1);
+    worker.setBackgroundSuspended(true);
+    QTRY_COMPARE(completions, 1);
+    QVERIFY(!successful);
+    QVERIFY(read());
+    QTRY_COMPARE(completions, 2);
+    QVERIFY(!successful);
+    QCOMPARE(requests, 1);
+
+    worker.setBackgroundSuspended(false);
+    auto *resumed = read();
+    QVERIFY(resumed);
+    QTRY_COMPARE(requests, 2);
+    resumed->abort();
+    QTRY_COMPARE(completions, 3);
 }
 
 QTEST_GUILESS_MAIN(NextcloudWorkerTest)

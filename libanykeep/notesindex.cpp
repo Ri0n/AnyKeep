@@ -147,6 +147,30 @@ void NotesIndex::markStorageInitializationFailed(const NoteStorage::Ptr &storage
         startRefresh(*state);
 }
 
+void NotesIndex::setBackgroundSuspended(bool suspended)
+{
+    if (backgroundSuspended_ == suspended)
+        return;
+    backgroundSuspended_ = suspended;
+    const auto ids = states_.keys();
+    for (const auto &id : ids) {
+        auto *state = stateForStorage(id);
+        if (!state || !state->storage)
+            continue;
+        if (suspended) {
+            // Keep the current snapshot, cancel read-only refresh work, and
+            // synchronize remote indexes again once the app is active.
+            const bool refreshOnResume = state->refreshPending || state->loading
+                || state->storage->connectivityState() != NoteStorage::ConnectivityState::NotApplicable;
+            state->refreshPending = refreshOnResume;
+            if (state->refreshJob)
+                state->refreshJob->cancel();
+        } else if (state->ready && state->refreshPending) {
+            startRefresh(*state);
+        }
+    }
+}
+
 void NotesIndex::refreshStorage(const QString &storageId)
 {
     auto *state = stateForStorage(storageId);
@@ -158,6 +182,11 @@ NoteListJob *NotesIndex::refreshAll(const std::list<NoteStorage::Ptr> &storages,
 {
     auto *aggregate = new NoteListJob(owner ? owner : this);
     aggregate->start();
+
+    if (backgroundSuspended_) {
+        aggregate->complete(allNotes(storages, count));
+        return aggregate;
+    }
 
     QList<NoteListJob *> jobs;
     for (const auto &storage : storages) {
@@ -259,6 +288,10 @@ NoteListJob *NotesIndex::startRefresh(StorageState &state)
 {
     if (!state.storage || !state.ready)
         return nullptr;
+    if (backgroundSuspended_) {
+        state.refreshPending = true;
+        return nullptr;
+    }
 
     state.refreshPending = false;
     ++state.refreshGeneration;
@@ -290,9 +323,10 @@ NoteListJob *NotesIndex::startRefresh(StorageState &state)
         } else if (job->state() != StorageJob::Cancelled) {
             current->errorString = job->error().message.isEmpty() ? tr("Failed to load notes") : job->error().message;
         }
-        const bool refreshAgain
-            = current->refreshPending && current->ready && current->storage && current->storage->isAccessible();
-        current->refreshPending = false;
+        const bool refreshAgain = !backgroundSuspended_
+            && current->refreshPending && current->ready && current->storage && current->storage->isAccessible();
+        if (!backgroundSuspended_)
+            current->refreshPending = false;
         emit storageStateChanged(storageId);
         job->deleteLater();
         if (refreshAgain)

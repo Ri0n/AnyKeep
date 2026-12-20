@@ -24,7 +24,7 @@ using namespace XmppStoragePrivate;
 
 void XmppStorage::onRemoteNotePublished(const XmppRemoteNote &remote)
 {
-    if (errorState_) {
+    if (transportStopped() || errorState_) {
         return;
     }
     if (remote.id.isEmpty()) {
@@ -99,7 +99,7 @@ void XmppStorage::onRemoteNotePublished(const XmppRemoteNote &remote)
 
 void XmppStorage::onRemoteNoteRetracted(const QString &id)
 {
-    if (errorState_) {
+    if (transportStopped() || errorState_) {
         return;
     }
     backgroundBodyRequests_.remove(id);
@@ -114,7 +114,7 @@ void XmppStorage::onRemoteNoteRetracted(const QString &id)
 
 void XmppStorage::onRemoteNodeInvalidated()
 {
-    if (errorState_) {
+    if (transportStopped() || errorState_) {
         return;
     }
     cacheValid_ = false;
@@ -123,6 +123,8 @@ void XmppStorage::onRemoteNodeInvalidated()
 
 void XmppStorage::onConnectionChanged(bool connected)
 {
+    if (transportStopped())
+        return;
     transportOnline_ = connected;
     if (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) {
         return;
@@ -144,7 +146,7 @@ void XmppStorage::onConnectionChanged(bool connected)
 
 void XmppStorage::onApplicationResumed()
 {
-    if (shuttingDown_ || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)))
+    if (transportStopped() || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)))
         return;
 
     if (!transportOnline_) {
@@ -234,7 +236,7 @@ void XmppStorage::handleTransientFailure(const QString &error, bool invalidate)
 
 void XmppStorage::scheduleRetry()
 {
-    if (shuttingDown_ || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) || retryInProgress_ || !retryTimer_
+    if (transportStopped() || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) || retryInProgress_ || !retryTimer_
         || retryTimer_->isActive())
         return;
 
@@ -250,7 +252,7 @@ void XmppStorage::scheduleRetry()
 
 void XmppStorage::retryInitialization()
 {
-    if (shuttingDown_ || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) || retryInProgress_)
+    if (transportStopped() || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) || retryInProgress_)
         return;
 
     QString validationError;
@@ -330,8 +332,10 @@ void XmppStorage::applyConfig(const XmppConfig &config)
     transportOnline_   = false;
     backgroundSinceMs_ = 0;
     config_            = readConfig();
-    backend_->start();
-    init();
+    if (!backgroundSuspended_) {
+        backend_->start();
+        init();
+    }
     emit invalidated();
 }
 
@@ -447,17 +451,17 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
         const auto                       epoch  = configEpoch_;
         QPointer<XmppSettingsController> guard(widget);
         QMetaObject::invokeMethod(backend_, [this, guard, config, epoch]() {
-            if (shuttingDown_ || epoch != configEpoch_)
+            if (transportStopped() || epoch != configEpoch_)
                 return;
             backend_->setConfig(config);
             backend_->ownOmemoDevicesAsync([this, guard, epoch](auto devices, QString error) mutable {
-                if (shuttingDown_ || epoch != configEpoch_)
+                if (transportStopped() || epoch != configEpoch_)
                     return;
                 const auto ownDevice = backend_->ownOmemoDevice();
                 backend_->ownOmemoBundleValidAsync([this, guard, ownDevice, devices = std::move(devices),
                                                     error = std::move(error),
                                                     epoch](XmppStatusResult validity) mutable {
-                    if (shuttingDown_ || epoch != configEpoch_)
+                    if (transportStopped() || epoch != configEpoch_)
                         return;
                     if (!validity.ok)
                         error = validity.error;
@@ -482,11 +486,11 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
         const auto                       epoch  = configEpoch_;
         QPointer<XmppSettingsController> guard(widget);
         QMetaObject::invokeMethod(backend_, [this, guard, config, epoch]() {
-            if (shuttingDown_ || epoch != configEpoch_)
+            if (transportStopped() || epoch != configEpoch_)
                 return;
             backend_->setConfig(config);
             backend_->repairOwnOmemoDeviceAsync([this, guard, epoch](XmppStatusResult result) {
-                if (shuttingDown_ || epoch != configEpoch_)
+                if (transportStopped() || epoch != configEpoch_)
                     return;
                 QMetaObject::invokeMethod(
                     this,
@@ -512,11 +516,11 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
                 const auto                       epoch  = configEpoch_;
                 QPointer<XmppSettingsController> guard(widget);
                 QMetaObject::invokeMethod(backend_, [this, guard, config, keyId, epoch]() {
-                    if (shuttingDown_ || epoch != configEpoch_)
+                    if (transportStopped() || epoch != configEpoch_)
                         return;
                     backend_->setConfig(config);
                     backend_->trustOwnOmemoDeviceAsync(keyId, [this, guard, epoch](XmppStatusResult result) {
-                        if (shuttingDown_ || epoch != configEpoch_)
+                        if (transportStopped() || epoch != configEpoch_)
                             return;
                         QMetaObject::invokeMethod(
                             this,
@@ -540,11 +544,11 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
             const auto                       epoch  = configEpoch_;
             QPointer<XmppSettingsController> guard(widget);
             QMetaObject::invokeMethod(backend_, [this, guard, config, deviceId, epoch]() {
-                if (shuttingDown_ || epoch != configEpoch_)
+                if (transportStopped() || epoch != configEpoch_)
                     return;
                 backend_->setConfig(config);
                 backend_->removeOwnOmemoDeviceAsync(deviceId, [this, guard, deviceId, epoch](XmppStatusResult result) {
-                    if (shuttingDown_ || epoch != configEpoch_)
+                    if (transportStopped() || epoch != configEpoch_)
                         return;
                     QMetaObject::invokeMethod(
                         this,
@@ -574,14 +578,14 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
         const auto                       epoch  = configEpoch_;
         QPointer<XmppSettingsController> guard(widget);
         QMetaObject::invokeMethod(backend_, [this, guard, config, epoch]() {
-            if (shuttingDown_ || epoch != configEpoch_)
+            if (transportStopped() || epoch != configEpoch_)
                 return;
             backend_->setConfig(config);
             backend_->scanObsoleteItemsAsync([this, guard, epoch](XmppCleanupResult result) mutable {
                 QMetaObject::invokeMethod(
                     this,
                     [this, guard, epoch, result = std::move(result)]() mutable {
-                        if (!guard || shuttingDown_ || epoch != configEpoch_)
+                        if (!guard || transportStopped() || epoch != configEpoch_)
                             return;
                         guard->setCleanupScanResult(std::move(result));
                     },
@@ -601,7 +605,7 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
                 const auto                       epoch  = configEpoch_;
                 QPointer<XmppSettingsController> guard(widget);
                 QMetaObject::invokeMethod(backend_, [this, guard, config, indexIds, contentIds, epoch]() mutable {
-                    if (shuttingDown_ || epoch != configEpoch_)
+                    if (transportStopped() || epoch != configEpoch_)
                         return;
                     backend_->setConfig(config);
                     backend_->deleteObsoleteItemsAsync(
@@ -610,7 +614,7 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
                             QMetaObject::invokeMethod(
                                 this,
                                 [this, guard, epoch, result = std::move(result)]() mutable {
-                                    if (!guard || shuttingDown_ || epoch != configEpoch_)
+                                    if (!guard || transportStopped() || epoch != configEpoch_)
                                         return;
                                     guard->setCleanupDeleteResult(std::move(result));
                                 },

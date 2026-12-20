@@ -172,12 +172,19 @@ MobileApplication::MobileApplication(QObject *parent) :
                                      << "draft=" << (editor ? editor->draftIdString() : QString());
         emit currentNoteEditorChanged();
         emit voiceInputStateChanged();
+        scheduleBackgroundActivityUpdate();
     });
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
         const auto *editor = workspace_->editor();
         if (editor && (state == Qt::ApplicationHidden || state == Qt::ApplicationSuspended))
             qobject_cast<MediaPlaybackController *>(editor->mediaPlayback())->suspend();
         updateVideoScreenOn();
+        // Resume before Main.qml handles the activation and starts opening a
+        // note/share. Drain after the QML close path has committed its IME.
+        if (state == Qt::ApplicationActive)
+            updateBackgroundActivity();
+        else
+            scheduleBackgroundActivityUpdate();
         qCInfo(logMobilePersistence) << "Android application state changed:" << applicationStateName(state)
                                      << "editor=" << bool(editor)
                                      << "storage=" << (editor ? editor->storageId() : QString())
@@ -201,6 +208,8 @@ MobileApplication::MobileApplication(QObject *parent) :
             [this]() { emit operationCompleted(tr("Note exported.")); });
     connect(speechController_, &SpeechRecognitionController::stateChanged, this,
             &MobileApplication::voiceInputStateChanged);
+    connect(speechController_, &SpeechRecognitionController::stateChanged, this,
+            &MobileApplication::scheduleBackgroundActivityUpdate);
     connect(speechController_, &SpeechRecognitionController::operationFailed, this,
             &MobileApplication::operationFailed);
 
@@ -229,6 +238,12 @@ MobileApplication::MobileApplication(QObject *parent) :
 
     auto *drafts = DraftManager::instance();
     connect(drafts, &DraftManager::draftsChanged, this, &MobileApplication::recoverableDraftsChanged);
+    connect(drafts, &DraftManager::publishingIdle, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(drafts, &DraftManager::draftsChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(workspace_, &NotesWorkspaceController::busyChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(this, &MobileApplication::externalOperationFinished, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(this, &MobileApplication::sharePendingChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(this, &MobileApplication::shareBusyChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
     if (!drafts->initialize(&initializationError_))
         qWarning() << "Failed to initialize encrypted draft store:" << initializationError_;
 
@@ -418,6 +433,53 @@ bool MobileApplication::openDraft(const QString &draftId)
     return true;
 }
 
+void MobileApplication::scheduleBackgroundActivityUpdate()
+{
+#ifdef Q_OS_ANDROID
+    if (backgroundUpdateQueued_)
+        return;
+    backgroundUpdateQueued_ = true;
+    QMetaObject::invokeMethod(this, [this] {
+        backgroundUpdateQueued_ = false;
+        updateBackgroundActivity();
+    }, Qt::QueuedConnection);
+#endif
+}
+
+void MobileApplication::updateBackgroundActivity()
+{
+#ifdef Q_OS_ANDROID
+    const auto state = qGuiApp->applicationState();
+    auto *drafts = DraftManager::instance();
+    if (state == Qt::ApplicationActive) {
+        if (std::exchange(backgroundSuspended_, false)) {
+            qCInfo(logMobilePersistence) << "Resuming foreground storage activity";
+            NoteManager::instance()->setBackgroundSuspended(false);
+            MediaGarbageCollector::instance()->setBackgroundSuspended(false);
+            drafts->resumePublication();
+        }
+        return;
+    }
+    if (backgroundSuspended_
+        || (state == Qt::ApplicationInactive && !platformServices_->screenLocked()))
+        return;
+    // App-owned activities and explicit user operations are not idle.
+    if (platformServices_->externalActivityPending() || mediaImporter_->busy()
+        || shareBusy_ || workspace_->busy() || (backupController_ && backupController_->busy())
+        || (speechController_ && speechController_->busy())
+        || (workspace_->editor() && !platformServices_->screenLocked()))
+        return;
+    // Never disconnect while a durable publication is still being applied.
+    // A retryable failure is retained on disk and retried on foreground.
+    if (!drafts->suspendPublicationWhenIdle())
+        return;
+    backgroundSuspended_ = true;
+    qCInfo(logMobilePersistence) << "Publication drain idle; suspending background storage activity";
+    MediaGarbageCollector::instance()->setBackgroundSuspended(true);
+    NoteManager::instance()->setBackgroundSuspended(true);
+#endif
+}
+
 bool MobileApplication::shouldCloseEditorOnBackground() const
 {
     // An Android activity opened by AnyKeep (picker, camera, speech, export)
@@ -456,8 +518,10 @@ bool MobileApplication::discardDraft(const QString &draftId)
 
 QObject *MobileApplication::backupController()
 {
-    if (!backupController_)
+    if (!backupController_) {
         backupController_ = new BackupController(this);
+        connect(backupController_, &BackupController::stateChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    }
     return backupController_;
 }
 

@@ -24,6 +24,62 @@ namespace AnyKeep {
 
 namespace {
 
+    // A suspended worker must reject even the follow-up requests of a
+    // multi-step operation already in its event loop, without opening a socket.
+    class SuspendedReply final : public QNetworkReply {
+    public:
+        SuspendedReply(QNetworkAccessManager::Operation operation, const QNetworkRequest &request, QObject *parent) :
+            QNetworkReply(parent)
+        {
+            setOperation(operation);
+            setRequest(request);
+            setUrl(request.url());
+            open(QIODevice::ReadOnly);
+            QTimer::singleShot(0, this, [this] { abort(); });
+        }
+
+        void abort() override
+        {
+            if (isFinished())
+                return;
+            setError(OperationCanceledError, QStringLiteral("Nextcloud background activity is suspended"));
+            setFinished(true);
+            emit errorOccurred(error());
+            emit finished();
+        }
+
+    protected:
+        qint64 readData(char *, qint64) override { return -1; }
+    };
+
+    class SuspendableNetworkAccessManager final : public QNetworkAccessManager {
+    public:
+        using QNetworkAccessManager::QNetworkAccessManager;
+
+        void setBackgroundSuspended(bool suspended)
+        {
+            suspended_ = suspended;
+            if (!suspended)
+                return;
+            for (auto *reply : findChildren<QNetworkReply *>()) {
+                if (!reply->isFinished())
+                    reply->abort();
+            }
+            clearConnectionCache();
+        }
+
+    protected:
+        QNetworkReply *createRequest(Operation operation, const QNetworkRequest &request, QIODevice *outgoingData) override
+        {
+            if (suspended_)
+                return new SuspendedReply(operation, request, this);
+            return QNetworkAccessManager::createRequest(operation, request, outgoingData);
+        }
+
+    private:
+        bool suspended_ { false };
+    };
+
     QString normalizePath(QString path)
     {
         while (path.endsWith(QLatin1Char('/'))) {
@@ -91,10 +147,19 @@ void NextcloudWorker::setConfig(const NextcloudConfig &config)
     }
 }
 
+void NextcloudWorker::setBackgroundSuspended(bool suspended)
+{
+    backgroundSuspended_ = suspended;
+    if (manager_)
+        static_cast<SuspendableNetworkAccessManager *>(manager_)->setBackgroundSuspended(suspended);
+}
+
 QNetworkAccessManager *NextcloudWorker::manager()
 {
     if (!manager_) {
-        manager_ = new QNetworkAccessManager(this);
+        auto *manager = new SuspendableNetworkAccessManager(this);
+        manager->setBackgroundSuspended(backgroundSuspended_);
+        manager_ = manager;
     }
     return manager_;
 }

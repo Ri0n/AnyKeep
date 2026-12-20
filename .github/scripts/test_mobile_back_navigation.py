@@ -94,6 +94,18 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertIn("platformServices_->externalActivityPending()", app)
         self.assertIn("state == Qt::ApplicationInactive && platformServices_->screenLocked()", app)
 
+    def test_background_drains_publications_before_stopping_storages(self):
+        manifest = (ROOT / "src/mobile/android/AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertRegex(manifest, r'android:name="android.app.background_running"\s+android:value="true"')
+        app = (ROOT / "src/mobile/mobileapplication.cpp").read_text(encoding="utf-8")
+        handler = app.split("void MobileApplication::updateBackgroundActivity()", 1)[1]
+        handler = handler.split("bool MobileApplication::shouldCloseEditorOnBackground()", 1)[0]
+        self.assertRegex(handler, r'if \(!drafts->suspendPublicationWhenIdle\(\)\)\s+return;')
+        self.assertLess(handler.index("drafts->suspendPublicationWhenIdle()"),
+                        handler.index("NoteManager::instance()->setBackgroundSuspended(true)"))
+        self.assertLess(handler.index("NoteManager::instance()->setBackgroundSuspended(false)"),
+                        handler.index("drafts->resumePublication()"))
+
     def test_pending_share_contains_descriptors_not_file_contents(self):
         header = (ROOT / "src/mobile/androidplatformservices.h").read_text(encoding="utf-8")
         descriptor = re.search(r"struct SharedInputFile \{(.*?)\n\};", header, re.S).group(1)

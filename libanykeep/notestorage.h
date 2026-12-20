@@ -149,6 +149,10 @@ public:
     // Called before the storage object or its plugin code can be unloaded.
     virtual void shutdown() {}
 
+    // Reversible background-idle policy. Keep the storage object and local
+    // cache registered; prevent remote activity until the next foreground.
+    void setBackgroundSuspended(bool suspended) { emit backgroundSuspensionRequested(suspended); }
+
 protected:
     struct NoteReorderChange {
         Note      note;
@@ -169,6 +173,7 @@ signals:
     void noteIdChanged(const Note &note, const QString &oldNoteId);
     void invalidated();
     void storageErorr(const QString &);
+    void backgroundSuspensionRequested(bool suspended);
 };
 
 } // namespace AnyKeep
