@@ -212,12 +212,20 @@ public:
         qDebug() << "Plugins dirs: " << pluginsDirs;
 #else // not devel
 
+#ifdef Q_OS_MACOS
+        // Packaged plugins live alongside Qt and QCA plugins, in their own
+        // category under the canonical macOS PlugIns bundle directory.
+        QDir bundledPlugins(qApp->applicationDirPath());
+        if (bundledPlugins.cd(QStringLiteral("../PlugIns/anykeep")))
+            pluginsDirs << bundledPlugins.path();
+#endif
+
         // A binary launched directly from <build>/src must use plugins from
         // the same build. Otherwise it silently falls back to an older
         // installed plugin, which is especially confusing while evolving the
         // editor/highlighter ABI.
         QDir buildPlugins(qApp->applicationDirPath());
-        if (buildPlugins.cdUp() && buildPlugins.cd(QStringLiteral("plugins"))) {
+        if (pluginsDirs.isEmpty() && buildPlugins.cdUp() && buildPlugins.cd(QStringLiteral("plugins"))) {
             for (const auto &dirName : buildPlugins.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
                 QDir pluginDir(buildPlugins);
                 if (pluginDir.cd(dirName))

@@ -23,7 +23,14 @@ with open('libarchive-source.tar.xz', 'rb') as f:
 PY
 mkdir -p libarchive-source
 tar -xJf libarchive-source.tar.xz --strip-components=1 -C libarchive-source
-cmake -S libarchive-source -B libarchive-build -G Ninja \
+if [[ -n "${ANYKEEP_OSXCROSS_ARCH:-}" ]]; then
+  export OSXCROSS_SOURCE_DIR="$PWD/libarchive-source"
+  export OSXCROSS_BUILD_DIR="$PWD/libarchive-build"
+  configure=(bash /opt/ci-toolkit/osxcross/configure.sh "$ANYKEEP_OSXCROSS_ARCH" "$(cat macos-target.txt)")
+else
+  configure=(cmake -S libarchive-source -B libarchive-build -G Ninja)
+fi
+"${configure[@]}" \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
   -DCMAKE_INSTALL_PREFIX="$PWD/libarchive-sdk" \
