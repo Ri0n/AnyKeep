@@ -150,6 +150,12 @@ void LocalMediaStoreTest::completeRemoteCacheIsMaterializedThroughProviderFactor
     reference.remoteData.insert(QStringLiteral("test.cache"), true);
 
     QObject owner;
+    int obsoleteCalls = 0;
+    LocalMediaStore::registerCachedMediaFactory(QStringLiteral("test.cache"), &owner,
+        [&obsoleteCalls](const MediaReference &) -> std::unique_ptr<MediaSource> {
+            ++obsoleteCalls;
+            return {};
+        });
     LocalMediaStore::registerCachedMediaFactory(
         QStringLiteral("test.cache"), &owner, [id = reference.id, content](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
             if (candidate.id != id)
@@ -166,6 +172,8 @@ void LocalMediaStoreTest::completeRemoteCacheIsMaterializedThroughProviderFactor
     const auto missingData = store.data(missing);
     QVERIFY(!missingData);
     QVERIFY(!missingData.error.isEmpty());
+    QCOMPARE(obsoleteCalls, 0);
+    QVERIFY(!store.data(reference, content.size() - 1));
 }
 
 void LocalMediaStoreTest::imageProviderReadsManagedAndExternalImages()
@@ -728,6 +736,28 @@ void LocalMediaStoreTest::sequentialImportIsBoundedAndAtomic()
         ++count;
     }
     QCOMPARE(count, 1);
+
+    // A 3 GiB advertised source must not allocate from its reported size.
+    // Cancel after the first chunk rather than making every test write 3 GiB.
+    const qint64 movieSize = 3LL * 1024 * 1024 * 1024;
+    qint64 processed = 0;
+    const auto large = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        return std::make_unique<GeneratedMediaInput>(movieSize, 9, &largestRead);
+    }, QStringLiteral("movie.mp4"), QStringLiteral("video/mp4"), movieSize, {},
+        [&](qint64 delta) { processed += delta; return !processed; });
+    QVERIFY(!large);
+    QCOMPARE(processed, LocalMediaStore::ManagedChunkSize);
+    QVERIFY(largestRead <= LocalMediaStore::ManagedChunkSize);
+
+    const auto empty = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        return std::make_unique<GeneratedMediaInput>(0, 0, &largestRead);
+    }, QStringLiteral("empty.txt"), QStringLiteral("text/plain"), 0);
+    QVERIFY2(empty, qPrintable(empty.error));
+    QVERIFY(empty.value.isValid());
+    QCOMPARE(empty.value.size, qint64(0));
+    const auto emptyData = store.data(empty.value);
+    QVERIFY2(emptyData, qPrintable(emptyData.error));
+    QVERIFY(emptyData.value.isEmpty());
 }
 
 void LocalMediaStoreTest::managedChunkedMediaStreamsVerifiedRanges()

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import "shared" as Shared
 
 Page {
@@ -62,6 +63,10 @@ Page {
                     qsTr("Delete"), qsTr("Cancel"), true)
     }
     function closeEditor() {
+        if (mobileApp.fileImportBusy) {
+            mobileApp.cancelFileImport()
+            return
+        }
         if (editorPane.blockEditor.mediaFullScreen) {
             editorPane.blockEditor.exitMediaFullScreen()
             return
@@ -91,6 +96,7 @@ Page {
     }
 
     header: MobileNoteTopBar {
+        enabled: !mobileApp.fileImportBusy
         editorBackend: root.editor
         actions: editorActions
         shortcutVisible: mobileApp.homeScreenShortcutAvailable
@@ -114,6 +120,7 @@ Page {
         z: 2
         y: Math.max(0, root.keyboardTop - height)
         editorBackend: root.editor
+        enabled: !mobileApp.fileImportBusy
         actions: editorActions
         voiceAvailable: mobileApp.microphoneAvailable
                         && (!mobileApp.speechController || !mobileApp.speechController.busy)
@@ -130,11 +137,39 @@ Page {
         onVoiceModeRequested: mode => mobileApp.setMicrophoneMode(mode)
     }
 
+    // Normal picker imports use the same progress/cancel state as shares,
+    // while the editor remains visible and the insertion row stays stable.
+    Pane {
+        id: importStatus
+        parent: root.contentItem
+        anchors.top: parent.top
+        width: parent.width
+        visible: mobileApp.fileImportBusy
+        height: visible ? implicitHeight : 0
+        contentItem: RowLayout {
+            BusyIndicator {
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+                running: importStatus.visible
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: mobileApp.fileImportProgress
+            }
+            Button {
+                text: qsTr("Cancel")
+                onClicked: mobileApp.cancelFileImport()
+            }
+        }
+    }
+
     NoteEditorPane {
         id: editorPane
+        enabled: !mobileApp.fileImportBusy
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.top: importStatus.bottom
         anchors.bottom: actionBar.top
         editor: root.editor
         platformBackend: mobileApp.editorPlatformBackend

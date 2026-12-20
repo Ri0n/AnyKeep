@@ -283,8 +283,13 @@ namespace {
                 const jint count = list.callMethod<jint>("size", "()I");
                 if (count > 64)
                     request->error = AndroidPlatformServices::tr("Too many files in one share (maximum 64).");
-                for (jint index = 0; index < qMin(count, jint(64)); ++index)
-                    addUri(list.callObjectMethod("get", "(I)Ljava/lang/Object;", index));
+                for (jint index = 0; index < qMin(count, jint(64)); ++index) {
+                    const auto entry = list.callObjectMethod("get", "(I)Ljava/lang/Object;", index);
+                    if (!entry.isValid())
+                        request->error = AndroidPlatformServices::tr("A shared file is missing its URI.");
+                    else
+                        addUri(entry);
+                }
             }
         }
         const auto clip = intent.callObjectMethod("getClipData", "()Landroid/content/ClipData;");

@@ -61,6 +61,8 @@ class MobileApplication final : public QObject {
     Q_PROPERTY(QVariantList sharePendingFiles READ sharePendingFiles NOTIFY sharePendingChanged)
     Q_PROPERTY(QString sharePendingText READ sharePendingText NOTIFY sharePendingChanged)
     Q_PROPERTY(bool shareBusy READ shareBusy NOTIFY shareBusyChanged)
+    Q_PROPERTY(bool fileImportBusy READ fileImportBusy NOTIFY shareBusyChanged)
+    Q_PROPERTY(QString fileImportProgress READ fileImportProgress NOTIFY shareBusyChanged)
     Q_PROPERTY(bool shareCanCancel READ shareCanCancel NOTIFY shareBusyChanged)
     Q_PROPERTY(bool shareCheckpointPending READ shareCheckpointPending NOTIFY shareBusyChanged)
     Q_PROPERTY(QString shareProgress READ shareProgress NOTIFY shareBusyChanged)
@@ -105,6 +107,9 @@ public:
     QVariantList   sharePendingFiles() const;
     QString        sharePendingText() const { return pendingSharedText_; }
     bool           shareBusy() const { return shareBusy_; }
+    bool           fileImportBusy() const;
+    QString        fileImportProgress() const;
+    Q_INVOKABLE void cancelFileImport();
     bool           shareCanCancel() const;
     bool           shareCheckpointPending() const { return shareCheckpointPending_; }
     QString        shareProgress() const;
@@ -124,6 +129,7 @@ public:
     Q_INVOKABLE bool     retryShareCheckpoint();
     Q_INVOKABLE void     offerRecovery();
     Q_INVOKABLE bool     shouldCloseEditorOnBackground() const;
+    Q_INVOKABLE bool     shouldCloseEditorAfterOperation() const;
     Q_INVOKABLE bool     attachPendingShareToNewNote(const QString &comment);
     Q_INVOKABLE bool     attachPendingShareToExistingNote(const QString &storageId, const QString &noteId,
                                                           const QString &comment);
@@ -157,6 +163,7 @@ signals:
     void recoverableDraftsChanged();
     void sharePendingChanged();
     void shareRequestAvailable();
+    void externalOperationFinished();
     void shareBusyChanged();
     void speechRecognized(const QString &text);
     void operationFailed(const QString &message);

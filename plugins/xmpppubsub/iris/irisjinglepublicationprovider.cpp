@@ -1163,7 +1163,6 @@ void IrisJinglePublicationProvider::registerMediaRoots()
         [](QObject *context, const QString &profile, std::function<void(MediaGarbageCollector::Provider)> ready) {
             MediaGarbageCollector::Provider provider;
             provider.markRemote  = markRemoteMedia;
-            provider.cachedMedia = cachedMediaSource;
 
             const QSettings settings;
             XmppConfig      config;
@@ -1202,8 +1201,6 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                             });
                     };
                     provider.cachedMedia = [parameters](const MediaReference &reference) {
-                        if (auto reader = cachedMediaSource(reference))
-                            return reader;
                         const auto candidates = parameters->values(reference.id.toRfc4122() + reference.checksum);
                         for (const auto &candidate : candidates) {
                             if (candidate.plainSize == quint64(reference.size)) {

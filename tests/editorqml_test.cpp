@@ -2002,6 +2002,9 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(insets.get(), "keyboardTopFromWindow", Q_RETURN_ARG(QVariant, nativeTop),
                                           Q_ARG(QVariant, QVariant::fromValue(area)), Q_ARG(QVariant, qreal(-1.0))));
         QCOMPARE(nativeTop.toReal(), 750.0);
+        QVERIFY(QMetaObject::invokeMethod(insets.get(), "keyboardTopFromWindow", Q_RETURN_ARG(QVariant, nativeTop),
+                                          Q_ARG(QVariant, QVariant::fromValue(area)), Q_ARG(QVariant, qreal(0.0))));
+        QCOMPARE(nativeTop.toReal(), 0.0);
 
         // The same physical rectangle on a non-Android platform is already in
         // scene units and therefore clamps to the item's height.

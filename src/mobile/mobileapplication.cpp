@@ -131,8 +131,13 @@ MobileApplication::MobileApplication(QObject *parent) :
     editorPlatformBackend_ = new MobileEditorPlatformBackend(platformServices_, mediaImporter_, this);
     connect(mediaImporter_, &MobileMediaImporter::changed, this, [this] {
         emit shareBusyChanged();
-        if (!mediaImporter_->busy() && platformServices_->hasPendingShare())
-            emit shareRequestAvailable();
+        if (!mediaImporter_->busy()) {
+            QMetaObject::invokeMethod(this, [this] {
+                emit externalOperationFinished();
+                if (platformServices_->hasPendingShare())
+                    emit shareRequestAvailable();
+            }, Qt::QueuedConnection);
+        }
     });
     pluginHost_            = new PluginHost(this);
     bundledPlugins_.setHost(pluginHost_);
@@ -188,6 +193,7 @@ MobileApplication::MobileApplication(QObject *parent) :
     connect(platformServices_, &AndroidPlatformServices::shareIntentAvailable, this,
             &MobileApplication::shareRequestAvailable);
     connect(platformServices_, &AndroidPlatformServices::externalActivityFinished, this, [this] {
+        emit externalOperationFinished();
         if (platformServices_->hasPendingShare())
             emit shareRequestAvailable();
     });
@@ -423,6 +429,14 @@ bool MobileApplication::shouldCloseEditorOnBackground() const
     const auto state = qGuiApp->applicationState();
     return state == Qt::ApplicationHidden || state == Qt::ApplicationSuspended
         || (state == Qt::ApplicationInactive && platformServices_->screenLocked());
+}
+
+bool MobileApplication::shouldCloseEditorAfterOperation() const
+{
+    // The picker can report its result just before Qt becomes Active again.
+    // Do not treat that transient hidden state as a user closing the editor.
+    return qGuiApp->applicationState() != Qt::ApplicationActive && platformServices_->screenLocked()
+        && shouldCloseEditorOnBackground();
 }
 
 bool MobileApplication::discardDraft(const QString &draftId)
@@ -677,6 +691,22 @@ bool MobileApplication::addCurrentNoteToHomeScreen()
     return true;
 }
 
+bool MobileApplication::fileImportBusy() const
+{
+    return !sharePending_ && mediaImporter_->busy();
+}
+
+QString MobileApplication::fileImportProgress() const
+{
+    return fileImportBusy() ? mediaImporter_->progressText() : QString();
+}
+
+void MobileApplication::cancelFileImport()
+{
+    if (fileImportBusy())
+        mediaImporter_->cancel();
+}
+
 bool MobileApplication::shareCanCancel() const
 {
     return !shareBusy_ || mediaImporter_->busy();
@@ -689,7 +719,8 @@ QString MobileApplication::shareProgress() const
 
 bool MobileApplication::canStartPendingShare() const
 {
-    return !sharePending_ && !shareBusy_ && !mediaImporter_->busy() && !workspace_->loading()
+    return qGuiApp->applicationState() == Qt::ApplicationActive
+        && !sharePending_ && !shareBusy_ && !mediaImporter_->busy() && !workspace_->loading()
         && !platformServices_->externalActivityPending() && platformServices_->hasPendingShare();
 }
 

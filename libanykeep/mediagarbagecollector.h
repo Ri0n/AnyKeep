@@ -31,6 +31,7 @@ public:
         QString                        manifestPath;
         LocalMediaStore::MarkManifests markManifest;
         MarkRemoteMedia                markRemote;
+        // Inspection-only reader for publication-journal snapshot metadata.
         CachedMediaFactory              cachedMedia;
         QString                        activeCachePath;
         QString                        storageId;

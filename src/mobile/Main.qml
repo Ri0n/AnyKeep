@@ -127,6 +127,12 @@ ApplicationWindow {
         return true
     }
 
+    function finishDeferredClose() {
+        if (mobileApp.currentNoteEditor && mobileApp.shouldCloseEditorAfterOperation()
+                && closeForExternalNavigation())
+            navigation.pop(null, StackView.Immediate)
+    }
+
     function handleActivation() {
         if (startPendingShare() || mobileApp.sharePending)
             return
@@ -139,6 +145,7 @@ ApplicationWindow {
     Connections {
         target: mobileApp
         function onShareRequestAvailable() { window.startPendingShare() }
+        function onExternalOperationFinished() { window.finishDeferredClose() }
         function onCurrentNoteEditorChanged() {
             if (mobileApp.sharePending)
                 return
@@ -172,6 +179,7 @@ ApplicationWindow {
             if (mobileApp.sharePending)
                 return
             window.showCurrentEditor()
+            window.finishDeferredClose()
             if (!window.startPendingShare() && navigation.depth === 1)
                 mobileApp.offerRecovery()
         }

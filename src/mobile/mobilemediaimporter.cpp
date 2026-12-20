@@ -145,7 +145,11 @@ void MobileMediaImporter::importFiles(EditorPlatformBackend::MediaFileImportMode
                     bytes += delta;
                     if (file.size > 0) {
                         const int value = int(qMin<long double>(999, bytes / (2.L * file.size) * 1000));
-                        promise.setProgressValueAndText(index * 1000 + value, label);
+                        promise.setProgressValueAndText(index * 1000 + value,
+                            tr("%1 (%2%)").arg(label).arg(value / 10));
+                    } else if (delta > 0) {
+                        const auto mib = qint64(bytes / (1024 * 1024));
+                        promise.setProgressValueAndText(index * 1000, tr("%1 (%2 MiB processed)").arg(label).arg(mib));
                     }
                     return !cancelled->load();
                 };
@@ -195,8 +199,10 @@ void MobileMediaImporter::finish(QList<MediaReference> files, QString error, boo
     choiceId_ = 0;
     files_.clear();
     progressText_.clear();
-    emit changed();
+    // Install the result into its target before notifying navigation that
+    // another queued share may take ownership of the editor.
     completion(std::move(files), std::move(error), cancelled);
+    emit changed();
 }
 
 } // namespace AnyKeep

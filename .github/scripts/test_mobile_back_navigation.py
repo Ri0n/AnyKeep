@@ -66,6 +66,7 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertRegex(
             editor,
             r'function closeEditor\(\)\s*\{\s*'
+            r'if \(mobileApp\.fileImportBusy\)\s*\{\s*mobileApp\.cancelFileImport\(\)\s*return\s*\}\s*'
             r'if \(editorPane\.blockEditor\.mediaFullScreen\)\s*\{\s*'
             r'editorPane\.blockEditor\.exitMediaFullScreen\(\)\s*return\s*\}\s*'
             r'if \(editorPane\.closeEditor\(\)\)\s*backRequested\(\)',
@@ -102,6 +103,7 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertIn("store->importSource(", importer)
         self.assertIn("store->referenceFile(", importer)
         self.assertIn("EditorPlatformBackend::fileImportChoice(", importer)
+        self.assertRegex(importer, r'completion\(std::move\(files\), std::move\(error\), cancelled\);\s*emit changed\(\);')
 
 
 if __name__ == "__main__":
