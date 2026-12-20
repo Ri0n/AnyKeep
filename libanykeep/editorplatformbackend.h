@@ -45,6 +45,10 @@ class ANYKEEP_EXPORT EditorPlatformBackend : public QObject {
 
 public:
     enum class MediaFileImportMode { CopyIntoStore, KeepInPlace };
+    struct FileImportChoice {
+        QString title, question, explanation, copy, keep, cancel;
+    };
+    static FileImportChoice fileImportChoice(const QString &fileName = {});
 
     explicit EditorPlatformBackend(QObject *parent = nullptr);
     EditorPlatformBackend(NoteEditor *editor, QObject *parent = nullptr);

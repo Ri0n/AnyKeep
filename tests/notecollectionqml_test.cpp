@@ -214,6 +214,25 @@ void NotesManagerQmlTest::touchNoteCollectionUsesHandleAndSelectionMode()
     QTRY_COMPARE(collection->property("selectedNotes").toMap().size(), 0);
     QTRY_VERIFY(!collection->property("selectionMode").toBool());
     QTRY_VERIFY(!firstCheck->isVisible());
+
+    // Share-target pickers keep tap-to-activate but expose no selection,
+    // context-menu or reorder affordances while a share is being resolved.
+    collection->setProperty("shareTargetMode", true);
+    QTRY_VERIFY(!collection->property("selectionMode").toBool());
+    QTRY_VERIFY(!first->property("selectionCheckBoxVisible").toBool());
+    QTRY_VERIFY(!first->property("touchReorderHandleVisible").toBool());
+    QVERIFY(!firstGrip->isVisible());
+    const int activationBeforeShare = root->property("activationCount").toInt();
+    QVERIFY(invokeWithItem(collection, "activateNote", first));
+    QTRY_COMPARE(root->property("activationCount").toInt(), activationBeforeShare + 1);
+    QCOMPARE(collection->property("selectedNotes").toMap().size(), 0);
+    QVERIFY(QMetaObject::invokeMethod(collection, "requestContextMenu",
+                                      Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(first))),
+                                      Q_ARG(QVariant, QVariant())));
+    QCoreApplication::processEvents();
+    QCOMPARE(root->property("contextCount").toInt(), 1);
+    QVERIFY(!collection->property("selectionMode").toBool());
+    QCOMPARE(collection->property("selectedNotes").toMap().size(), 0);
 }
 
 void NotesManagerQmlTest::notesManagerOutsideDropRecyclesOrPermanentlyDeletes()

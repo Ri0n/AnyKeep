@@ -6,7 +6,8 @@ qrc_*.cpp
 moc_*.h
 *.gch
 Makefile
-anykeep
+/anykeep
+debian/anykeep/
 anykeep.pro.user*
 moc_*.cpp
 *.o

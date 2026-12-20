@@ -27,11 +27,13 @@ ToolBar {
         }
         const point = button.mapToItem(Overlay.overlay, button.width, 0)
         const inset = 8
-        const menuWidth = Math.max(insertMenu.width, insertMenu.implicitWidth)
-        const menuHeight = Math.max(insertMenu.height, insertMenu.implicitHeight)
-        const x = Math.max(inset, Math.min(Overlay.overlay.width - menuWidth - inset,
-                                           point.x - menuWidth))
-        const y = Math.max(inset, point.y - menuHeight - 6)
+        const menuWidth = Math.max(1, insertMenu.width)
+        const menuHeight = Math.max(1, insertMenu.height)
+        const edgeInset = Math.max(inset, insertMenu.topMargin)
+        const x = Math.max(edgeInset, Math.min(Overlay.overlay.width - menuWidth - edgeInset,
+                                              point.x - menuWidth))
+        const y = Math.max(edgeInset, Math.min(Overlay.overlay.height - menuHeight - edgeInset,
+                                              point.y - menuHeight - 6))
         insertMenu.popup(Overlay.overlay, x, y)
     }
 
@@ -109,7 +111,7 @@ ToolBar {
             fallbackName: "insert-image-symbolic.svg"
             onClicked: imageMenu.popup()
 
-            Menu {
+            AdaptiveMenu {
                 id: imageMenu
                 y: -implicitHeight
                 MenuItem { text: qsTr("Choose media"); onTriggered: root.actions.insertMedia() }
@@ -125,16 +127,16 @@ ToolBar {
         ActionButton {
             text: qsTr("More")
             Accessible.name: qsTr("More insert actions")
-            themeName: "overflow-menu-symbolic"
-            fallbackName: "overflow-menu-symbolic.svg"
+            themeName: "view-more-vertical-symbolic"
+            fallbackName: "view-more-vertical-symbolic.svg"
             onClicked: root.openInsertMenu(this)
 
-            Menu {
+            AdaptiveMenu {
                 id: insertMenu
                 parent: Overlay.overlay
 
                 MenuItem {
-                    text: qsTr("Voice input: Audio recording")
+                    text: qsTr("Audio recording")
                     visible: root.voiceModeSwitchVisible
                     height: visible ? implicitHeight : 0
                     checkable: true
@@ -142,7 +144,7 @@ ToolBar {
                     onTriggered: root.voiceModeRequested(1)
                 }
                 MenuItem {
-                    text: qsTr("Voice input: Speech to text")
+                    text: qsTr("Speech to text")
                     visible: root.voiceModeSwitchVisible
                     height: visible ? implicitHeight : 0
                     checkable: true
@@ -214,13 +216,12 @@ ToolBar {
             focusPolicy: Qt.NoFocus
             Accessible.name: qsTr("Selection actions")
             themeName: "__bundled__"
-            fallbackName: "overflow-menu-symbolic.svg"
+            fallbackName: "view-more-vertical-symbolic.svg"
             onClicked: selectionMenu.open()
 
-            Menu {
+            AdaptiveMenu {
                 id: selectionMenu
                 y: -height
-                margins: 8
                 MenuItem {
                     text: qsTr("Cut")
                     enabled: root.blockEditor.touchSelectionCanCut

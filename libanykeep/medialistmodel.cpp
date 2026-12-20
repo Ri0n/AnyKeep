@@ -87,6 +87,9 @@ std::unique_ptr<MediaSource> MediaListModel::localSource(const MediaReference &r
     auto *store = LocalMediaStore::instance();
     if (store->contains(reference))
         return createLocalMediaSource(reference, store);
+    if (auto source = LocalMediaStore::cachedMediaSource(reference))
+        return source;
+    // Some publication journal entries have snapshot-only wire parameters.
     for (const auto &factory : factories) {
         if (auto source = factory(reference))
             return source;

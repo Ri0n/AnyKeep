@@ -2,7 +2,9 @@
 
 #include <memory>
 
+#include "localmediastore.h"
 #include "mediagarbagecollector.h"
+#include "mediasource.h"
 #include "nextcloudstorage.h"
 #include "notemanager.h"
 #include "pluginhostinterface.h"
@@ -19,10 +21,9 @@ void NextcloudPlugin::registerMediaRoots()
         QStringLiteral("nextcloud"),
         [](QObject *, const QString &, std::function<void(MediaGarbageCollector::Provider)> ready) {
             MediaGarbageCollector::Provider provider;
-            provider.markRemote = NextcloudStorage::markPartialMedia;
-            provider.cachedMedia = NextcloudStorage::cachedMediaSource;
+            provider.markRemote  = NextcloudStorage::markPartialMedia;
             ready(std::move(provider));
-        });
+        }, NextcloudStorage::cachedMediaSource);
 }
 
 void NextcloudPlugin::setHost(PluginHostInterface *host) { host_ = host; }

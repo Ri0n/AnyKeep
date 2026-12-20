@@ -44,6 +44,7 @@ public:
                          FolderCatalogManager *folderCatalogManager = nullptr);
     ~XmppStorage() override;
     void shutdown() override;
+    void applyBackgroundSuspension(bool suspended);
 
     bool              init() override;
     StorageInitJob   *initAsync(QObject *owner = nullptr) override;
@@ -144,6 +145,8 @@ private:
     void                 cancelRefreshAttempt();
     void                 addRefreshWaiter(const std::shared_ptr<RefreshAttempt> &attempt, NoteListJob *job, int limit);
     void                 cancelInitJobs();
+    void                 stopTransport();
+    bool                 transportStopped() const { return shuttingDown_ || backgroundSuspended_; }
     void                 recordSyncStep(const QString &summary, bool busy);
 
     /// Stable configuration snapshot used by operations until applyConfig().
@@ -205,6 +208,7 @@ private:
     bool retryInProgress_ { false };
     /// Makes shutdown idempotent and prevents new callbacks from scheduling work.
     bool shuttingDown_ { false };
+    bool backgroundSuspended_ { false };
     /**
      * @brief Generation of the active storage configuration.
      *

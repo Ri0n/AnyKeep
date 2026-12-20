@@ -111,8 +111,8 @@ void NoteBlockModel::setMediaAlignment(int row, const QString &alignment)
     setData(index(row), alignment, MediaAlignmentRole);
 }
 
-void NoteBlockModel::appendMedia(const QString &url, const QString &title, const QString &mediaType,
-                                 qint64 durationMs, int width, int height)
+void NoteBlockModel::appendMedia(const QString &url, const QString &title, const QString &mediaType, qint64 durationMs,
+                                 int width, int height)
 {
     insertMedia(blocks_.size(), url, title, mediaType, durationMs, width, height);
 }
@@ -169,6 +169,48 @@ void NoteBlockModel::insertAttachment(int row, const QString &url, const QString
     endInsertRows();
     notifyNormalizedTagLines();
     emit contentsChanged();
+}
+
+bool NoteBlockModel::convertAttachmentToImage(int row, const QString &mediaType)
+{
+    if (row < 0 || row >= blocks_.size() || blocks_.at(row).type != Attachment)
+        return false;
+    const QString type = (mediaType.isEmpty() ? blocks_.at(row).attachmentMediaType : mediaType).trimmed().toLower();
+    if (!type.startsWith(QLatin1String("image/")))
+        return false;
+    QList<Block> updated    = blocks_;
+    Block       &block      = updated[row];
+    block.type              = Media;
+    block.mediaType         = type;
+    block.mediaDisplayWidth = 0;
+    block.mediaAlignment    = QStringLiteral("center");
+    block.attachmentMediaType.clear();
+    block.attachmentSize = 0;
+    normalizeTagLinePositions(&updated, markdown_);
+    replaceBlocks(std::move(updated));
+    emit contentsChanged();
+    return true;
+}
+
+bool NoteBlockModel::convertImageToAttachment(int row, qint64 size)
+{
+    if (row < 0 || row >= blocks_.size() || blocks_.at(row).type != Media)
+        return false;
+    const QString type = blocks_.at(row).mediaType.trimmed().toLower();
+    if (!type.startsWith(QLatin1String("image/")))
+        return false;
+    QList<Block> updated      = blocks_;
+    Block       &block        = updated[row];
+    block.type                = Attachment;
+    block.attachmentMediaType = type;
+    block.attachmentSize      = qMax<qint64>(0, size);
+    block.mediaType.clear();
+    block.mediaDisplayWidth = 0;
+    block.mediaAlignment    = QStringLiteral("center");
+    normalizeTagLinePositions(&updated, markdown_);
+    replaceBlocks(std::move(updated));
+    emit contentsChanged();
+    return true;
 }
 
 void NoteBlockModel::insertTable(int row)

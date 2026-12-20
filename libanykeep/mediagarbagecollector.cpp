@@ -100,9 +100,11 @@ MediaGarbageCollector *MediaGarbageCollector::instance()
     return collector;
 }
 
-void MediaGarbageCollector::registerProvider(const QString &id, PrepareProvider prepare)
+void MediaGarbageCollector::registerProvider(const QString &id, PrepareProvider prepare, CachedMediaFactory cachedMedia)
 {
     providers_.insert(id, std::move(prepare));
+    if (cachedMedia)
+        LocalMediaStore::registerCachedMediaFactory(id, QCoreApplication::instance(), std::move(cachedMedia));
 }
 
 void MediaGarbageCollector::start()
@@ -123,10 +125,29 @@ void MediaGarbageCollector::observeStorage(NoteStorage *storage)
         connect(storage, &NoteStorage::noteRemoved, this, &MediaGarbageCollector::schedule);
 }
 
+void MediaGarbageCollector::setBackgroundSuspended(bool suspended)
+{
+    if (backgroundSuspended_ == suspended)
+        return;
+    backgroundSuspended_ = suspended;
+    if (suspended) {
+        pending_ = pending_ || timer_.isActive() || busy();
+        timer_.stop();
+        if (worker_)
+            worker_->requestInterruption();
+    } else if (std::exchange(pending_, false)) {
+        schedule();
+    }
+}
+
 void MediaGarbageCollector::schedule()
 {
     if (!started_)
         return;
+    if (backgroundSuspended_) {
+        pending_ = true;
+        return;
+    }
     if (busy()) {
         pending_ = true;
         return;
@@ -137,6 +158,10 @@ void MediaGarbageCollector::schedule()
 
 void MediaGarbageCollector::clean()
 {
+    if (backgroundSuspended_) {
+        pending_ = true;
+        return;
+    }
     if (busy()) {
         if (mode_ == Mode::Inspect)
             pending_ = true;
@@ -148,7 +173,7 @@ void MediaGarbageCollector::clean()
 
 void MediaGarbageCollector::inspectOwnership()
 {
-    if (!busy())
+    if (!backgroundSuspended_ && !busy())
         begin(Mode::Inspect);
 }
 
@@ -183,6 +208,14 @@ void MediaGarbageCollector::begin(Mode mode)
 
 void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pending, QList<Provider> providers)
 {
+    if (backgroundSuspended_) {
+        const LocalMediaCollectionResult interrupted { 0, {}, true };
+        if (mode_ == Mode::Inspect)
+            finishInspection(interrupted, {});
+        else
+            finish(interrupted);
+        return;
+    }
     const auto profile = Utils::anykeepDataDir();
     if (!pending.isEmpty()) {
         const auto prepareNext = pending.takeLast();
@@ -282,6 +315,12 @@ void MediaGarbageCollector::finish(const LocalMediaCollectionResult &result)
     if (result.interrupted)
         appendActivity(tr("Local media changed during cleanup."));
     mode_ = Mode::Idle;
+    if (backgroundSuspended_) {
+        pending_ = true;
+        status_ = tr("Media cleanup paused until the app is active.");
+        emit changed();
+        return;
+    }
     if (result.interrupted && retries_ < MaximumRetries) {
         ++retries_;
         timer_.start(RetryDelayMs);

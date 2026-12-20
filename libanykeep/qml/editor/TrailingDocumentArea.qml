@@ -47,6 +47,8 @@ Item {
         enabled: editorView.touchMode
         acceptedButtons: Qt.LeftButton
         gesturePolicy: TapHandler.DragThreshold
-        onTapped: editorView.insertParagraphAtBoundary(editorView.count)
+        // Tapping below the document continues in the existing final text
+        // block instead of manufacturing another empty paragraph.
+        onTapped: editorView.focusDocumentEnd()
     }
 }

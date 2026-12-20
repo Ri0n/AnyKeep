@@ -105,6 +105,9 @@ Editor.NoteBlockTextArea {
                 editorView.prepareForStructuralMutation(textCell)
                 if (!editorView.blockModel.splitTitleBlock(before, after))
                     return false
+                // Drop the committed newline/body suffix from the title's
+                // transient QTextDocument so a later tap cannot split it again.
+                textCell.retainTextPrefix(separator)
                 editorView.focusBlock(1, false, caret)
                 return true
             }, false)

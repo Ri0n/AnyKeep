@@ -10,7 +10,10 @@ Rectangle {
     required property var linkEditorPopup
     required property var block
     property alias blockIndex: codeCell.blockIndex
+    property alias optionsMenu: codeOptionsMenu
     property bool lineWrapEnabled: false
+    readonly property bool touchMode: codeRoot.editorView.touchMode
+    readonly property real controlHeight: Math.max(24, codeRoot.editorView.editorFontMetricsHeight + 8)
     width: block.width
     implicitHeight: Math.max(codeCell.implicitHeight + 12, codeRoot.editorView.editorFontMetricsHeight * 2)
     radius: 4
@@ -47,6 +50,10 @@ Rectangle {
         colorGroup: SystemPalette.Active
     }
 
+    HoverHandler {
+        id: codeHoverHandler
+    }
+
     function forceActiveFocus() { codeCell.forceActiveFocus() }
 
     Editor.NoteBlockTextArea {
@@ -73,23 +80,25 @@ Rectangle {
         id: codeOverlay
         anchors.top: parent.top
         anchors.right: parent.right
-        width: languageSelector.width + codeActions.width
-        height: languageSelector.height
+        width: copyCodeButton.width + (codeRoot.touchMode ? codeMenuButton.width : codeActions.width)
+        height: codeRoot.controlHeight
         z: 2
 
         Editor.HoverActionStrip {
             id: codeActions
-            anchors.right: languageSelector.left
-            anchors.verticalCenter: languageSelector.verticalCenter
-            triggerHovered: languageSelector.hovered
+            anchors.right: copyCodeButton.left
+            anchors.top: parent.top
+            height: codeRoot.controlHeight
+            triggerHovered: !codeRoot.touchMode
+                            && (codeHoverHandler.hovered || languageSelector.popupVisible)
             fadeDuration: 480
             gapAfter: 6
 
             ToolButton {
                 id: wrapCodeButton
                 objectName: "wrapCodeButton"
-                width: languageSelector.height
-                height: languageSelector.height
+                width: codeRoot.controlHeight
+                height: codeRoot.controlHeight
                 padding: 3
                 checkable: true
                 checked: codeRoot.lineWrapEnabled
@@ -100,10 +109,10 @@ Rectangle {
                     themeName: "__bundled__"
                     fallbackName: "text-wrap-symbolic.svg"
                     recolorFallback: true
+                    fallbackTintMode: String(wrapCodeButton.palette.buttonText)
                     pixelSize: Math.max(14, Math.round(wrapCodeButton.height * 0.58))
                 }
-                Accessible.name: checked ? qsTr("Disable code line wrapping")
-                                         : qsTr("Enable code line wrapping")
+                Accessible.name: qsTr("Wrap lines")
                 ToolTip.visible: hovered
                 ToolTip.text: Accessible.name
                 onToggled: codeRoot.lineWrapEnabled = checked
@@ -117,69 +126,164 @@ Rectangle {
                 }
             }
 
-            ToolButton {
-                id: copyCodeButton
-                width: languageSelector.height
-                height: languageSelector.height
-                padding: 3
-                display: AbstractButton.IconOnly
-                contentItem: Shared.ThemedIconImpl {
-                    themeName: "__bundled__"
-                    fallbackName: "edit-copy-symbolic.svg"
-                    recolorFallback: true
-                    pixelSize: Math.max(14, Math.round(copyCodeButton.height * 0.58))
-                }
-                Accessible.name: qsTr("Copy code")
-                ToolTip.visible: hovered
-                ToolTip.text: Accessible.name
-                onClicked: {
-                    if (codeRoot.editorView.editorBackend)
-                        codeRoot.editorView.editorBackend.copyToClipboard(codeCell.text)
+            Editor.CompactPopupSelector {
+                id: languageSelector
+                objectName: "codeLanguageSelector"
+                height: codeRoot.controlHeight
+                model: codeRoot.editorView.platformBackend ? codeRoot.editorView.platformBackend.codeLanguages : []
+                textRole: "name"
+                valueRole: "id"
+                implicitHeight: codeRoot.controlHeight
+                minimumControlWidth: 48
+                minimumPopupWidth: 180
+                backgroundColor: codeRoot.controlSurface
+                popupBackgroundColor: codeRoot.controlSurface
+                hoverColor: codeRoot.controlHoverSurface
+                borderColor: codeRoot.codeBorderColor
+
+                function synchronizeLanguage() {
+                    const language = codeRoot.editorView.platformBackend
+                            ? codeRoot.editorView.platformBackend.canonicalCodeLanguage(codeRoot.block.codeLanguage)
+                            : codeRoot.block.codeLanguage
+                    currentIndex = Math.max(0, indexOfValue(language))
                 }
 
-                background: Rectangle {
-                    radius: codeRoot.radius
-                    color: copyCodeButton.pressed ? codeRoot.controlHoverSurface
-                                                  : codeRoot.controlSurface
-                    border.width: 1
-                    border.color: codeRoot.codeBorderColor
+                Component.onCompleted: synchronizeLanguage()
+                onModelChanged: synchronizeLanguage()
+                onActivated: function(index, value) {
+                    codeRoot.editorView.blockModel.setCodeLanguage(codeRoot.block.index, value || "")
+                }
+
+                Connections {
+                    target: codeRoot.block
+                    ignoreUnknownSignals: true
+                    function onCodeLanguageChanged() { languageSelector.synchronizeLanguage() }
                 }
             }
         }
 
-        Editor.CompactPopupSelector {
-            id: languageSelector
+        ToolButton {
+            id: codeMenuButton
+            objectName: "codeMenuButton"
+            visible: codeRoot.touchMode
+            anchors.right: copyCodeButton.left
             anchors.top: parent.top
+            width: codeRoot.controlHeight
+            height: codeRoot.controlHeight
+            padding: 3
+            display: AbstractButton.IconOnly
+            contentItem: Shared.ThemedIconImpl {
+                themeName: "__bundled__"
+                fallbackName: "view-more-vertical-symbolic.svg"
+                recolorFallback: true
+                fallbackTintMode: String(codeMenuButton.palette.buttonText)
+                pixelSize: Math.max(14, Math.round(codeMenuButton.height * 0.58))
+            }
+            Accessible.name: qsTr("Code block actions")
+            ToolTip.visible: hovered
+            ToolTip.text: Accessible.name
+            onClicked: codeRoot.openOptionsMenu()
+
+            background: Rectangle {
+                radius: codeRoot.radius
+                color: codeMenuButton.pressed ? codeRoot.controlHoverSurface : codeRoot.controlSurface
+                border.width: 1
+                border.color: codeRoot.codeBorderColor
+            }
+        }
+
+        // Copy is the primary code-block action and stays reachable without
+        // hover, including on touch devices.
+        ToolButton {
+            id: copyCodeButton
+            objectName: "copyCodeButton"
             anchors.right: parent.right
-            model: codeRoot.editorView.platformBackend ? codeRoot.editorView.platformBackend.codeLanguages : []
-            textRole: "name"
-            valueRole: "id"
-            implicitHeight: Math.max(24, codeRoot.editorView.editorFontMetricsHeight + 8)
-            minimumControlWidth: 48
-            minimumPopupWidth: 180
-            backgroundColor: codeRoot.controlSurface
-            popupBackgroundColor: codeRoot.controlSurface
-            hoverColor: codeRoot.controlHoverSurface
-            borderColor: codeRoot.codeBorderColor
+            anchors.top: parent.top
+            width: codeRoot.controlHeight
+            height: codeRoot.controlHeight
+            padding: 3
+            display: AbstractButton.IconOnly
+            contentItem: Shared.ThemedIconImpl {
+                themeName: "__bundled__"
+                fallbackName: "edit-copy-symbolic.svg"
+                recolorFallback: true
+                fallbackTintMode: String(copyCodeButton.palette.buttonText)
+                pixelSize: Math.max(14, Math.round(copyCodeButton.height * 0.58))
+            }
+            Accessible.name: qsTr("Copy code")
+            ToolTip.visible: hovered
+            ToolTip.text: Accessible.name
+            onClicked: {
+                if (codeRoot.editorView.editorBackend)
+                    codeRoot.editorView.editorBackend.copyToClipboard(codeCell.text)
+            }
 
-            function synchronizeLanguage() {
-                const language = codeRoot.editorView.platformBackend
-                        ? codeRoot.editorView.platformBackend.canonicalCodeLanguage(codeRoot.block.codeLanguage)
+            background: Rectangle {
+                radius: codeRoot.radius
+                color: copyCodeButton.pressed ? codeRoot.controlHoverSurface
+                                              : codeRoot.controlSurface
+                border.width: 1
+                border.color: codeRoot.codeBorderColor
+            }
+        }
+    }
+
+    function openOptionsMenu() {
+        codeOptionsMenu.rebuild()
+        codeOptionsMenu.popupBelow(codeMenuButton)
+    }
+
+    Shared.AdaptiveMenuImpl {
+        id: codeOptionsMenu
+        objectName: "codeOptionsMenu"
+
+        function rebuild() {
+            wrapItem.checked = codeRoot.lineWrapEnabled
+            languageMenu.rebuild()
+        }
+
+        MenuItem {
+            id: wrapItem
+            objectName: "codeWrapMenuItem"
+            checkable: true
+            text: qsTr("Wrap lines")
+            onTriggered: codeRoot.lineWrapEnabled = checked
+        }
+
+        Shared.AdaptiveMenuImpl {
+            id: languageMenu
+            objectName: "codeLanguageMenu"
+            title: qsTr("Language")
+
+            function rebuild() {
+                while (count > 0) {
+                    const old = takeItem(0)
+                    old.destroy()
+                }
+                const backend = codeRoot.editorView.platformBackend
+                const languages = backend ? backend.codeLanguages : []
+                const current = backend
+                        ? backend.canonicalCodeLanguage(codeRoot.block.codeLanguage)
                         : codeRoot.block.codeLanguage
-                currentIndex = Math.max(0, indexOfValue(language))
+                for (let index = 0; index < languages.length; ++index) {
+                    const language = languages[index]
+                    addItem(languageItemFactory.createObject(codeRoot, {
+                        objectName: "codeLanguageMenuItem-" + (language.id || ""),
+                        text: language.name || language.id || "",
+                        languageId: language.id || "",
+                        checked: (language.id || "") === current
+                    }))
+                }
             }
+        }
+    }
 
-            Component.onCompleted: synchronizeLanguage()
-            onModelChanged: synchronizeLanguage()
-            onActivated: function(index, value) {
-                codeRoot.editorView.blockModel.setCodeLanguage(codeRoot.block.index, value || "")
-            }
-
-            Connections {
-                target: codeRoot.block
-                ignoreUnknownSignals: true
-                function onCodeLanguageChanged() { languageSelector.synchronizeLanguage() }
-            }
+    Component {
+        id: languageItemFactory
+        MenuItem {
+            property string languageId
+            checkable: true
+            onTriggered: codeRoot.editorView.blockModel.setCodeLanguage(codeRoot.block.index, languageId)
         }
     }
 }

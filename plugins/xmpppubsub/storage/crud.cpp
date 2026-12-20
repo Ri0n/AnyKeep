@@ -33,7 +33,7 @@ public:
     {
         if (!job_ || job_->isFinished())
             return;
-        if (!storage_ || storage_->shuttingDown_ || epoch_ != storage_->configEpoch_) {
+        if (!storage_ || storage_->transportStopped() || epoch_ != storage_->configEpoch_) {
             job_->cancel();
             return;
         }
@@ -89,7 +89,7 @@ private:
     {
         if (!job_ || job_->isFinished())
             return;
-        if (!storage_ || storage_->shuttingDown_ || epoch_ != storage_->configEpoch_) {
+        if (!storage_ || storage_->transportStopped() || epoch_ != storage_->configEpoch_) {
             job_->cancel();
             return;
         }
@@ -154,7 +154,7 @@ NoteListJob *XmppStorage::refreshNotesAsync(int limit, QObject *owner)
 {
     auto *job = new NoteListJob(owner ? owner : this);
     job->start();
-    if (shuttingDown_) {
+    if (transportStopped()) {
         job->cancel();
         return job;
     }
@@ -201,7 +201,7 @@ NoteListJob *XmppStorage::refreshNotesAsync(int limit, QObject *owner)
         [this, attempt, config, epoch]() {
             if (refreshAttempt_ != attempt)
                 return;
-            if (shuttingDown_ || epoch != configEpoch_) {
+            if (transportStopped() || epoch != configEpoch_) {
                 cancelRefreshAttempt();
                 return;
             }
@@ -212,7 +212,7 @@ NoteListJob *XmppStorage::refreshNotesAsync(int limit, QObject *owner)
                     [this, attempt, result = std::move(result), epoch]() {
                         if (refreshAttempt_ != attempt)
                             return;
-                        if (shuttingDown_ || epoch != configEpoch_) {
+                        if (transportStopped() || epoch != configEpoch_) {
                             cancelRefreshAttempt();
                             return;
                         }
@@ -355,7 +355,7 @@ NoteLoadJob *XmppStorage::loadNoteAsync(const QString &id, QObject *owner)
     QMetaObject::invokeMethod(
         backend_,
         [this, guard, config, id, epoch]() {
-            if (shuttingDown_ || epoch != configEpoch_) {
+            if (transportStopped() || epoch != configEpoch_) {
                 if (guard)
                     guard->cancel();
                 return;
@@ -367,7 +367,7 @@ NoteLoadJob *XmppStorage::loadNoteAsync(const QString &id, QObject *owner)
                     [this, guard, result = std::move(result), id, epoch]() {
                         if (!guard || guard->isFinished())
                             return;
-                        if (shuttingDown_ || epoch != configEpoch_) {
+                        if (transportStopped() || epoch != configEpoch_) {
                             guard->cancel();
                             return;
                         }
@@ -399,7 +399,7 @@ NoteLoadJob *XmppStorage::loadNoteAsync(const QString &id, QObject *owner)
 
 void XmppStorage::checkMediaPublications(const Note &note)
 {
-    if (shuttingDown_ || !transportOnline_ || !note.isLoaded() || !backend_->supportsMedia())
+    if (transportStopped() || !transportOnline_ || !note.isLoaded() || !backend_->supportsMedia())
         return;
     XmppRemoteNote remote;
     if (!toRemote(note, &remote, nullptr))
@@ -409,7 +409,7 @@ void XmppStorage::checkMediaPublications(const Note &note)
     QMetaObject::invokeMethod(
         backend_,
         [this, config, epoch, remote = std::move(remote)]() mutable {
-            if (shuttingDown_ || epoch != configEpoch_ || !transportOnline_)
+            if (transportStopped() || epoch != configEpoch_ || !transportOnline_)
                 return;
             backend_->setConfig(config);
             backend_->checkMediaPublicationsAsync(std::move(remote));
@@ -419,7 +419,7 @@ void XmppStorage::checkMediaPublications(const Note &note)
 
 void XmppStorage::observeNote(const Note &note, QObject *subscriber)
 {
-    if (shuttingDown_ || !subscriber || note.storage() != this || note.id().isEmpty())
+    if (transportStopped() || !subscriber || note.storage() != this || note.id().isEmpty())
         return;
     if (!observedNotes_.contains(subscriber)) {
         connect(subscriber, &QObject::destroyed, this, [this, subscriber] { observedNotes_.remove(subscriber); });
@@ -435,7 +435,7 @@ void XmppStorage::observeNote(const Note &note, QObject *subscriber)
 
 void XmppStorage::refreshObservedNotes()
 {
-    if (!transportOnline_ || !accessible_ || shuttingDown_ || errorState_)
+    if (!transportOnline_ || !accessible_ || transportStopped() || errorState_)
         return;
     const auto    notes = observedNotes_;
     QSet<QString> seen;
@@ -454,7 +454,7 @@ void XmppStorage::refreshObservedNotes()
 
 void XmppStorage::refreshBodyInBackground(const QString &id)
 {
-    if (shuttingDown_ || errorState_ || !transportOnline_ || !accessible_ || backgroundBodyRequests_.contains(id))
+    if (transportStopped() || errorState_ || !transportOnline_ || !accessible_ || backgroundBodyRequests_.contains(id))
         return;
     const auto cached = cache_.value(id);
     if (!cached.isLoaded())
@@ -467,14 +467,14 @@ void XmppStorage::refreshBodyInBackground(const QString &id)
     QMetaObject::invokeMethod(
         backend_,
         [this, epoch, config, id, request, baseRevision] {
-            if (shuttingDown_ || epoch != configEpoch_)
+            if (transportStopped() || epoch != configEpoch_)
                 return;
             backend_->setConfig(config);
             backend_->getNoteAsync(id, [this, epoch, id, request, baseRevision](XmppNoteResult result) mutable {
                 QMetaObject::invokeMethod(
                     this,
                     [this, epoch, id, request, baseRevision, result = std::move(result)] {
-                        if (shuttingDown_ || epoch != configEpoch_ || backgroundBodyRequests_.value(id) != request)
+                        if (transportStopped() || epoch != configEpoch_ || backgroundBodyRequests_.value(id) != request)
                             return;
                         backgroundBodyRequests_.remove(id);
                         const auto current = cache_.value(id);
@@ -557,7 +557,7 @@ NoteSaveJob *XmppStorage::saveNoteAsync(const Note &note, QObject *owner)
     QMetaObject::invokeMethod(
         backend_,
         [this, guard, config, local, oldId, epoch]() {
-            if (shuttingDown_ || epoch != configEpoch_) {
+            if (transportStopped() || epoch != configEpoch_) {
                 if (guard)
                     guard->cancel();
                 return;
@@ -569,7 +569,7 @@ NoteSaveJob *XmppStorage::saveNoteAsync(const Note &note, QObject *owner)
                     [this, guard, result = std::move(result), oldId, epoch]() {
                         if (!guard || guard->isFinished())
                             return;
-                        if (shuttingDown_ || epoch != configEpoch_) {
+                        if (transportStopped() || epoch != configEpoch_) {
                             guard->cancel();
                             return;
                         }
@@ -612,7 +612,7 @@ NoteSaveJob *XmppStorage::saveNoteAsync(const Note &note, QObject *owner)
 
 void XmppStorage::applyNoteReorderChanges(QList<NoteReorderChange> changes, NoteReorderJob *job)
 {
-    if (shuttingDown_ || errorState_ || !backend_) {
+    if (transportStopped() || errorState_ || !backend_) {
         job->fail({ StorageError::Unavailable, errorState_ ? errorStateMessage_ : tr("The XMPP storage is unavailable"),
                     false });
         return;
@@ -672,7 +672,7 @@ NoteFolderChangeJob *XmppStorage::changeNoteFolderAsync(const Note &note, QObjec
     QMetaObject::invokeMethod(
         backend_,
         [this, guard, config, local, noteId, folderId, epoch]() {
-            if (shuttingDown_ || epoch != configEpoch_) {
+            if (transportStopped() || epoch != configEpoch_) {
                 if (guard)
                     guard->cancel();
                 return;
@@ -685,7 +685,7 @@ NoteFolderChangeJob *XmppStorage::changeNoteFolderAsync(const Note &note, QObjec
                         folderPathUpdateInFlight_.remove(noteId);
                         if (!guard || guard->isFinished())
                             return;
-                        if (shuttingDown_ || epoch != configEpoch_) {
+                        if (transportStopped() || epoch != configEpoch_) {
                             guard->cancel();
                             return;
                         }
@@ -753,7 +753,7 @@ NoteRemoveJob *XmppStorage::removeNoteAsync(const QString &noteId, QObject *owne
     QMetaObject::invokeMethod(
         backend_,
         [this, guard, config, noteId, removed, epoch]() {
-            if (shuttingDown_ || epoch != configEpoch_) {
+            if (transportStopped() || epoch != configEpoch_) {
                 if (guard)
                     guard->cancel();
                 return;
@@ -765,7 +765,7 @@ NoteRemoveJob *XmppStorage::removeNoteAsync(const QString &noteId, QObject *owne
                     [this, guard, result = std::move(result), noteId, removed, epoch]() {
                         if (!guard || guard->isFinished())
                             return;
-                        if (shuttingDown_ || epoch != configEpoch_) {
+                        if (transportStopped() || epoch != configEpoch_) {
                             guard->cancel();
                             return;
                         }

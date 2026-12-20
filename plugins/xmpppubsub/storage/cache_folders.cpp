@@ -224,7 +224,7 @@ void XmppStorage::reconcileCachedFolders()
 
 void XmppStorage::scheduleFolderPathSynchronization()
 {
-    if (folderPathUpdateScheduled_ || shuttingDown_ || errorState_ || !accessible_ || !folderCatalogManager_
+    if (folderPathUpdateScheduled_ || transportStopped() || errorState_ || !accessible_ || !folderCatalogManager_
         || !folderCatalogManager_->isAvailable()) {
         return;
     }
@@ -237,7 +237,7 @@ void XmppStorage::scheduleFolderPathSynchronization()
 
 void XmppStorage::enqueueFolderPathUpdates()
 {
-    if (shuttingDown_ || errorState_ || !accessible_ || !folderCatalogManager_
+    if (transportStopped() || errorState_ || !accessible_ || !folderCatalogManager_
         || !folderCatalogManager_->isAvailable()) {
         return;
     }
@@ -287,7 +287,7 @@ void XmppStorage::enqueueFolderPathUpdates()
 
 void XmppStorage::publishNextFolderPathUpdate()
 {
-    if (folderPathUpdateRunning_ || shuttingDown_ || errorState_ || !accessible_)
+    if (folderPathUpdateRunning_ || transportStopped() || errorState_ || !accessible_)
         return;
 
     while (!folderPathUpdateQueue_.isEmpty()) {
@@ -334,7 +334,7 @@ void XmppStorage::publishNextFolderPathUpdate()
         QMetaObject::invokeMethod(
             backend_,
             [this, config, local = std::move(local), noteId, epoch]() {
-                if (shuttingDown_ || epoch != configEpoch_)
+                if (transportStopped() || epoch != configEpoch_)
                     return;
                 backend_->setConfig(config);
                 backend_->updateNoteIndexAsync(local, [this, noteId, epoch](XmppNoteResult result) {
@@ -343,7 +343,7 @@ void XmppStorage::publishNextFolderPathUpdate()
                         [this, noteId, epoch, result = std::move(result)]() {
                             folderPathUpdateInFlight_.remove(noteId);
                             folderPathUpdateRunning_ = false;
-                            if (shuttingDown_ || epoch != configEpoch_)
+                            if (transportStopped() || epoch != configEpoch_)
                                 return;
 
                             if (!result.ok) {
@@ -479,7 +479,7 @@ void XmppStorage::startBodyPrefetch(const QStringList &ids)
 {
     // Iris media hydration may download large attachments. Do not turn the
     // existing body cache warmer into an implicit download-all-media job.
-    if (backend_ && backend_->supportsMedia())
+    if (transportStopped() || (backend_ && backend_->supportsMedia()))
         return;
     for (const auto &id : ids) {
         if (!id.isEmpty() && !bodyPrefetchQueue_.contains(id))
@@ -490,14 +490,17 @@ void XmppStorage::startBodyPrefetch(const QStringList &ids)
 
 void XmppStorage::prefetchNextBody()
 {
-    if (bodyPrefetchRunning_ || bodyPrefetchQueue_.isEmpty() || shuttingDown_ || !accessible_)
+    if (bodyPrefetchRunning_ || bodyPrefetchQueue_.isEmpty() || transportStopped() || !accessible_)
         return;
     bodyPrefetchRunning_ = true;
     const auto id        = bodyPrefetchQueue_.takeFirst();
     auto      *job       = loadNoteAsync(id, this);
-    const auto finish    = [this, job]() {
-        bodyPrefetchRunning_ = false;
+    const auto epoch     = configEpoch_;
+    const auto finish    = [this, job, epoch]() {
         job->deleteLater();
+        if (epoch != configEpoch_ || transportStopped())
+            return;
+        bodyPrefetchRunning_ = false;
         QTimer::singleShot(0, this, &XmppStorage::prefetchNextBody);
     };
     connect(job, &StorageJob::finished, this, finish);

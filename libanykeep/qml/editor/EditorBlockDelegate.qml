@@ -83,13 +83,14 @@ FocusScope {
         forceVisible: editorView.touchMode
         x: editorView.rightToLeft ? blockLoader.x + blockLoader.width
                                   : Math.max(0, blockLoader.x - width)
-        y: editorView.touchMode
-           ? Math.max(0, Math.min(blockDelegate.height - height, editorView.contentY - blockDelegate.y))
-           : 0
+        // The handle geometry is shared by desktop and touch; only visibility
+        // differs (hover on desktop, focused block on touch). Keeping a
+        // separate touch height/offset made the grip shorter than tall blocks.
+        y: 0
         width: editorView.reorderHandleWidth
-        height: editorView.touchMode ? 44 : Math.max(editorView.editorFontMetricsHeight, blockDelegate.height)
+        height: Math.max(editorView.editorFontMetricsHeight, blockDelegate.height)
         z: 20
-        fullHeight: !editorView.touchMode
+        fullHeight: true
         dragEnabled: !reorderController.dragging || dragging
         onDragStarted: reorderController.startBlockDrag(
                            blockDelegate, blockLoader.item || blockLoader,

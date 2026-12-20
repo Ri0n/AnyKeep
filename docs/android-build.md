@@ -176,7 +176,18 @@ Android platform services currently provide:
 - system Share chooser for note text;
 - system document picker for exporting `.txt` or `.md`;
 - opt-in Android speech recognition with runtime microphone permission;
-- pinned launcher shortcuts that open a specific persisted note.
+- pinned launcher shortcuts that open a specific persisted note;
+- receiving shared files through `ACTION_SEND`/`ACTION_SEND_MULTIPLE`, with a
+  note picker or new-note creation and an optional comment inserted together
+  with the attachments. `QtActivity` uses `singleTask` so a share intent from
+  another task is delivered through `onNewIntent`; starting a second Qt
+  activity while Qt is already running makes `QtActivityBase` restart and exit
+  the process. While the share target is open, the regular notes screen is
+  reduced to its three note tabs, a compact shared-file summary with an
+  optional comment, the add button and Back. Search, settings, selection,
+  context menus, swipe delete, drag/reorder and folder management are hidden
+  or disabled; choosing a note on any tab or creating a new one resolves the
+  share and returns to the normal application UI.
 
 There is no separate Android PrintManager integration. Printing, when offered by
 an installed application or print service, is reached through the system Share

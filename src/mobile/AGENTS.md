@@ -25,6 +25,18 @@ storage orchestration, and reusable editor/manager QML remain in `libanykeep`.
   as desktop plugins. Registration code must not contain provider behavior.
 - Keep navigation/page state in the shell; document, folder, draft, and storage
   state belongs to shared controllers.
+- `QInputMethod.keyboardRectangle` arrives in **physical pixels** on Android,
+  while QML items/layouts use device-independent coordinates. Convert it through
+  `Shared.KeyboardInsetsImpl::keyboardTop()` before mapping to an item; raw
+  `keyboardRectangle.y` clamps to the page height and leaves bottom bars under
+  the IME. Other platforms already report scene units; the helper
+  handles that distinction.
+- Android 11+ (API 30) has `WindowInsetsAnimation.Callback`, which the custom
+  `AnyKeepActivity` installs on the child Qt window. `AndroidKeyboardInsets`
+  exposes its interpolated `keyboardTop` to QML as `nativeKeyboardInsets`; use
+  that (via `keyboardTopFromWindow`) before falling back to the Qt rectangle.
+  API 28/29 have no animation callback and use the visible display frame
+  fallback. Do not replace Qt's decor-view insets listener.
 
 ## Verification
 
@@ -56,3 +68,18 @@ Color is supplemental; labels are always visible and use the theme palette.
 The same statuses drive desktop storage settings and system-tray
 indicators through `TrayIconUtils`, so the mobile shell must not implement
 its own polling or infer network health from visible notes.
+
+## Android share and editor recovery
+
+- Incoming intents enqueue URI descriptors, not file contents. The Android
+  UI thread must not query or read providers. Use `MobileMediaImporter` for
+  both the editor picker and Share, including the shared file ownership
+  choice; `LocalMediaStore::importSource` handles chunked encrypted import.
+- An incoming share takes precedence over recovering unowned Editing drafts.
+  Close a live editor through the usual draft-aware path before changing the
+  navigation stack. Do not discard the queued request if that close fails.
+- Normal phone lock/background is a semantic editor close; exceptions are
+  app-owned external activities and incomplete share/import transactions.
+  Never mark an interrupted Editing record ready just because the app starts.
+- A native keyboard observer's availability is distinct from the hidden IME
+  state. Reject callbacks for a released/replaced window.

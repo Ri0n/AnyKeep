@@ -17,6 +17,7 @@ on:
       - .github/scripts/build-macos-cross.sh
       - .github/scripts/download-macos-openssl.sh
       - .github/scripts/build-libarchive-sdk.sh
+      - dependencies.lock.json
   schedule:
     - cron: "0 3 * * *"
   # Stable release tags are created only by release-gate.yml, which

@@ -8,11 +8,14 @@
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "localdatakeystore.h"
-#include "mediagarbagecollector.h"
+#include "localmediastore.h"
 #include "mediachunkscheduler.h"
+#include "mediagarbagecollector.h"
 #include "mediaplaybackcontroller.h"
 #include "mobilebundledplugins.h"
 #include "mobileeditorplatformbackend.h"
+#include "mobilemediaimporter.h"
+#include "noteblockmodel.h"
 #include "noteeditor.h"
 #include "notemanager.h"
 #include "notesmodel.h"
@@ -42,6 +45,7 @@
 #endif
 
 #include <algorithm>
+#include <utility>
 
 namespace AnyKeep {
 
@@ -123,7 +127,18 @@ MobileApplication::MobileApplication(QObject *parent) :
 
     workspace_             = new NotesWorkspaceController(this);
     speechController_      = new SpeechRecognitionController(this);
-    editorPlatformBackend_ = new MobileEditorPlatformBackend(platformServices_, this);
+    mediaImporter_          = new MobileMediaImporter(dialogs_, this);
+    editorPlatformBackend_ = new MobileEditorPlatformBackend(platformServices_, mediaImporter_, this);
+    connect(mediaImporter_, &MobileMediaImporter::changed, this, [this] {
+        emit shareBusyChanged();
+        if (!mediaImporter_->busy()) {
+            QMetaObject::invokeMethod(this, [this] {
+                emit externalOperationFinished();
+                if (platformServices_->hasPendingShare())
+                    emit shareRequestAvailable();
+            }, Qt::QueuedConnection);
+        }
+    });
     pluginHost_            = new PluginHost(this);
     bundledPlugins_.setHost(pluginHost_);
     pluginHost_->attachSpellCheck(editorPlatformBackend_);
@@ -134,6 +149,12 @@ MobileApplication::MobileApplication(QObject *parent) :
                 emit operationFailed(tr("Spell checker %1 is already active; %2 was ignored.").arg(active, ignored));
             });
     editorPlatformBackend_->setEditor(workspace_->editor());
+    connect(workspace_, &NotesWorkspaceController::loadingChanged, this, [this] {
+        // The workspace completes opens asynchronously. Share uses the
+        // operation-specific completion; this only wakes a queued request.
+        if (!workspace_->loading() && platformServices_->hasPendingShare())
+            QMetaObject::invokeMethod(this, [this] { emit shareRequestAvailable(); }, Qt::QueuedConnection);
+    });
     connect(workspace_, &NotesWorkspaceController::currentEditorChanged, this, [this] {
         editorPlatformBackend_->setEditor(workspace_->editor());
         speechController_->setEditor(workspace_->editor());
@@ -151,12 +172,19 @@ MobileApplication::MobileApplication(QObject *parent) :
                                      << "draft=" << (editor ? editor->draftIdString() : QString());
         emit currentNoteEditorChanged();
         emit voiceInputStateChanged();
+        scheduleBackgroundActivityUpdate();
     });
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
         const auto *editor = workspace_->editor();
         if (editor && (state == Qt::ApplicationHidden || state == Qt::ApplicationSuspended))
             qobject_cast<MediaPlaybackController *>(editor->mediaPlayback())->suspend();
         updateVideoScreenOn();
+        // Resume before Main.qml handles the activation and starts opening a
+        // note/share. Drain after the QML close path has committed its IME.
+        if (state == Qt::ApplicationActive)
+            updateBackgroundActivity();
+        else
+            scheduleBackgroundActivityUpdate();
         qCInfo(logMobilePersistence) << "Android application state changed:" << applicationStateName(state)
                                      << "editor=" << bool(editor)
                                      << "storage=" << (editor ? editor->storageId() : QString())
@@ -167,11 +195,21 @@ MobileApplication::MobileApplication(QObject *parent) :
     connect(editorPlatformBackend_, &EditorPlatformBackend::operationFailed, this, &MobileApplication::operationFailed);
     connect(platformServices_, &AndroidPlatformServices::speechRecognized, this, &MobileApplication::speechRecognized);
     connect(platformServices_, &AndroidPlatformServices::operationFailed, this, &MobileApplication::operationFailed);
-    connect(platformServices_, &AndroidPlatformServices::backupDocumentSelected, this, &MobileApplication::backupDocumentSelected);
+    connect(platformServices_, &AndroidPlatformServices::backupDocumentSelected, this,
+            &MobileApplication::backupDocumentSelected);
+    connect(platformServices_, &AndroidPlatformServices::shareIntentAvailable, this,
+            &MobileApplication::shareRequestAvailable);
+    connect(platformServices_, &AndroidPlatformServices::externalActivityFinished, this, [this] {
+        emit externalOperationFinished();
+        if (platformServices_->hasPendingShare())
+            emit shareRequestAvailable();
+    });
     connect(platformServices_, &AndroidPlatformServices::exportCompleted, this,
             [this]() { emit operationCompleted(tr("Note exported.")); });
     connect(speechController_, &SpeechRecognitionController::stateChanged, this,
             &MobileApplication::voiceInputStateChanged);
+    connect(speechController_, &SpeechRecognitionController::stateChanged, this,
+            &MobileApplication::scheduleBackgroundActivityUpdate);
     connect(speechController_, &SpeechRecognitionController::operationFailed, this,
             &MobileApplication::operationFailed);
 
@@ -200,14 +238,27 @@ MobileApplication::MobileApplication(QObject *parent) :
 
     auto *drafts = DraftManager::instance();
     connect(drafts, &DraftManager::draftsChanged, this, &MobileApplication::recoverableDraftsChanged);
+    connect(drafts, &DraftManager::publishingIdle, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(drafts, &DraftManager::draftsChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(workspace_, &NotesWorkspaceController::busyChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(this, &MobileApplication::externalOperationFinished, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(this, &MobileApplication::sharePendingChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    connect(this, &MobileApplication::shareBusyChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
     if (!drafts->initialize(&initializationError_))
         qWarning() << "Failed to initialize encrypted draft store:" << initializationError_;
 
-    auto *notes = NoteManager::instance();
-    connect(notes, &NoteManager::storageReady, this, [this](const NoteStorage::Ptr &storage) {
-        qCInfo(logMobilePersistence) << "Mobile storage became ready:" << (storage ? storage->systemName() : QString())
-                                     << "accessible=" << (storage ? storage->isAccessible() : false);
-        recoverDraft(storage.data());
+    // Storage readiness is not permission to restore an editor. In
+    // particular, a cold Android share must reach the target picker first.
+    connect(dialogs_, &DialogService::completed, this, [this](quint64 request, bool accepted) {
+        if (!recoveryRequestId_ || request != recoveryRequestId_)
+            return;
+        recoveryRequestId_ = 0;
+        const auto draftId = std::exchange(recoveryDraftId_, QUuid {});
+        if (sharePending_ || platformServices_->hasPendingShare())
+            return; // Recovery is still available for later.
+        recoveryOffered_ = true;
+        if (accepted && !workspace_->editor())
+            openDraft(draftId.toString(QUuid::WithoutBraces));
     });
     registerCoreStorages();
 
@@ -290,6 +341,18 @@ bool MobileApplication::microphoneModeSwitchVisible() const
 MobileApplication::VoiceInputMode MobileApplication::microphoneMode() const { return effectiveVoiceInputMode(); }
 bool MobileApplication::homeScreenShortcutAvailable() const { return platformServices_->homeScreenShortcutAvailable(); }
 
+QVariantList MobileApplication::sharePendingFiles() const
+{
+    QVariantList result;
+    result.reserve(pendingSharedFiles_.size());
+    for (const auto &file : pendingSharedFiles_) {
+        result.append(QVariantMap { { QStringLiteral("name"), file.name },
+                                    { QStringLiteral("mediaType"), file.mediaType },
+                                    { QStringLiteral("size"), file.size } });
+    }
+    return result;
+}
+
 QVariantList MobileApplication::recoverableDrafts() const
 {
     auto records = DraftManager::instance()->recoverableDrafts();
@@ -336,72 +399,106 @@ bool MobileApplication::createNote()
     return created;
 }
 
-bool MobileApplication::openEditor(const Note &note, const QUuid &draftId)
+void MobileApplication::offerRecovery()
 {
-    return workspace_->openNote(note, draftId);
-}
-
-void MobileApplication::recoverDraft(NoteStorage *storage)
-{
-    qCInfo(logMobilePersistence) << "Attempting mobile draft recovery: storage="
-                                 << (storage ? storage->systemName() : QString())
-                                 << "currentEditor=" << bool(workspace_->currentEditor())
-                                 << "draftStoreReady=" << DraftManager::instance()->isReady();
-    if (!storage || workspace_->currentEditor() || !DraftManager::instance()->isReady())
+    if (recoveryOffered_ || recoveryRequestId_ || sharePending_ || platformServices_->hasPendingShare()
+        || workspace_->editor() || workspace_->loading() || qGuiApp->applicationState() != Qt::ApplicationActive
+        || !DraftManager::instance()->isReady())
         return;
     const auto drafts = DraftManager::instance()->recoverableDrafts();
-    qCInfo(logMobilePersistence) << "Recoverable drafts considered for storage" << storage->systemName()
-                                 << drafts.size();
-    for (const auto &draft : drafts) {
-        if (!draft.storageId.isEmpty() && draft.storageId != storage->systemName())
-            continue;
-        qCInfo(logMobilePersistence) << "Trying draft recovery: draft=" << draft.id.toString(QUuid::WithoutBraces)
-                                     << "storage=" << draft.storageId
-                                     << "remoteNotePresent=" << !draft.remoteNoteId.isEmpty()
-                                     << "revision=" << draft.revision;
-        auto note = draft.remoteNoteId.isEmpty() ? storage->createNote() : storage->note(draft.remoteNoteId);
-        if (!note.isNull() && openEditor(note, draft.id)) {
-            qCInfo(logMobilePersistence) << "Recovered draft into editor" << draft.id.toString(QUuid::WithoutBraces);
-            return;
-        }
-        qCWarning(logMobilePersistence) << "Failed to recover draft" << draft.id.toString(QUuid::WithoutBraces)
-                                        << "noteNull=" << note.isNull();
-    }
+    if (drafts.isEmpty())
+        return;
+    const auto latest = std::max_element(drafts.cbegin(), drafts.cend(), [](const DraftRecord &a, const DraftRecord &b) {
+        return a.updatedAt < b.updatedAt;
+    });
+    recoveryDraftId_ = latest->id;
+    // These Editing records have no live editor. They may contain a partially
+    // entered routing tag or unfinished text, so do not make them Ready here.
+    recoveryRequestId_ = dialogs_->confirm(tr("Unfinished note"),
+        tr("A note from a previous interrupted editing session has not been published. "
+           "Open it to review your changes, or leave it in Drafts for later."),
+        tr("Open for editing"), tr("Later"));
 }
 
 bool MobileApplication::openDraft(const QString &draftId)
 {
-    if (workspace_->currentEditor()) {
+    if (sharePending_ || workspace_->editor()) {
         emit operationFailed(tr("Close the current note before opening another draft."));
         return false;
     }
+    if (!workspace_->openNote(DraftManager::draftsStorageId(), draftId)) {
+        emit operationFailed(workspace_->errorString());
+        return false;
+    }
+    return true;
+}
 
-    const QUuid id(draftId);
-    if (id.isNull()) {
-        emit operationFailed(tr("The draft identifier is invalid."));
-        return false;
-    }
-    const auto draft = DraftManager::instance()->editingDraft(id);
-    if (!draft) {
-        emit operationFailed(draft.error.message.isEmpty() ? tr("The draft is no longer available.")
-                                                           : draft.error.message);
-        return false;
-    }
+void MobileApplication::scheduleBackgroundActivityUpdate()
+{
+#ifdef Q_OS_ANDROID
+    if (backgroundUpdateQueued_)
+        return;
+    backgroundUpdateQueued_ = true;
+    QMetaObject::invokeMethod(this, [this] {
+        backgroundUpdateQueued_ = false;
+        updateBackgroundActivity();
+    }, Qt::QueuedConnection);
+#endif
+}
 
-    const auto storage = draft.value.storageId.isEmpty() ? NoteManager::instance()->defaultStorage()
-                                                         : NoteManager::instance()->storage(draft.value.storageId);
-    if (!storage) {
-        emit operationFailed(tr("The storage associated with this draft is unavailable."));
-        return false;
+void MobileApplication::updateBackgroundActivity()
+{
+#ifdef Q_OS_ANDROID
+    const auto state = qGuiApp->applicationState();
+    auto *drafts = DraftManager::instance();
+    if (state == Qt::ApplicationActive) {
+        if (std::exchange(backgroundSuspended_, false)) {
+            qCInfo(logMobilePersistence) << "Resuming foreground storage activity";
+            NoteManager::instance()->setBackgroundSuspended(false);
+            MediaGarbageCollector::instance()->setBackgroundSuspended(false);
+            drafts->resumePublication();
+        }
+        return;
     }
+    if (backgroundSuspended_
+        || (state == Qt::ApplicationInactive && !platformServices_->screenLocked()))
+        return;
+    // App-owned activities and explicit user operations are not idle.
+    if (platformServices_->externalActivityPending() || mediaImporter_->busy()
+        || shareBusy_ || workspace_->busy() || (backupController_ && backupController_->busy())
+        || (speechController_ && speechController_->busy())
+        || (workspace_->editor() && !platformServices_->screenLocked()))
+        return;
+    // Never disconnect while a durable publication is still being applied.
+    // A retryable failure is retained on disk and retried on foreground.
+    if (!drafts->suspendPublicationWhenIdle())
+        return;
+    backgroundSuspended_ = true;
+    qCInfo(logMobilePersistence) << "Publication drain idle; suspending background storage activity";
+    MediaGarbageCollector::instance()->setBackgroundSuspended(true);
+    NoteManager::instance()->setBackgroundSuspended(true);
+#endif
+}
 
-    const auto note
-        = draft.value.remoteNoteId.isEmpty() ? storage->createNote() : storage->note(draft.value.remoteNoteId);
-    if (note.isNull()) {
-        emit operationFailed(tr("The note associated with this draft could not be opened."));
+bool MobileApplication::shouldCloseEditorOnBackground() const
+{
+    // An Android activity opened by AnyKeep (picker, camera, speech, export)
+    // is part of the editor session, not a semantic close. Likewise preserve
+    // an in-flight Share/import until its operation completes.
+    if (sharePending_ || mediaImporter_->busy() || platformServices_->externalActivityPending()
+        || workspace_->loading())
         return false;
-    }
-    return openEditor(note, id);
+    const auto state = qGuiApp->applicationState();
+    return state == Qt::ApplicationHidden || state == Qt::ApplicationSuspended
+        || (state == Qt::ApplicationInactive && platformServices_->screenLocked());
+}
+
+bool MobileApplication::shouldCloseEditorAfterOperation() const
+{
+    // The picker can report its result just before Qt becomes Active again.
+    // Do not treat that transient hidden state as a user closing the editor.
+    return qGuiApp->applicationState() != Qt::ApplicationActive && platformServices_->screenLocked()
+        && shouldCloseEditorOnBackground();
 }
 
 bool MobileApplication::discardDraft(const QString &draftId)
@@ -421,8 +518,10 @@ bool MobileApplication::discardDraft(const QString &draftId)
 
 QObject *MobileApplication::backupController()
 {
-    if (!backupController_)
+    if (!backupController_) {
         backupController_ = new BackupController(this);
+        connect(backupController_, &BackupController::stateChanged, this, &MobileApplication::scheduleBackgroundActivityUpdate);
+    }
     return backupController_;
 }
 
@@ -656,8 +755,238 @@ bool MobileApplication::addCurrentNoteToHomeScreen()
     return true;
 }
 
+bool MobileApplication::fileImportBusy() const
+{
+    return !sharePending_ && mediaImporter_->busy();
+}
+
+QString MobileApplication::fileImportProgress() const
+{
+    return fileImportBusy() ? mediaImporter_->progressText() : QString();
+}
+
+void MobileApplication::cancelFileImport()
+{
+    if (fileImportBusy())
+        mediaImporter_->cancel();
+}
+
+bool MobileApplication::shareCanCancel() const
+{
+    return !shareBusy_ || mediaImporter_->busy();
+}
+
+QString MobileApplication::shareProgress() const
+{
+    return shareBusy_ ? mediaImporter_->progressText() : QString();
+}
+
+bool MobileApplication::canStartPendingShare() const
+{
+    return qGuiApp->applicationState() == Qt::ApplicationActive
+        && !sharePending_ && !shareBusy_ && !mediaImporter_->busy() && !workspace_->loading()
+        && !platformServices_->externalActivityPending() && platformServices_->hasPendingShare();
+}
+
+bool MobileApplication::processPendingShareIntent()
+{
+    if (!canStartPendingShare() || workspace_->editor())
+        return false;
+    if (recoveryRequestId_)
+        dialogs_->cancel(recoveryRequestId_);
+    // The shell has already closed/checkpointed the previous editor. Do not
+    // dequeue another request until the current one is explicitly resolved.
+    while (platformServices_->hasPendingShare()) {
+        auto request = platformServices_->takePendingShare();
+        if (!request.error.isEmpty()) {
+            emit operationFailed(request.error);
+            continue;
+        }
+        pendingSharedFiles_ = std::move(request.files);
+        pendingSharedText_ = std::move(request.text);
+        sharePending_ = true;
+        shareImportsReady_ = pendingSharedFiles_.isEmpty();
+        emit sharePendingChanged();
+        return true;
+    }
+    return false;
+}
+
+bool MobileApplication::applyPendingShare(NoteEditor *editor, const QList<MediaReference> &imports,
+                                          const QString &comment, bool newNote)
+{
+    if (!editor || (!imports.isEmpty() && !editor->canInsertAttachments())
+        || std::any_of(imports.cbegin(), imports.cend(), [](const MediaReference &reference) {
+            return !reference.isValid();
+        }))
+        return false;
+    const QString trimmed = comment.trimmed();
+    const int initialRow = editor->model()->rowCount();
+    int row = initialRow;
+    bool changedTitle = false;
+    editor->beginHistoryTransaction(QStringLiteral("attach-shared-files"));
+    if (newNote) {
+        QString title;
+        QString body;
+        if (!trimmed.isEmpty()) {
+            const int lineBreak = trimmed.indexOf(QLatin1Char('\n'));
+            title               = (lineBreak < 0 ? trimmed : trimmed.left(lineBreak)).trimmed();
+            body                = lineBreak < 0 ? QString() : trimmed.mid(lineBreak + 1).trimmed();
+        } else if (!imports.isEmpty()) {
+            title = imports.constFirst().originalName;
+        }
+        if (!title.isEmpty()) {
+            editor->model()->setBlockText(0, title);
+            changedTitle = true;
+        }
+        if (!body.isEmpty()) {
+            editor->model()->insertTextBlock(row);
+            editor->model()->setBlockText(row, body);
+            ++row;
+        }
+    } else if (!trimmed.isEmpty()) {
+        editor->model()->insertTextBlock(row);
+        editor->model()->setBlockText(row, trimmed);
+        ++row;
+    }
+    bool inserted = true;
+    for (const auto &reference : imports) {
+        if (!editor->insertAttachment(reference, row)) {
+            inserted = false;
+            break;
+        }
+        ++row;
+    }
+    editor->endHistoryTransaction();
+    if (!inserted && (row != initialRow || changedTitle))
+        editor->undo();
+    return inserted;
+}
+
+bool MobileApplication::attachPendingShareToNewNote(const QString &comment)
+{
+    return startShareTarget({}, {}, comment, true);
+}
+
+bool MobileApplication::attachPendingShareToExistingNote(const QString &storageId, const QString &noteId,
+                                                         const QString &comment)
+{
+    if (storageId.isEmpty() || noteId.isEmpty())
+        return false;
+    return startShareTarget(storageId, noteId, comment, false);
+}
+
+bool MobileApplication::startShareTarget(const QString &storageId, const QString &noteId, const QString &comment,
+                                         bool newNote)
+{
+    if (shareBusy_ || !sharePending_ || shareCheckpointPending_ || mediaImporter_->busy())
+        return false;
+    setShareBusy(true);
+    if (shareImportsReady_) {
+        openShareTarget(storageId, noteId, comment, newNote);
+        return true;
+    }
+    if (!mediaImporter_->start(pendingSharedFiles_,
+            [this, storageId, noteId, comment, newNote](QList<MediaReference> imports, QString error, bool cancelled) {
+        if (cancelled) {
+            clearPendingShare();
+            return;
+        }
+        if (!error.isEmpty() || imports.size() != pendingSharedFiles_.size()) {
+            setShareBusy(false);
+            emit operationFailed(error.isEmpty() ? tr("Could not import all shared files.") : error);
+            return;
+        }
+        // Hold leases through selection/open/checkpoint failures. Retrying a
+        // target never imports the same files or inserts the same blocks twice.
+        pendingShareImports_ = std::move(imports);
+        shareImportsReady_ = true;
+        openShareTarget(storageId, noteId, comment, newNote);
+    })) {
+        setShareBusy(false);
+        return false;
+    }
+    return true;
+}
+
+void MobileApplication::openShareTarget(const QString &storageId, const QString &noteId, const QString &comment,
+                                        bool newNote)
+{
+    if (newNote)
+        finishShareTarget(workspace_->createNote(), comment, true);
+    else
+        workspace_->openNote(storageId, noteId, [this, comment](bool opened) {
+            finishShareTarget(opened, comment, false);
+        });
+}
+
+void MobileApplication::finishShareTarget(bool opened, const QString &comment, bool newNote)
+{
+    if (!opened || !applyPendingShare(workspace_->editor(), pendingShareImports_, comment, newNote)) {
+        setShareBusy(false);
+        emit operationFailed(workspace_->errorString().isEmpty() ? tr("Could not attach the shared files.")
+                                                                : workspace_->errorString());
+        return;
+    }
+    shareCheckpointPending_ = true;
+    retryShareCheckpoint();
+}
+
+bool MobileApplication::retryShareCheckpoint()
+{
+    if (!sharePending_ || !shareCheckpointPending_ || !workspace_->editor())
+        return false;
+    if (!workspace_->saveCurrentNote()) {
+        setShareBusy(false);
+        emit shareBusyChanged();
+        emit operationFailed(workspace_->errorString().isEmpty() ? tr("Could not save the note.")
+                                                                : workspace_->errorString());
+        return false;
+    }
+    clearPendingShare();
+    return true;
+}
+
+void MobileApplication::cancelPendingShare()
+{
+    if (shareBusy_) {
+        if (mediaImporter_->busy())
+            mediaImporter_->cancel();
+        return;
+    }
+    // After insertion a failed checkpoint leaves the canonical editor dirty.
+    // Explicitly continuing editing preserves those changes in that editor;
+    // it does not pretend the import was saved or discard its media.
+    clearPendingShare();
+}
+
+void MobileApplication::clearPendingShare()
+{
+    pendingSharedFiles_.clear();
+    pendingSharedText_.clear();
+    pendingShareImports_.clear();
+    shareImportsReady_ = false;
+    shareCheckpointPending_ = false;
+    const bool wasPending = sharePending_;
+    sharePending_ = false;
+    setShareBusy(false);
+    emit shareBusyChanged();
+    if (wasPending)
+        emit sharePendingChanged();
+}
+
+void MobileApplication::setShareBusy(bool busy)
+{
+    if (shareBusy_ == busy)
+        return;
+    shareBusy_ = busy;
+    emit shareBusyChanged();
+}
+
 bool MobileApplication::processPendingLaunchIntent()
 {
+    if (sharePending_ || platformServices_->hasPendingShare())
+        return false;
     const auto url = platformServices_->pendingLaunchUrl();
     if (!url.isValid() || url.scheme() != QStringLiteral("anykeep") || url.host() != QStringLiteral("note"))
         return false;
@@ -678,8 +1007,7 @@ bool MobileApplication::setPluginEnabled(int row, bool enabled) { return plugins
 
 bool MobileApplication::disableXmppStorage()
 {
-    return bundledPlugins_.setPluginLoadPolicy(QStringLiteral("xmpp_pubsub_storage"),
-                                               PluginListSource::LP_Disabled);
+    return bundledPlugins_.setPluginLoadPolicy(QStringLiteral("xmpp_pubsub_storage"), PluginListSource::LP_Disabled);
 }
 
 bool MobileApplication::moveStorage(int sourceRow, int destinationRow)

@@ -504,6 +504,7 @@ NextcloudStorage::NextcloudStorage(QObject *parent, FolderCatalogManager *folder
     folderCatalogManager_(folderCatalogManager ? folderCatalogManager : FolderCatalogManager::instance()),
     mediaStore_(mediaStore ? mediaStore : LocalMediaStore::instance())
 {
+    connect(this, &NoteStorage::backgroundSuspensionRequested, this, &NextcloudStorage::applyBackgroundSuspension);
     workerThread_.setObjectName(QStringLiteral("AnyKeepNextcloudWorker"));
     worker_ = new NextcloudWorker;
     worker_->moveToThread(&workerThread_);
@@ -520,7 +521,7 @@ NextcloudStorage::NextcloudStorage(QObject *parent, FolderCatalogManager *folder
         MediaRangeService::CancelableRequestReader(
         [this](MediaReference ref, qint64 offset, qint64 count, bool prioritize,
                MediaRangeService::Completion done) mutable -> MediaRangeService::Cancel {
-            if (shuttingDown_ || !workerThread_.isRunning()) {
+            if (shuttingDown_ || backgroundSuspended_ || !workerThread_.isRunning()) {
                 done({}, QStringLiteral("Nextcloud media storage has stopped"));
                 return {};
             }
@@ -556,7 +557,7 @@ NextcloudStorage::NextcloudStorage(QObject *parent, FolderCatalogManager *folder
             this,
             [this](const MediaReference &ref) { return !shuttingDown_ && matchesRemoteMedia(ref, readConfig()); },
             [this](const MediaReference &ref) {
-                if (shuttingDown_ || !workerThread_.isRunning())
+                if (shuttingDown_ || backgroundSuspended_ || !workerThread_.isRunning())
                     return;
                 const auto config = readConfig();
                 QString error;
@@ -586,6 +587,34 @@ NextcloudStorage::NextcloudStorage(QObject *parent, FolderCatalogManager *folder
 }
 
 NextcloudStorage::~NextcloudStorage() { shutdown(); }
+
+void NextcloudStorage::applyBackgroundSuspension(bool suspended)
+{
+    if (shuttingDown_ || suspended == backgroundSuspended_)
+        return;
+    backgroundSuspended_ = suspended;
+    ++backgroundGeneration_;
+    QMetaObject::invokeMethod(worker_, [worker = worker_, suspended] {
+        worker->setBackgroundSuspended(suspended);
+    }, Qt::QueuedConnection);
+
+    if (suspended) {
+        const auto ids = pendingMediaReads_.keys();
+        for (const auto id : ids)
+            cancelMediaRead(id);
+    } else if (!accessible_) {
+        // An initial probe may have been cancelled while the app slept.
+        auto *job = initAsync(this);
+        const auto finished = [this, job] {
+            emit invalidated();
+            job->deleteLater();
+        };
+        connect(job, &StorageJob::finished, this, finished);
+        if (job->isFinished())
+            finished();
+    }
+    emit invalidated();
+}
 
 void NextcloudStorage::shutdown()
 {
@@ -619,7 +648,7 @@ void NextcloudStorage::startMediaReadChunk(
 {
     if (!pendingMediaReads_.contains(requestId))
         return;
-    if (shuttingDown_ || !matchesRemoteMedia(reference, readConfig())) {
+    if (shuttingDown_ || backgroundSuspended_ || !matchesRemoteMedia(reference, readConfig())) {
         completeMediaRead(requestId, reference, {}, QStringLiteral("Nextcloud media account changed or stopped"));
         return;
     }
@@ -830,7 +859,7 @@ void NextcloudStorage::completeMediaRead(quint64 requestId, const MediaReference
     pendingMediaReads_.erase(it);
     mediaChunkTickets_.remove(requestId);
 
-    if (shuttingDown_)
+    if (shuttingDown_ || backgroundSuspended_)
         done({}, QStringLiteral("Nextcloud media storage has stopped"));
     else if (!matchesRemoteMedia(reference, readConfig()))
         done({}, QStringLiteral("Nextcloud media account changed during the read"));
@@ -967,6 +996,10 @@ StorageInitJob *NextcloudStorage::initAsync(QObject *owner)
 {
     auto *job = new StorageInitJob(owner ? owner : this);
     job->start();
+    if (backgroundSuspended_ || shuttingDown_) {
+        job->cancel();
+        return job;
+    }
     config_ = readConfig();
     QString validationError;
     if (!configIsValid(config_, &validationError)) {
@@ -977,16 +1010,21 @@ StorageInitJob *NextcloudStorage::initAsync(QObject *owner)
     }
     QPointer<StorageInitJob> guard(job);
     const auto               config = config_;
+    const auto generation = backgroundGeneration_;
     QMetaObject::invokeMethod(
         worker_,
-        [this, guard, config]() {
+        [this, guard, config, generation]() {
             worker_->setConfig(config);
             const auto result = worker_->probe();
             QMetaObject::invokeMethod(
                 this,
-                [this, guard, result]() {
+                [this, guard, result, generation]() {
                     if (!guard || guard->isFinished())
                         return;
+                    if (generation != backgroundGeneration_ || backgroundSuspended_) {
+                        guard->cancel();
+                        return;
+                    }
                     accessible_ = result.ok;
                     cacheValid_ = false;
                     if (result.ok)
@@ -1230,6 +1268,10 @@ NoteListJob *NextcloudStorage::refreshNotesAsync(int limit, QObject *owner)
 {
     auto *job = new NoteListJob(owner ? owner : this);
     job->start();
+    if (backgroundSuspended_ || shuttingDown_) {
+        job->cancel();
+        return job;
+    }
     config_ = readConfig();
     QString validationError;
     if (!configIsValid(config_, &validationError)) {
@@ -1238,9 +1280,10 @@ NoteListJob *NextcloudStorage::refreshNotesAsync(int limit, QObject *owner)
     }
     QPointer<NoteListJob> guard(job);
     const auto            config = config_;
+    const auto generation = backgroundGeneration_;
     QMetaObject::invokeMethod(
         worker_,
-        [this, guard, config, limit]() {
+        [this, guard, config, limit, generation]() {
             worker_->setConfig(config);
             auto                status = worker_->probe();
             NextcloudListResult result;
@@ -1252,9 +1295,13 @@ NoteListJob *NextcloudStorage::refreshNotesAsync(int limit, QObject *owner)
             }
             QMetaObject::invokeMethod(
                 this,
-                [this, guard, result, limit]() {
+                [this, guard, result, limit, generation]() {
                     if (!guard || guard->isFinished())
                         return;
+                    if (generation != backgroundGeneration_ || backgroundSuspended_) {
+                        guard->cancel();
+                        return;
+                    }
                     if (!result.ok) {
                         accessible_ = false;
                         reportError(result.error);

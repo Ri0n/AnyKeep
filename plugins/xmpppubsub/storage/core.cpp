@@ -63,6 +63,7 @@ XmppStorage::XmppStorage(QObject *parent, XmppBackend *backend, FolderCatalogMan
     NoteStorage(parent), icon_(xmppStorageIcon()),
     folderCatalogManager_(folderCatalogManager ? folderCatalogManager : FolderCatalogManager::instance())
 {
+    connect(this, &NoteStorage::backgroundSuspensionRequested, this, &XmppStorage::applyBackgroundSuspension);
     dialogPresenter_ = new XmppDialogPresenter(this);
     backend_         = backend ? backend : createXmppBackend();
     backend_->setParent(this);
@@ -71,7 +72,7 @@ XmppStorage::XmppStorage(QObject *parent, XmppBackend *backend, FolderCatalogMan
     connect(backend_, &XmppBackend::remoteNodeInvalidated, this, &XmppStorage::onRemoteNodeInvalidated);
     connect(backend_, &XmppBackend::connectionChanged, this, &XmppStorage::onConnectionChanged);
     connect(backend_, &XmppBackend::transportRecoveryRequested, this, [this] {
-        if (shuttingDown_ || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) || retryInProgress_)
+        if (transportStopped() || (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) || retryInProgress_)
             return;
         // A confirmed dead socket after wakeup should not sit in backoff.
         if (retryTimer_)
@@ -80,6 +81,8 @@ XmppStorage::XmppStorage(QObject *parent, XmppBackend *backend, FolderCatalogMan
         QTimer::singleShot(0, this, &XmppStorage::retryInitialization);
     });
     connect(backend_, &XmppBackend::backendError, this, [this](const QString &error) {
+        if (transportStopped())
+            return;
         if (isStorageKeyMismatch(error))
             enterErrorState(error, true);
         else
@@ -87,6 +90,8 @@ XmppStorage::XmppStorage(QObject *parent, XmppBackend *backend, FolderCatalogMan
     });
     connect(backend_, &XmppBackend::keySyncTrustRequested, this,
             [this](const QString &requestId, const QByteArray &keyId) {
+                if (transportStopped())
+                    return;
                 dialogPresenter_->presentTrustRequest(
                     requestId, keyId,
                     [this, requestId]() {
@@ -138,7 +143,7 @@ XmppStorage::XmppStorage(QObject *parent, XmppBackend *backend, FolderCatalogMan
     if (auto *network = QNetworkInformation::instance()) {
         connect(network, &QNetworkInformation::reachabilityChanged, this,
                 [this](QNetworkInformation::Reachability reachability) {
-                    if (reachability == QNetworkInformation::Reachability::Disconnected
+                    if (transportStopped() || reachability == QNetworkInformation::Reachability::Disconnected
                         || reachability == QNetworkInformation::Reachability::Unknown
                         || (errorState_ && !isStorageKeyMismatch(errorStateMessage_))) {
                         return;
@@ -162,7 +167,7 @@ bool XmppStorage::installReceivedStorageKey(const QString &jid, const QByteArray
     QPointer<XmppStorage> guard(this);
     const auto            error = SecureKeyStore::write(storageKeyName(jid), key);
     // The keychain bridge may dispatch Qt events while completing the write.
-    if (!guard || shuttingDown_ || epoch != configEpoch_)
+    if (!guard || transportStopped() || epoch != configEpoch_)
         return false;
     if (error) {
         emit encryptionKeyChanged({}, error.message);
@@ -218,6 +223,8 @@ bool XmppStorage::installReceivedStorageKey(const QString &jid, const QByteArray
 
 void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController *settings)
 {
+    if (transportStopped())
+        return;
     if (jid.isEmpty() || keyResolutionInProgress_)
         return;
     auto config = readConfig();
@@ -249,7 +256,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
     const auto                       epoch = configEpoch_;
     QPointer<XmppSettingsController> settingsGuard(settings);
     QMetaObject::invokeMethod(backend_, [this, config, jid, settingsGuard, epoch]() {
-        if (shuttingDown_ || epoch != configEpoch_) {
+        if (transportStopped() || epoch != configEpoch_) {
             keyResolutionInProgress_ = false;
             return;
         }
@@ -259,7 +266,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                 this,
                 [this, devices = std::move(devices), deviceError = std::move(deviceError), jid, settingsGuard,
                  epoch]() mutable {
-                    if (shuttingDown_ || epoch != configEpoch_) {
+                    if (transportStopped() || epoch != configEpoch_) {
                         keyResolutionInProgress_ = false;
                         return;
                     }
@@ -271,7 +278,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                       XmppKeyResolutionController::StatusCompletion completion) {
                             QMetaObject::invokeMethod(
                                 backend_, [this, epoch, keyIds, completion = std::move(completion)]() mutable {
-                                    if (shuttingDown_ || epoch != configEpoch_)
+                                    if (transportStopped() || epoch != configEpoch_)
                                         return;
                                     backend_->trustOwnOmemoDevicesAsync(
                                         keyIds,
@@ -281,7 +288,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                                 this,
                                                 [this, epoch, completion = std::move(completion),
                                                  result = std::move(result)]() mutable {
-                                                    if (shuttingDown_ || epoch != configEpoch_)
+                                                    if (transportStopped() || epoch != configEpoch_)
                                                         return;
                                                     completion(std::move(result));
                                                 },
@@ -292,7 +299,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                         [this, epoch](quint32 deviceId, XmppKeyResolutionController::StatusCompletion completion) {
                             QMetaObject::invokeMethod(
                                 backend_, [this, epoch, deviceId, completion = std::move(completion)]() mutable {
-                                    if (shuttingDown_ || epoch != configEpoch_)
+                                    if (transportStopped() || epoch != configEpoch_)
                                         return;
                                     backend_->removeOwnOmemoDeviceAsync(
                                         deviceId,
@@ -302,7 +309,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                                 this,
                                                 [this, epoch, completion = std::move(completion),
                                                  result = std::move(result)]() mutable {
-                                                    if (shuttingDown_ || epoch != configEpoch_)
+                                                    if (transportStopped() || epoch != configEpoch_)
                                                         return;
                                                     completion(std::move(result));
                                                 },
@@ -315,7 +322,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                             QMetaObject::invokeMethod(backend_,
                                                       [this, epoch, completion = std::move(completion),
                                                        progress = std::move(progress)]() mutable {
-                                                          if (shuttingDown_ || epoch != configEpoch_)
+                                                          if (transportStopped() || epoch != configEpoch_)
                                                               return;
                                                           backend_->auditStorageKeysAsync(
                                                               [this, epoch, completion = std::move(completion)](
@@ -324,7 +331,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                                                       this,
                                                                       [this, epoch, completion = std::move(completion),
                                                                        result = std::move(result)]() mutable {
-                                                                          if (shuttingDown_ || epoch != configEpoch_)
+                                                                          if (transportStopped() || epoch != configEpoch_)
                                                                               return;
                                                                           completion(std::move(result));
                                                                       },
@@ -339,7 +346,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                             QMetaObject::invokeMethod(backend_,
                                                       [this, epoch, keys, canonical, completion = std::move(completion),
                                                        progress = std::move(progress)]() mutable {
-                                                          if (shuttingDown_ || epoch != configEpoch_)
+                                                          if (transportStopped() || epoch != configEpoch_)
                                                               return;
                                                           backend_->rekeyStorageAsync(
                                                               keys, canonical,
@@ -349,7 +356,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                                                       this,
                                                                       [this, epoch, completion = std::move(completion),
                                                                        result = std::move(result)]() mutable {
-                                                                          if (shuttingDown_ || epoch != configEpoch_)
+                                                                          if (transportStopped() || epoch != configEpoch_)
                                                                               return;
                                                                           completion(std::move(result));
                                                                       },
@@ -371,7 +378,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                             QMetaObject::invokeMethod(
                                 backend_,
                                 [this, epoch, completion = std::move(completion)]() mutable {
-                                    if (shuttingDown_ || epoch != configEpoch_)
+                                    if (transportStopped() || epoch != configEpoch_)
                                         return;
                                     backend_->onlineResourcesAsync([this, epoch, completion = std::move(completion)](
                                                                        QStringList resources, QString error) mutable {
@@ -379,7 +386,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                             this,
                                             [this, epoch, completion = std::move(completion),
                                              resources = std::move(resources), error = std::move(error)]() mutable {
-                                                if (shuttingDown_ || epoch != configEpoch_)
+                                                if (transportStopped() || epoch != configEpoch_)
                                                     return;
                                                 completion(std::move(resources), std::move(error));
                                             },
@@ -398,7 +405,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                 backend_,
                                 [this, epoch, resources = std::move(resources), completion = std::move(completion),
                                  progress = std::move(progress)]() mutable {
-                                    if (shuttingDown_ || epoch != configEpoch_)
+                                    if (transportStopped() || epoch != configEpoch_)
                                         return;
                                     backend_->auditStorageKeysAsync(
                                         [this, epoch,
@@ -407,7 +414,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                                 this,
                                                 [this, epoch, completion = std::move(completion),
                                                  result = std::move(result)]() mutable {
-                                                    if (shuttingDown_ || epoch != configEpoch_)
+                                                    if (transportStopped() || epoch != configEpoch_)
                                                         return;
                                                     completion(std::move(result));
                                                 },
@@ -426,7 +433,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
                                 this,
                                 [this, jid, epoch, controllerGuard, key = std::move(key), freshStart,
                                  completion = std::move(completion)]() mutable {
-                                    if (!controllerGuard || controllerGuard->completed() || shuttingDown_
+                                    if (!controllerGuard || controllerGuard->completed() || transportStopped()
                                         || epoch != configEpoch_) {
                                         completion({ false, false, false, tr("The XMPP configuration changed") });
                                         return;
@@ -451,7 +458,7 @@ void XmppStorage::resolveStorageKeys(const QString &jid, XmppSettingsController 
 
                                 // Successful acceptance includes the key installation,
                                 // which advances the configuration epoch exactly once.
-                                if (shuttingDown_ || epoch + 1 != configEpoch_ || !accepted)
+                                if (transportStopped() || epoch + 1 != configEpoch_ || !accepted)
                                     return;
                                 if (!rekeyed.ok) {
                                     if (settingsGuard)
@@ -489,7 +496,7 @@ XmppProgressCallback XmppStorage::recoveryProgressCallback()
         QMetaObject::invokeMethod(
             guard.data(),
             [guard, epoch, handler, progress = std::move(progress)]() mutable {
-                if (!guard || guard->shuttingDown_ || epoch != guard->configEpoch_)
+                if (!guard || guard->transportStopped() || epoch != guard->configEpoch_)
                     return;
                 handler(std::move(progress));
             },
@@ -514,8 +521,38 @@ void XmppStorage::shutdown()
     if (shuttingDown_)
         return;
     shuttingDown_ = true;
-    backgroundBodyRequests_.clear();
     observedNotes_.clear();
+    stopTransport();
+}
+
+void XmppStorage::applyBackgroundSuspension(bool suspended)
+{
+    if (shuttingDown_ || backgroundSuspended_ == suspended)
+        return;
+    backgroundSuspended_ = suspended;
+    if (suspended) {
+        stopTransport();
+        recordSyncStep(tr("Synchronization paused"), false);
+        emit invalidated();
+        return;
+    }
+    if (errorState_ && !isStorageKeyMismatch(errorStateMessage_)) {
+        emit invalidated();
+        return;
+    }
+    backend_->start();
+    resetRetryBackoff();
+    retryInitialization();
+}
+
+void XmppStorage::stopTransport()
+{
+    ++configEpoch_;
+    backgroundBodyRequests_.clear();
+    bodyPrefetchQueue_.clear();
+    bodyPrefetchRunning_ = false;
+    accessible_ = false;
+    cacheValid_ = false;
     transportOnline_   = false;
     backgroundSinceMs_ = 0;
     abortKeyResolution();
@@ -525,7 +562,6 @@ void XmppStorage::shutdown()
     folderPathUpdateInFlight_.clear();
     folderPathUpdateRunning_   = false;
     folderPathUpdateScheduled_ = false;
-    ++configEpoch_;
     cancelInitJobs();
     if (retryTimer_)
         retryTimer_->stop();
@@ -710,7 +746,7 @@ StorageInitJob *XmppStorage::initAsync(QObject *owner)
 {
     auto *job = new StorageInitJob(owner ? owner : this);
     job->start();
-    if (shuttingDown_) {
+    if (transportStopped()) {
         job->cancel();
         return job;
     }
@@ -774,7 +810,7 @@ StorageInitJob *XmppStorage::initAsync(QObject *owner)
         [this, guard, config, epoch, encryptedStoreReady, noteKeyError = std::move(noteKeyError)]() mutable {
             if (!guard || guard->isFinished())
                 return;
-            if (shuttingDown_ || epoch != configEpoch_) {
+            if (transportStopped() || epoch != configEpoch_) {
                 if (guard)
                     guard->cancel();
                 return;
@@ -788,7 +824,7 @@ StorageInitJob *XmppStorage::initAsync(QObject *owner)
                      missingKeyError = std::move(missingKeyError)]() mutable {
                         if (!guard || guard->isFinished())
                             return;
-                        if (shuttingDown_ || epoch != configEpoch_) {
+                        if (transportStopped() || epoch != configEpoch_) {
                             guard->cancel();
                             return;
                         }
@@ -869,6 +905,8 @@ NoteStorage::ConnectivityState XmppStorage::connectivityState() const
 {
     if (shuttingDown_)
         return ConnectivityState::Error;
+    if (backgroundSuspended_)
+        return ConnectivityState::Offline;
     // A transport already authenticated with SASL is online regardless of
     // the later availability of local encryption keys or credentials.
     if (transportOnline_)

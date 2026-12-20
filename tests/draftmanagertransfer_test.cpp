@@ -276,6 +276,7 @@ private slots:
     void resumesPublishingDraftForEditing();
     void excludesActiveEditingSessionFromCrashRecovery();
     void prepareForShutdownRequeuesPublishingDraft();
+    void backgroundSuspensionDrainsPublicationAndDefersNewWork();
     void exposesPendingPublicationDrafts();
     void publishesFavoriteOnlyChangesForMultipleNotesAndAllowsRemoval();
     void retargetsPublishedDraftWithoutLosingSourceIdentity();
@@ -1810,6 +1811,48 @@ void DraftManagerTransferTest::auditDeleteFailureLeavesPublishableRecord()
     data->failRemoveId_ = {};
     QVERIFY(!drafts.queueDraftDeletion(id));
     QVERIFY(!data->records_.contains(id));
+}
+
+void DraftManagerTransferTest::backgroundSuspensionDrainsPublicationAndDefersNewWork()
+{
+    auto storage = std::make_unique<TransferStorage>(QStringLiteral("background-publication"));
+    storage->delaySaveCompletions_ = true;
+    auto *raw = registerStorage(std::move(storage));
+    const auto cleanup = qScopeGuard([raw] { NoteManager::instance()->unregisterStorage(raw); });
+    auto store = std::make_unique<MemoryDraftStore>();
+    auto *data = store.get();
+    DraftManager drafts(std::move(store));
+
+    const auto enqueue = [&] {
+        DraftRecord record;
+        record.id = QUuid::createUuid();
+        record.operation = DraftRecord::Publish;
+        record.state = DraftRecord::Ready;
+        record.storageId = raw->systemName();
+        record.title = QStringLiteral("Title");
+        record.body = QStringLiteral("Body");
+        record.format = Note::Markdown;
+        record.revision = 1;
+        record.updatedAt = QDateTime::currentDateTimeUtc();
+        data->records_.insert(record.id, record);
+        return record.id;
+    };
+    const auto first = enqueue();
+    QVERIFY(!drafts.suspendPublicationWhenIdle());
+    QTRY_COMPARE(raw->saveCalls_, 1);
+    QVERIFY(!drafts.suspendPublicationWhenIdle());
+    raw->completeDelayedSaves();
+    QTRY_VERIFY(!data->records_.contains(first));
+    QVERIFY(drafts.suspendPublicationWhenIdle());
+
+    const auto second = enqueue();
+    drafts.publishPending();
+    QCOMPARE(raw->saveCalls_, 1);
+    QCOMPARE(data->records_.value(second).state, DraftRecord::Ready);
+    drafts.resumePublication();
+    QTRY_COMPARE(raw->saveCalls_, 2);
+    raw->completeDelayedSaves();
+    QTRY_VERIFY(!data->records_.contains(second));
 }
 
 void DraftManagerTransferTest::auditLateAckPreservesFavorite()

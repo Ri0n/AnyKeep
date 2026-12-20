@@ -24,12 +24,13 @@ ToolBar {
         }
         const point = button.mapToItem(Overlay.overlay, button.width, button.height)
         const inset = 8
-        const menuWidth = Math.max(noteMenu.width, noteMenu.implicitWidth)
-        const menuHeight = Math.max(noteMenu.height, noteMenu.implicitHeight)
-        const x = Math.max(inset, Math.min(Overlay.overlay.width - menuWidth - inset,
-                                           point.x - menuWidth))
-        const y = Math.max(inset, Math.min(Overlay.overlay.height - menuHeight - inset,
-                                           point.y + 6))
+        const menuWidth = Math.max(1, noteMenu.width)
+        const menuHeight = Math.max(1, noteMenu.height)
+        const edgeInset = Math.max(inset, noteMenu.topMargin)
+        const x = Math.max(edgeInset, Math.min(Overlay.overlay.width - menuWidth - edgeInset,
+                                              point.x - menuWidth))
+        const y = Math.max(edgeInset, Math.min(Overlay.overlay.height - menuHeight - edgeInset,
+                                              point.y + 6))
         noteMenu.popup(Overlay.overlay, x, y)
     }
 
@@ -131,13 +132,13 @@ ToolBar {
             Accessible.name: qsTr("More note actions")
             contentItem: ThemedIcon {
                 themeName: "__bundled__"
-                fallbackName: "overflow-menu-symbolic.svg"
+                fallbackName: "view-more-vertical-symbolic.svg"
                 recolorFallback: true
                 pixelSize: 22
             }
             onClicked: root.openNoteMenu(this)
 
-            Menu {
+            AdaptiveMenu {
                 id: noteMenu
                 parent: Overlay.overlay
 

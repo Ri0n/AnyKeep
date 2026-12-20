@@ -7,7 +7,14 @@ sdks=(/osxcross/SDK/MacOSX*.sdk)
 test "${#sdks[@]}" -eq 1
 sdk="${sdks[0]}"
 export MACOSX_DEPLOYMENT_TARGET="$target"
+# Fail before compiling the application if a locked SDK cannot support
+# the intended deployment target or architecture.
+mapfile -t iris_libraries < <(find iris-sdk/lib -maxdepth 1 -type f -name 'libiris-qt6*.dylib')
+mapfile -t qca_libraries < <(find qca-sdk/lib -maxdepth 1 -type f -name 'libqca3-qt6.*.*.*.dylib')
+test "${#iris_libraries[@]}" -gt 0
+test "${#qca_libraries[@]}" -gt 0
 python3 /opt/ci-toolkit/osxcross/macos_macho.py "$ARCH" "$target" \
+  "${iris_libraries[@]}" "${qca_libraries[@]}" \
   qca-sdk/lib/libcrypto.3.dylib qca-sdk/lib/libssl.3.dylib \
   openssl-sdk/lib/libcrypto.3.dylib openssl-sdk/lib/libssl.3.dylib
 # Preserve the compiler and target-only CMake discovery for libarchive.
