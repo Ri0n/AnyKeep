@@ -83,11 +83,15 @@ cmake --install build/package --prefix "$PWD/stage"
 app="$PWD/stage/anykeep.app"
 test -d "$app"
 frameworks="$app/Contents/Frameworks"
+# Use the same canonical PlugIns directory as Qt and QCA. A separate
+# lowercase plugins directory would collide on case-insensitive APFS,
+# changing the signed resource paths when the ZIP is unpacked.
+app_plugins="$app/Contents/PlugIns/anykeep"
 providers="$app/Contents/PlugIns/qca3-qt6/crypto"
-mkdir -p "$frameworks" "$app/Contents/plugins" "$providers" "$app/Contents/Resources/licenses"
+mkdir -p "$frameworks" "$app_plugins" "$providers" "$app/Contents/Resources/licenses"
 find stage/lib -maxdepth 1 \( -type f -o -type l \) -name 'libanykeep*.dylib' -exec cp -a {} "$frameworks/" \;
 if [[ -d stage/lib/anykeep ]]; then
-  cp -a stage/lib/anykeep/. "$app/Contents/plugins/"
+  cp -a stage/lib/anykeep/. "$app_plugins/"
 fi
 find qca-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libqca*.dylib*' -exec cp -a {} "$frameworks/" \;
 find iris-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libiris*.dylib*' -exec cp -a {} "$frameworks/" \;
@@ -104,5 +108,20 @@ args=("$app" /opt/qt-target/current "$ARCH" "$target" "$install_name_tool"
       --qt-host /opt/qt-host/current --qml-root "$PWD/libanykeep/qml"
       --qml-module QtQuick.Controls --sqlite)
 python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}"
+# Reject collisions before signing: a case-sensitive Linux staging tree
+# must survive extraction onto the default macOS filesystem unchanged.
+python3 - "$app" <<'PY'
+import os
+import sys
+import unicodedata
+
+for directory, dirs, files in os.walk(sys.argv[1]):
+    seen = {}
+    for name in dirs + files:
+        key = unicodedata.normalize("NFD", name).casefold()
+        if key in seen:
+            raise SystemExit(f"Case-insensitive bundle path collision: {directory}/{seen[key]} and {name}")
+        seen[key] = name
+PY
 rcodesign sign "$app"
 python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}" --verify-only
