@@ -217,7 +217,7 @@ public:
         reference.checksum     = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256);
         reference.remoteData.insert(QStringLiteral("test.cache"), true);
         LocalMediaStore::registerCachedMediaFactory(
-            &owner,
+            QStringLiteral("test.cache.") + reference.id.toString(QUuid::WithoutBraces), &owner,
             [id = reference.id, payload = bytes](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
                 if (candidate.id != id)
                     return {};
