@@ -375,8 +375,32 @@ QList<DraftRecord> DraftManager::recoverableDrafts() const
     return result;
 }
 
+bool DraftManager::suspendPublicationWhenIdle()
+{
+    if (publicationSuspended_)
+        return true;
+    if (!publishing_.isEmpty() || shuttingDown_)
+        return false;
+    // A successful save can enqueue another durable operation (e.g. removing
+    // the source of a transfer). Drain all currently eligible intents first.
+    publishPending();
+    if (!publishing_.isEmpty())
+        return false;
+    publicationSuspended_ = true;
+    return true;
+}
+
+void DraftManager::resumePublication()
+{
+    if (!std::exchange(publicationSuspended_, false) || shuttingDown_)
+        return;
+    publishPending();
+}
+
 void DraftManager::publishPending()
 {
+    if (publicationSuspended_)
+        return;
     if (shuttingDown_) {
         qCInfo(logDraftPersistence) << "Skipping draft publication during application shutdown";
         return;

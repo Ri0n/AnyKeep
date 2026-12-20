@@ -106,10 +106,12 @@ public:
     bool             insertAttachment(const MediaReference &reference, int row = -1);
     bool             removeAttachmentById(const QUuid &id);
     Q_INVOKABLE bool setMediaTranscript(int row, const QString &transcript);
+    Q_INVOKABLE bool convertAttachmentToImage(int row);
+    Q_INVOKABLE bool convertImageToAttachment(int row);
     void             setFolderId(const QUuid &folderId);
     void             setFavorite(bool favorite);
     /** Add a canonical tag line without replacing an active Markdown document. */
-    bool addTag(const QString &name);
+    bool                    addTag(const QString &name);
     Q_INVOKABLE QStringList availableTagNames() const;
     /** Preserves a direct user folder choice against automatic routing rules. */
     void setFolderUserOverride(bool enabled = true) { folderUserOverride_ = enabled; }

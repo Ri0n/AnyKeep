@@ -8,6 +8,7 @@ Page {
     signal openSettings()
 
     readonly property int headerButtonSize: 44
+    readonly property bool shareMode: mobileApp.sharePending
     readonly property bool canHandleBack: notesPage.canHandleBack
 
     function handleBack() {
@@ -22,11 +23,31 @@ Page {
             anchors.rightMargin: 14
             spacing: 0
 
-            Item { Layout.preferredWidth: root.headerButtonSize }
+            ToolButton {
+                id: shareBackButton
+                objectName: "shareCancelButton"
+                Layout.preferredWidth: root.headerButtonSize
+                Layout.preferredHeight: root.headerButtonSize
+                visible: root.shareMode
+                enabled: visible && mobileApp.shareCanCancel
+                padding: 0
+                text: qsTr("‹")
+                font.pixelSize: 27
+                Accessible.name: qsTr("Cancel sharing")
+                onClicked: {
+                    if (mobileApp.shareCanCancel)
+                        mobileApp.cancelPendingShare()
+                }
+            }
+
+            Item {
+                visible: !root.shareMode
+                Layout.preferredWidth: root.headerButtonSize
+            }
 
             Label {
                 Layout.fillWidth: true
-                text: qsTr("Notes")
+                text: root.shareMode ? qsTr("Attach to note") : qsTr("Notes")
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 20
                 font.bold: true
@@ -35,6 +56,7 @@ Page {
             ToolButton {
                 id: settingsButton
                 objectName: "androidSettingsButton"
+                visible: !root.shareMode
                 Layout.preferredWidth: root.headerButtonSize
                 Layout.preferredHeight: root.headerButtonSize
                 padding: 0
@@ -50,6 +72,11 @@ Page {
                 ToolTip.visible: hovered
                 ToolTip.text: Accessible.name
                 onClicked: root.openSettings()
+            }
+
+            Item {
+                visible: root.shareMode
+                Layout.preferredWidth: root.headerButtonSize
             }
         }
     }

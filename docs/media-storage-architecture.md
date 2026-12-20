@@ -187,6 +187,14 @@ the content locator, so a managed copy of the same `blobId` always wins. An
 external source can therefore be promoted into managed storage without
 rewriting the note or changing its media URI.
 
+A fully downloaded remote cache is also store state: providers register
+complete-cache `MediaSource` factories with `LocalMediaStore`, and
+`LocalMediaStore::data(reference)` materializes those authenticated chunks into
+one `QByteArray` without network I/O. Incomplete caches return an error. Callers
+that need an all-or-nothing payload, such as clipboard image Copy, must expose
+the action only when `MediaSyncService` reports the object complete; a partial
+cache must not produce an empty or fragment-only clipboard image.
+
 The reverse is `LocalMediaStore::moveToFile()`, offered by **Save To…** for
 content in encrypted storage ("Keep only the saved file"). It writes the plain
 file, fingerprints it to confirm the same keyed `blobId` and checksum, records a
@@ -1021,3 +1029,17 @@ partial progress. Legacy single-object and HTTP-only transports currently
 have no per-record durable progress feed; locally materialized files can
 still report completion. Extending the provider-neutral observation
 contract to other storage backends requires no changes to the shared UI.
+
+## Android incoming documents and shares
+
+The platform adapter queues content URI descriptors without reading provider
+data on the UI thread. The same worker import coordinator handles the Android
+picker and incoming shares. An original can be kept in place only when a
+durable ordinary shared-storage path can be independently opened and verified
+against the descriptor; otherwise copy into the encrypted store. Copying
+uses the common `LocalMediaStore::importSource` opening factory: a bounded
+fingerprint pass followed (for new content) by a bounded authenticated
+chunk-writing pass into a QSaveFile. No full plaintext staging or file-sized
+buffer is required. The writing pass verifies the content identity before
+commit; a canceled or failed import never installs a partial blob. The
+returned attachment references retain leases until the document checkpoints.

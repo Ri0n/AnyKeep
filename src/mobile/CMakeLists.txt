@@ -41,11 +41,14 @@ set(anykeep_mobile_shared_qml
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/NoteBlockEditor.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/NoteEditorPane.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/FolderPickerMenu.qml"
+    "${CMAKE_SOURCE_DIR}/libanykeep/qml/AdaptiveMenu.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/FoldersPage.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/NotesManagerPage.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/ThemedIcon.qml")
 set(anykeep_mobile_shared_impl_qml "${CMAKE_SOURCE_DIR}/libanykeep/qml/shared/ThemedIconImpl.qml"
-                                   "${CMAKE_SOURCE_DIR}/libanykeep/qml/shared/FolderPickerMenuImpl.qml")
+                                   "${CMAKE_SOURCE_DIR}/libanykeep/qml/shared/FolderPickerMenuImpl.qml"
+                                   "${CMAKE_SOURCE_DIR}/libanykeep/qml/shared/AdaptiveMenuImpl.qml"
+                                   "${CMAKE_SOURCE_DIR}/libanykeep/qml/shared/KeyboardInsetsImpl.qml")
 set(anykeep_mobile_notesmanager_qml
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/notesmanager/NotesManagerActionController.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/notesmanager/NotesManagerDragController.qml"
@@ -210,10 +213,14 @@ qt_add_qml_module(
   ${anykeep_mobile_editor_block_qml}
   ${anykeep_mobile_reorder_qml}
   SOURCES
+  androidkeyboardinsets.cpp
+  androidkeyboardinsets.h
   androidplatformservices.cpp
   androidplatformservices.h
   mobileapplication.cpp
   mobileapplication.h
+  mobilemediaimporter.cpp
+  mobilemediaimporter.h
   mobileeditorplatformbackend.cpp
   mobileeditorplatformbackend.h
   mobilebundledplugins.cpp

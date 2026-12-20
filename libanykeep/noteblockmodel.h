@@ -123,6 +123,8 @@ public:
                                       qint64 size);
     Q_INVOKABLE void insertAttachment(int row, const QString &url, const QString &fileName, const QString &mediaType,
                                       qint64 size);
+    Q_INVOKABLE bool convertAttachmentToImage(int row, const QString &mediaType = QString());
+    Q_INVOKABLE bool convertImageToAttachment(int row, qint64 size = 0);
     Q_INVOKABLE void insertTable(int row);
     Q_INVOKABLE void insertList(int row, BlockType type);
     Q_INVOKABLE void insertBlockQuote(int row);

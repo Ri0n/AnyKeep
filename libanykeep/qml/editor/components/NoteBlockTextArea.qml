@@ -66,6 +66,11 @@ TextArea {
     wrapMode: TextEdit.Wrap
     verticalAlignment: TextEdit.AlignTop
     selectByMouse: !editorView.touchMode
+    // The touch gesture layer owns focus and keyboard requests. TextEdit's
+    // automatic show() runs in FocusIn, before Qt notifies the platform input
+    // context of the new focus object; a second show() on the tap used to race
+    // that focus change on Android.
+    activeFocusOnPress: !editorView.touchMode
     // The editor's selection handles can cross block boundaries. Keep the
     // platform handles and menu out of this TextArea's touch gestures.
     inputMethodHints: editorView.touchMode ? Qt.ImhNoTextHandles | Qt.ImhNoEditMenu : Qt.ImhNone
@@ -524,6 +529,11 @@ TextArea {
             // the document where the user left it, even away from the caret.
             if (focusReason !== Qt.ActiveWindowFocusReason && focusReason !== Qt.PopupFocusReason)
                 editorView.scheduleCursorVisibility(this)
+            // Issue exactly one request after the focus handover. Even with
+            // an open keyboard, Qt's Android input context needs this to bind
+            // its cursor updates and input hints to the new text item.
+            if (editorView.touchMode && !readOnly)
+                Qt.inputMethod.show()
         } else {
             clearPendingInlineStyles()
             if (discardEmptyBlockOnFocusLoss && hasReceivedActiveFocus)
@@ -1037,9 +1047,13 @@ TextArea {
             if (selectedOnHold)
                 return
             editorView.clearDocumentSelection()
-            blockArea.forceActiveFocus()
+            const alreadyFocused = blockArea.activeFocus
+            blockArea.forceActiveFocus(Qt.MouseFocusReason)
             blockArea.cursorPosition = blockArea.positionAt(mouse.x, mouse.y)
-            Qt.inputMethod.show()
+            // A new focus target requests the panel in onActiveFocusChanged.
+            // A repeat tap only needs to reopen a manually dismissed panel.
+            if (alreadyFocused && !blockArea.readOnly && !Qt.inputMethod.visible)
+                Qt.inputMethod.show()
         }
         onPressAndHold: function(mouse) {
             selectedOnHold = true

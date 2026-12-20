@@ -502,6 +502,8 @@ jobs:
           (cd iris-sdk && cmake -E tar xvf ../iris.zip)
 
           test -d qca-sdk/lib/cmake/Qca3-qt6
+          test -f qca-sdk/lib/libcrypto.3.dylib
+          test -f qca-sdk/lib/libssl.3.dylib
           test -d iris-sdk/lib/cmake/Iris
 
       - name: Build locked QtKeychain for native macOS

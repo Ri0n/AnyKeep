@@ -5,13 +5,16 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "notelist" as NoteList
 import "reorder" as Reorder
+import "shared" as Shared
 
 Item {
     id: root
 
     required property var workspace
+    readonly property var keyboardInsets: Shared.KeyboardInsetsImpl {}
     property bool touchActions: false
     property bool embeddedEditor: true
+    property bool shareTargetMode: false
     property real toolbarRightMargin: 0
     property string currentStorageId: ""
     property string currentNoteId: ""
@@ -73,6 +76,14 @@ Item {
                 stop()
             }
         }
+    }
+
+    onShareTargetModeChanged: {
+        if (!shareTargetMode)
+            return
+        selectedFolderId = ""
+        unsortedSelected = false
+        editingFolderId = ""
     }
 
     function normalizedFolderId(value) {
@@ -352,6 +363,8 @@ Item {
     }
 
     function showFolderMenu(item, position) {
+        if (shareTargetMode)
+            return
         contextFolderId = String(item.folderId)
         contextFolderTitle = String(item.title)
         contextFolderCollapsed = Boolean(item.groupCollapsed)
@@ -372,9 +385,10 @@ Item {
         spacing: 6
 
         Pane {
+            visible: !root.shareTargetMode
             Layout.fillWidth: true
             Layout.rightMargin: root.toolbarRightMargin
-            Layout.preferredHeight: toolbarRow.implicitHeight + topPadding + bottomPadding
+            Layout.preferredHeight: visible ? toolbarRow.implicitHeight + topPadding + bottomPadding : 0
             padding: 3
 
             RowLayout {
@@ -462,6 +476,7 @@ Item {
                 nativeModelHierarchy: false
                 touchActions: root.touchActions
                 embeddedEditor: root.embeddedEditor
+                shareTargetMode: root.shareTargetMode
                 defaultGroupKind: "folder"
                 currentStorageId: root.currentStorageId
                 currentNoteId: root.currentNoteId
@@ -496,6 +511,15 @@ Item {
                         root.workspace.setDraftsCollapsed(!item.groupCollapsed)
                 }
                 groupActivateHandler: function(item) {
+                    if (root.shareTargetMode) {
+                        if (item.groupKind === "folder")
+                            root.workspace.setFolderCollapsed(item.folderId, !item.groupCollapsed)
+                        else if (item.groupKind === "unsorted")
+                            root.workspace.setUnsortedCollapsed(!item.groupCollapsed)
+                        else if (item.groupKind === "drafts")
+                            root.workspace.setDraftsCollapsed(!item.groupCollapsed)
+                        return
+                    }
                     root.selectedFolderId = item.groupKind === "folder" ? item.folderId : ""
                     root.unsortedSelected = item.groupKind === "unsorted"
                     if (item.groupKind === "folder")
@@ -530,7 +554,7 @@ Item {
                         root.showFolderMenu(item, position)
                 }
                 dragEnabledProvider: function(item) {
-                    return root.workspace.folderCatalogAvailable
+                    return !root.shareTargetMode && root.workspace.folderCatalogAvailable
                             && (item.noteRow || (item.groupKind === "folder" && !item.systemFolder))
                 }
                 dragPayloadProvider: function(item, payload) {
@@ -570,7 +594,9 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 color: palette.mid
-                text: qsTr("No notes or folders yet. Create a folder or a note to get started.")
+                text: root.shareTargetMode
+                      ? qsTr("No notes yet. Create one with the + button.")
+                      : qsTr("No notes or folders yet. Create a folder or a note to get started.")
             }
 
             Label {
@@ -594,6 +620,15 @@ Item {
         objectName: "createFolderDialog"
         property string parentFolderId: ""
         property string errorText: ""
+        readonly property real visibleHeight: {
+            if (!parent)
+                return 0
+            if (typeof nativeKeyboardInsets !== "undefined" && nativeKeyboardInsets !== null)
+                return root.keyboardInsets.keyboardTopFromWindow(parent, nativeKeyboardInsets.keyboardTop)
+            return root.keyboardInsets.keyboardTop(parent, Qt.inputMethod.keyboardRectangle,
+                                                    Qt.inputMethod.visible, Qt.platform.os,
+                                                    Screen.devicePixelRatio)
+        }
 
         parent: Overlay.overlay
         modal: true
@@ -602,8 +637,7 @@ Item {
         closePolicy: Popup.CloseOnEscape
         width: Math.min(420, Math.max(260, root.width - 32))
         x: parent ? (parent.width - width) / 2 : 0
-        y: parent ? Math.max(12, (parent.height - height
-                 - (Qt.inputMethod.visible ? Qt.inputMethod.keyboardRectangle.height : 0)) / 2) : 0
+        y: parent ? Math.max(12, (visibleHeight - height) / 2) : 0
 
         onOpened: Qt.callLater(function() { createFolderName.forceActiveFocus() })
         onClosed: {
@@ -686,14 +720,13 @@ Item {
         }
     }
 
-    Menu {
+    AdaptiveMenu {
         id: folderContextMenu
         objectName: "folderContextMenu"
 
         modal: true
         dim: false
         focus: true
-        width: root.touchActions ? Math.min(280, root.width - 32) : implicitWidth
         onClosed: {
             if (root.pendingContextRenameFolderId.length === 0)
                 return
@@ -736,14 +769,13 @@ Item {
         }
     }
 
-    Menu {
+    AdaptiveMenu {
         id: recycleBinContextMenu
         objectName: "recycleBinContextMenu"
 
         modal: true
         dim: false
         focus: true
-        width: root.touchActions ? Math.min(280, root.width - 32) : implicitWidth
 
         MenuItem {
             objectName: "emptyRecycleBinAction"

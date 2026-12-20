@@ -42,6 +42,9 @@
         <file alias="EditorActionController.qml">qml/EditorActionController.qml</file>
         <file alias="shared/ThemedIconImpl.qml">qml/shared/ThemedIconImpl.qml</file>
         <file alias="shared/FolderPickerMenuImpl.qml">qml/shared/FolderPickerMenuImpl.qml</file>
+        <file alias="shared/AdaptiveMenuImpl.qml">qml/shared/AdaptiveMenuImpl.qml</file>
+        <file alias="shared/KeyboardInsetsImpl.qml">qml/shared/KeyboardInsetsImpl.qml</file>
+        <file alias="AdaptiveMenu.qml">qml/AdaptiveMenu.qml</file>
         <file alias="editor/components/CompactPopupSelector.qml">qml/editor/components/CompactPopupSelector.qml</file>
         <file alias="editor/components/HoverActionStrip.qml">qml/editor/components/HoverActionStrip.qml</file>
         <file alias="editor/EditorContextMenu.qml">qml/editor/EditorContextMenu.qml</file>

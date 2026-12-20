@@ -11,12 +11,13 @@
 #include "utils.h"
 
 #include <QCryptographicHash>
-#include <QDateTime>
 #include <QDataStream>
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QMessageAuthenticationCode>
 #include <QSemaphore>
 #include <QTemporaryDir>
@@ -24,6 +25,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <thread>
 
 using namespace AnyKeep;
@@ -44,6 +46,64 @@ bool ageFile(const QString &path)
 }
 
 QString noManifests(LocalMediaReachability &) { return {}; }
+
+class MemoryMediaSource final : public MediaSource {
+public:
+    explicit MemoryMediaSource(QByteArray bytes) : bytes_(std::move(bytes)) {}
+
+    bool open(QString *error) override
+    {
+        if (error)
+            error->clear();
+        return true;
+    }
+    void   close() override {}
+    qint64 size() const override { return bytes_.size(); }
+    qint64 read(qint64 offset, char *data, qint64 maxSize, QString *error) override
+    {
+        if (offset < 0 || maxSize < 0 || offset > bytes_.size() || (!data && maxSize)) {
+            if (error)
+                *error = QStringLiteral("Invalid cached read");
+            return -1;
+        }
+        const qint64 count = qMin<qint64>(maxSize, bytes_.size() - offset);
+        if (count > 0)
+            std::memcpy(data, bytes_.constData() + offset, count);
+        return count;
+    }
+
+private:
+    QByteArray bytes_;
+};
+// Deliberately short, sequential reads, with no seek or reported size.
+class GeneratedMediaInput final : public QIODevice {
+public:
+    GeneratedMediaInput(qint64 size, int seed, qint64 *largestRead) :
+        remaining_(size), seed_(seed), largestRead_(largestRead)
+    {
+        open(QIODevice::ReadOnly | QIODevice::Unbuffered);
+    }
+    bool isSequential() const override { return true; }
+
+protected:
+    qint64 readData(char *data, qint64 maxSize) override
+    {
+        *largestRead_ = qMax(*largestRead_, maxSize);
+        const qint64 count = qMin(qMin(maxSize, remaining_), qint64(8191));
+        for (qint64 i = 0; i < count; ++i)
+            data[i] = char((position_ + i + seed_) % 251);
+        position_ += count;
+        remaining_ -= count;
+        return count;
+    }
+    qint64 writeData(const char *, qint64) override { return -1; }
+
+private:
+    qint64 remaining_;
+    int seed_;
+    qint64 *largestRead_;
+    qint64 position_ { 0 };
+};
 } // namespace
 
 class LocalMediaStoreTest : public QObject {
@@ -57,6 +117,7 @@ private slots:
     void garbageCollectionRejectsIncompleteOrChangedRoots();
     void mediaStreamReadsAndSeeks();
     void managedChunkedMediaStreamsVerifiedRanges();
+    void sequentialImportIsBoundedAndAtomic();
     void legacyManagedEnvelopeRemainsReadable();
     void externalFileReferenceStreamsBeforeFingerprinting();
     void externalSourceIsDetectedWithoutTheKey();
@@ -66,12 +127,54 @@ private slots:
     void externalFileReferenceRejectsChangedChunks();
     void externalAviUsesExtensionMimeType();
     void imageProviderReadsManagedAndExternalImages();
+    void completeRemoteCacheIsMaterializedThroughProviderFactory();
     void portableNames();
     void storageOwnershipRoundTripPreservesLazyReferences();
     void markdownDisplayTitle();
     void markdownHtmlImageDisplayTitle();
     void markdownAudioDisplayTitle();
 };
+
+void LocalMediaStoreTest::completeRemoteCacheIsMaterializedThroughProviderFactory()
+{
+    QTemporaryDir    directory;
+    LocalMediaStore  store(directory.filePath(QStringLiteral("media")), SecureEnvelope::generateMasterKey());
+    const QByteArray content = QByteArrayLiteral("synthetic cached remote image bytes");
+    MediaReference   reference;
+    reference.id           = QUuid::createUuid();
+    reference.originalName = QStringLiteral("cached.png");
+    reference.portableName = QStringLiteral("cached.png");
+    reference.mediaType    = QStringLiteral("image/png");
+    reference.size         = content.size();
+    reference.checksum     = QCryptographicHash::hash(content, QCryptographicHash::Sha256);
+    reference.remoteData.insert(QStringLiteral("test.cache"), true);
+
+    QObject owner;
+    int obsoleteCalls = 0;
+    LocalMediaStore::registerCachedMediaFactory(QStringLiteral("test.cache"), &owner,
+        [&obsoleteCalls](const MediaReference &) -> std::unique_ptr<MediaSource> {
+            ++obsoleteCalls;
+            return {};
+        });
+    LocalMediaStore::registerCachedMediaFactory(
+        QStringLiteral("test.cache"), &owner, [id = reference.id, content](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
+            if (candidate.id != id)
+                return {};
+            return std::make_unique<MemoryMediaSource>(content);
+        });
+
+    const auto loaded = store.data(reference);
+    QVERIFY2(loaded, qPrintable(loaded.error));
+    QCOMPARE(loaded.value, content);
+
+    MediaReference missing = reference;
+    missing.id             = QUuid::createUuid();
+    const auto missingData = store.data(missing);
+    QVERIFY(!missingData);
+    QVERIFY(!missingData.error.isEmpty());
+    QCOMPARE(obsoleteCalls, 0);
+    QVERIFY(!store.data(reference, content.size() - 1));
+}
 
 void LocalMediaStoreTest::imageProviderReadsManagedAndExternalImages()
 {
@@ -299,7 +402,7 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QTemporaryDir profile;
     QVERIFY(profile.isValid());
     const auto      root = profile.filePath(QStringLiteral("media"));
-    const auto      key = SecureEnvelope::generateMasterKey();
+    const auto      key  = SecureEnvelope::generateMasterKey();
     LocalMediaStore store(root, key);
     const auto      externalPath = profile.filePath(QStringLiteral("original.bin"));
     QFile           external(externalPath);
@@ -320,29 +423,29 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     }
     // V1 content locators have no blob ID in the payload. The authenticated
     // context carries it instead; old profiles must remain readable and collectible.
-    const auto hex = QString::fromLatin1(blobId.toHex());
+    const auto hex        = QString::fromLatin1(blobId.toHex());
     const auto legacyPath = QDir(root).filePath(QStringLiteral("external/") + hex.left(2) + QLatin1Char('/')
                                                 + hex.mid(2, 2) + QLatin1Char('/') + hex + QStringLiteral(".source"));
     QVERIFY(QDir().mkpath(QFileInfo(legacyPath).absolutePath()));
-    const auto checksum = QCryptographicHash::hash(QByteArrayLiteral("external"), QCryptographicHash::Sha256);
-    QByteArray payload;
+    const auto  checksum = QCryptographicHash::hash(QByteArrayLiteral("external"), QCryptographicHash::Sha256);
+    QByteArray  payload;
     QDataStream stream(&payload, QIODevice::WriteOnly);
     stream.setVersion(QDataStream::Qt_5_10);
     stream << quint32(0x414b4553) << quint16(1) << externalPath << qint64(8) << checksum
-           << QFileInfo(externalPath).lastModified().toMSecsSinceEpoch()
-           << quint32(LocalMediaStore::ExternalChunkSize) << QList<QByteArray>{ checksum };
-    const AeadContext context { KeyDomain::LocalMedia, QStringLiteral("anykeep-local-media-source"),
-                                hex, 1, QStringLiteral("external-file") };
-    const auto legacy = SecureEnvelope::seal(payload, key, context);
+           << QFileInfo(externalPath).lastModified().toMSecsSinceEpoch() << quint32(LocalMediaStore::ExternalChunkSize)
+           << QList<QByteArray> { checksum };
+    const AeadContext context { KeyDomain::LocalMedia, QStringLiteral("anykeep-local-media-source"), hex, 1,
+                                QStringLiteral("external-file") };
+    const auto        legacy = SecureEnvelope::seal(payload, key, context);
     QVERIFY(legacy);
     QFile locator(legacyPath);
     QVERIFY(locator.open(QIODevice::WriteOnly));
     QCOMPARE(locator.write(legacy.value), legacy.value.size());
     locator.close();
     MediaReference legacyReference = alias;
-    legacyReference.id = QUuid::createUuid();
-    legacyReference.blobId = blobId;
-    const auto legacySource = store.externalSource(legacyReference);
+    legacyReference.id             = QUuid::createUuid();
+    legacyReference.blobId         = blobId;
+    const auto legacySource        = store.externalSource(legacyReference);
     QVERIFY2(legacySource, qPrintable(legacySource.error));
     QCOMPARE(legacySource.value.blobId, blobId);
 
@@ -402,22 +505,24 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QVERIFY(!orphanId.isEmpty());
     QVERIFY(ageFile(managedPath(root, orphanId)));
     QVariantList owners;
-    const auto inspected = store.collectGarbage([&](LocalMediaReachability &marked) {
-        marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"), {},
-                        QStringLiteral("test-storage"), QStringLiteral("note-1"));
-        if (!marked.add(alias))
-            return QStringLiteral("Invalid attachment");
-        marked.setOwner(QStringLiteral("test-cache"), QStringLiteral("note-2"));
-        if (!marked.add(alias))
-            return QStringLiteral("Invalid attachment");
-        return QString();
-    }, LocalMediaStore::GarbageGracePeriod, {}, {}, [&](QVariantList rows) { owners = std::move(rows); });
+    const auto   inspected = store.collectGarbage(
+        [&](LocalMediaReachability &marked) {
+            marked.setOwner(QStringLiteral("test-draft"), QStringLiteral("note-1"), {}, QStringLiteral("test-storage"),
+                            QStringLiteral("note-1"));
+            if (!marked.add(alias))
+                return QStringLiteral("Invalid attachment");
+            marked.setOwner(QStringLiteral("test-cache"), QStringLiteral("note-2"));
+            if (!marked.add(alias))
+                return QStringLiteral("Invalid attachment");
+            return QString();
+        },
+        LocalMediaStore::GarbageGracePeriod, {}, {}, [&](QVariantList rows) { owners = std::move(rows); });
     QVERIFY2(inspected.error.isEmpty(), qPrintable(inspected.error));
     QVERIFY(!inspected.interrupted);
     QCOMPARE(inspected.reclaimedBytes, 0);
-    QCOMPARE(std::count_if(inspected.ownerMedia.cbegin(), inspected.ownerMedia.cend(), [&](const auto &reference) {
-        return reference == alias;
-    }), 1);
+    QCOMPARE(std::count_if(inspected.ownerMedia.cbegin(), inspected.ownerMedia.cend(),
+                           [&](const auto &reference) { return reference == alias; }),
+             1);
     QSet<QString> tokens;
     for (const auto &row : owners) {
         const auto value = row.toMap();
@@ -428,9 +533,12 @@ void LocalMediaStoreTest::garbageCollectionSeparatesLocatorsBlobsAndPartialCache
     QVERIFY(!tokens.cbegin()->isEmpty());
     QVERIFY(store.containsManagedBlob(blobId));
     QVERIFY(store.containsManagedBlob(orphanId));
-    QCOMPARE(std::count_if(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
-        return row.toMap().value(QStringLiteral("identity")).toString() == alias.id.toString(QUuid::WithoutBraces);
-    }), 2);
+    QCOMPARE(std::count_if(owners.cbegin(), owners.cend(),
+                           [&](const QVariant &row) {
+                               return row.toMap().value(QStringLiteral("identity")).toString()
+                                   == alias.id.toString(QUuid::WithoutBraces);
+                           }),
+             2);
     QVERIFY(std::any_of(owners.cbegin(), owners.cend(), [&](const QVariant &row) {
         const auto value = row.toMap();
         return value.value(QStringLiteral("source")).toString() == QStringLiteral("test-draft")
@@ -523,7 +631,7 @@ void LocalMediaStoreTest::garbageCollectionRejectsIncompleteOrChangedRoots()
     const auto orphan = store.importData("orphan", name, {}).value.blobId;
     QVERIFY(!orphan.isEmpty() && ageFile(managedPath(root, orphan)));
     LocalMediaRangeResult read;
-    const auto repeatedRead = store.collectGarbage([&](LocalMediaReachability &) {
+    const auto            repeatedRead = store.collectGarbage([&](LocalMediaReachability &) {
         read = store.readManagedRange(blobId, 0, 6);
         return QString();
     });
@@ -570,6 +678,86 @@ void LocalMediaStoreTest::mediaStreamReadsAndSeeks()
 
     stream.close();
     QVERIFY(!stream.isOpen());
+}
+
+void LocalMediaStoreTest::sequentialImportIsBoundedAndAtomic()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto root = directory.filePath(QStringLiteral("media"));
+    LocalMediaStore store(root, SecureEnvelope::generateMasterKey());
+    const qint64 size = LocalMediaStore::ManagedChunkSize * 2 + 137;
+    qint64 largestRead = 0;
+    int opens = 0;
+    const LocalMediaStore::InputFactory open = [&] {
+        ++opens;
+        return std::make_unique<GeneratedMediaInput>(size, 1, &largestRead);
+    };
+    const auto imported = store.importSource(open, QStringLiteral("video.mp4"), QStringLiteral("video/mp4"));
+    QVERIFY2(imported, qPrintable(imported.error));
+    QCOMPARE(opens, 2);
+    QCOMPARE(imported.value.size, size);
+    QVERIFY(largestRead <= LocalMediaStore::ManagedChunkSize);
+    const qint64 offset = LocalMediaStore::ManagedChunkSize - 7;
+    const auto range = store.readManagedRange(imported.value, offset, 32);
+    QVERIFY2(range, qPrintable(range.error));
+    QByteArray expected;
+    for (qint64 i = 0; i < 32; ++i)
+        expected.append(char((offset + i + 1) % 251));
+    QCOMPARE(range.value, expected);
+    QVERIFY(!store.data(imported.value, size - 1));
+
+    opens = 0;
+    const auto deduplicated = store.importSource(open, QStringLiteral("same.mp4"), QStringLiteral("video/mp4"), size);
+    QVERIFY2(deduplicated, qPrintable(deduplicated.error));
+    QCOMPARE(deduplicated.value.blobId, imported.value.blobId);
+    QCOMPARE(opens, 1);
+
+    // Do not install a partially written blob when the provider changes, the
+    // user cancels the second pass, or advertised length differs.
+    const auto changed = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        return std::make_unique<GeneratedMediaInput>(size, ++opens + 5, &largestRead);
+    }, QStringLiteral("changed.bin"), QStringLiteral("application/octet-stream"));
+    QVERIFY(!changed);
+    opens = 0;
+    const auto cancelled = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        ++opens;
+        return std::make_unique<GeneratedMediaInput>(size, 12, &largestRead);
+    }, QStringLiteral("cancelled.bin"), QStringLiteral("application/octet-stream"), size, {},
+        [&](qint64 delta) { return opens < 2 || delta == 0; });
+    QVERIFY(!cancelled);
+    QCOMPARE(opens, 2);
+    QVERIFY(!store.importSource(open, QStringLiteral("wrong-size.bin"), QStringLiteral("application/octet-stream"), size + 1));
+
+    QDirIterator blobs(root, QStringList() << QStringLiteral("*.blob"), QDir::Files, QDirIterator::Subdirectories);
+    int count = 0;
+    while (blobs.hasNext()) {
+        blobs.next();
+        ++count;
+    }
+    QCOMPARE(count, 1);
+
+    // A 3 GiB advertised source must not allocate from its reported size.
+    // Cancel after the first chunk rather than making every test write 3 GiB.
+    const qint64 movieSize = 3LL * 1024 * 1024 * 1024;
+    qint64 processed = 0;
+    const auto large = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        return std::make_unique<GeneratedMediaInput>(movieSize, 9, &largestRead);
+    }, QStringLiteral("movie.mp4"), QStringLiteral("video/mp4"), movieSize, {},
+        [&](qint64 delta) { processed += delta; return !processed; });
+    QVERIFY(!large);
+    QCOMPARE(processed, LocalMediaStore::ManagedChunkSize);
+    QVERIFY(largestRead <= LocalMediaStore::ManagedChunkSize);
+
+    const auto empty = store.importSource([&]() -> std::unique_ptr<QIODevice> {
+        return std::make_unique<GeneratedMediaInput>(0, 0, &largestRead);
+    }, QStringLiteral("empty.txt"), QStringLiteral("text/plain"), 0);
+    QVERIFY2(empty, qPrintable(empty.error));
+    QVERIFY(empty.value.isValid());
+    QCOMPARE(empty.value.size, qint64(0));
+    const auto emptyData = store.data(empty.value);
+    QVERIFY2(emptyData, qPrintable(emptyData.error));
+    QVERIFY(emptyData.value.isEmpty());
 }
 
 void LocalMediaStoreTest::managedChunkedMediaStreamsVerifiedRanges()
@@ -637,7 +825,7 @@ void LocalMediaStoreTest::legacyManagedEnvelopeRemainsReadable()
     QVERIFY(directory.isValid());
     const QByteArray masterKey = SecureEnvelope::generateMasterKey();
     LocalMediaStore  store(directory.path(), masterKey);
-    const QByteArray plain     = QByteArray("legacy whole-envelope media") + QByteArray(1024 * 1024, 'l');
+    const QByteArray plain  = QByteArray("legacy whole-envelope media") + QByteArray(1024 * 1024, 'l');
     const QByteArray idKey  = SecureEnvelope::deriveKey(masterKey, KeyDomain::LocalMedia);
     const QByteArray blobId = QMessageAuthenticationCode::hash(plain, idKey, QCryptographicHash::Sha256);
     const QByteArray hex    = blobId.toHex();

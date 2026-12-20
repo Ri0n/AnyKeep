@@ -22,6 +22,7 @@ public:
     explicit NextcloudWorker(QObject *parent = nullptr);
 
     void setConfig(const NextcloudConfig &config);
+    void setBackgroundSuspended(bool suspended);
 
     NextcloudStatusResult probe();
     NextcloudListResult   listNotes();
@@ -86,6 +87,7 @@ private:
 
     NextcloudConfig        config_;
     QNetworkAccessManager *manager_ { nullptr };
+    bool backgroundSuspended_ { false };
 };
 
 } // namespace AnyKeep

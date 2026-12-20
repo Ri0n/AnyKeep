@@ -22,6 +22,7 @@
 #include <QKeyEvent>
 #include <QLoggingCategory>
 #include <QMetaObject>
+#include <QMimeDatabase>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QScopedValueRollback>
@@ -707,7 +708,7 @@ void NoteEditor::setFavorite(bool favorite)
 QStringList NoteEditor::availableTagNames() const
 {
     QSet<QString> names;
-    const auto collect = [&names](const QStringList &tags) {
+    const auto    collect = [&names](const QStringList &tags) {
         for (const auto &tag : tags) {
             if (NoteTagLine::isValidTagName(tag))
                 names.insert(tag);
@@ -795,7 +796,8 @@ QString NoteEditor::redoText() const { return history_->redoText(); }
 
 bool NoteEditor::removeAttachmentById(const QUuid &id)
 {
-    if (id.isNull() || std::none_of(media_.cbegin(), media_.cend(), [&](const auto &reference) { return reference.id == id; }))
+    if (id.isNull()
+        || std::none_of(media_.cbegin(), media_.cend(), [&](const auto &reference) { return reference.id == id; }))
         return setError(tr("The attachment is no longer in the note"));
 
     QList<int> rows;
@@ -930,6 +932,54 @@ bool NoteEditor::setMediaTranscript(int row, const QString &transcript)
     return model_->setMediaTranscript(row, transcript);
 }
 
+bool NoteEditor::convertAttachmentToImage(int row)
+{
+    if (!model_ || model_->blockTypeAt(row) != NoteBlockModel::Attachment)
+        return false;
+    const auto    index      = model_->index(row);
+    const QString url        = model_->data(index, NoteBlockModel::UrlRole).toString();
+    const QString name       = model_->data(index, NoteBlockModel::AltRole).toString();
+    const auto    reference  = std::find_if(media_.cbegin(), media_.cend(),
+                                            [&url](const MediaReference &item) { return item.uri() == url; });
+    const QString storedType = model_->data(index, NoteBlockModel::AttachmentMediaTypeRole).toString();
+    const QString referenceName
+        = reference != media_.cend() && !reference->portableName.isEmpty() ? reference->portableName : name;
+    QMimeDatabase database;
+    QMimeType     type = database.mimeTypeForName(storedType.section(QLatin1Char(';'), 0, 0).trimmed());
+    if (!type.isValid() || type.name() == QLatin1String("application/octet-stream")) {
+        const QMimeType extensionType = database.mimeTypeForFile(referenceName, QMimeDatabase::MatchExtension);
+        if (extensionType.isValid() && extensionType.name() != QLatin1String("application/octet-stream"))
+            type = extensionType;
+    }
+    if (!type.isValid() && reference != media_.cend()) {
+        type = database.mimeTypeForName(reference->mediaType.section(QLatin1Char(';'), 0, 0).trimmed());
+        if (!type.isValid() || type.name() == QLatin1String("application/octet-stream")) {
+            const QMimeType extensionType = database.mimeTypeForFile(referenceName, QMimeDatabase::MatchExtension);
+            if (extensionType.isValid() && extensionType.name() != QLatin1String("application/octet-stream"))
+                type = extensionType;
+        }
+    }
+    const QString mediaType = type.isValid() ? type.name().toLower() : storedType.trimmed().toLower();
+    if (!mediaType.startsWith(QLatin1String("image/")))
+        return false;
+    return model_->convertAttachmentToImage(row, mediaType);
+}
+
+bool NoteEditor::convertImageToAttachment(int row)
+{
+    if (!model_ || model_->blockTypeAt(row) != NoteBlockModel::Media)
+        return false;
+    const auto    index = model_->index(row);
+    const QString type  = model_->data(index, NoteBlockModel::MediaTypeRole).toString().trimmed().toLower();
+    if (!type.startsWith(QLatin1String("image/")))
+        return false;
+    const QString url       = model_->data(index, NoteBlockModel::UrlRole).toString();
+    const auto    reference = std::find_if(media_.cbegin(), media_.cend(),
+                                           [&url](const MediaReference &item) { return item.uri() == url; });
+    const qint64  size      = reference != media_.cend() ? reference->size : 0;
+    return model_->convertImageToAttachment(row, size);
+}
+
 bool NoteEditor::historyInTransaction() const { return history_->inTransaction(); }
 
 void NoteEditor::registerEditorView(QObject *view)
@@ -1001,10 +1051,10 @@ bool NoteEditor::eventFilter(QObject *watched, QEvent *event)
         auto *item = qobject_cast<QQuickItem *>(watched);
         if (!item || !item->hasActiveFocus())
             return false;
-        const auto *input = static_cast<QInputMethodEvent *>(event);
-        const auto commit = input->commitString();
-        if (commit.isEmpty() || commit.size() > 3 || !input->preeditString().isEmpty()
-            || input->replacementStart() != 0 || input->replacementLength() != 0
+        const auto *input  = static_cast<QInputMethodEvent *>(event);
+        const auto  commit = input->commitString();
+        if (commit.isEmpty() || commit.size() > 3 || !input->preeditString().isEmpty() || input->replacementStart() != 0
+            || input->replacementLength() != 0
             || std::any_of(commit.cbegin(), commit.cend(), [](QChar ch) { return ch != QLatin1Char('`'); }))
             return false;
 

@@ -95,6 +95,9 @@ public:
     QString             lastTrashedFolderName() const;
 
     Q_INVOKABLE bool         openNote(const QString &storageId, const QString &noteId);
+    // Completion corresponds to this open request, including synchronous draft opens.
+    bool                     openNote(const QString &storageId, const QString &noteId,
+                                      std::function<void(bool)> completion);
     Q_INVOKABLE bool         noteMatchesBodySearch(const QString &storageId, const QString &noteId) const;
     Q_INVOKABLE bool         fetchMoreGroupedNotes(const QString &storageId, const QString &lastVisibleNoteId);
     Q_INVOKABLE QVariantList storageNoteDescriptors(const QString &storageId) const;
@@ -211,7 +214,6 @@ private:
         DeletedFolderBranch folderBranch;
     };
 
-    bool    openNote(const QString &storageId, const QString &noteId, std::function<void(bool)> completion);
     void    setCurrentEditor(NoteEditor *editor);
     void    clearCurrentEditor();
     void    setLoading(bool loading);

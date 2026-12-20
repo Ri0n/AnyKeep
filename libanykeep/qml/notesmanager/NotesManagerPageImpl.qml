@@ -21,6 +21,12 @@ Item {
     property var updateController: null
     property bool embeddedEditor: true
     property bool showCreateButton: true
+    // Optional share-target hook: return true to consume note activation
+    // instead of opening the note in the embedded editor. While active, the
+    // manager exposes only note selection/creation so a share can be resolved
+    // without search, selection, context menus, deletion or reordering.
+    property var noteActivateOverride: null
+    property bool shareTargetMode: false
     property bool backupAvailable: false
     signal backupRequested()
     property bool showViewModeSelector: true
@@ -68,8 +74,9 @@ Item {
                                                    && draggedItemType === 1
                                                    && activeDragDelegate.notes.length > 0
                                                    ? activeDragDelegate.notes[0].noteId : ""
-    readonly property bool searchExpanded: !touchActions || mobileSearchExpanded
-                                           || workspace.searchText.length > 0 || workspace.searchInBody
+    readonly property bool searchExpanded: !shareTargetMode
+                                           && (!touchActions || mobileSearchExpanded
+                                               || workspace.searchText.length > 0 || workspace.searchInBody)
     readonly property bool searchOptionsVisible: searchField.activeFocus || searchInTextCheckBox.pressed
 
     NoteList.NoteSelectionController {
@@ -256,7 +263,21 @@ Item {
     function canReorderRecentNote(item) { return !item.pendingDraft && dragController.canReorderRecentNote(item) }
     function commitRecentDrop(payload, boundary) { return dragController.commitRecentDrop(payload, boundary) }
 
+    onShareTargetModeChanged: {
+        if (!shareTargetMode)
+            return
+        noteSelection.clear()
+        selectedStorageId = ""
+        selectedNoteId = ""
+        selectedTitle = ""
+        if (workspace.searchText.length > 0 || workspace.searchInBody)
+            closeSearch()
+        mobileSearchExpanded = false
+    }
+
     function openSearch() {
+        if (shareTargetMode)
+            return
         mobileSearchExpanded = true
         Qt.callLater(function() {
             searchField.forceActiveFocus()
@@ -274,7 +295,8 @@ Item {
     Rectangle {
         id: updateBanner
         objectName: "updateReadyBanner"
-        visible: Boolean(root.updateController && root.updateController.updateReady)
+        visible: !root.shareTargetMode
+                 && Boolean(root.updateController && root.updateController.updateReady)
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -353,7 +375,7 @@ Item {
 
                 Pane {
                     id: searchPane
-                    visible: true
+                    visible: !root.shareTargetMode
                     Layout.fillWidth: true
                     Layout.preferredHeight: visible && root.searchExpanded
                                             ? searchLayout.implicitHeight + topPadding + bottomPadding : 0
@@ -475,7 +497,8 @@ Item {
                 GridLayout {
                     id: navigationHeader
                     Layout.fillWidth: true
-                    columns: root.touchActions && root.showViewModeSelector && width >= 380 ? 2 : 1
+                    columns: root.touchActions && root.showViewModeSelector
+                             && !root.shareTargetMode && width >= 380 ? 2 : 1
                     columnSpacing: 4
                     rowSpacing: 2
 
@@ -537,7 +560,7 @@ Item {
                     }
 
                     RowLayout {
-                        visible: root.touchActions
+                        visible: root.touchActions && !root.shareTargetMode
                         Layout.fillWidth: !root.showViewModeSelector
                         Layout.alignment: Qt.AlignRight
                         spacing: 4
@@ -577,32 +600,39 @@ Item {
                         flatNoteRows: true
                         touchActions: root.touchActions
                         embeddedEditor: root.embeddedEditor
+                        shareTargetMode: root.shareTargetMode
                         currentStorageId: root.selectedStorageId
                         currentNoteId: root.selectedNoteId
                         openingStorageId: root.workspace.loading ? root.selectedStorageId : ""
                         openingNoteId: root.workspace.loading ? root.selectedNoteId : ""
                         viewObjectName: "recentNotes"
                         rowObjectNamePrefix: "recentDelegate-"
-                        allowNoteDrag: true
+                        allowNoteDrag: !root.shareTargetMode
                         allowGroupDrag: false
                         dragEnabledProvider: root.canReorderRecentNote
                         boundaryProvider: root.recentNoteBoundaries
                         directTargetProvider: function() { return null }
                         commitHandler: root.commitRecentDrop
                         outsideDropHandler: root.handleOutsideDrop
-                        swipeDeleteEnabled: true
+                        swipeDeleteEnabled: !root.shareTargetMode
                         noteActivateHandler: function(item) {
+                            if (typeof root.noteActivateOverride === "function"
+                                    && root.noteActivateOverride(item))
+                                return
                             root.selectNote(item.storageId, item.noteId, item.title)
                         }
                         noteStandaloneHandler: function(item) {
-                            root.openStandalone(item.storageId, item.noteId)
+                            if (!root.shareTargetMode)
+                                root.openStandalone(item.storageId, item.noteId)
                         }
                         noteContextHandler: function(item, position) {
-                            root.showNoteMenu(item.storageId, item.noteId, item.title,
-                                              recentNotes.mapToItem(root, position))
+                            if (!root.shareTargetMode)
+                                root.showNoteMenu(item.storageId, item.noteId, item.title,
+                                                  recentNotes.mapToItem(root, position))
                         }
                         noteDeleteHandler: function(item) {
-                            root.requestDelete(item.storageId, item.noteId, item.title)
+                            if (!root.shareTargetMode)
+                                root.requestDelete(item.storageId, item.noteId, item.title)
                         }
                     }
 
@@ -618,6 +648,7 @@ Item {
                         nativeModelHierarchy: true
                         touchActions: root.touchActions
                         embeddedEditor: root.embeddedEditor
+                        shareTargetMode: root.shareTargetMode
                         defaultGroupKind: "storage"
                         currentStorageId: root.selectedStorageId
                         currentNoteId: root.selectedNoteId
@@ -637,22 +668,33 @@ Item {
                             return root.workspace.fetchMoreGroupedNotes(storageId, lastVisibleNoteId)
                         }
                         groupActivateHandler: function(item) {
+                            if (root.shareTargetMode) {
+                                groupedNotes.toggleGroup(item)
+                                return
+                            }
                             root.selectedStorageId = item.storageId
                             root.selectedNoteId = ""
                             root.selectedTitle = item.title
                             groupedNotes.toggleGroup(item)
                         }
                         noteActivateHandler: function(item) {
+                            if (typeof root.noteActivateOverride === "function"
+                                    && root.noteActivateOverride(item))
+                                return
                             root.selectNote(item.storageId, item.noteId, item.title)
                         }
                         noteStandaloneHandler: function(item) {
-                            root.openStandalone(item.storageId, item.noteId)
+                            if (!root.shareTargetMode)
+                                root.openStandalone(item.storageId, item.noteId)
                         }
                         noteContextHandler: function(item, position) {
-                            root.showNoteMenu(item.storageId, item.noteId, item.title,
-                                              groupedNotes.mapToItem(root, position))
+                            if (!root.shareTargetMode)
+                                root.showNoteMenu(item.storageId, item.noteId, item.title,
+                                                  groupedNotes.mapToItem(root, position))
                         }
                         groupContextHandler: function(item, position) {
+                            if (root.shareTargetMode)
+                                return
                             storageContextMenu.canSelectNotes = item.noteCount > 0
                             root.showStorageMenu(item.storageId, item.title,
                                                  position === undefined ? undefined
@@ -688,19 +730,27 @@ Item {
                         selectionController: noteSelection
                         touchActions: root.touchActions
                         embeddedEditor: root.embeddedEditor
+                        shareTargetMode: root.shareTargetMode
                         toolbarRightMargin: navigationPane.rightPadding
                         currentStorageId: root.selectedStorageId
                         currentNoteId: root.selectedNoteId
                         checkpointHandler: function() { return root.checkpointEditor() }
                         outsideNotesDropHandler: root.handleNotesDroppedOutside
                         onNoteActivated: function(storageId, noteId, title) {
+                            if (typeof root.noteActivateOverride === "function"
+                                    && root.noteActivateOverride({
+                                        storageId: storageId, noteId: noteId, title: title
+                                    }))
+                                return
                             root.selectNote(storageId, noteId, title)
                         }
                         onNoteStandaloneRequested: function(storageId, noteId) {
-                            root.openStandalone(storageId, noteId)
+                            if (!root.shareTargetMode)
+                                root.openStandalone(storageId, noteId)
                         }
                         onNoteMenuRequested: function(storageId, noteId, title, position) {
-                            root.showNoteMenu(storageId, noteId, title, position)
+                            if (!root.shareTargetMode)
+                                root.showNoteMenu(storageId, noteId, title, position)
                         }
                     }
 
@@ -726,7 +776,7 @@ Item {
                 ToolBar {
                     id: selectionActionBar
                     objectName: "mobileNoteSelectionActionBar"
-                    visible: root.selectionMode
+                    visible: root.selectionMode && !root.shareTargetMode
                     Layout.fillWidth: true
                     Layout.preferredHeight: 56
                     background: Rectangle { color: selectionActionBar.palette.window }
@@ -780,23 +830,20 @@ Item {
                         SelectionIconButton {
                             id: selectionMoreButton
                             objectName: "mobileSelectionMore"
-                            iconFile: "overflow-menu-symbolic.svg"
+                            iconFile: "view-more-vertical-symbolic.svg"
                             Accessible.name: qsTr("More actions for selected notes")
                             onClicked: {
                                 if (root.prepareMobileSelectedNotes())
                                     selectionMoreMenu.open()
                             }
 
-                            Menu {
+                            Shared.AdaptiveMenu {
                                 id: selectionMoreMenu
                                 objectName: "mobileSelectionMoreMenu"
                                 parent: selectionMoreButton
                                 modal: true
                                 dim: false
                                 focus: true
-                                margins: 8
-                                width: Math.min(280, root.width - 2 * margins)
-                                height: Math.min(implicitHeight, root.height - 2 * margins)
                                 x: Qt.application.layoutDirection === Qt.RightToLeft
                                    ? 0 : selectionMoreButton.width - width
                                 y: -height - 4
@@ -931,13 +978,12 @@ Item {
         }
     }
 
-    Menu {
+    Shared.AdaptiveMenu {
         id: noteContextMenu
         objectName: "noteContextMenu"
         modal: true
         dim: false
         focus: true
-        width: root.touchActions ? Math.min(280, root.width - 32) : implicitWidth
 
         CompactContextMenuItem {
             objectName: "noteContextOpen"
@@ -1001,13 +1047,12 @@ Item {
         }
     }
 
-    Menu {
+    Shared.AdaptiveMenu {
         id: storageContextMenu
         objectName: "storageContextMenu"
         modal: true
         dim: false
         focus: true
-        width: root.touchActions ? Math.min(280, root.width - 32) : implicitWidth
 
         property bool canSelectNotes: false
         readonly property int storageRow: actionController.storagePriorityRow(root.selectedStorageId)

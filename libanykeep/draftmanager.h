@@ -120,6 +120,9 @@ public:
     /** Safely converts a pending draft into a restart-safe storage transfer. */
     DraftStoreError retargetDraftForPublication(DraftRecord *record, const QString &destinationStorageId) const;
     void            publishPending();
+    // Reversible lifecycle pause; never interrupts an active publication.
+    bool            suspendPublicationWhenIdle();
+    void            resumePublication();
     /** Preserve in-flight publication drafts for a clean retry on the next launch. */
     void                          prepareForShutdown();
     QList<DraftRecord>            pendingDrafts() const;
@@ -179,6 +182,7 @@ private:
     std::unique_ptr<ConflictResolver>  conflictResolver_;
     PrePublicationHandler              prePublicationHandler_;
     QSet<NoteStorage *>                 observedRemovalStorages_;
+    bool                               publicationSuspended_ { false };
     bool                               shuttingDown_ { false };
 };
 

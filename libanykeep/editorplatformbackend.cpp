@@ -2,9 +2,9 @@
 
 #include <qsourcehighliter.h>
 
+#include "backupdocument.h"
 #include "defaults.h"
 #include "localmediastore.h"
-#include "backupdocument.h"
 #include "medialistmodel.h"
 #include "mediaviewer.h"
 #include "noteblockmodel.h"
@@ -18,12 +18,9 @@
 #include <QClipboard>
 #include <QDateTime>
 #include <QDebug>
+#include <QDir>
 #include <QEvent>
 #include <QFileInfo>
-#include <QDir>
-#include <QTemporaryDir>
-#include <QThreadPool>
-#include <QRunnable>
 #include <QGuiApplication>
 #include <QHash>
 #include <QImage>
@@ -32,13 +29,16 @@
 #include <QMimeType>
 #include <QPalette>
 #include <QQuickTextDocument>
+#include <QRunnable>
 #include <QSettings>
+#include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextCharFormat>
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTextFragment>
 #include <QTextLayout>
+#include <QThreadPool>
 #include <QTimer>
 #include <QUrl>
 #include <QVariantMap>
@@ -292,7 +292,9 @@ QVariantMap EditorPlatformBackend::attachmentMimePresentation(const QString &mim
     return { { QStringLiteral("description"), description.isEmpty() ? tr("File") : description },
              { QStringLiteral("iconName"), type.isValid() ? type.iconName() : QString() },
              { QStringLiteral("genericIconName"),
-               genericIcon.isEmpty() ? QStringLiteral("application-x-generic") : genericIcon } };
+               genericIcon.isEmpty() ? QStringLiteral("application-x-generic") : genericIcon },
+             { QStringLiteral("mediaType"),
+               type.isValid() ? type.name() : QStringLiteral("application/octet-stream") } };
 }
 
 void EditorPlatformBackend::setEditorFont(const QFont &font)
@@ -704,6 +706,17 @@ bool EditorPlatformBackend::insertRasterImage(const QImage &image, const QString
     return insertMediaData(encoded, name, QStringLiteral("image/png"), row);
 }
 
+EditorPlatformBackend::FileImportChoice EditorPlatformBackend::fileImportChoice(const QString &fileName)
+{
+    return { tr("Store file"),
+             fileName.isEmpty() ? tr("How should AnyKeep use these files?")
+                                : tr("How should AnyKeep use %1?").arg(fileName),
+             tr("Copying into encrypted storage makes the note independent of the original file. "
+                "Keeping the file in place avoids another full copy, but the note will depend on that "
+                "file remaining available and unchanged."),
+             tr("Copy into encrypted storage"), tr("Keep file in place"), tr("Cancel") };
+}
+
 bool EditorPlatformBackend::insertMediaFiles(const QStringList &fileNames, int row, QString *error,
                                              MediaFileImportMode mode)
 {
@@ -924,7 +937,7 @@ void EditorPlatformBackend::openMedia(QObject *modelObject, const QString &token
     auto *model = qobject_cast<MediaListModel *>(modelObject);
     if (!model)
         return;
-    const int row = model->indexOf(token);
+    const int  row  = model->indexOf(token);
     const auto item = model->entry(row);
     if (!item.reference.isValid())
         return;
@@ -948,25 +961,27 @@ void EditorPlatformBackend::saveMediaAs(QObject *, const QString &)
 
 void EditorPlatformBackend::finishMediaExport(const QString &error)
 {
-    mediaExportBusy_ = false;
+    mediaExportBusy_  = false;
     mediaExportError_ = error;
     emit mediaExportChanged();
     if (!error.isEmpty())
         emit operationFailed(error);
 }
 
-void EditorPlatformBackend::exportMediaCopy(MediaReference reference, MediaSourceFactory factory, const QUrl &destination)
+void EditorPlatformBackend::exportMediaCopy(MediaReference reference, MediaSourceFactory factory,
+                                            const QUrl &destination)
 {
     if (mediaExportBusy_)
         return;
-    if (!reference.isValid() || !factory || (!destination.isLocalFile() && !BackupDocument::isUri(destination.toString()))) {
+    if (!reference.isValid() || !factory
+        || (!destination.isLocalFile() && !BackupDocument::isUri(destination.toString()))) {
         finishMediaExport(tr("The media or export destination is no longer available."));
         return;
     }
     if (destination.isLocalFile()) {
-        const auto mediaRoot = QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("media"));
+        const auto      mediaRoot = QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("media"));
         const QFileInfo target(destination.toLocalFile());
-        const auto inside = [](const QString &root, const QString &path) {
+        const auto      inside = [](const QString &root, const QString &path) {
             if (root.isEmpty() || path.isEmpty())
                 return false;
 #ifdef Q_OS_WIN
@@ -987,33 +1002,38 @@ void EditorPlatformBackend::exportMediaCopy(MediaReference reference, MediaSourc
     LocalMediaStore::retain(reference);
     mediaExportBusy_ = true;
     mediaExportError_.clear();
-    emit mediaExportChanged();
+    emit                                  mediaExportChanged();
     const QPointer<EditorPlatformBackend> receiver(this);
-    QThreadPool::globalInstance()->start(QRunnable::create([receiver, reference, destination, factory = std::move(factory)] {
-        QString error;
-        if (auto source = factory()) {
-            if (destination.isLocalFile()) {
-                error = exportMediaSource(*source, reference, destination.toLocalFile());
-            } else {
-                QTemporaryDir staging;
-                if (!staging.isValid())
-                    error = QStringLiteral("Could not create private export staging");
-                else {
-                    const auto path = QDir(staging.path()).filePath(QStringLiteral("attachment"));
-                    error = exportMediaSource(*source, reference, path);
-                    if (error.isEmpty())
-                        error = BackupDocument::copy(path, destination.toString(QUrl::FullyEncoded), true, {}, reference.size);
+    QThreadPool::globalInstance()->start(
+        QRunnable::create([receiver, reference, destination, factory = std::move(factory)] {
+            QString error;
+            if (auto source = factory()) {
+                if (destination.isLocalFile()) {
+                    error = exportMediaSource(*source, reference, destination.toLocalFile());
+                } else {
+                    QTemporaryDir staging;
+                    if (!staging.isValid())
+                        error = QStringLiteral("Could not create private export staging");
+                    else {
+                        const auto path = QDir(staging.path()).filePath(QStringLiteral("attachment"));
+                        error           = exportMediaSource(*source, reference, path);
+                        if (error.isEmpty())
+                            error = BackupDocument::copy(path, destination.toString(QUrl::FullyEncoded), true, {},
+                                                         reference.size);
+                    }
                 }
+            } else {
+                error = QStringLiteral("The media is not fully available locally");
             }
-        } else {
-            error = QStringLiteral("The media is not fully available locally");
-        }
-        if (receiver)
-            QMetaObject::invokeMethod(receiver.data(), [receiver, error] {
-                if (receiver)
-                    receiver->finishMediaExport(error);
-            }, Qt::QueuedConnection);
-    }));
+            if (receiver)
+                QMetaObject::invokeMethod(
+                    receiver.data(),
+                    [receiver, error] {
+                        if (receiver)
+                            receiver->finishMediaExport(error);
+                    },
+                    Qt::QueuedConnection);
+        }));
 }
 
 } // namespace AnyKeep

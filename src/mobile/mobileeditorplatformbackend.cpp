@@ -2,6 +2,7 @@
 
 #include "androidplatformservices.h"
 #include "localmediastore.h"
+#include "mobilemediaimporter.h"
 #include "medialistmodel.h"
 #include "noteeditor.h"
 
@@ -18,8 +19,8 @@
 
 namespace AnyKeep {
 
-MobileEditorPlatformBackend::MobileEditorPlatformBackend(AndroidPlatformServices *services, QObject *parent) :
-    EditorPlatformBackend(parent), services_(services)
+MobileEditorPlatformBackend::MobileEditorPlatformBackend(AndroidPlatformServices *services, MobileMediaImporter *importer, QObject *parent) :
+    EditorPlatformBackend(parent), services_(services), importer_(importer)
 {
     Q_ASSERT(services_);
     connect(services_, &AndroidPlatformServices::imageSelected, this,
@@ -32,32 +33,39 @@ MobileEditorPlatformBackend::MobileEditorPlatformBackend(AndroidPlatformServices
                 if (!insertMediaData(data, name, mediaType, row))
                     emit operationFailed(tr("Could not insert the captured photo."));
             });
-    connect(services_, &AndroidPlatformServices::fileSelected, this,
-            [this](const QByteArray &data, const QString &name, const QString &mediaType) {
-                if (pendingMediaEditor_) {
-                    const int row = std::exchange(pendingMediaRow_, -1);
-                    const QPointer<NoteEditor> requestedEditor
-                        = std::exchange(pendingMediaEditor_, QPointer<NoteEditor> {});
-                    if (!requestedEditor || requestedEditor != editor())
-                        return;
-                    if (!insertMediaData(data, name, mediaType, row))
-                        emit operationFailed(tr("Could not insert the selected media."));
-                    return;
-                }
-
-                const int row = std::exchange(pendingAttachmentRow_, -1);
-                const QPointer<NoteEditor> requestedEditor
-                    = std::exchange(pendingAttachmentEditor_, QPointer<NoteEditor> {});
-                if (!requestedEditor || requestedEditor != editor())
-                    return;
-                if (!insertAttachmentData(data, name, mediaType, row))
-                    emit operationFailed(tr("Could not attach the selected file."));
-            });
+    connect(services_, &AndroidPlatformServices::fileSelected, this, [this](const SharedInputFile &file) {
+        const bool inlineMedia = bool(pendingMediaEditor_);
+        const int row = inlineMedia ? std::exchange(pendingMediaRow_, -1)
+                                    : std::exchange(pendingAttachmentRow_, -1);
+        const auto target = inlineMedia ? std::exchange(pendingMediaEditor_, QPointer<NoteEditor> {})
+                                        : std::exchange(pendingAttachmentEditor_, QPointer<NoteEditor> {});
+        if (!target || target != editor())
+            return;
+        const QPointer<MobileEditorPlatformBackend> guard(this);
+        if (!importer_->start({ file }, [guard, target, row, inlineMedia](QList<MediaReference> files,
+                                                                      QString error, bool cancelled) {
+            if (!guard || cancelled)
+                return;
+            if (!error.isEmpty()) {
+                emit guard->operationFailed(error);
+                return;
+            }
+            if (!target || target != guard->editor() || files.size() != 1)
+                return;
+            const auto &reference = files.first();
+            if (inlineMedia ? !target->insertMedia(reference, 0, 0, 0, row) : !target->insertAttachment(reference, row))
+                emit guard->operationFailed(tr("Could not insert the selected file."));
+            else if (!inlineMedia)
+                emit guard->mediaInserted(files);
+        })) {
+            emit operationFailed(tr("Another file import is in progress."));
+        }
+    });
 }
 
 bool MobileEditorPlatformBackend::insertMedia(int row)
 {
-    if (!canInsertMedia() || !services_)
+    if (!canInsertMedia() || !services_ || importer_->busy())
         return false;
     pendingAttachmentEditor_.clear();
     pendingAttachmentRow_ = -1;
@@ -73,7 +81,7 @@ bool MobileEditorPlatformBackend::insertMedia(int row)
 
 bool MobileEditorPlatformBackend::insertPhoto(int row)
 {
-    if (!canInsertMedia() || !services_)
+    if (!canInsertMedia() || !services_ || importer_->busy())
         return false;
     pendingPhotoEditor_ = editor();
     pendingPhotoRow_    = row;
@@ -87,7 +95,7 @@ bool MobileEditorPlatformBackend::insertPhoto(int row)
 
 bool MobileEditorPlatformBackend::insertAttachment(int row)
 {
-    if (!canInsertAttachments() || !services_)
+    if (!canInsertAttachments() || !services_ || importer_->busy())
         return false;
     pendingMediaEditor_.clear();
     pendingMediaRow_ = -1;

@@ -404,6 +404,8 @@ jobs:
           (cd qca-sdk && cmake -E tar xvf ../qca.zip)
           (cd iris-sdk && cmake -E tar xvf ../iris.zip)
           test -d qca-sdk/lib/cmake/Qca3-qt6
+          test -f qca-sdk/lib/libcrypto.3.dylib
+          test -f qca-sdk/lib/libssl.3.dylib
           test -d iris-sdk/lib/cmake/Iris
 
       - name: Build locked QtKeychain for native macOS
@@ -471,12 +473,18 @@ jobs:
           find qca-sdk/lib/qca3-qt6/crypto -maxdepth 1 -type f -name '*.dylib' \
             -exec cp -a {} "$app/Contents/PlugIns/qca3-qt6/crypto/" \;
 
-          openssl_lib="$(brew --prefix openssl@3)/lib"
+          # QCA 3.5.2 supplies the exact shared OpenSSL runtime used by its
+          # macOS crypto providers. Ship that runtime for QCA and QtNetwork;
+          # do not substitute Homebrew binaries with a different build target.
+          openssl_lib="$PWD/qca-sdk/lib"
           crypto="$openssl_lib/libcrypto.3.dylib"
           ssl="$openssl_lib/libssl.3.dylib"
           test -f "$crypto"
           test -f "$ssl"
           cp -a "$crypto" "$ssl" "$app/Contents/Frameworks/"
+          mkdir -p "$app/Contents/Resources/licenses"
+          cp qca-sdk/share/licenses/qca3/openssl/OpenSSL-LICENSE.txt \
+            "$app/Contents/Resources/licenses/OpenSSL-LICENSE.txt"
 
           python3 -m unittest discover -s .github/scripts -p 'test_relocate_macos_libs.py'
 
