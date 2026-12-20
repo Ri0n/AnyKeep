@@ -4,10 +4,13 @@ import json
 import sys
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qt_versions import qt_configuration
+from importlib import import_module
+resolve_dependencies = import_module('resolve-package-dependencies')
 
 
 class QtLockTest(unittest.TestCase):
@@ -19,6 +22,21 @@ class QtLockTest(unittest.TestCase):
         self.assertEqual(qt["version"], self.lock["qt"]["toolchain_version"])
         self.assertEqual(qt["sdk_suffix"], f'qt{qt["series"]}')
         self.assertTrue(self.lock["qtkeychain"]["tag"].endswith("-" + qt["sdk_suffix"]))
+
+    def test_nightly_keychain_release_needs_only_windows_asset(self):
+        lock = self.lock["qtkeychain"]
+        suffix = qt_configuration(self.lock)["sdk_suffix"]
+        tag = f"deps-qtkeychain-{lock['version']}-r99-{suffix}"
+        prefix = f"qtkeychain-{lock['version']}-r99-{suffix}"
+        release = {"tag_name": tag, "draft": False,
+                   "assets": [{"name": f"{prefix}-windows-x64.tar.gz"}]}
+        with patch.object(resolve_dependencies, "gh_json", return_value=[release]):
+            self.assertEqual(resolve_dependencies.latest_compatible_qtkeychain(lock, suffix),
+                             (tag, lock["version"], "r99"))
+        release["assets"] = [{"name": f"{prefix}-macos-arm64.tar.gz"}]
+        with patch.object(resolve_dependencies, "gh_json", return_value=[release]):
+            self.assertEqual(resolve_dependencies.latest_compatible_qtkeychain(lock, suffix),
+                             (lock["tag"], lock["version"], lock["revision"]))
 
     def test_qt_version_is_not_hardcoded_in_ci(self):
         for filename in (".github/workflows/ci.yml",
