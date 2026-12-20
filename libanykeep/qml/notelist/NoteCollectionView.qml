@@ -35,6 +35,9 @@ Item {
     property bool allowNoteDrag: true
     property bool allowGroupDrag: true
     property bool swipeDeleteEnabled: false
+    // Share-target pickers only allow choosing a note; selection, menus,
+    // deletion and reordering stay unavailable until the share is resolved.
+    property bool shareTargetMode: false
     property var displayTitleProvider: null
     property var rowObjectNameProvider: null
     property var groupCanCollapseProvider: null
@@ -82,7 +85,7 @@ Item {
     readonly property real dragStartPointerX: reorderController.startPointerX
     readonly property int previewCount: reorderController.previewCount
     readonly property var selectedNotes: selectionController.selectedNotes
-    readonly property bool selectionMode: touchActions
+    readonly property bool selectionMode: touchActions && !shareTargetMode
                                           && Object.keys(selectedNotes || ({})).length > 0
     property var directDropTarget: null
     // A hierarchy-aware view may expose the resolved target depth while a
@@ -496,17 +499,23 @@ Item {
     }
 
     function setNoteSelected(item, selected) {
+        if (shareTargetMode)
+            return
         selectionController.setSelected(item, selected)
         if (typeof noteSelectionHandler === "function")
             noteSelectionHandler(item)
     }
 
     function openStandalone(item) {
+        if (shareTargetMode)
+            return
         if (typeof noteStandaloneHandler === "function")
             noteStandaloneHandler(item)
     }
 
     function requestContextMenu(item, position) {
+        if (shareTargetMode)
+            return
         if (item.noteRow && typeof noteContextHandler === "function") {
             // Match the desktop file-manager convention: opening a context
             // menu on an unselected row first makes that row the sole
@@ -524,6 +533,8 @@ Item {
     }
 
     function deleteNote(item) {
+        if (shareTargetMode)
+            return
         if (item && item.noteRow && typeof noteDeleteHandler === "function")
             noteDeleteHandler(item)
     }
@@ -539,7 +550,7 @@ Item {
     }
 
     function dragEnabled(item) {
-        if (!item)
+        if (!item || shareTargetMode)
             return false
         const allowed = item.noteRow ? allowNoteDrag : allowGroupDrag
         return allowed && (typeof dragEnabledProvider !== "function"

@@ -287,7 +287,7 @@ Window {
             }
         }
     }
-    Menu {
+    Shared.AdaptiveMenuImpl {
         id: windowMenu
         MenuItem {
             text: playback && playback.playing ? qsTr("Pause") : qsTr("Play")

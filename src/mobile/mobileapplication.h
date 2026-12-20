@@ -1,6 +1,7 @@
 #ifndef ANYKEEP_MOBILEAPPLICATION_H
 #define ANYKEEP_MOBILEAPPLICATION_H
 
+#include "androidplatformservices.h"
 #include "bundledpluginregistry.h"
 #include "note.h"
 #include "pluginlistmodel.h"
@@ -55,6 +56,10 @@ class MobileApplication final : public QObject {
     Q_PROPERTY(VoiceInputMode microphoneMode READ microphoneMode WRITE setMicrophoneMode NOTIFY voiceInputStateChanged)
     Q_PROPERTY(bool homeScreenShortcutAvailable READ homeScreenShortcutAvailable CONSTANT)
     Q_PROPERTY(QVariantList recoverableDrafts READ recoverableDrafts NOTIFY recoverableDraftsChanged)
+    Q_PROPERTY(bool sharePending READ sharePending NOTIFY sharePendingChanged)
+    Q_PROPERTY(QVariantList sharePendingFiles READ sharePendingFiles NOTIFY sharePendingChanged)
+    Q_PROPERTY(QString sharePendingText READ sharePendingText NOTIFY sharePendingChanged)
+    Q_PROPERTY(bool shareBusy READ shareBusy NOTIFY shareBusyChanged)
 
 public:
     enum VoiceInputMode {
@@ -92,6 +97,10 @@ public:
     VoiceInputMode microphoneMode() const;
     bool           homeScreenShortcutAvailable() const;
     QVariantList   recoverableDrafts() const;
+    bool           sharePending() const { return sharePending_; }
+    QVariantList   sharePendingFiles() const;
+    QString        sharePendingText() const { return pendingSharedText_; }
+    bool           shareBusy() const { return shareBusy_; }
 
     Q_INVOKABLE bool     createNote();
     Q_INVOKABLE bool     requestBackupDocument(const QString &name, bool directory = false, bool write = false);
@@ -103,6 +112,11 @@ public:
     Q_INVOKABLE bool     requestVoiceInput(int insertionRow = -1);
     Q_INVOKABLE bool     addCurrentNoteToHomeScreen();
     Q_INVOKABLE bool     processPendingLaunchIntent();
+    Q_INVOKABLE bool     processPendingShareIntent();
+    Q_INVOKABLE bool     attachPendingShareToNewNote(const QString &comment);
+    Q_INVOKABLE bool     attachPendingShareToExistingNote(const QString &storageId, const QString &noteId,
+                                                          const QString &comment);
+    Q_INVOKABLE void     cancelPendingShare();
     Q_INVOKABLE bool     openDraft(const QString &draftId);
     Q_INVOKABLE bool     discardDraft(const QString &draftId);
     Q_INVOKABLE bool     setPluginEnabled(int row, bool enabled);
@@ -130,6 +144,8 @@ signals:
     void androidSpeechEnabledChanged();
     void voiceInputStateChanged();
     void recoverableDraftsChanged();
+    void sharePendingChanged();
+    void shareBusyChanged();
     void speechRecognized(const QString &text);
     void operationFailed(const QString &message);
     void operationCompleted(const QString &message);
@@ -145,6 +161,12 @@ private:
     void           refreshSpeechProvider();
     void           applyColorScheme();
     void           updateVideoScreenOn();
+    bool           importPendingShareFiles(QList<MediaReference> *imports, QString *error);
+    bool           applyPendingShare(NoteEditor *editor, const QList<MediaReference> &imports, const QString &comment,
+                                     bool newNote);
+    void           finishPendingShareOpen();
+    void           clearPendingShare();
+    void           setShareBusy(bool busy);
 
     QMetaObject::Connection playbackStateConnection_;
 
@@ -160,6 +182,15 @@ private:
     MobileEditorPlatformBackend *editorPlatformBackend_ { nullptr };
     QString                      initializationError_;
     QString                      handledLaunchUrl_;
+    QList<SharedInputFile>       pendingSharedFiles_;
+    QString                      pendingSharedText_;
+    QList<MediaReference>        pendingShareImports_;
+    QString                      pendingShareComment_;
+    QString                      pendingShareTargetStorage_;
+    QString                      pendingShareTargetNote_;
+    bool                         sharePending_ { false };
+    bool                         shareBusy_ { false };
+    bool                         pendingShareOpen_ { false };
     bool                         askBeforeDelete_ { true };
     bool                         androidSpeechEnabled_ { false };
     VoiceInputMode               microphoneMode_ { AndroidSpeech };

@@ -23,6 +23,15 @@ Read `editor/AGENTS.md` before changing editor internals.
   settings, rules, and note lists. Do not move these under `editor/`.
 - `ThemedIcon.qml`, `DialogHost.qml`, and `FolderPickerMenu.qml` are shared UI
   primitives rather than editor implementation details.
+- Overflow menu buttons use the bundled vertical three-dot icon
+  `view-more-vertical-symbolic.svg` on desktop and touch. Do not use the
+  horizontal `overflow-menu-symbolic.svg` for new/mobile overflow controls.
+- `shared/AdaptiveMenuImpl.qml` wraps `Menu` with adaptive width, margins and
+  height limits. Keep the active style's content item; do not replace it with a
+  custom ListView. Set the compact spacing only on that content item and keep
+  an explicit height cap so long menus scroll inside the safe viewport.
+  Replacing the content item caused hover/repaint regressions in several
+  menus.
 
 ## Folder creation UI and metadata
 

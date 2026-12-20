@@ -280,6 +280,7 @@ QtObject {
                 editorView.prepareForStructuralMutation()
                 if (!blockModel.splitTitleBlock(before, after))
                     return false
+                editor.retainTextPrefix(editor.selectionStart)
                 editorView.focusBlock(1, false, 0)
                 return true
             })

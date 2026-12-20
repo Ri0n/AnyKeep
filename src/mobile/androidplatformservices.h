@@ -1,17 +1,31 @@
 #ifndef ANYKEEP_ANDROIDPLATFORMSERVICES_H
 #define ANYKEEP_ANDROIDPLATFORMSERVICES_H
 
+#include <QByteArray>
+#include <QList>
 #include <QObject>
+#include <QString>
 #include <QUrl>
 #include <functional>
 
+class QJniObject;
+
 namespace AnyKeep {
+
+struct SharedInputFile {
+    QByteArray data;
+    QString    name;
+    QString    mediaType;
+};
+
+class AndroidShareIntentListener;
 
 class AndroidPlatformServices final : public QObject {
     Q_OBJECT
 
 public:
     explicit AndroidPlatformServices(QObject *parent = nullptr);
+    ~AndroidPlatformServices() override;
 
     bool speechRecognitionAvailable() const;
     bool homeScreenShortcutAvailable() const;
@@ -26,6 +40,7 @@ public:
     bool requestPhoto();
     bool addHomeScreenShortcut(const QString &storageId, const QString &noteId, const QString &title);
     QUrl pendingLaunchUrl() const;
+    bool takePendingShare(QList<SharedInputFile> *files, QString *text);
     void setKeepScreenOn(bool enabled);
 
 signals:
@@ -35,12 +50,24 @@ signals:
     void operationFailed(const QString &message);
     void exportCompleted();
     void backupDocumentSelected(const QUrl &url, bool exporting, bool directory);
+    void shareIntentAvailable();
 
 private:
-    bool requestDocument(const QString &fileName, bool directory, bool write, const QString &mimeType,
-                         std::function<void(QUrl)> selected);
-    bool backupPickerPending_ { false };
-    bool keepScreenOn_ { false };
+#ifdef Q_OS_ANDROID
+    friend class AndroidShareIntentListener;
+    bool handleAndroidShareIntent(const QJniObject &intent);
+    void clearActivityShareIntent();
+#endif
+    bool                   requestDocument(const QString &fileName, bool directory, bool write, const QString &mimeType,
+                                           std::function<void(QUrl)> selected);
+    bool                   backupPickerPending_ { false };
+    bool                   keepScreenOn_ { false };
+    QList<SharedInputFile> pendingSharedFiles_;
+    QString                pendingSharedText_;
+    bool                   pendingShareAvailable_ { false };
+#ifdef Q_OS_ANDROID
+    AndroidShareIntentListener *newIntentListener_ { nullptr };
+#endif
 };
 
 } // namespace AnyKeep

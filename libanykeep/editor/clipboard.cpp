@@ -45,13 +45,22 @@ NoteFragment NoteEditor::withMedia(NoteFragment fragment) const
 
     // A single copied image is also useful outside AnyKeep.  Keep its PNG data
     // reasonably bounded; larger images retain their internal blob reference.
+    // Resolve through the full reference: lazy keep-in-place/external images
+    // have no content fingerprint (and therefore no blobId) yet.
     if (fragment.blocks.size() == 1 && fragment.blocks.constFirst().type == NoteFragmentBlockType::Media
         && fragment.media.size() == 1
-        && fragment.media.constFirst().reference.mediaType.startsWith(QLatin1String("image/"))
-        && fragment.media.constFirst().reference.size <= NoteTransferController::PortableImageDataLimit) {
-        const auto data = LocalMediaStore::instance()->data(fragment.media.constFirst().reference.blobId);
-        if (data)
-            fragment.media.first().data = data.value;
+        && fragment.media.constFirst().reference.mediaType.startsWith(QLatin1String("image/"))) {
+        const MediaReference &reference = fragment.media.constFirst().reference;
+        if (reference.size <= 0 || reference.size <= NoteTransferController::PortableImageDataLimit) {
+            const auto data = LocalMediaStore::instance()->data(reference);
+            if (!data) {
+                qInfo() << "Clipboard image is not fully available locally:" << data.error;
+            } else if (data.value.size() <= NoteTransferController::PortableImageDataLimit) {
+                fragment.media.first().data = data.value;
+            } else {
+                qWarning() << "Clipboard image data exceeds the portable limit:" << data.value.size();
+            }
+        }
     }
     return fragment;
 }
@@ -180,7 +189,13 @@ bool NoteEditor::copyBlockToClipboard(int row)
         return false;
     QString       error;
     const QString fallback = NoteTransferController::plainTextForFragment(fragment, &error);
-    return error.isEmpty() && setFragmentClipboard(fragment, QClipboard::Clipboard, fallback);
+    if (!error.isEmpty() || !setFragmentClipboard(fragment, QClipboard::Clipboard, fallback))
+        return false;
+
+    qInfo() << "Clipboard block copy: row=" << row << "blocks=" << fragment.blocks.size()
+            << "media=" << fragment.media.size() << "embeddedMediaBytes="
+            << (fragment.media.isEmpty() ? qsizetype(0) : fragment.media.constFirst().data.size());
+    return true;
 }
 
 bool NoteEditor::copySelectionAsMarkdownToClipboard(const QVariantList &encodedRanges)

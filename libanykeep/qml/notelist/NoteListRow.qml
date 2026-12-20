@@ -82,7 +82,7 @@ SwipeDelegate {
                                                        && collection.dragEnabled(row)
     readonly property bool swipeDeleteAvailable: collection.touchActions
                                                   && collection.swipeDeleteEnabled
-                                                  && noteRow
+                                                  && noteRow && !collection.shareTargetMode
     readonly property bool partOfActiveDrag: sourceActive
     // TreeView keeps pooled delegates alive with their last model roles. Only
     // the presented delegate may participate in inline editing; otherwise a
@@ -530,7 +530,7 @@ SwipeDelegate {
         acceptedButtons: Qt.LeftButton
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         enabled: Boolean(row.collection) && row.noteRow
-                 && !row.collection.touchActions
+                 && !row.collection.touchActions && !row.collection.shareTargetMode
                  && !row.collection.dragSelectionSuppressed && !row.editing
         gesturePolicy: TapHandler.DragThreshold
         onTapped: function(eventPoint, button) {
@@ -544,7 +544,7 @@ SwipeDelegate {
         acceptedButtons: Qt.LeftButton
         acceptedDevices: PointerDevice.Mouse
         enabled: Boolean(row.collection) && row.noteRow
-                 && row.collection.embeddedEditor
+                 && row.collection.embeddedEditor && !row.collection.shareTargetMode
                  && !row.collection.dragSelectionSuppressed
         onDoubleTapped: collection.openStandalone(row)
     }
@@ -577,7 +577,7 @@ SwipeDelegate {
 
     TapHandler {
         id: touchHold
-        enabled: collection.touchActions
+        enabled: collection.touchActions && !collection.shareTargetMode
         acceptedButtons: Qt.LeftButton
         acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Stylus
         gesturePolicy: TapHandler.DragThreshold

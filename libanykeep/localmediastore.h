@@ -5,13 +5,13 @@
 
 #include <QByteArray>
 #include <QCoreApplication>
+#include <QHash>
 #include <QList>
+#include <QMap>
 #include <QMutex>
 #include <QSet>
-#include <QMap>
-#include <QHash>
-#include <QVariantList>
 #include <QString>
+#include <QVariantList>
 #include <chrono>
 #include <functional>
 #include <memory>
@@ -21,6 +21,7 @@ class QObject;
 namespace AnyKeep {
 
 class MediaPartialChunkCache;
+class MediaSource;
 class LocalMediaReachability;
 
 using MarkRemoteMedia = std::function<bool(const MediaReference &, LocalMediaReachability &)>;
@@ -38,30 +39,30 @@ public:
 
 private:
     friend class LocalMediaStore;
-    void recordOwner(const QString &kind, const QString &id, const QString &name = {},
-                     const QUuid &attachment = {}, const MediaReference *reference = nullptr);
-    QVariantList ownershipRows() const;
-    bool inspecting_ { false };
-    QString owner_;
-    QString note_;
-    QString title_;
-    QString storageId_;
-    QString actionNoteId_;
-    QMap<QString, QVariantMap> owners_;
+    void recordOwner(const QString &kind, const QString &id, const QString &name = {}, const QUuid &attachment = {},
+                     const MediaReference *reference = nullptr);
+    QVariantList                   ownershipRows() const;
+    bool                           inspecting_ { false };
+    QString                        owner_;
+    QString                        note_;
+    QString                        title_;
+    QString                        storageId_;
+    QString                        actionNoteId_;
+    QMap<QString, QVariantMap>     owners_;
     QHash<QString, MediaReference> ownerMedia_;
-    QMultiHash<QUuid, QString> mediaTokens_;
-    QSet<QByteArray> blobs_;
-    QSet<QUuid>      attachments_;
-    QSet<QByteArray> partials_;
-    MarkRemoteMedia  markRemote_;
-    bool             keepPartial_ { false };
+    QMultiHash<QUuid, QString>     mediaTokens_;
+    QSet<QByteArray>               blobs_;
+    QSet<QUuid>                    attachments_;
+    QSet<QByteArray>               partials_;
+    MarkRemoteMedia                markRemote_;
+    bool                           keepPartial_ { false };
 };
 
 struct ANYKEEP_EXPORT LocalMediaCollectionResult {
-    qint64  reclaimedBytes { 0 };
-    QString error;
-    bool    interrupted { false };
-    qint64  nextEligibleMs { -1 };
+    qint64                         reclaimedBytes { 0 };
+    QString                        error;
+    bool                           interrupted { false };
+    qint64                         nextEligibleMs { -1 };
     QHash<QString, MediaReference> ownerMedia {};
 };
 
@@ -127,11 +128,11 @@ public:
     static constexpr auto GarbageGracePeriod = std::chrono::hours(24);
     // Run on a worker after key initialization. The callback must read only
     // existing local ownership data and report incomplete reads as errors.
-    LocalMediaCollectionResult collectGarbage(const MarkManifests &markManifests,
-                                              std::chrono::seconds grace      = GarbageGracePeriod,
-                                              MarkRemoteMedia      markRemote = {},
-                                              std::function<void(const QString &)> activity = {},
-                                              std::function<void(QVariantList)> inspect = {}) const;
+    LocalMediaCollectionResult collectGarbage(const MarkManifests                 &markManifests,
+                                              std::chrono::seconds                 grace      = GarbageGracePeriod,
+                                              MarkRemoteMedia                      markRemote = {},
+                                              std::function<void(const QString &)> activity   = {},
+                                              std::function<void(QVariantList)>    inspect    = {}) const;
 
     // Resolve the keychain-backed encryption key on the application thread.
     // Image providers may call data() from a worker thread, so the first
@@ -163,9 +164,13 @@ public:
     LocalMediaResult copyIntoStore(const MediaReference &reference);
     LocalMediaResult managedReference(const MediaReference &reference) const;
 
-    LocalMediaDataResult           data(const QByteArray &blobId) const;
-    LocalMediaDataResult           data(const MediaReference &reference) const;
-    LocalMediaRangeResult          readManagedRange(const QByteArray &blobId, qint64 offset, qint64 maxSize) const;
+    // Return the complete decrypted object only when it is already fully
+    // available locally: a managed blob, an external file, or a complete
+    // downloaded remote cache. Partial remote caches return an error; this
+    // method never starts network I/O.
+    LocalMediaDataResult  data(const QByteArray &blobId) const;
+    LocalMediaDataResult  data(const MediaReference &reference) const;
+    LocalMediaRangeResult readManagedRange(const QByteArray &blobId, qint64 offset, qint64 maxSize) const;
     LocalMediaRangeResult readManagedRange(const MediaReference &reference, qint64 offset, qint64 maxSize) const;
     LocalMediaExternalSourceResult externalSource(const MediaReference &reference) const;
     bool                           contains(const QByteArray &blobId) const;
@@ -194,8 +199,16 @@ public:
     std::shared_ptr<MediaPartialChunkCache> opaqueMediaCache(const QString &provider, const QString &immutableSourceId,
                                                              QString *error = nullptr) const;
 
+    // Providers register complete, already-authenticated cache readers for
+    // data(reference). Factories may run on the caller's thread (including
+    // workers), must be thread-safe, must not perform network I/O, and return
+    // null when the cache is incomplete or the reference is not theirs.
+    using CachedMediaFactory = std::function<std::unique_ptr<MediaSource>(const MediaReference &)>;
+    static void registerCachedMediaFactory(QObject *owner, CachedMediaFactory factory);
+
 private:
     friend class IrisProgressiveMediaLiveTest;
+    friend class NoteEditorClipboardTestAccess;
     QString                        rootPath() const;
     QByteArray                     masterKey(QString *error) const;
     QString                        blobPath(const QByteArray &blobId) const;

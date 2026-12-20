@@ -21,11 +21,47 @@ FocusScope {
     property var transcription: mediaRoot.editorView.audioTranscriptionController
     property bool transcriptExpanded: false
     property bool titleEditing: false
+    property alias imageActionsMenu: mediaImageActionsMenu
     readonly property bool canEditTitle: true
     readonly property var platform: editorView.platformBackend
     readonly property bool timed: block.mediaType.startsWith("audio/") || block.mediaType.startsWith("video/")
     readonly property bool video: block.mediaType.startsWith("video/")
     readonly property bool audio: block.mediaType.startsWith("audio/")
+    readonly property bool image: block.mediaType.startsWith("image/")
+    // Copy is useful only once the whole object is locally available. A
+    // partial remote cache cannot produce a clipboard image, so keep the action
+    // absent while MediaSyncService is still waiting/transferring/failed.
+    readonly property bool imageFullyAvailable:
+        Boolean(mediaRoot.syncStatus.valid) && Number(mediaRoot.syncStatus.state) === 3
+    readonly property bool canCopyImage: image && mediaRoot.imageFullyAvailable
+                                         && !!mediaRoot.editorView.editorBackend
+                                         && typeof mediaRoot.editorView.editorBackend.copyBlockToClipboard === "function"
+    readonly property bool canConvertToAttachment:
+        image && !!mediaRoot.editorView.editorBackend
+        && typeof mediaRoot.editorView.editorBackend.convertImageToAttachment === "function"
+    property bool contextMenuCanView: false
+    property bool contextMenuManaged: false
+    property bool contextMenuKeptInPlace: false
+    property bool contextMenuHasLocalFile: false
+    readonly property bool contextStorageAvailable:
+        !!platform && block.url.startsWith("anykeep-media:/")
+    readonly property bool contextMoveOutAvailable:
+        contextStorageAvailable && contextMenuManaged
+        && typeof platform.moveAttachmentOutOfStore === "function"
+    readonly property bool contextCopyInAvailable:
+        contextStorageAvailable
+        && !(contextMenuManaged && typeof platform.moveAttachmentOutOfStore === "function")
+        && contextMenuKeptInPlace
+        && typeof platform.copyAttachmentIntoStore === "function"
+    readonly property bool contextSaveAvailable:
+        contextStorageAvailable && typeof platform.saveAttachmentAs === "function"
+    readonly property bool contextShowAvailable:
+        contextStorageAvailable && !contextMenuManaged && contextMenuHasLocalFile
+        && typeof platform.showAttachmentInFolder === "function"
+    readonly property bool contextStorageVisible:
+        contextMoveOutAvailable || contextCopyInAvailable
+        || contextSaveAvailable || contextShowAvailable
+    readonly property bool contextPrimaryVisible: canCopyImage || contextMenuCanView
     readonly property bool canTranscribe: audio && transcription && transcription.audioTranscriptionAvailable
     readonly property bool transcribing: canTranscribe && transcription.transcribingAudioRow === block.index
     readonly property bool transcriptionBlocked: transcription && transcription.busy && !transcribing
@@ -112,6 +148,43 @@ FocusScope {
         })
     }
 
+    function copyImage() {
+        if (!canCopyImage)
+            return false
+        return mediaRoot.editorView.editorBackend.copyBlockToClipboard(block.index)
+    }
+
+    function convertToAttachment() {
+        if (!canConvertToAttachment)
+            return false
+        const row = block.index
+        const converted = mediaRoot.editorView.runEditTransaction(
+                    "convert-image-to-attachment", function() {
+            return mediaRoot.editorView.editorBackend.convertImageToAttachment(row)
+        })
+        if (converted) {
+            mediaRoot.editorView.clearMediaSelection()
+            mediaRoot.editorView.focusAttachmentBlock(row)
+        }
+        return converted
+    }
+
+    function openImageActionsMenu() {
+        const overlay = Overlay.overlay
+        if (!overlay) {
+            mediaImageActionsMenu.open()
+            return
+        }
+        const point = imageMenuButton.mapToItem(overlay, imageMenuButton.width, imageMenuButton.height)
+        const inset = 8
+        const menuWidth = Math.max(1, mediaImageActionsMenu.width)
+        const menuHeight = Math.max(1, mediaImageActionsMenu.height)
+        const edgeInset = Math.max(inset, mediaImageActionsMenu.topMargin)
+        const x = Math.max(edgeInset, Math.min(overlay.width - menuWidth - edgeInset, point.x - menuWidth))
+        const y = Math.max(edgeInset, Math.min(overlay.height - menuHeight - edgeInset, point.y + 6))
+        mediaImageActionsMenu.popup(overlay, x, y)
+    }
+
     function beginResize(direction) {
         resizeDirection = direction
         resizeStartWidth = displayWidth
@@ -166,9 +239,21 @@ FocusScope {
             selectAndFocus()
     }
 
+    function refreshMediaContextMenu() {
+        contextMenuCanView = !!playback && typeof playback.canOpenWindow === "function"
+                             && playback.canOpenWindow(block.url)
+        const inStorage = !!platform && block.url.startsWith("anykeep-media:/")
+        contextMenuManaged = inStorage && typeof platform.isAttachmentInMediaStore === "function"
+                             && platform.isAttachmentInMediaStore(block.url)
+        contextMenuKeptInPlace = inStorage && typeof platform.isAttachmentKeptInPlace === "function"
+                                 && platform.isAttachmentKeptInPlace(block.url)
+        contextMenuHasLocalFile = inStorage && typeof platform.hasAttachmentLocalFile === "function"
+                                  && platform.hasAttachmentLocalFile(block.url)
+    }
+
     function openMediaContextMenu() {
         selectAndFocus()
-        mediaContextMenu.rebuild()
+        refreshMediaContextMenu()
         mediaContextMenu.popup()
     }
 
@@ -555,8 +640,31 @@ FocusScope {
         }
 
         ToolButton {
+            id: convertToAttachmentButton
+            objectName: "mediaConvertToAttachmentButton-" + mediaRoot.block.index
+            visible: !mediaRoot.editorView.touchMode && mediaRoot.canConvertToAttachment
+            width: imageActions.height
+            height: imageActions.height
+            padding: 4
+            display: AbstractButton.IconOnly
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Convert to file")
+            Accessible.name: ToolTip.text
+            contentItem: Shared.ThemedIconImpl {
+                objectName: "mediaConvertToAttachmentGlyph-" + mediaRoot.block.index
+                themeName: "__bundled__"
+                fallbackName: "attachment-symbolic.svg"
+                recolorFallback: true
+                fallbackTintMode: String(convertToAttachmentButton.palette.buttonText)
+                pixelSize: 20
+            }
+            onClicked: mediaRoot.convertToAttachment()
+        }
+
+        ToolButton {
             id: resetImageButton
             objectName: "mediaResetPresentationButton-" + mediaRoot.block.index
+            visible: !mediaRoot.image || !mediaRoot.editorView.touchMode
             width: imageActions.height
             height: imageActions.height
             padding: 4
@@ -573,6 +681,28 @@ FocusScope {
                 pixelSize: 20
             }
             onClicked: mediaRoot.resetPresentation()
+        }
+
+        ToolButton {
+            id: imageMenuButton
+            objectName: "mediaActionsMenuButton-" + mediaRoot.block.index
+            visible: mediaRoot.image && mediaRoot.editorView.touchMode
+            width: imageActions.height
+            height: imageActions.height
+            padding: 4
+            display: AbstractButton.IconOnly
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Image actions")
+            Accessible.name: ToolTip.text
+            contentItem: Shared.ThemedIconImpl {
+                objectName: "mediaActionsMenuGlyph-" + mediaRoot.block.index
+                themeName: "__bundled__"
+                fallbackName: "view-more-vertical-symbolic.svg"
+                recolorFallback: true
+                fallbackTintMode: String(imageMenuButton.palette.buttonText)
+                pixelSize: 20
+            }
+            onClicked: mediaRoot.openImageActionsMenu()
         }
     }
 
@@ -620,94 +750,142 @@ FocusScope {
         }
     }
 
-    function contextMenuEntries() {
-        const entries = []
-        function section(items) {
-            if (items.length === 0)
-                return
-            if (entries.length > 0)
-                entries.push({ separator: true })
-            for (const item of items)
-                entries.push(item)
+    Shared.AdaptiveMenuImpl {
+        id: mediaImageActionsMenu
+        objectName: "mediaActionsMenu-" + mediaRoot.block.index
+
+        MenuItem {
+            objectName: "mediaCopyMenuItem-" + mediaRoot.block.index
+            text: qsTr("Copy")
+            visible: mediaRoot.canCopyImage
+            onTriggered: mediaRoot.copyImage()
         }
-        const storage = []
-        if (platform && block.url.startsWith("anykeep-media:/")) {
-            // Query on every opening: another attachment/window can change
-            // where the same content is stored without changing this block.
-            const managed = typeof platform.isAttachmentInMediaStore === "function"
-                            && platform.isAttachmentInMediaStore(block.url)
-            const keptInPlace = typeof platform.isAttachmentKeptInPlace === "function"
-                                && platform.isAttachmentKeptInPlace(block.url)
-            const hasLocalFile = typeof platform.hasAttachmentLocalFile === "function"
-                                 && platform.hasAttachmentLocalFile(block.url)
-            if (managed && typeof platform.moveAttachmentOutOfStore === "function")
-                storage.push({ text: qsTr("Move out of encrypted storage…"), command: "move-out" })
-            else if (keptInPlace && typeof platform.copyAttachmentIntoStore === "function")
-                storage.push({ text: qsTr("Copy into encrypted storage"), command: "copy-in" })
-            // One export action for every media source. Unlike the removed
-            // saveImageAs path, this supports verified remote XMPP ranges as
-            // well as local managed and external files.
-            if (typeof platform.saveAttachmentAs === "function")
-                storage.push({ text: qsTr("Save To…"), command: "save" })
-            if (!managed && hasLocalFile && typeof platform.showAttachmentInFolder === "function")
-                storage.push({ text: qsTr("Show in Folder"), command: "show" })
+        MenuItem {
+            objectName: "mediaConvertToAttachmentMenuItem-" + mediaRoot.block.index
+            text: qsTr("Convert to file")
+            visible: mediaRoot.canConvertToAttachment
+            onTriggered: mediaRoot.convertToAttachment()
         }
-        if (playback && typeof playback.canOpenWindow === "function" && playback.canOpenWindow(block.url))
-            section([{ text: qsTr("View file"), command: "view" }])
-        section(storage)
-        if (visual) {
-            section([{ text: qsTr("Align Left"), command: "left" },
-                     { text: qsTr("Align Center"), command: "center" },
-                     { text: qsTr("Align Right"), command: "right" },
-                     { text: qsTr("Reset Size and Alignment"), command: "reset",
-                       enabled: block.mediaDisplayWidth > 0 || normalizedAlignment !== "center" }])
+        MenuItem {
+            objectName: "mediaResetPresentationMenuItem-" + mediaRoot.block.index
+            text: qsTr("Reset size and alignment")
+            enabled: mediaRoot.block.mediaDisplayWidth > 0 || mediaRoot.normalizedAlignment !== "center"
+            onTriggered: mediaRoot.resetPresentation()
         }
-        if (canTranscribe) {
-            const actions = [{ text: block.mediaTranscript.length > 0 ? qsTr("Show transcript") : qsTr("Transcribe audio"),
-                               command: "transcript", enabled: !transcriptionBlocked && !transcribing }]
-            if (block.mediaTranscript.length > 0)
-                actions.push({ text: qsTr("Transcribe again"), command: "transcribe",
-                               enabled: !transcriptionBlocked && !transcribing })
-            section(actions)
+        MenuSeparator {
+            objectName: "mediaActionsRemoveSeparator-" + mediaRoot.block.index
         }
-        section([{ text: qsTr("Remove Media"), command: "remove" }])
-        return entries
+        MenuItem {
+            objectName: "mediaActionsRemoveMenuItem-" + mediaRoot.block.index
+            text: qsTr("Remove Media")
+            onTriggered: mediaRoot.editorView.removeMediaBlock(mediaRoot.block.index, true)
+        }
     }
-    function runMenuCommand(command) {
-        if (command === "view") openMediaWindow()
-        else if (command === "move-out") platform.moveAttachmentOutOfStore(block.url)
-        else if (command === "copy-in") platform.copyAttachmentIntoStore(block.url)
-        else if (command === "save") platform.saveAttachmentAs(block.url)
-        else if (command === "show") platform.showAttachmentInFolder(block.url)
-        else if (command === "left" || command === "right" || command === "center") setAlignment(command)
-        else if (command === "reset") resetPresentation()
-        else if (command === "transcript" && block.mediaTranscript.length > 0) transcriptExpanded = true
-        else if (command === "transcript" || command === "transcribe") requestTranscription()
-        else if (command === "remove") editorView.removeMediaBlock(block.index, true)
-    }
-    Menu {
+
+    Shared.AdaptiveMenuImpl {
         id: mediaContextMenu
         objectName: "mediaContextMenu-" + mediaRoot.block.index
-        function rebuild() {
-            while (count > 0) {
-                const old = takeItem(0)
-                old.destroy()
-            }
-            for (const entry of mediaRoot.contextMenuEntries()) {
-                const item = entry.separator ? separatorFactory.createObject(mediaRoot)
-                                             : menuItemFactory.createObject(mediaRoot, {
-                                                   text: entry.text, command: entry.command,
-                                                   enabled: entry.enabled === undefined ? true : entry.enabled })
-                addItem(item)
-            }
-        }
-    }
-    Component { id: separatorFactory; MenuSeparator {} }
-    Component {
-        id: menuItemFactory
+
+        // Static entries avoid rebuilding the Menu's content model while it is
+        // visible; dynamic takeover could make FluentWinUI3 re-layout items on
+        // hover. Only Copy/View share the first section (no separator).
         MenuItem {
-            property string command
-            onTriggered: mediaRoot.runMenuCommand(command)
+            objectName: "mediaContextCopyItem-" + mediaRoot.block.index
+            text: qsTr("Copy")
+            visible: mediaRoot.canCopyImage
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.copyImage()
+        }
+        MenuItem {
+            objectName: "mediaContextViewItem-" + mediaRoot.block.index
+            text: qsTr("View file")
+            visible: mediaRoot.contextMenuCanView
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.openMediaWindow()
+        }
+        MenuItem {
+            objectName: "mediaContextMoveOutItem-" + mediaRoot.block.index
+            text: qsTr("Move out of encrypted storage…")
+            visible: mediaRoot.contextMoveOutAvailable
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.platform.moveAttachmentOutOfStore(mediaRoot.block.url)
+        }
+        MenuItem {
+            objectName: "mediaContextCopyInItem-" + mediaRoot.block.index
+            text: qsTr("Copy into encrypted storage")
+            visible: mediaRoot.contextCopyInAvailable
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.platform.copyAttachmentIntoStore(mediaRoot.block.url)
+        }
+        MenuItem {
+            objectName: "mediaContextSaveItem-" + mediaRoot.block.index
+            text: qsTr("Save To…")
+            visible: mediaRoot.contextSaveAvailable
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.platform.saveAttachmentAs(mediaRoot.block.url)
+        }
+        MenuItem {
+            objectName: "mediaContextShowItem-" + mediaRoot.block.index
+            text: qsTr("Show in Folder")
+            visible: mediaRoot.contextShowAvailable
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.platform.showAttachmentInFolder(mediaRoot.block.url)
+        }
+        MenuItem {
+            objectName: "mediaContextAlignLeftItem-" + mediaRoot.block.index
+            text: qsTr("Align Left")
+            visible: mediaRoot.visual
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.setAlignment("left")
+        }
+        MenuItem {
+            objectName: "mediaContextAlignCenterItem-" + mediaRoot.block.index
+            text: qsTr("Align Center")
+            visible: mediaRoot.visual
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.setAlignment("center")
+        }
+        MenuItem {
+            objectName: "mediaContextAlignRightItem-" + mediaRoot.block.index
+            text: qsTr("Align Right")
+            visible: mediaRoot.visual
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.setAlignment("right")
+        }
+        MenuItem {
+            objectName: "mediaContextResetItem-" + mediaRoot.block.index
+            text: qsTr("Reset Size and Alignment")
+            visible: mediaRoot.visual
+            height: visible ? implicitHeight : 0
+            enabled: mediaRoot.block.mediaDisplayWidth > 0 || mediaRoot.normalizedAlignment !== "center"
+            onTriggered: mediaRoot.resetPresentation()
+        }
+        MenuItem {
+            objectName: "mediaContextShowTranscriptItem-" + mediaRoot.block.index
+            text: qsTr("Show transcript")
+            visible: mediaRoot.canTranscribe && mediaRoot.block.mediaTranscript.length > 0
+            height: visible ? implicitHeight : 0
+            onTriggered: mediaRoot.transcriptExpanded = true
+        }
+        MenuItem {
+            objectName: "mediaContextTranscribeItem-" + mediaRoot.block.index
+            text: mediaRoot.block.mediaTranscript.length > 0 ? qsTr("Transcribe again")
+                                                              : qsTr("Transcribe audio")
+            visible: mediaRoot.canTranscribe
+            height: visible ? implicitHeight : 0
+            enabled: !mediaRoot.transcriptionBlocked && !mediaRoot.transcribing
+            onTriggered: mediaRoot.requestTranscription()
+        }
+        MenuSeparator {
+            objectName: "mediaContextRemoveSeparator-" + mediaRoot.block.index
+            visible: mediaRoot.contextPrimaryVisible || mediaRoot.contextStorageVisible
+                     || mediaRoot.visual || mediaRoot.canTranscribe
+            height: visible ? implicitHeight : 0
+        }
+        MenuItem {
+            objectName: "mediaContextRemoveItem-" + mediaRoot.block.index
+            text: qsTr("Remove Media")
+            onTriggered: mediaRoot.editorView.removeMediaBlock(mediaRoot.block.index, true)
         }
     }
 }

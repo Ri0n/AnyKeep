@@ -14,7 +14,7 @@ ApplicationWindow {
     title: qsTr("AnyKeep")
     Material.theme: mobileApp.darkColorScheme ? Material.Dark : Material.Light
 
-    readonly property bool canNavigateBack: backupDialog.visible || navigation.depth > 1
+    readonly property bool canNavigateBack: mobileApp.sharePending || backupDialog.visible || navigation.depth > 1
                                            || Boolean(navigation.currentItem && navigation.currentItem.canHandleBack)
 
     // Qt 6.12 treats Android Back as a navigation request. An unhandled
@@ -27,6 +27,11 @@ ApplicationWindow {
     }
 
     function navigateBack() {
+        if (mobileApp.sharePending) {
+            if (!mobileApp.shareBusy)
+                mobileApp.cancelPendingShare()
+            return
+        }
         if (backupDialog.visible) {
             if (!mobileApp.backupController.busy)
                 backupDialog.close()
@@ -92,8 +97,14 @@ ApplicationWindow {
         target: mobileApp
         function onCurrentNoteEditorChanged() {
             if (mobileApp.currentNoteEditor) {
-                if (navigation.depth === 1)
+                const page = navigation.currentItem
+                if (navigation.depth === 1) {
                     navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
+                } else if (page && typeof page.editor !== "undefined"
+                           && page.editor !== mobileApp.currentNoteEditor) {
+                    navigation.pop(null, StackView.Immediate)
+                    navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
+                }
                 return
             }
             // A note can be removed from the list, another window or during
@@ -118,6 +129,14 @@ ApplicationWindow {
             else
                 backupDialog.chooseSource(url)
         }
+        function onSharePendingChanged() {
+            if (!mobileApp.sharePending)
+                return
+            // Show the standard notes list as the share target picker.
+            if (mobileApp.currentNoteEditor)
+                mobileApp.closeCurrentNote()
+            navigation.pop(null, StackView.Immediate)
+        }
         function onOperationFailed(message) {
             mobileApp.dialogs.inform(qsTr("AnyKeep"), message)
         }
@@ -131,6 +150,7 @@ ApplicationWindow {
         function onStateChanged() {
             if (Qt.application.state === Qt.ApplicationActive) {
                 mobileApp.processPendingLaunchIntent()
+                mobileApp.processPendingShareIntent()
                 return
             }
             if (!mobileApp.currentNoteEditor)
@@ -145,6 +165,7 @@ ApplicationWindow {
 
     Component.onCompleted: {
         mobileApp.processPendingLaunchIntent()
+        mobileApp.processPendingShareIntent()
         if (mobileApp.currentNoteEditor && navigation.depth === 1)
             navigation.push(noteEditor, { "editor": mobileApp.currentNoteEditor })
     }

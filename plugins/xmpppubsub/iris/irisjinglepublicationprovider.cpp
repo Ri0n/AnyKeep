@@ -1,16 +1,17 @@
 #include "irisjinglepublicationprovider.h"
 
+#include "fileremotecachestore.h"
 #include "irischunkedmediasource.h"
 #include "irisxmppbackend.h"
-#include "xmppstorage.h"
 #include "localmediastore.h"
-#include "fileremotecachestore.h"
 #include "mediachunkwirestream.h"
 #include "mediagarbagecollector.h"
 #include "mediapartialchunkcache.h"
+#include "mediasource.h"
 #include "secureenvelope.h"
 #include "securekeystore.h"
 #include "storage/private.h"
+#include "xmppstorage.h"
 
 #include <iris/jingle-ft.h>
 #include <iris/jingle-session.h>
@@ -486,35 +487,32 @@ bool IrisJinglePublicationProvider::cacheCapability(const IrisJingleCapability &
                                          << "sid=" << sid() << "wire-bytes=" << diagnostics->sent
                                          << "elapsed-ms=" << elapsed;
                                  });
-                QObject::connect(content, &XMPP::Jingle::FileTransfer::Application::stateChanged, content,
-                                 [diagnostics, publicationId, sid, content, fileName = capability.reference.portableName](
-                                     XMPP::Jingle::State state) {
-                                     if (state != XMPP::Jingle::State::Finished)
-                                         return;
-                                     const auto reason = content->lastReason();
-                                     const auto condition = reason.condition();
-                                     const bool complete = diagnostics->transfer.isValid()
-                                         && diagnostics->sent >= diagnostics->expected;
-                                     const qint64 elapsed = diagnostics->requested.isValid()
-                                         ? diagnostics->requested.elapsed() : -1;
-                                     if (complete && condition == XMPP::Jingle::Reason::Success) {
-                                         qCInfo(lcIrisJingleMedia)
-                                             << "Media send completed:" << "file=" << fileName
-                                             << "publication=" << publicationId << "sid=" << sid()
-                                             << "wire-bytes=" << diagnostics->sent
-                                             << "expected-bytes=" << diagnostics->expected
-                                             << "elapsed-ms=" << elapsed;
-                                     } else {
-                                         qCWarning(lcIrisJingleMedia)
-                                             << "Media send did not complete:" << "file=" << fileName
-                                             << "publication=" << publicationId << "sid=" << sid()
-                                             << "wire-bytes=" << diagnostics->sent
-                                             << "expected-bytes=" << diagnostics->expected
-                                             << "source-ready=" << diagnostics->transfer.isValid()
-                                             << "reason-code=" << int(condition)
-                                             << "reason=" << reason.text() << "elapsed-ms=" << elapsed;
-                                     }
-                                 });
+                QObject::connect(
+                    content, &XMPP::Jingle::FileTransfer::Application::stateChanged, content,
+                    [diagnostics, publicationId, sid, content,
+                     fileName = capability.reference.portableName](XMPP::Jingle::State state) {
+                        if (state != XMPP::Jingle::State::Finished)
+                            return;
+                        const auto reason    = content->lastReason();
+                        const auto condition = reason.condition();
+                        const bool complete
+                            = diagnostics->transfer.isValid() && diagnostics->sent >= diagnostics->expected;
+                        const qint64 elapsed = diagnostics->requested.isValid() ? diagnostics->requested.elapsed() : -1;
+                        if (complete && condition == XMPP::Jingle::Reason::Success) {
+                            qCInfo(lcIrisJingleMedia)
+                                << "Media send completed:" << "file=" << fileName << "publication=" << publicationId
+                                << "sid=" << sid() << "wire-bytes=" << diagnostics->sent
+                                << "expected-bytes=" << diagnostics->expected << "elapsed-ms=" << elapsed;
+                        } else {
+                            qCWarning(lcIrisJingleMedia)
+                                << "Media send did not complete:" << "file=" << fileName
+                                << "publication=" << publicationId << "sid=" << sid()
+                                << "wire-bytes=" << diagnostics->sent << "expected-bytes=" << diagnostics->expected
+                                << "source-ready=" << diagnostics->transfer.isValid()
+                                << "reason-code=" << int(condition) << "reason=" << reason.text()
+                                << "elapsed-ms=" << elapsed;
+                        }
+                    });
 #ifdef IRIS_FT_DEFERRED_RECEIPTS
                 content->setKeepTransportUntilReceipt();
 #endif
@@ -523,9 +521,10 @@ bool IrisJinglePublicationProvider::cacheCapability(const IrisJingleCapability &
                     [content, capability, sid, diagnostics](quint64 offset, std::optional<quint64> size) {
                         diagnostics->requested.start();
                         diagnostics->transfer.invalidate();
-                        diagnostics->offset       = offset;
-                        diagnostics->sent         = 0;
-                        diagnostics->expected     = size.value_or(capability.wireSize - std::min(offset, capability.wireSize));
+                        diagnostics->offset = offset;
+                        diagnostics->sent   = 0;
+                        diagnostics->expected
+                            = size.value_or(capability.wireSize - std::min(offset, capability.wireSize));
                         diagnostics->lastReportMs = 0;
                         qCInfo(lcIrisJingleMedia)
                             << "MEDIA_DIAG send requested:"
@@ -683,9 +682,10 @@ IrisJinglePublicationProvider::PrepareResult IrisJinglePublicationProvider::prep
         return { {}, error_.isEmpty() ? QStringLiteral("The Jingle capability store is read-only") : error_ };
 
     capability.node = config_.jinglePubNodeName();
-    auto existing   = std::find_if(capabilities_.cbegin(), capabilities_.cend(), [this, &capability](const auto &candidate) {
-        return !retracting_.contains(candidate.publicationId) && sameCiphertext(candidate, capability);
-    });
+    auto existing
+        = std::find_if(capabilities_.cbegin(), capabilities_.cend(), [this, &capability](const auto &candidate) {
+              return !retracting_.contains(candidate.publicationId) && sameCiphertext(candidate, capability);
+          });
     if (existing != capabilities_.cend()) {
         capability.publicationId = existing->publicationId;
         capability.itemId        = existing->itemId;
@@ -911,23 +911,22 @@ QHash<QString, QString> IrisJinglePublicationProvider::publicationRevisions(cons
     return result;
 }
 
-QStringList IrisJinglePublicationProvider::obsoletePublicationIds(
-    const XmppRemoteNote &note, const QHash<QString, QString> &snapshot) const
+QStringList IrisJinglePublicationProvider::obsoletePublicationIds(const XmppRemoteNote          &note,
+                                                                  const QHash<QString, QString> &snapshot) const
 {
     QStringList result;
     if (!note.contentPresent)
         return result;
     for (const auto &id : publicationIdsForNote(note.id)) {
         const auto &capability = capabilities_.value(id);
-        if (!snapshot.contains(id) || snapshot.value(id) != capability.contentRevision
-            || retracting_.contains(id) || publicationChecks_.contains(id))
+        if (!snapshot.contains(id) || snapshot.value(id) != capability.contentRevision || retracting_.contains(id)
+            || publicationChecks_.contains(id))
             continue;
         // An attachment with the same identity and content can still be served
         // after a metadata or unrelated body edit.
         const bool retained = std::any_of(note.media.cbegin(), note.media.cend(), [&](const XmppRemoteMedia &media) {
             return media.reference.id == capability.reference.id
-                && (media.reference.checksum.isEmpty()
-                    || media.reference.checksum == capability.reference.checksum);
+                && (media.reference.checksum.isEmpty() || media.reference.checksum == capability.reference.checksum);
         });
         if (!retained)
             result.append(id);
@@ -1108,7 +1107,8 @@ namespace {
                 = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
             if (!descriptor)
                 return false;
-            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(descriptor.value.parameters), true, &reference);
+            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(descriptor.value.parameters), true,
+                              &reference);
         }
         return true;
     }
@@ -1116,21 +1116,25 @@ namespace {
     {
         if (!parameters.isValid() || parameters.plainSize > quint64(std::numeric_limits<qint64>::max()))
             return {};
-        auto cache = LocalMediaStore::instance()->opaqueMediaCache(
-            QStringLiteral("xmpp"), irisMediaChunkIdentity(parameters));
+        auto cache
+            = LocalMediaStore::instance()->opaqueMediaCache(QStringLiteral("xmpp"), irisMediaChunkIdentity(parameters));
         return createCompleteCachedMediaSource(cache, qint64(parameters.plainSize), parameters.chunkSize,
-            [cache, parameters](quint64 index, QString *error) {
-                const auto expected = MediaChunkWire::wireChunkSize(parameters, index);
-                if (!expected)
-                    return QByteArray();
-                MediaChunkWireResult decoded;
-                const auto wire = cache->readOnly(index, qint64(*expected),
-                    [&](quint64, const QByteArray &bytes) {
-                        decoded = MediaChunkWire::decryptChunk(parameters, index, bytes);
-                        return bool(decoded);
-                    }, error);
-                return wire.isEmpty() ? QByteArray() : decoded.value;
-            });
+                                               [cache, parameters](quint64 index, QString *error) {
+                                                   const auto expected
+                                                       = MediaChunkWire::wireChunkSize(parameters, index);
+                                                   if (!expected)
+                                                       return QByteArray();
+                                                   MediaChunkWireResult decoded;
+                                                   const auto           wire = cache->readOnly(
+                                                       index, qint64(*expected),
+                                                       [&](quint64, const QByteArray &bytes) {
+                                                           decoded
+                                                               = MediaChunkWire::decryptChunk(parameters, index, bytes);
+                                                           return bool(decoded);
+                                                       },
+                                                       error);
+                                                   return wire.isEmpty() ? QByteArray() : decoded.value;
+                                               });
     }
 
     std::unique_ptr<MediaSource> cachedMediaSource(const MediaReference &reference)
@@ -1141,7 +1145,8 @@ namespace {
         for (const auto &source : sharing->sources().items()) {
             if (source.type() != XMPP::StatelessFileSharing::Source::Type::Other)
                 continue;
-            const auto descriptor = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
+            const auto descriptor
+                = IrisChunkedMediaSource::fromSource(source, quint64(reference.size), reference.checksum);
             if (descriptor) {
                 if (auto reader = cachedChunkSource(descriptor.value.parameters))
                     return reader;
@@ -1153,11 +1158,13 @@ namespace {
 
 void IrisJinglePublicationProvider::registerMediaRoots()
 {
+    LocalMediaStore::registerCachedMediaFactory(
+        QCoreApplication::instance(), [](const MediaReference &reference) { return cachedMediaSource(reference); });
     MediaGarbageCollector::instance()->registerProvider(
         QStringLiteral("xmpp"),
         [](QObject *context, const QString &profile, std::function<void(MediaGarbageCollector::Provider)> ready) {
             MediaGarbageCollector::Provider provider;
-            provider.markRemote = markRemoteMedia;
+            provider.markRemote  = markRemoteMedia;
             provider.cachedMedia = cachedMediaSource;
 
             const QSettings settings;
@@ -1168,10 +1175,10 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                 ready(std::move(provider));
                 return;
             }
-            config.nodeName = XmppStoragePrivate::configuredNodeName(settings);
-            provider.storageId = XmppStorage::storageId;
-            provider.activeCachePath = FileRemoteCacheStore::profileCachePath(
-                profile, QStringLiteral("xmpppubsub"), XmppStoragePrivate::cacheScope(config));
+            config.nodeName          = XmppStoragePrivate::configuredNodeName(settings);
+            provider.storageId       = XmppStorage::storageId;
+            provider.activeCachePath = FileRemoteCacheStore::profileCachePath(profile, QStringLiteral("xmpppubsub"),
+                                                                              XmppStoragePrivate::cacheScope(config));
             provider.manifestPath
                 = XmppStoragePrivate::omemoStatePath(profile, config.jid) + QStringLiteral(".iris.jinglepub");
             if (!QFileInfo::exists(provider.manifestPath)) {
@@ -1179,35 +1186,37 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                 return;
             }
             const auto keyName = XmppStoragePrivate::omemoStateKeyName(config.jid);
-            SecureKeyStore::readAsync(context, keyName,
-                                      [provider = std::move(provider), config = std::move(config),
-                                       ready = std::move(ready)](CryptoResult<QByteArray> key) mutable {
-                                          // Some replicas are owned only by the publication journal.
-                                          // Keep its authenticated chunk parameters in the private inspection snapshot.
-                                          auto parameters = std::make_shared<QMultiHash<QByteArray, MediaChunkWireParameters>>();
-                                          provider.markManifest = [path = provider.manifestPath, config,
-                                                                   key = std::move(key.value), parameters](LocalMediaReachability &marked) {
-                                              return markStoredMedia(path, config, key, marked,
-                                                  [parameters](const IrisJingleCapability &capability) {
-                                                      if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
-                                                          parameters->insert(capability.reference.id.toRfc4122()
-                                                              + capability.reference.checksum, capability.chunked);
-                                                  });
-                                          };
-                                          provider.cachedMedia = [parameters](const MediaReference &reference) {
-                                              if (auto reader = cachedMediaSource(reference))
-                                                  return reader;
-                                              const auto candidates = parameters->values(reference.id.toRfc4122() + reference.checksum);
-                                              for (const auto &candidate : candidates) {
-                                                  if (candidate.plainSize == quint64(reference.size)) {
-                                                      if (auto reader = cachedChunkSource(candidate))
-                                                          return reader;
-                                                  }
-                                              }
-                                              return std::unique_ptr<MediaSource>();
-                                          };
-                                          ready(std::move(provider));
-                                      });
+            SecureKeyStore::readAsync(
+                context, keyName,
+                [provider = std::move(provider), config = std::move(config),
+                 ready = std::move(ready)](CryptoResult<QByteArray> key) mutable {
+                    // Some replicas are owned only by the publication journal.
+                    // Keep its authenticated chunk parameters in the private inspection snapshot.
+                    auto parameters       = std::make_shared<QMultiHash<QByteArray, MediaChunkWireParameters>>();
+                    provider.markManifest = [path = provider.manifestPath, config, key = std::move(key.value),
+                                             parameters](LocalMediaReachability &marked) {
+                        return markStoredMedia(
+                            path, config, key, marked, [parameters](const IrisJingleCapability &capability) {
+                                if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
+                                    parameters->insert(capability.reference.id.toRfc4122()
+                                                           + capability.reference.checksum,
+                                                       capability.chunked);
+                            });
+                    };
+                    provider.cachedMedia = [parameters](const MediaReference &reference) {
+                        if (auto reader = cachedMediaSource(reference))
+                            return reader;
+                        const auto candidates = parameters->values(reference.id.toRfc4122() + reference.checksum);
+                        for (const auto &candidate : candidates) {
+                            if (candidate.plainSize == quint64(reference.size)) {
+                                if (auto reader = cachedChunkSource(candidate))
+                                    return reader;
+                            }
+                        }
+                        return std::unique_ptr<MediaSource>();
+                    };
+                    ready(std::move(provider));
+                });
         });
 }
 
@@ -1229,7 +1238,8 @@ QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, cons
         if (!marked.add(capability.reference))
             return QStringLiteral("Invalid local identity in a Jingle capability");
         if (capability.representation == IrisJingleMediaRepresentation::ChunkedAnyKeep)
-            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked), true, &capability.reference);
+            marked.addPartial(QStringLiteral("xmpp"), irisMediaChunkIdentity(capability.chunked), true,
+                              &capability.reference);
     }
     return {};
 }
@@ -1237,14 +1247,14 @@ QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, cons
 bool IrisJinglePublicationProvider::load()
 {
     if (path_.isEmpty() || encryptionKey_.size() != SecureEnvelope::MasterKeySize) {
-        error_ = QStringLiteral("Invalid Jingle capability-store configuration");
+        error_    = QStringLiteral("Invalid Jingle capability-store configuration");
         writable_ = false;
         return false;
     }
     if (!QFileInfo::exists(path_))
         return true;
     QHash<QString, IrisJingleCapability> loaded;
-    error_ = readCapabilities(path_, config_, encryptionKey_, loaded);
+    error_    = readCapabilities(path_, config_, encryptionKey_, loaded);
     writable_ = error_.isEmpty();
     if (!writable_)
         return false;

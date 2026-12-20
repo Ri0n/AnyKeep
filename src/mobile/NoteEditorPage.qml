@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import "shared" as Shared
 
 Page {
     id: root
@@ -10,18 +11,23 @@ Page {
 
     required property var editor
     property double deleteRequestId: 0
+    readonly property var keyboardInsets: Shared.KeyboardInsetsImpl {}
+    readonly property bool hasNativeKeyboardInsets:
+        typeof nativeKeyboardInsets !== "undefined" && nativeKeyboardInsets !== null
     // The Android keyboard may overlap the Qt window instead of resizing it.
     // Work in content-item coordinates so the action strip never hides beneath
-    // the IME, with no double offset on devices using adjustResize.
+    // the IME, with no double offset on devices using adjustResize. Prefer the
+    // native insets animation bridge; the Qt rectangle fallback also needs the
+    // Android physical-pixel to scene-unit conversion.
     readonly property real keyboardTop: {
         const area = root.contentItem
-        if (!area || !Qt.inputMethod.visible)
-            return area ? area.height : 0
-        const keyboard = Qt.inputMethod.keyboardRectangle
-        if (keyboard.height <= 0)
-            return area.height
-        const y = area.mapFromItem(null, 0, keyboard.y).y
-        return y > 0 ? Math.min(area.height, y) : area.height
+        if (!area)
+            return 0
+        if (root.hasNativeKeyboardInsets)
+            return keyboardInsets.keyboardTopFromWindow(area, nativeKeyboardInsets.keyboardTop)
+        return keyboardInsets.keyboardTop(area, Qt.inputMethod.keyboardRectangle,
+                                          Qt.inputMethod.visible, Qt.platform.os,
+                                          Screen.devicePixelRatio)
     }
     signal backRequested()
 

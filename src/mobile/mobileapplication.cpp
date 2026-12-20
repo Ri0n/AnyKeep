@@ -8,11 +8,13 @@
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "localdatakeystore.h"
-#include "mediagarbagecollector.h"
+#include "localmediastore.h"
 #include "mediachunkscheduler.h"
+#include "mediagarbagecollector.h"
 #include "mediaplaybackcontroller.h"
 #include "mobilebundledplugins.h"
 #include "mobileeditorplatformbackend.h"
+#include "noteblockmodel.h"
 #include "noteeditor.h"
 #include "notemanager.h"
 #include "notesmodel.h"
@@ -33,6 +35,7 @@
 #endif
 #include <QRegularExpression>
 #include <QSettings>
+#include <QTimer>
 #include <QUrlQuery>
 #include <QVariantMap>
 
@@ -134,7 +137,13 @@ MobileApplication::MobileApplication(QObject *parent) :
                 emit operationFailed(tr("Spell checker %1 is already active; %2 was ignored.").arg(active, ignored));
             });
     editorPlatformBackend_->setEditor(workspace_->editor());
+    connect(workspace_, &NotesWorkspaceController::loadingChanged, this, [this] {
+        if (pendingShareOpen_ && !workspace_->loading())
+            QMetaObject::invokeMethod(this, [this] { finishPendingShareOpen(); }, Qt::QueuedConnection);
+    });
     connect(workspace_, &NotesWorkspaceController::currentEditorChanged, this, [this] {
+        if (pendingShareOpen_ && !workspace_->loading())
+            QMetaObject::invokeMethod(this, [this] { finishPendingShareOpen(); }, Qt::QueuedConnection);
         editorPlatformBackend_->setEditor(workspace_->editor());
         speechController_->setEditor(workspace_->editor());
         const auto *editor = workspace_->editor();
@@ -167,7 +176,10 @@ MobileApplication::MobileApplication(QObject *parent) :
     connect(editorPlatformBackend_, &EditorPlatformBackend::operationFailed, this, &MobileApplication::operationFailed);
     connect(platformServices_, &AndroidPlatformServices::speechRecognized, this, &MobileApplication::speechRecognized);
     connect(platformServices_, &AndroidPlatformServices::operationFailed, this, &MobileApplication::operationFailed);
-    connect(platformServices_, &AndroidPlatformServices::backupDocumentSelected, this, &MobileApplication::backupDocumentSelected);
+    connect(platformServices_, &AndroidPlatformServices::backupDocumentSelected, this,
+            &MobileApplication::backupDocumentSelected);
+    connect(platformServices_, &AndroidPlatformServices::shareIntentAvailable, this,
+            [this] { processPendingShareIntent(); });
     connect(platformServices_, &AndroidPlatformServices::exportCompleted, this,
             [this]() { emit operationCompleted(tr("Note exported.")); });
     connect(speechController_, &SpeechRecognitionController::stateChanged, this,
@@ -289,6 +301,18 @@ bool MobileApplication::microphoneModeSwitchVisible() const
 }
 MobileApplication::VoiceInputMode MobileApplication::microphoneMode() const { return effectiveVoiceInputMode(); }
 bool MobileApplication::homeScreenShortcutAvailable() const { return platformServices_->homeScreenShortcutAvailable(); }
+
+QVariantList MobileApplication::sharePendingFiles() const
+{
+    QVariantList result;
+    result.reserve(pendingSharedFiles_.size());
+    for (const auto &file : pendingSharedFiles_) {
+        result.append(QVariantMap { { QStringLiteral("name"), file.name },
+                                    { QStringLiteral("mediaType"), file.mediaType },
+                                    { QStringLiteral("size"), file.data.size() } });
+    }
+    return result;
+}
 
 QVariantList MobileApplication::recoverableDrafts() const
 {
@@ -656,6 +680,216 @@ bool MobileApplication::addCurrentNoteToHomeScreen()
     return true;
 }
 
+bool MobileApplication::processPendingShareIntent()
+{
+    if (shareBusy_ || pendingShareOpen_)
+        return false;
+    QList<SharedInputFile> files;
+    QString                text;
+    if (!platformServices_ || !platformServices_->takePendingShare(&files, &text))
+        return false;
+    if (files.isEmpty()) {
+        emit operationFailed(tr("No readable files were received from the share."));
+        return false;
+    }
+    pendingSharedFiles_ = std::move(files);
+    pendingSharedText_  = text.trimmed();
+    sharePending_       = true;
+    setShareBusy(false);
+    emit sharePendingChanged();
+    return true;
+}
+
+bool MobileApplication::importPendingShareFiles(QList<MediaReference> *imports, QString *error)
+{
+    imports->clear();
+    if (pendingSharedFiles_.isEmpty()) {
+        if (error)
+            *error = tr("No files were received from the share.");
+        return false;
+    }
+    auto   *store = LocalMediaStore::instance();
+    QString initializeError;
+    if (!store->initialize(&initializeError)) {
+        if (error)
+            *error = initializeError;
+        return false;
+    }
+    for (const auto &file : pendingSharedFiles_) {
+        if (file.data.isEmpty()) {
+            if (error)
+                *error = tr("Could not read the shared file %1.").arg(file.name);
+            return false;
+        }
+        const auto imported = store->importData(file.data, file.name, file.mediaType);
+        if (!imported) {
+            if (error)
+                *error = imported.error;
+            return false;
+        }
+        imports->append(imported.value);
+    }
+    return !imports->isEmpty();
+}
+
+bool MobileApplication::applyPendingShare(NoteEditor *editor, const QList<MediaReference> &imports,
+                                          const QString &comment, bool newNote)
+{
+    if (!editor || !editor->canInsertAttachments())
+        return false;
+    const QString trimmed = comment.trimmed();
+    int           row     = editor->model()->rowCount();
+    editor->beginHistoryTransaction(QStringLiteral("attach-shared-files"));
+    if (newNote) {
+        QString title;
+        QString body;
+        if (!trimmed.isEmpty()) {
+            const int lineBreak = trimmed.indexOf(QLatin1Char('\n'));
+            title               = (lineBreak < 0 ? trimmed : trimmed.left(lineBreak)).trimmed();
+            body                = lineBreak < 0 ? QString() : trimmed.mid(lineBreak + 1).trimmed();
+        } else if (!imports.isEmpty()) {
+            title = imports.constFirst().originalName;
+        }
+        if (!title.isEmpty())
+            editor->model()->setBlockText(0, title);
+        if (!body.isEmpty()) {
+            editor->model()->insertTextBlock(row);
+            editor->model()->setBlockText(row, body);
+            ++row;
+        }
+    } else if (!trimmed.isEmpty()) {
+        editor->model()->insertTextBlock(row);
+        editor->model()->setBlockText(row, trimmed);
+        ++row;
+    }
+    bool inserted = true;
+    for (const auto &reference : imports) {
+        if (!editor->insertAttachment(reference, row)) {
+            inserted = false;
+            break;
+        }
+        ++row;
+    }
+    editor->endHistoryTransaction();
+    return inserted;
+}
+
+void MobileApplication::finishPendingShareOpen()
+{
+    if (!pendingShareOpen_ || workspace_->loading())
+        return;
+    pendingShareOpen_  = false;
+    NoteEditor *editor = workspace_->editor();
+    const bool  targetOpen
+        = editor && editor->storageId() == pendingShareTargetStorage_ && editor->noteId() == pendingShareTargetNote_;
+    if (!targetOpen) {
+        pendingShareImports_.clear();
+        pendingShareComment_.clear();
+        pendingShareTargetStorage_.clear();
+        pendingShareTargetNote_.clear();
+        setShareBusy(false);
+        const QString error = workspace_->errorString();
+        emit          operationFailed(error.isEmpty() ? tr("Could not open the selected note.") : error);
+        return;
+    }
+    const bool applied = applyPendingShare(editor, pendingShareImports_, pendingShareComment_, false);
+    pendingShareImports_.clear();
+    pendingShareComment_.clear();
+    pendingShareTargetStorage_.clear();
+    pendingShareTargetNote_.clear();
+    if (!applied) {
+        setShareBusy(false);
+        emit operationFailed(tr("Could not attach the shared files."));
+        return;
+    }
+    if (!workspace_->saveCurrentNote())
+        emit operationFailed(workspace_->errorString().isEmpty() ? tr("Could not save the note.")
+                                                                 : workspace_->errorString());
+    clearPendingShare();
+}
+
+bool MobileApplication::attachPendingShareToNewNote(const QString &comment)
+{
+    if (shareBusy_ || pendingShareOpen_ || !sharePending_)
+        return false;
+    QList<MediaReference> imports;
+    QString               error;
+    if (!importPendingShareFiles(&imports, &error)) {
+        emit operationFailed(error);
+        return false;
+    }
+    setShareBusy(true);
+    if (!workspace_->createNote()) {
+        setShareBusy(false);
+        emit operationFailed(workspace_->errorString().isEmpty() ? tr("Could not create a note.")
+                                                                 : workspace_->errorString());
+        return false;
+    }
+    NoteEditor *editor = workspace_->editor();
+    if (!editor || !applyPendingShare(editor, imports, comment, true)) {
+        setShareBusy(false);
+        emit operationFailed(tr("Could not attach the shared files."));
+        return false;
+    }
+    if (!workspace_->saveCurrentNote())
+        emit operationFailed(workspace_->errorString().isEmpty() ? tr("Could not save the note.")
+                                                                 : workspace_->errorString());
+    clearPendingShare();
+    return true;
+}
+
+bool MobileApplication::attachPendingShareToExistingNote(const QString &storageId, const QString &noteId,
+                                                         const QString &comment)
+{
+    if (shareBusy_ || pendingShareOpen_ || !sharePending_ || storageId.isEmpty() || noteId.isEmpty())
+        return false;
+    QList<MediaReference> imports;
+    QString               error;
+    if (!importPendingShareFiles(&imports, &error)) {
+        emit operationFailed(error);
+        return false;
+    }
+    pendingShareImports_       = std::move(imports);
+    pendingShareComment_       = comment;
+    pendingShareTargetStorage_ = storageId;
+    pendingShareTargetNote_    = noteId;
+    pendingShareOpen_          = true;
+    setShareBusy(true);
+    workspace_->openNote(storageId, noteId);
+    QMetaObject::invokeMethod(this, [this] { finishPendingShareOpen(); }, Qt::QueuedConnection);
+    return true;
+}
+
+void MobileApplication::cancelPendingShare()
+{
+    if (shareBusy_ || pendingShareOpen_)
+        return;
+    clearPendingShare();
+}
+
+void MobileApplication::clearPendingShare()
+{
+    pendingSharedFiles_.clear();
+    pendingSharedText_.clear();
+    pendingShareImports_.clear();
+    pendingShareComment_.clear();
+    pendingShareTargetStorage_.clear();
+    pendingShareTargetNote_.clear();
+    const bool wasPending = sharePending_;
+    sharePending_         = false;
+    setShareBusy(false);
+    if (wasPending)
+        emit sharePendingChanged();
+}
+
+void MobileApplication::setShareBusy(bool busy)
+{
+    if (shareBusy_ == busy)
+        return;
+    shareBusy_ = busy;
+    emit shareBusyChanged();
+}
+
 bool MobileApplication::processPendingLaunchIntent()
 {
     const auto url = platformServices_->pendingLaunchUrl();
@@ -678,8 +912,7 @@ bool MobileApplication::setPluginEnabled(int row, bool enabled) { return plugins
 
 bool MobileApplication::disableXmppStorage()
 {
-    return bundledPlugins_.setPluginLoadPolicy(QStringLiteral("xmpp_pubsub_storage"),
-                                               PluginListSource::LP_Disabled);
+    return bundledPlugins_.setPluginLoadPolicy(QStringLiteral("xmpp_pubsub_storage"), PluginListSource::LP_Disabled);
 }
 
 bool MobileApplication::moveStorage(int sourceRow, int destinationRow)

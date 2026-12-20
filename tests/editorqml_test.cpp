@@ -1,4 +1,6 @@
+#include <QBuffer>
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QElapsedTimer>
@@ -30,6 +32,7 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <cstring>
 #include <memory>
 
 #include "desktopeditorplatformbackend.h"
@@ -37,10 +40,13 @@
 #include "draftmanager.h"
 #include "localmediaimageprovider.h"
 #include "localmediastore.h"
+#include "mediasource.h"
+#include "mediasyncservice.h"
 #include "noteblockmodel.h"
 #include "noteeditor.h"
 #include "notehighlighter.h"
 #include "notestorage.h"
+#include "notetransfercontroller.h"
 #include "secureenvelope.h"
 #include "spellcheckprovider.h"
 #include "textdroputils.h"
@@ -161,6 +167,77 @@ qreal bottomContentY(QQuickItem *view)
     return view->property("originY").toReal() + view->property("contentHeight").toReal()
         + view->property("bottomMargin").toReal() - view->height();
 }
+
+class MemoryMediaSource final : public MediaSource {
+public:
+    explicit MemoryMediaSource(QByteArray bytes) : bytes_(std::move(bytes)) {}
+
+    bool open(QString *error) override
+    {
+        if (error)
+            error->clear();
+        return true;
+    }
+    void   close() override {}
+    qint64 size() const override { return bytes_.size(); }
+    qint64 read(qint64 offset, char *data, qint64 maxSize, QString *error) override
+    {
+        if (offset < 0 || maxSize < 0 || offset > bytes_.size() || (!data && maxSize)) {
+            if (error)
+                *error = QStringLiteral("Invalid cached read");
+            return -1;
+        }
+        const qint64 count = qMin<qint64>(maxSize, bytes_.size() - offset);
+        if (count > 0)
+            std::memcpy(data, bytes_.constData() + offset, count);
+        return count;
+    }
+
+private:
+    QByteArray bytes_;
+};
+
+// A synthetic remote image whose complete decrypted content is available from
+// a registered media-store cache factory. Tests can publish MediaSyncService
+// completion separately to exercise the Copy visibility gate.
+class CachedImageFixture {
+public:
+    explicit CachedImageFixture(const QColor &color = Qt::blue)
+    {
+        QImage image(120, 60, QImage::Format_RGB32);
+        image.fill(color);
+        QBuffer buffer(&bytes);
+        if (buffer.open(QIODevice::WriteOnly))
+            image.save(&buffer, "PNG");
+        reference.id           = QUuid::createUuid();
+        reference.originalName = QStringLiteral("cached.png");
+        reference.portableName = QStringLiteral("cached.png");
+        reference.mediaType    = QStringLiteral("image/png");
+        reference.size         = bytes.size();
+        reference.checksum     = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256);
+        reference.remoteData.insert(QStringLiteral("test.cache"), true);
+        LocalMediaStore::registerCachedMediaFactory(
+            &owner,
+            [id = reference.id, payload = bytes](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
+                if (candidate.id != id)
+                    return {};
+                return std::make_unique<MemoryMediaSource>(payload);
+            });
+    }
+
+    void markComplete() const
+    {
+        MediaSyncSnapshot snapshot;
+        snapshot.totalBytes    = reference.size;
+        snapshot.verifiedBytes = reference.size;
+        snapshot.state         = MediaSyncSnapshot::Complete;
+        MediaSyncService::instance()->publish(reference, snapshot);
+    }
+
+    QByteArray     bytes;
+    MediaReference reference;
+    QObject        owner;
+};
 
 QList<QQuickItem *> tableCellEditors(QQuickItem *root, int blockIndex)
 {
@@ -533,6 +610,50 @@ private slots:
             QTest::touchEvent(&view, device).move(0, from + (to - from) * step / 8);
         QTest::touchEvent(&view, device).release(0, to);
         QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Media));
+    }
+
+    void touchStructuralBlockHandleSpansTallTextBlock()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QStringLiteral("This paragraph is deliberately long so that the block becomes much taller "
+                                    "than the touch handle used to be. It should wrap across many lines in a narrow "
+                                    "editor viewport and still use the same full-block structural reorder handle "
+                                    "geometry as the desktop editor. Additional words keep the block tall enough "
+                                    "to catch a fixed-size touch handle regression."),
+                     Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        QQuickView   view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(320, 640);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto       *root      = view.rootObject();
+        QQuickItem *paragraph = nullptr;
+        QTRY_VERIFY((paragraph = textEditorForBlock(root, 1)));
+        auto        *device = QTest::createTouchDevice();
+        const QPoint point  = paragraph->mapToScene(QPointF(paragraph->width() / 2, paragraph->height() / 2)).toPoint();
+        QTest::touchEvent(&view, device).press(0, point);
+        QTest::touchEvent(&view, device).release(0, point);
+        QTRY_VERIFY(paragraph->hasActiveFocus());
+
+        const int   blockIndex = paragraph->property("blockIndex").toInt();
+        QQuickItem *handle     = nullptr;
+        QTRY_VERIFY((handle = quickVisibleItemByName(root, QStringLiteral("blockReorderHandle-%1").arg(blockIndex))));
+        auto *block = ancestorWithProperty(paragraph, "reorderSourceActive");
+        QVERIFY(block);
+        QVERIFY(block->height() > 44);
+        QCOMPARE(handle->height(), block->height());
+        QCOMPARE(handle->mapToItem(block, QPointF(0, 0)).y(), 0.0);
     }
 
     void blockRangeHandleMovesSelectedBlocks_data()
@@ -932,6 +1053,128 @@ private slots:
                      ->data(editor.model()->index(attachmentRow), NoteBlockModel::AttachmentMediaTypeRole)
                      .toString(),
                  QStringLiteral("application/pdf"));
+    }
+
+    void attachmentActionsStayStableWhenSelected()
+    {
+        FavoriteEditorStorage storage;
+        Note                  note(new NoteData(&storage));
+        note.setTitle(QStringLiteral("Documents"));
+        note.setText(QStringLiteral("<a href=\"anykeep-media:/22222222-2222-2222-2222-222222222222/spec.pdf\" "
+                                    "data-anykeep-attachment=\"1\" data-anykeep-media-type=\"application/pdf\" "
+                                    "data-anykeep-size=\"123456\">Specification.pdf</a>"),
+                     Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(700, 480);
+        host.show();
+
+        int attachmentRow = -1;
+        for (int row = 0; row < editor.model()->rowCount(); ++row) {
+            if (editor.model()->blockTypeAt(row) == int(NoteBlockModel::Attachment)) {
+                attachmentRow = row;
+                break;
+            }
+        }
+        QVERIFY(attachmentRow >= 0);
+        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        QVERIFY(root);
+        QQuickItem *card   = nullptr;
+        QQuickItem *open   = nullptr;
+        QQuickItem *save   = nullptr;
+        QQuickItem *remove = nullptr;
+        QQuickItem *name   = nullptr;
+        QTRY_VERIFY((card = quickItemByName(root, QStringLiteral("attachmentBlockEditor-%1").arg(attachmentRow))));
+        QTRY_VERIFY((open = quickItemByName(root, QStringLiteral("attachmentOpenButton-%1").arg(attachmentRow))));
+        QTRY_VERIFY((save = quickItemByName(root, QStringLiteral("attachmentSaveButton-%1").arg(attachmentRow))));
+        QTRY_VERIFY((remove = quickItemByName(root, QStringLiteral("attachmentRemoveButton-%1").arg(attachmentRow))));
+        QTRY_VERIFY((name = quickItemByName(root, QStringLiteral("attachmentFileName-%1").arg(attachmentRow))));
+
+        QVERIFY(open->isVisible());
+        QVERIFY(save->isVisible());
+        QVERIFY2(remove->isVisible(), "The remove control must not depend on selection");
+        const QPointF openBefore   = open->mapToItem(root, QPointF());
+        const QPointF saveBefore   = save->mapToItem(root, QPointF());
+        const QPointF removeBefore = remove->mapToItem(root, QPointF());
+        const qreal   nameBottom   = name->mapToItem(root, QPointF(0, name->height())).y();
+        QVERIFY2(openBefore.y() >= nameBottom, "Actions must occupy a second row below the title");
+        QVERIFY2(saveBefore.y() >= nameBottom, "Actions must occupy a second row below the title");
+
+        QVERIFY(QMetaObject::invokeMethod(card, "selectAndFocus"));
+        QTRY_VERIFY(card->property("selected").toBool());
+        QVERIFY(remove->isVisible());
+        QCOMPARE(open->mapToItem(root, QPointF()), openBefore);
+        QCOMPARE(save->mapToItem(root, QPointF()), saveBefore);
+        QCOMPARE(remove->mapToItem(root, QPointF()), removeBefore);
+        const QRectF cardRect   = card->mapToItem(root, QRectF(0, 0, card->width(), card->height()));
+        const QRectF removeRect = remove->mapToItem(root, QRectF(0, 0, remove->width(), remove->height()));
+        QVERIFY(cardRect.contains(removeRect));
+    }
+
+    void imageAttachmentShowsThumbnailAndConvertsToInlineImage()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Photos"));
+        note.setText(QString(), Note::Markdown);
+        DraftManager  drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor    editor(note, drafts);
+        const QString uri = QStringLiteral("anykeep-media:/33333333-3333-3333-3333-333333333333/photo.png");
+        editor.model()->insertAttachment(1, uri, QStringLiteral("photo.png"),
+                                         QStringLiteral("application/octet-stream"), 2048);
+        QImage image(120, 60, QImage::Format_RGB32);
+        image.fill(Qt::blue);
+        QByteArray bytes;
+        QBuffer    buffer(&bytes);
+        QVERIFY(buffer.open(QIODevice::WriteOnly));
+        QVERIFY(image.save(&buffer, "PNG"));
+        editor.model()->setPreviewUrls(
+            { { uri, QStringLiteral("data:image/png;base64,") + QString::fromLatin1(bytes.toBase64()) } });
+
+        DesktopNoteEditorHost host(&editor);
+        host.resize(700, 480);
+        host.show();
+        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        QVERIFY(root);
+        QQuickItem *card    = nullptr;
+        QQuickItem *preview = nullptr;
+        QQuickItem *glyph   = nullptr;
+        QQuickItem *convert = nullptr;
+        QTRY_VERIFY((card = quickItemByName(root, QStringLiteral("attachmentBlockEditor-1"))));
+        QTRY_VERIFY((preview = quickItemByName(root, QStringLiteral("attachmentImagePreview-1"))));
+        QTRY_VERIFY((glyph = quickItemByName(root, QStringLiteral("attachmentFileGlyph-1"))));
+        QTRY_VERIFY((convert = quickItemByName(root, QStringLiteral("attachmentConvertToImageButton-1"))));
+        QTRY_COMPARE(preview->property("status").toInt(), 1); // Image.Ready
+        QVERIFY(preview->isVisible());
+        QVERIFY(!glyph->isVisible());
+        QVERIFY(convert->isVisible());
+
+        clickQuickItem(host.quickWidget(), convert);
+        QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Media));
+        QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::MediaTypeRole).toString(),
+                 QStringLiteral("image/png"));
+        QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::UrlRole).toString(), uri);
+        QTRY_VERIFY(!quickItemByName(root, QStringLiteral("attachmentBlockEditor-1")));
+        QQuickItem *media = nullptr;
+        QTRY_VERIFY((media = quickItemByName(root, QStringLiteral("mediaBlockEditor-1"))));
+
+        QVERIFY(editor.undo());
+        QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Attachment));
+        QTRY_VERIFY((card = quickItemByName(root, QStringLiteral("attachmentBlockEditor-1"))));
+        QVERIFY(editor.redo());
+        QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Media));
+        QTRY_VERIFY((media = quickItemByName(root, QStringLiteral("mediaBlockEditor-1"))));
+
+        QVERIFY(QMetaObject::invokeMethod(media, "selectAndFocus"));
+        QQuickItem *toAttachment = nullptr;
+        QTRY_VERIFY((toAttachment = quickVisibleItemByName(root, QStringLiteral("mediaConvertToAttachmentButton-1"))));
+        clickQuickItem(host.quickWidget(), toAttachment);
+        QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Attachment));
+        QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::AttachmentMediaTypeRole).toString(),
+                 QStringLiteral("image/png"));
+        QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::AltRole).toString(),
+                 QStringLiteral("photo.png"));
+        QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::UrlRole).toString(), uri);
     }
 
     void attachmentMimePresentationUsesQtDatabaseAndExtensionFallback()
@@ -1439,16 +1682,28 @@ private slots:
         QTRY_VERIFY((media = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
         auto *view = ancestorWithProperty(media, "currentFindText");
         QVERIFY(view);
-        const auto entries = [&] {
-            QVariant result;
-            QMetaObject::invokeMethod(media, "contextMenuEntries", Q_RETURN_ARG(QVariant, result));
-            if (result.canConvert<QJSValue>())
-                return result.value<QJSValue>().toVariant().toList();
-            return result.toList();
+        const auto contextObject = [&](const QString &name) -> QObject * {
+            return media->findChild<QObject *>(QStringLiteral("mediaContext") + name + QStringLiteral("-2"));
+        };
+        const auto contextVisible = [&](const QString &name) {
+            QObject *item = contextObject(name);
+            return item && item->property("visible").toBool();
         };
         view->setProperty("platformBackend", QVariant::fromValue<QObject *>(nullptr));
-        QCOMPARE(entries().size(), 1);
-        QCOMPARE(entries().first().toMap().value(QStringLiteral("command")).toString(), QStringLiteral("remove"));
+        QVERIFY(QMetaObject::invokeMethod(media, "refreshMediaContextMenu"));
+        QVERIFY(QMetaObject::invokeMethod(media, "openMediaContextMenu"));
+        auto *menu = media->findChild<QObject *>(QStringLiteral("mediaContextMenu-2"));
+        QVERIFY(menu);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QVERIFY(contextVisible(QStringLiteral("RemoveItem")));
+        QVERIFY(!contextVisible(QStringLiteral("MoveOutItem")));
+        QVERIFY(!contextVisible(QStringLiteral("CopyInItem")));
+        QVERIFY(!contextVisible(QStringLiteral("ShowItem")));
+        QVERIFY(!contextVisible(QStringLiteral("ViewItem")));
+        QVERIFY(!contextObject(QStringLiteral("StorageSeparator")));
+        QVERIFY(!contextObject(QStringLiteral("VisualSeparator")));
+        QVERIFY(!contextVisible(QStringLiteral("RemoveSeparator")));
+        QVERIFY(QMetaObject::invokeMethod(menu, "close"));
         QQmlComponent component(host.quickWidget()->engine());
         component.setData(R"(
             import QtQml
@@ -1469,25 +1724,293 @@ private slots:
         std::unique_ptr<QObject> backend(component.create());
         QVERIFY2(backend, qPrintable(component.errorString()));
         view->setProperty("platformBackend", QVariant::fromValue(backend.get()));
-        auto external = entries();
-        QCOMPARE(external.size(), 4);
-        QCOMPARE(external.first().toMap().value(QStringLiteral("command")).toString(), QStringLiteral("copy-in"));
-        QCOMPARE(external.at(1).toMap().value(QStringLiteral("command")).toString(), QStringLiteral("show"));
-        QVERIFY(external.at(2).toMap().value(QStringLiteral("separator")).toBool());
+        QVERIFY(QMetaObject::invokeMethod(media, "refreshMediaContextMenu"));
+        QVERIFY(QMetaObject::invokeMethod(media, "openMediaContextMenu"));
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QVERIFY(!contextVisible(QStringLiteral("MoveOutItem")));
+        QVERIFY(contextVisible(QStringLiteral("CopyInItem")));
+        QVERIFY(contextVisible(QStringLiteral("ShowItem")));
+        QVERIFY(contextVisible(QStringLiteral("RemoveSeparator")));
+        QVERIFY(QMetaObject::invokeMethod(menu, "close"));
         QVERIFY(backend->setProperty("managed", true));
         QMetaObject::invokeMethod(backend.get(), "attachmentStorageChanged",
                                   Q_ARG(QString, QStringLiteral("anykeep-media:/missing/audio.ogg")));
-        const auto managed = entries();
-        QCOMPARE(managed.size(), 3);
-        QCOMPARE(managed.first().toMap().value(QStringLiteral("command")).toString(), QStringLiteral("move-out"));
+        QVERIFY(QMetaObject::invokeMethod(media, "refreshMediaContextMenu"));
         QVERIFY(QMetaObject::invokeMethod(media, "openMediaContextMenu"));
-        auto *menu = media->findChild<QObject *>(QStringLiteral("mediaContextMenu-2"));
-        QVERIFY(menu);
-        QCOMPARE(menu->property("count").toInt(), 3);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QVERIFY(contextVisible(QStringLiteral("MoveOutItem")));
+        QVERIFY(!contextVisible(QStringLiteral("CopyInItem")));
+        QVERIFY(!contextVisible(QStringLiteral("ShowItem")));
+        QVERIFY(contextVisible(QStringLiteral("RemoveSeparator")));
         QVERIFY(QMetaObject::invokeMethod(menu, "close"));
         QVERIFY(QMetaObject::invokeMethod(media, "openMediaContextMenu"));
-        QCOMPARE(menu->property("count").toInt(), 3);
+        QTRY_VERIFY(menu->property("visible").toBool());
         view->setProperty("platformBackend", QVariant::fromValue<QObject *>(nullptr));
+    }
+
+    void imageContextMenuKeepsItemsVisibleWhileHovering()
+    {
+        CachedImageFixture cached;
+        QVERIFY(!cached.bytes.isEmpty());
+        Note note = plainNote();
+        note.setText(QStringLiteral("Body"), Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        editor.setMedia({ cached.reference });
+        editor.model()->insertMedia(2, cached.reference.uri(), cached.reference.originalName,
+                                    cached.reference.mediaType, 0, 64, 48);
+        cached.markComplete();
+        DesktopNoteEditorHost host(&editor);
+        host.resize(520, 620);
+        host.show();
+        auto       *root  = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        QQuickItem *image = nullptr;
+        QTRY_VERIFY((image = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
+        const QPointF imageCenter = image->mapToScene(QPointF(image->width() / 2, image->height() / 2));
+        QTest::mouseClick(host.quickWidget(), Qt::RightButton, Qt::NoModifier, imageCenter.toPoint());
+
+        auto *menu = image->findChild<QObject *>(QStringLiteral("mediaContextMenu-2"));
+        QVERIFY(menu);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        const QStringList itemNames {
+            QStringLiteral("mediaContextCopyItem-2"),        QStringLiteral("mediaContextAlignLeftItem-2"),
+            QStringLiteral("mediaContextAlignCenterItem-2"), QStringLiteral("mediaContextAlignRightItem-2"),
+            QStringLiteral("mediaContextResetItem-2"),       QStringLiteral("mediaContextRemoveItem-2"),
+        };
+        QList<QQuickItem *> items;
+        for (const QString &name : itemNames) {
+            QQuickItem *item = menu->findChild<QQuickItem *>(name);
+            QVERIFY2(item, qPrintable(name));
+            QVERIFY2(item->isVisible(), qPrintable(name));
+            items.append(item);
+        }
+        for (QQuickItem *item : items) {
+            QTest::mouseMove(host.quickWidget(),
+                             item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint(), 20);
+            QTest::qWait(30);
+            QVERIFY(menu->property("visible").toBool());
+            for (QQuickItem *expected : std::as_const(items))
+                QVERIFY2(expected->isVisible(), qPrintable(expected->objectName()));
+        }
+        QGuiApplication::clipboard()->clear();
+        clickQuickItem(host.quickWidget(), items.first());
+        QTRY_VERIFY(QGuiApplication::clipboard()->mimeData()
+                    && QGuiApplication::clipboard()->mimeData()->hasFormat(
+                        QString::fromLatin1(NoteTransferController::FragmentMimeType)));
+        QVERIFY(QGuiApplication::clipboard()->mimeData()->hasImage());
+        QTRY_VERIFY(!menu->property("visible").toBool());
+    }
+
+    void imageMenuCopiesAndTouchActionsUseOverflowMenu()
+    {
+        // A distinct payload/checksum keeps this test's MediaSyncService state
+        // independent from the completed fixture in the previous test.
+        CachedImageFixture cached(Qt::green);
+        QVERIFY(!cached.bytes.isEmpty());
+        Note note = plainNote();
+        note.setText(QStringLiteral("Body"), Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        editor.setMedia({ cached.reference });
+        editor.model()->insertMedia(2, cached.reference.uri(), cached.reference.originalName,
+                                    cached.reference.mediaType, 0, 64, 48);
+        DesktopEditorPlatformBackend platform(&editor);
+        QQuickView                   view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(480, 520);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("platformBackend"), QVariant::fromValue(&platform) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto       *root  = view.rootObject();
+        QQuickItem *image = nullptr;
+        QTRY_VERIFY((image = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
+
+        QVERIFY(QMetaObject::invokeMethod(image, "openMediaContextMenu"));
+        auto *contextMenu = image->findChild<QObject *>(QStringLiteral("mediaContextMenu-2"));
+        QVERIFY(contextMenu);
+        QTRY_VERIFY(contextMenu->property("visible").toBool());
+        QObject *contextCopy = image->findChild<QObject *>(QStringLiteral("mediaContextCopyItem-2"));
+        QVERIFY(contextCopy);
+        QCOMPARE(contextCopy->property("text").toString(), QStringLiteral("Copy"));
+        // The full cache exists, but the media sync state is still waiting:
+        // Copy must remain absent until the download is complete.
+        QVERIFY(!contextCopy->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(contextMenu, "close"));
+        cached.markComplete();
+        QVERIFY(QMetaObject::invokeMethod(image, "openMediaContextMenu"));
+        QTRY_VERIFY(contextMenu->property("visible").toBool());
+        QTRY_VERIFY(contextCopy->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(contextMenu, "close"));
+
+        QVERIFY(QMetaObject::invokeMethod(image, "selectAndFocus"));
+        QQuickItem *menuButton = nullptr;
+        QTRY_VERIFY((menuButton = quickVisibleItemByName(root, QStringLiteral("mediaActionsMenuButton-2"))));
+        QQuickItem *actionsGlyph = image->findChild<QQuickItem *>(QStringLiteral("mediaActionsMenuGlyph-2"));
+        QVERIFY(actionsGlyph);
+        QCOMPARE(actionsGlyph->property("fallbackName").toString(), QStringLiteral("view-more-vertical-symbolic.svg"));
+        QVERIFY(!quickVisibleItemByName(root, QStringLiteral("mediaConvertToAttachmentButton-2")));
+        QVERIFY(!quickVisibleItemByName(root, QStringLiteral("mediaResetPresentationButton-2")));
+        auto *menu = image->property("imageActionsMenu").value<QObject *>();
+        QVERIFY(menu);
+
+        QGuiApplication::clipboard()->clear();
+        clickQuickItem(&view, menuButton);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QCOMPARE(menu->property("count").toInt(), 5);
+        auto *menuContent = menu->property("contentItem").value<QQuickItem *>();
+        QVERIFY(menuContent);
+        QQuickItem *copyItem    = nullptr;
+        QQuickItem *convertItem = nullptr;
+        QTRY_VERIFY((copyItem = quickItemByName(menuContent, QStringLiteral("mediaCopyMenuItem-2"))));
+        QCOMPARE(copyItem->property("text").toString(), QStringLiteral("Copy"));
+        QTRY_VERIFY((convertItem = quickItemByName(menuContent, QStringLiteral("mediaConvertToAttachmentMenuItem-2"))));
+        QCOMPARE(convertItem->property("text").toString(), QStringLiteral("Convert to file"));
+        QQuickItem *removeItem = nullptr;
+        QTRY_VERIFY((removeItem = quickItemByName(menuContent, QStringLiteral("mediaActionsRemoveMenuItem-2"))));
+        QCOMPARE(removeItem->property("text").toString(), QStringLiteral("Remove Media"));
+        clickQuickItem(&view, copyItem);
+        QTRY_VERIFY(QGuiApplication::clipboard()->mimeData()
+                    && QGuiApplication::clipboard()->mimeData()->hasFormat(
+                        QString::fromLatin1(NoteTransferController::FragmentMimeType)));
+        QVERIFY(QGuiApplication::clipboard()->mimeData()->hasImage());
+        QTRY_VERIFY(!menu->property("visible").toBool());
+
+        clickQuickItem(&view, menuButton);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        clickQuickItem(&view, convertItem);
+        QTRY_COMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Attachment));
+    }
+
+    void touchLongPressImageOpensContextMenu()
+    {
+        Note note = plainNote();
+        note.setText(QStringLiteral("Body"), Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        editor.model()->insertMedia(2, QStringLiteral("qrc:/svg/anykeep"), QStringLiteral("Image"),
+                                    QStringLiteral("image/png"), 0, 64, 48);
+        QQuickView view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(480, 520);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto       *root  = view.rootObject();
+        QQuickItem *image = nullptr;
+        QTRY_VERIFY((image = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
+        QObject *menu = image->findChild<QObject *>(QStringLiteral("mediaContextMenu-2"));
+        QVERIFY(menu);
+        QVERIFY(!menu->property("visible").toBool());
+
+        auto        *device = QTest::createTouchDevice();
+        const QPoint point  = image->mapToScene(QPointF(image->width() / 2, image->height() / 2)).toPoint();
+        QTest::touchEvent(&view, device).press(0, point);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QTest::touchEvent(&view, device).release(0, point);
+        QObject *removeItem = image->findChild<QObject *>(QStringLiteral("mediaContextRemoveItem-2"));
+        QVERIFY(removeItem);
+        QVERIFY(removeItem->property("visible").toBool());
+    }
+
+    void touchImageOverflowMenuRemovesImage()
+    {
+        Note note = plainNote();
+        note.setText(QStringLiteral("Body"), Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        editor.model()->insertMedia(2, QStringLiteral("qrc:/svg/anykeep"), QStringLiteral("Image"),
+                                    QStringLiteral("image/png"), 0, 64, 48);
+        QQuickView view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(480, 520);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto       *root  = view.rootObject();
+        QQuickItem *image = nullptr;
+        QTRY_VERIFY((image = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
+        QVERIFY(QMetaObject::invokeMethod(image, "selectAndFocus"));
+        QQuickItem *menuButton = nullptr;
+        QTRY_VERIFY((menuButton = quickVisibleItemByName(root, QStringLiteral("mediaActionsMenuButton-2"))));
+        auto *menu = image->property("imageActionsMenu").value<QObject *>();
+        QVERIFY(menu);
+        clickQuickItem(&view, menuButton);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        auto *menuContent = menu->property("contentItem").value<QQuickItem *>();
+        QVERIFY(menuContent);
+        QQuickItem *removeItem = nullptr;
+        QTRY_VERIFY((removeItem = quickItemByName(menuContent, QStringLiteral("mediaActionsRemoveMenuItem-2"))));
+        QSignalSpy removed(editor.model(), &QAbstractItemModel::rowsRemoved);
+        clickQuickItem(&view, removeItem);
+        QTRY_COMPARE(removed.count(), 1);
+        QCOMPARE(editor.model()->rowCount(), 2);
+    }
+
+    void androidKeyboardRectangleIsConvertedToSceneUnits()
+    {
+        QQuickView view;
+        view.resize(360, 800);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto *area = new QQuickItem(view.contentItem());
+        area->setY(50);
+        area->setWidth(360);
+        area->setHeight(750);
+
+        QQmlComponent component(view.engine(), QUrl(QStringLiteral("qrc:/qml/shared/KeyboardInsetsImpl.qml")));
+        QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+        std::unique_ptr<QObject> insets(component.create());
+        QVERIFY(insets);
+
+        // Android reports this rectangle in physical pixels (3x density here).
+        const QRectF physical(0, 1200, 1080, 600);
+        QVariant     top;
+        QVERIFY(QMetaObject::invokeMethod(insets.get(), "keyboardTop", Q_RETURN_ARG(QVariant, top),
+                                          Q_ARG(QVariant, QVariant::fromValue(area)),
+                                          Q_ARG(QVariant, QVariant::fromValue(physical)), Q_ARG(QVariant, true),
+                                          Q_ARG(QVariant, QStringLiteral("android")), Q_ARG(QVariant, qreal(3.0))));
+        // Logical keyboard top is 400; area starts at y=50 in the window.
+        QCOMPARE(top.toReal(), 350.0);
+
+        // The native Android bridge reports the window-relative top directly.
+        QVariant nativeTop;
+        QVERIFY(QMetaObject::invokeMethod(insets.get(), "keyboardTopFromWindow", Q_RETURN_ARG(QVariant, nativeTop),
+                                          Q_ARG(QVariant, QVariant::fromValue(area)), Q_ARG(QVariant, qreal(400.0))));
+        QCOMPARE(nativeTop.toReal(), 350.0);
+        QVERIFY(QMetaObject::invokeMethod(insets.get(), "keyboardTopFromWindow", Q_RETURN_ARG(QVariant, nativeTop),
+                                          Q_ARG(QVariant, QVariant::fromValue(area)), Q_ARG(QVariant, qreal(-1.0))));
+        QCOMPARE(nativeTop.toReal(), 750.0);
+
+        // The same physical rectangle on a non-Android platform is already in
+        // scene units and therefore clamps to the item's height.
+        QVariant linuxTop;
+        QVERIFY(QMetaObject::invokeMethod(insets.get(), "keyboardTop", Q_RETURN_ARG(QVariant, linuxTop),
+                                          Q_ARG(QVariant, QVariant::fromValue(area)),
+                                          Q_ARG(QVariant, QVariant::fromValue(physical)), Q_ARG(QVariant, true),
+                                          Q_ARG(QVariant, QStringLiteral("linux")), Q_ARG(QVariant, qreal(3.0))));
+        QCOMPARE(linuxTop.toReal(), 750.0);
     }
 
     void videoCornersRemainRoundedOverThePoster()
@@ -2853,20 +3376,20 @@ private slots:
         auto *blockEditor = ancestorWithProperty(previous, "currentFindText");
         QVERIFY(blockEditor);
         QVariant inserted;
-        QVERIFY(QMetaObject::invokeMethod(blockEditor, "insertParagraphAtBoundary",
-                                          Q_RETURN_ARG(QVariant, inserted), Q_ARG(QVariant, 2)));
+        QVERIFY(QMetaObject::invokeMethod(blockEditor, "insertParagraphAtBoundary", Q_RETURN_ARG(QVariant, inserted),
+                                          Q_ARG(QVariant, 2)));
         QVERIFY(inserted.toBool());
         QTRY_COMPARE(editor.model()->rowCount(), 4);
 
-        QQuickItem *body = nullptr;
+        QQuickItem *body      = nullptr;
         QQuickItem *following = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 2)) && body->hasActiveFocus());
         QTRY_VERIFY((following = textEditorForBlock(root, 3)));
-        const QPointer<QQuickItem> beforeEditor(previous), afterEditor(following);
+        const QPointer<QQuickItem>  beforeEditor(previous), afterEditor(following);
         const QPersistentModelIndex beforeIndex(editor.model()->index(1)), afterIndex(editor.model()->index(3));
-        QSignalSpy resets(editor.model(), &QAbstractItemModel::modelReset);
-        QSignalSpy removed(editor.model(), &QAbstractItemModel::rowsRemoved);
-        QSignalSpy added(editor.model(), &QAbstractItemModel::rowsInserted);
+        QSignalSpy                  resets(editor.model(), &QAbstractItemModel::modelReset);
+        QSignalSpy                  removed(editor.model(), &QAbstractItemModel::rowsRemoved);
+        QSignalSpy                  added(editor.model(), &QAbstractItemModel::rowsInserted);
         QVERIFY(body->setProperty("androidImeWorkaround", inputMode != 0));
 
         if (inputMode != 3) {
@@ -2945,7 +3468,7 @@ private slots:
         body->forceActiveFocus();
         QTRY_VERIFY(body->hasActiveFocus());
         body->setProperty("cursorPosition", body->property("length"));
-        const int oldLength = body->property("length").toInt();
+        const int  oldLength = body->property("length").toInt();
         QSignalSpy resets(editor.model(), &QAbstractItemModel::modelReset);
         QTest::keyClicks(host.quickWidget(), QStringLiteral("```"));
         QTRY_COMPARE(body->property("length").toInt(), oldLength + 3);
@@ -2984,6 +3507,64 @@ private slots:
         QTRY_VERIFY(title->property("focus").toBool());
         QTest::qWait(50);
         QCOMPARE(editor.model()->rowCount(), 2);
+    }
+
+    void touchGapTapInsertsParagraphBetweenTitleAndAttachment()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QStringLiteral("<a href=\"anykeep-media:/44444444-4444-4444-4444-444444444444/spec.pdf\" "
+                                    "data-anykeep-attachment=\"1\" data-anykeep-media-type=\"application/pdf\" "
+                                    "data-anykeep-size=\"12\">Specification.pdf</a>"),
+                     Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        QCOMPARE(editor.model()->rowCount(), 2);
+        QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::Text));
+        QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Attachment));
+
+        QQuickView view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(480, 580);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto *root = view.rootObject();
+        QVERIFY(root);
+        QQuickItem *attachment = nullptr;
+        QQuickItem *title      = nullptr;
+        QTRY_VERIFY((attachment = quickItemByName(root, QStringLiteral("attachmentBlockEditor-1"))));
+        QTRY_VERIFY((title = textEditorForBlock(root, 0)));
+        auto *titleDelegate = ancestorWithProperty(title, "reorderSourceActive");
+        QVERIFY(titleDelegate);
+        const qreal spacing = root->property("spacing").toReal();
+        QVERIFY(spacing > 0);
+        const QPoint gapPoint
+            = titleDelegate->mapToItem(root, QPointF(titleDelegate->width() / 2, titleDelegate->height() + spacing / 2))
+                  .toPoint();
+        auto *device = QTest::createTouchDevice();
+        QTest::touchEvent(&view, device).press(0, gapPoint);
+        QTest::touchEvent(&view, device).release(0, gapPoint);
+        QTRY_COMPARE(editor.model()->rowCount(), 3);
+        QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::Text));
+        QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Text));
+        QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Attachment));
+        QQuickItem *body = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(root, 1)));
+        QTRY_VERIFY(body->hasActiveFocus());
+        QInputMethodEvent bodyText;
+        bodyText.setCommitString(QStringLiteral("Body"));
+        QCoreApplication::sendEvent(body, &bodyText);
+        QTRY_COMPARE(editor.model()->blockTextAt(1), QStringLiteral("Body"));
+        QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Attachment));
+        QVERIFY(attachment->isVisible());
     }
 
     void interBlockInsertionIsMarkdownOnly()
@@ -3608,8 +4189,8 @@ private slots:
         // destination. This isolates the drop/focus regression from eviction.
         QVERIFY(editorView->setProperty("cacheBuffer", 20000));
 
-        const auto row = [root](int block, int item) { return listItemRow(root, block, item); };
-        const auto field = [root](int block, int item) { return listItemEditor(root, block, item); };
+        const auto row        = [root](int block, int item) { return listItemRow(root, block, item); };
+        const auto field      = [root](int block, int item) { return listItemEditor(root, block, item); };
         const auto centerItem = [editorView](QQuickItem *item) {
             QMetaObject::invokeMethod(editorView, "forceLayout");
             const qreal y      = item->mapToItem(editorView, QPointF()).y();
@@ -3619,7 +4200,7 @@ private slots:
             const qreal current = editorView->property("contentY").toReal();
             const qreal minimum = editorView->property("originY").toReal() - editorView->property("topMargin").toReal();
             const qreal maximum = qMax(minimum, bottomContentY(editorView));
-            const qreal next = qBound(minimum, current + y - middle, maximum);
+            const qreal next    = qBound(minimum, current + y - middle, maximum);
             if (qAbs(next - current) < 1)
                 return y >= 0 && y + item->height() <= editorView->height();
             editorView->setProperty("contentY", next);
@@ -3639,7 +4220,7 @@ private slots:
         QTest::qWait(80);
         QTRY_VERIFY(centerItem(source));
         auto *sourceList = ancestorWithProperty(source, "itemData");
-        auto *marker = quickItemByName(root, QStringLiteral("listMarker-%1-%2").arg(sourceBlock).arg(first));
+        auto *marker     = quickItemByName(root, QStringLiteral("listMarker-%1-%2").arg(sourceBlock).arg(first));
         QVERIFY(sourceList && marker);
 
         QQuickItem *destination = nullptr;
@@ -3664,9 +4245,9 @@ private slots:
             ? QVariant::fromValue(marker->mapToScene(QPointF(marker->width() / 2, marker->height() / 2)))
             : QVariant();
         QVERIFY(QMetaObject::invokeMethod(
-            controller, "beginListRangeDrag", Q_ARG(QVariant, QVariant::fromValue(sourceList)),
-            Q_ARG(QVariant, first), Q_ARG(QVariant, first + movedCount),
-            Q_ARG(QVariant, QVariant::fromValue(marker)), Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, press)));
+            controller, "beginListRangeDrag", Q_ARG(QVariant, QVariant::fromValue(sourceList)), Q_ARG(QVariant, first),
+            Q_ARG(QVariant, first + movedCount), Q_ARG(QVariant, QVariant::fromValue(marker)),
+            Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, press)));
         QTRY_VERIFY(controller->property("dragging").toBool());
         QCOMPARE(controller->property("selectedListDrag").toBool(), selectedRange);
         QCOMPARE(controller->property("wholeListBlockDrag").toBool(), wholeSource);
@@ -3685,8 +4266,8 @@ private slots:
             if (boundary.value(QStringLiteral("item")).toInt() != insertion)
                 return false;
             const qreal dy = boundary.value(QStringLiteral("position")).toReal()
-                - controller->property("startDraggedTopY").toReal()
-                - editorView->property("contentY").toReal() + controller->property("startContentY").toReal();
+                - controller->property("startDraggedTopY").toReal() - editorView->property("contentY").toReal()
+                + controller->property("startContentY").toReal();
             return QMetaObject::invokeMethod(controller, "moveListDrag", Q_ARG(QVariant, 0.0), Q_ARG(QVariant, dy));
         };
         for (int pass = 0; pass < 2; ++pass) {
@@ -3789,11 +4370,11 @@ private slots:
         QFETCH(bool, penultimate);
         QFETCH(bool, atBottom);
         constexpr int targetBlock = 2, headingBlock = 3, count = 48;
-        const int sourceBlock = crossList ? 4 : targetBlock;
-        const int sourceItem = crossList ? 0 : count - (penultimate ? 2 : 1);
-        QStringList markdown, expectedItems;
+        const int     sourceBlock = crossList ? 4 : targetBlock;
+        const int     sourceItem  = crossList ? 0 : count - (penultimate ? 2 : 1);
+        QStringList   markdown, expectedItems;
         for (int i = 0; i < count; ++i) {
-            const auto item = QStringLiteral("Task %1").arg(i);
+            const auto item     = QStringLiteral("Task %1").arg(i);
             const bool indented = crossList ? i % 3 && i < count - 1 : nested && i == sourceItem;
             markdown << (indented ? QStringLiteral("    - [ ] ") : QStringLiteral("- [ ] ")) + item;
             expectedItems << item;
@@ -3805,26 +4386,26 @@ private slots:
                          + (crossList ? QStringLiteral("\n\n### **Daily**\n\n- [ ] ff\n\nff")
                                       : QStringLiteral("\n\n### Daily\n\nFollowing paragraph\n\nAnother paragraph")),
                      Note::Markdown);
-        DraftManager drafts(std::make_unique<MemoryDraftStore>());
-        NoteEditor editor(note, drafts);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
         DesktopNoteEditorHost host(&editor);
         host.resize(600, 520);
         host.show();
         auto *quick = host.quickWidget();
-        auto *root = quick->rootObject();
+        auto *root  = quick->rootObject();
         QVERIFY(root);
         auto *controller = root->findChild<QObject *>(QStringLiteral("editorReorderController"));
         QVERIFY(controller);
         auto *view = qobject_cast<QQuickItem *>(controller->property("editorView").value<QObject *>());
         QVERIFY(view);
-        const auto field = [root](int block, int item) { return listItemEditor(root, block, item); };
+        const auto  field  = [root](int block, int item) { return listItemEditor(root, block, item); };
         QQuickItem *source = nullptr, *last = nullptr, *heading = nullptr;
         QTRY_VERIFY((source = field(sourceBlock, sourceItem)));
         QTRY_VERIFY((last = field(targetBlock, count - 1)));
         QTRY_VERIFY((heading = textEditorForBlock(root, headingBlock)));
         QCOMPARE(editor.model()->listItemCountAt(targetBlock), count);
         auto *headingDelegate = ancestorWithProperty(heading, "reorderTargetBefore");
-        auto *targetList = ancestorWithProperty(last, "itemData");
+        auto *targetList      = ancestorWithProperty(last, "itemData");
         QVERIFY(headingDelegate && targetList);
 
         // Dragging a marker need not move the keyboard focus from a distant caret.
@@ -3848,19 +4429,20 @@ private slots:
         }
         QVERIFY(field(targetBlock, 0)->mapToItem(view, QPointF()).y() < -view->height());
 
-        auto *handle = quickItemByName(root, levelHandle
-                                           ? QStringLiteral("listLevelReorderHandle-%1-0-0").arg(sourceBlock)
-                                           : QStringLiteral("listReorderHandle-%1-%2").arg(sourceBlock).arg(sourceItem));
+        auto *handle
+            = quickItemByName(root,
+                              levelHandle ? QStringLiteral("listLevelReorderHandle-%1-0-0").arg(sourceBlock)
+                                          : QStringLiteral("listReorderHandle-%1-%2").arg(sourceBlock).arg(sourceItem));
         QVERIFY(handle);
-        const QPoint from = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
-        const int direction = crossList ? -1 : 1;
-        const QPoint start = from + QPoint(0, direction * 16);
-        const int stop = crossList ? qMax(1, last->mapToScene(QPointF()).toPoint().y() - 30)
-                                   : heading->mapToScene(QPointF(0, heading->height() / 2)).toPoint().y();
+        const QPoint from      = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
+        const int    direction = crossList ? -1 : 1;
+        const QPoint start     = from + QPoint(0, direction * 16);
+        const int    stop      = crossList ? qMax(1, last->mapToScene(QPointF()).toPoint().y() - 30)
+                                           : heading->mapToScene(QPointF(0, heading->height() / 2)).toPoint().y();
         QTest::mouseMove(quick, from);
-        const qreal dragStartY = view->property("contentY").toReal();
+        const qreal      dragStartY = view->property("contentY").toReal();
         ContentYRecorder dragScroll(view);
-        const bool checkDragScroll = !crossList && atBottom;
+        const bool       checkDragScroll = !crossList && atBottom;
         QTest::mousePress(quick, Qt::LeftButton, Qt::NoModifier, from);
         moveMouseAlong(quick, from, start, 4);
         QTRY_VERIFY(controller->property("dragging").toBool());
@@ -3901,17 +4483,19 @@ private slots:
         const QPersistentModelIndex headingIndex(editor.model()->index(headingBlock));
         const QPersistentModelIndex sourceIndex(editor.model()->index(sourceBlock));
         const QPersistentModelIndex followingIndex(editor.model()->index(headingBlock + (crossList ? 2 : 1)));
-        const int neighborIndex = crossList ? count - 1 : sourceItem - 1;
-        QPointer<QQuickItem> neighbor(field(targetBlock, neighborIndex)), moved(source), tail(last);
+        const int                   neighborIndex = crossList ? count - 1 : sourceItem - 1;
+        QPointer<QQuickItem>        neighbor(field(targetBlock, neighborIndex)), moved(source), tail(last);
         QVERIFY(neighbor && tail);
         const auto *document = neighbor->property("textDocument").value<QQuickTextDocument *>();
         const qreal initialY = view->property("contentY").toReal();
-        const qreal maxScroll = (crossList ? controller->property("structuralDraggedHeight").toReal()
-                                          + 3 * last->height() : 3 * source->height()) + 1;
-        QSignalSpy removed(editor.model(), &QAbstractItemModel::rowsRemoved);
-        QSignalSpy inserted(editor.model(), &QAbstractItemModel::rowsInserted);
-        QSignalSpy updated(editor.model(), &QAbstractItemModel::dataChanged);
-        QSignalSpy resets(editor.model(), &QAbstractItemModel::modelReset);
+        const qreal maxScroll
+            = (crossList ? controller->property("structuralDraggedHeight").toReal() + 3 * last->height()
+                         : 3 * source->height())
+            + 1;
+        QSignalSpy       removed(editor.model(), &QAbstractItemModel::rowsRemoved);
+        QSignalSpy       inserted(editor.model(), &QAbstractItemModel::rowsInserted);
+        QSignalSpy       updated(editor.model(), &QAbstractItemModel::dataChanged);
+        QSignalSpy       resets(editor.model(), &QAbstractItemModel::modelReset);
         ContentYRecorder recorder(view);
         QTest::mouseRelease(quick, Qt::LeftButton, Qt::NoModifier, drop);
         QTRY_VERIFY(!controller->property("dragging").toBool());
@@ -4478,6 +5062,143 @@ private slots:
         QTRY_VERIFY(!codeBlock->property("lineWrapEnabled").toBool());
         QTRY_COMPARE(codeEditor->property("wrapMode").toInt(), noWrapMode);
         QCOMPARE(editor.model()->contents(), contentsBeforeWrap);
+    }
+
+    void codeBlockCopyIsAlwaysVisibleAndLanguageRevealsOnHover()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("title"));
+        note.setText(QStringLiteral("```cpp\nint main() {}\n```"), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(520, 420);
+        host.show();
+        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        QVERIFY(root);
+        QQuickItem *codeBlock       = nullptr;
+        QQuickItem *copyButton      = nullptr;
+        QQuickItem *wrapButton      = nullptr;
+        QQuickItem *languageControl = nullptr;
+        QTRY_VERIFY((codeBlock = quickItemByName(root, QStringLiteral("codeBlock"))));
+        QTRY_VERIFY((copyButton = quickItemByName(codeBlock, QStringLiteral("copyCodeButton"))));
+        QTRY_VERIFY((wrapButton = quickItemByName(codeBlock, QStringLiteral("wrapCodeButton"))));
+        QTRY_VERIFY((languageControl = quickItemByName(codeBlock, QStringLiteral("codeLanguageSelector"))));
+        auto *codeActions = wrapButton->parentItem() ? wrapButton->parentItem()->parentItem() : nullptr;
+        QVERIFY(codeActions);
+        QTest::mouseMove(host.quickWidget(), QPoint(2, 2), 10);
+        QTRY_VERIFY(!codeActions->property("revealRequested").toBool());
+        QTRY_VERIFY(!codeActions->isVisible());
+        QVERIFY(copyButton->isVisible());
+        QVERIFY(!wrapButton->isVisible());
+        QVERIFY(!languageControl->isVisible());
+
+        QGuiApplication::clipboard()->clear();
+        clickQuickItem(host.quickWidget(), copyButton);
+        QTRY_COMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("int main() {}"));
+
+        const QPoint hoverPoint
+            = codeBlock->mapToScene(QPointF(codeBlock->width() / 2.0, codeBlock->height() / 2.0)).toPoint();
+        QTest::mouseMove(host.quickWidget(), hoverPoint, 10);
+        QTRY_VERIFY(codeActions->property("revealRequested").toBool());
+        QTRY_VERIFY(wrapButton->isVisible());
+        QTRY_VERIFY(languageControl->isVisible());
+        QTest::mouseMove(host.quickWidget(), QPoint(2, 2), 10);
+        QTRY_VERIFY(!codeActions->isVisible());
+        QVERIFY(copyButton->isVisible());
+    }
+
+    void codeBlockTouchKeepsCopyAndUsesOverflowMenu()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("title"));
+        note.setText(QStringLiteral("```cpp\nint main() {}\n```"), Note::Markdown);
+        DraftManager                 drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor                   editor(note, drafts);
+        DesktopEditorPlatformBackend platform(&editor);
+        QQuickView                   view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(480, 420);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("platformBackend"), QVariant::fromValue(&platform) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto *root = view.rootObject();
+        QVERIFY(root);
+        QQuickItem *codeBlock  = nullptr;
+        QQuickItem *copyButton = nullptr;
+        QQuickItem *menuButton = nullptr;
+        QQuickItem *wrapButton = nullptr;
+        QTRY_VERIFY((codeBlock = quickItemByName(root, QStringLiteral("codeBlock"))));
+        QTRY_VERIFY((copyButton = quickItemByName(codeBlock, QStringLiteral("copyCodeButton"))));
+        QTRY_VERIFY((menuButton = quickItemByName(codeBlock, QStringLiteral("codeMenuButton"))));
+        QQuickItem *menuGlyph = menuButton->property("contentItem").value<QQuickItem *>();
+        QVERIFY(menuGlyph);
+        QCOMPARE(menuGlyph->property("fallbackName").toString(), QStringLiteral("view-more-vertical-symbolic.svg"));
+        QTRY_VERIFY((wrapButton = quickItemByName(codeBlock, QStringLiteral("wrapCodeButton"))));
+        auto *codeActions = wrapButton->parentItem() ? wrapButton->parentItem()->parentItem() : nullptr;
+        QVERIFY(codeActions);
+        QVERIFY(copyButton->isVisible());
+        QVERIFY(menuButton->isVisible());
+        QVERIFY(!codeActions->isVisible());
+
+        QGuiApplication::clipboard()->clear();
+        clickQuickItem(&view, copyButton);
+        QTRY_COMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("int main() {}"));
+
+        clickQuickItem(&view, menuButton);
+        QObject *menu = codeBlock->property("optionsMenu").value<QObject *>();
+        QVERIFY(menu);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QCOMPARE(menu->property("count").toInt(), 2);
+        QTRY_VERIFY(menu->property("width").toReal() > 280);
+        QVERIFY(menu->property("width").toReal() <= root->width() - 32);
+        QVERIFY(menu->property("y").toReal() >= 48);
+        QVERIFY(menu->property("y").toReal() + menu->property("height").toReal() <= root->height() - 48 + 1);
+        QQuickItem *menuContent = menu->property("contentItem").value<QQuickItem *>();
+        QVERIFY(menuContent);
+        QQuickItem *wrapItem = nullptr;
+        QTRY_VERIFY((wrapItem = quickItemByName(menuContent, QStringLiteral("codeWrapMenuItem"))));
+        QCOMPARE(wrapItem->property("text").toString(), QStringLiteral("Wrap lines"));
+        QVERIFY(!quickItemByName(menuContent, QStringLiteral("codeLanguageMenuItem-")));
+        QObject *languageMenu = menu->findChild<QObject *>(QStringLiteral("codeLanguageMenu"));
+        QVERIFY(languageMenu);
+        QCOMPARE(languageMenu->property("title").toString(), QStringLiteral("Language"));
+        QVERIFY(languageMenu->property("count").toInt() > 2);
+        const auto findLanguageEntry = [](auto &&self, QQuickItem *item) -> QQuickItem * {
+            if (!item)
+                return nullptr;
+            if (item->property("text").toString() == QLatin1String("Language"))
+                return item;
+            for (QQuickItem *child : item->childItems()) {
+                if (QQuickItem *found = self(self, child))
+                    return found;
+            }
+            return nullptr;
+        };
+        QQuickItem *languageEntry = nullptr;
+        QTRY_VERIFY((languageEntry = findLanguageEntry(findLanguageEntry, menuContent)));
+        clickQuickItem(&view, languageEntry);
+        QTRY_VERIFY(languageMenu->property("visible").toBool());
+        QTRY_VERIFY(languageMenu->property("width").toReal() > 280);
+        QTRY_VERIFY(languageMenu->property("height").toReal() <= root->height() - 96);
+        QQuickItem *languageContent = languageMenu->property("contentItem").value<QQuickItem *>();
+        QVERIFY(languageContent);
+        const QPointF languageTop = languageContent->mapToItem(root, QPointF(0, 0));
+        QVERIFY(languageTop.y() >= 48);
+        QVERIFY(languageTop.y() + languageMenu->property("height").toReal() <= root->height() - 48 + 1);
+        QQuickItem *languageItem = nullptr;
+        QTRY_VERIFY((languageItem = quickItemByName(languageContent, QStringLiteral("codeLanguageMenuItem-"))));
+        clickQuickItem(&view, languageItem);
+        QTRY_COMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::LanguageRole).toString(),
+                     QString());
     }
 
     void codeBlockTabAndShiftTabAdjustSelectedLineIndentation()
@@ -6068,7 +6789,7 @@ private:
         auto store = std::make_unique<MemoryDraftStore>();
         if (complete) {
             DraftRecord known;
-            known.id = QUuid::createUuid();
+            known.id   = QUuid::createUuid();
             known.tags = { QStringLiteral("work"), QStringLiteral("weekend") };
             QVERIFY(!store->write(known));
         }
@@ -7192,6 +7913,120 @@ private slots:
         QCoreApplication::sendEvent(body, &nextCommit);
         QTRY_COMPARE(editor.model()->blockTextAt(1), QStringLiteral("TestXxx Ggdsf"));
         QCOMPARE(editor.model()->rowCount(), 2);
+    }
+
+    void enterAtEndOfTitleCreatesEditableBodyBlock()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QString(), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(520, 420);
+        host.show();
+        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        QVERIFY(root);
+        QQuickItem *title = nullptr;
+        QTRY_VERIFY((title = textEditorForBlock(root, 0)));
+        title->forceActiveFocus();
+        QTRY_VERIFY(title->hasActiveFocus());
+        title->setProperty("cursorPosition", title->property("length"));
+        QTest::keyClick(host.quickWidget(), Qt::Key_Return);
+
+        QTRY_COMPARE(editor.model()->rowCount(), 2);
+        QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::Text));
+        QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Text));
+        QCOMPARE(editor.model()->blockTextAt(0), QStringLiteral("Title"));
+        QCOMPARE(editor.model()->blockTextAt(1), QString());
+        QQuickItem *body = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(root, 1)));
+        QTRY_VERIFY2(body->hasActiveFocus(), "Enter at the end of the title must focus the new body block");
+
+        clickQuickItem(host.quickWidget(), title);
+        QTRY_VERIFY2(title->hasActiveFocus(), "The title must remain clickable after splitting it");
+        const QPoint below = body->mapToScene(QPointF(body->width() / 2.0, body->height() + 80)).toPoint();
+        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier, below);
+        QTest::qWait(50);
+        QCOMPARE(editor.model()->rowCount(), 2);
+        QTRY_VERIFY(body->hasActiveFocus());
+    }
+
+    void touchEnterAtEndOfTitleCreatesEditableBodyWithoutPhantomBlocks()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QString(), Note::Markdown);
+        DraftManager                 drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor                   editor(note, drafts);
+        DesktopEditorPlatformBackend platform(&editor);
+        QQuickView                   view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(480, 420);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("platformBackend"), QVariant::fromValue(&platform) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto *root = view.rootObject();
+        QVERIFY(root);
+        auto      *device   = QTest::createTouchDevice();
+        const auto tapPoint = [&view, device](const QPoint &point) {
+            QTest::touchEvent(&view, device).press(0, point);
+            QTest::touchEvent(&view, device).release(0, point);
+        };
+        const auto tapCenter = [&](QQuickItem *item) {
+            tapPoint(item->mapToScene(QPointF(item->width() / 2.0, item->height() / 2.0)).toPoint());
+        };
+
+        QQuickItem *title = nullptr;
+        QTRY_VERIFY((title = textEditorForBlock(root, 0)));
+        QTRY_COMPARE(editor.model()->rowCount(), 1);
+        QVERIFY(title->setProperty("androidImeWorkaround", true));
+        title->forceActiveFocus();
+        QTRY_VERIFY(title->hasActiveFocus());
+        title->setProperty("cursorPosition", title->property("length"));
+        QInputMethodEvent softReturn;
+        softReturn.setCommitString(QStringLiteral("\n"));
+        QCoreApplication::sendEvent(title, &softReturn);
+
+        QTRY_COMPARE(editor.model()->rowCount(), 2);
+        QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::Text));
+        QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Text));
+        QCOMPARE(editor.model()->blockTextAt(0), QStringLiteral("Title"));
+        QCOMPARE(editor.model()->blockTextAt(1), QString());
+        QQuickItem *body = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(root, 1)));
+        QVERIFY2(body->isVisible(), "The body block must be visible below the title");
+        QVERIFY2(body->height() > 0, "The body block must have an interactable height");
+        QVERIFY2(body->mapToItem(root, QPointF(0, 0)).y()
+                     >= title->mapToItem(root, QPointF(0, title->height())).y() - 1,
+                 "The body block must sit directly below the title");
+        QTRY_VERIFY2(body->hasActiveFocus(), "Enter at the end of the title must focus the new body block");
+
+        tapCenter(title);
+        QTRY_VERIFY2(title->hasActiveFocus(), "The title must remain clickable after the split");
+        tapCenter(body);
+        QTRY_VERIFY2(body->hasActiveFocus(), "The empty body block must accept a cursor");
+
+        // Tapping the blank area below the last block must not create more
+        // empty paragraphs.
+        const QPointF below = body->mapToItem(root, QPointF(body->width() / 2.0, body->height() + 80));
+        tapPoint(below.toPoint());
+        QTest::qWait(100);
+        QCOMPARE(editor.model()->rowCount(), 2);
+        QTRY_VERIFY(body->hasActiveFocus());
+
+        // The newly created empty body block is removable again.
+        QTest::keyClick(&view, Qt::Key_Backspace);
+        QTRY_COMPARE(editor.model()->rowCount(), 1);
+        QCOMPARE(editor.model()->blockTextAt(0), QStringLiteral("Title"));
     }
 
     void softKeyboardReturnSplitsTitleWithoutDuplicatingBody()

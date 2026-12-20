@@ -19,18 +19,30 @@
         android:enableOnBackInvokedCallback="true">
         <!-- Qt's automatic soft-input mode can pan to a list-item editor while
              leaving the bottom action bar covered. Resize the available area;
-             edge-to-edge Qt windows expose the IME as a safe-area inset. -->
+             AnyKeepActivity additionally reports the native IME boundary and
+             per-frame animation geometry to Qt. -->
         <activity
-            android:name="org.qtproject.qt.android.bindings.QtActivity"
+            android:name="com.github.ri0n.anykeep.AnyKeepActivity"
             android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
             android:label="-- %%INSERT_APP_NAME%% --"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:screenOrientation="unspecified"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
             </intent-filter>
 
             <meta-data

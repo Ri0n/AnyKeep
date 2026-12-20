@@ -18,6 +18,9 @@ Item {
     z: 50000
     visible: formatEnabled && !reorderController.dragging
     enabled: formatEnabled && !reorderController.dragging
+    // The ListView spacing is a real document boundary. Mouse clicks and
+    // touch taps insert a session-only empty text block there; desktop
+    // dragging from the same area starts selection at the boundary.
 
     Repeater {
         model: Math.max(0, editorView.count - 1)

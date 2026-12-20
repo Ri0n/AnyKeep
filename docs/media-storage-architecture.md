@@ -187,6 +187,14 @@ the content locator, so a managed copy of the same `blobId` always wins. An
 external source can therefore be promoted into managed storage without
 rewriting the note or changing its media URI.
 
+A fully downloaded remote cache is also store state: providers register
+complete-cache `MediaSource` factories with `LocalMediaStore`, and
+`LocalMediaStore::data(reference)` materializes those authenticated chunks into
+one `QByteArray` without network I/O. Incomplete caches return an error. Callers
+that need an all-or-nothing payload, such as clipboard image Copy, must expose
+the action only when `MediaSyncService` reports the object complete; a partial
+cache must not produce an empty or fragment-only clipboard image.
+
 The reverse is `LocalMediaStore::moveToFile()`, offered by **Save To…** for
 content in encrypted storage ("Keep only the saved file"). It writes the plain
 file, fingerprints it to confirm the same keyed `blobId` and checksum, records a

@@ -25,6 +25,18 @@ storage orchestration, and reusable editor/manager QML remain in `libanykeep`.
   as desktop plugins. Registration code must not contain provider behavior.
 - Keep navigation/page state in the shell; document, folder, draft, and storage
   state belongs to shared controllers.
+- `QInputMethod.keyboardRectangle` arrives in **physical pixels** on Android,
+  while QML items/layouts use device-independent coordinates. Convert it through
+  `Shared.KeyboardInsetsImpl::keyboardTop()` before mapping to an item; raw
+  `keyboardRectangle.y` clamps to the page height and leaves bottom bars under
+  the IME. Other platforms already report scene units; the helper
+  handles that distinction.
+- Android 11+ (API 30) has `WindowInsetsAnimation.Callback`, which the custom
+  `AnyKeepActivity` installs on the child Qt window. `AndroidKeyboardInsets`
+  exposes its interpolated `keyboardTop` to QML as `nativeKeyboardInsets`; use
+  that (via `keyboardTopFromWindow`) before falling back to the Qt rectangle.
+  API 28/29 have no animation callback and use the visible display frame
+  fallback. Do not replace Qt's decor-view insets listener.
 
 ## Verification
 
