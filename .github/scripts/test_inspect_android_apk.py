@@ -23,6 +23,8 @@ class ApkInventoryTests(unittest.TestCase):
         self.apk = Path(directory.name) / "test.apk"
         self.app_name = f"lib/{self.ABI}/libanykeep_{self.ABI}.so"
         self.app_bytes = b"mock-elf"
+        self.linked_elf = self.apk.with_suffix(".so")
+        self.linked_elf.write_bytes(self.app_bytes)
         self.plugins = [
             f"lib/{self.ABI}/libplugins_platforms_qtforandroid_{self.ABI}.so",
             f"lib/{self.ABI}/libplugins_tls_qopensslbackend_{self.ABI}.so",
@@ -44,12 +46,8 @@ class ApkInventoryTests(unittest.TestCase):
             for path in included:
                 archive.writestr(path, b"extra")
 
-    def verify(self, linked_size=None):
-        return inspector.inspect_apk(
-            self.apk,
-            self.ABI,
-            len(self.app_bytes) if linked_size is None else linked_size,
-        )
+    def verify(self, strip_tool=None):
+        return inspector.inspect_apk(self.apk, self.ABI, self.linked_elf, strip_tool=strip_tool)
 
     def test_minimal_runtime_plugins_pass(self):
         self.make_apk()
@@ -83,8 +81,24 @@ class ApkInventoryTests(unittest.TestCase):
 
     def test_packaged_elf_mismatch_rejected(self):
         self.make_apk()
+        # A different ELF of the same size must not pass.
+        self.linked_elf.write_bytes(b"fake-elf")
         with self.assertRaisesRegex(ValueError, "differs from the verified linked ELF"):
-            self.verify(linked_size=len(self.app_bytes) + 1)
+            self.verify()
+
+    def test_gradle_stripped_elf_matches_verified_linked_elf(self):
+        self.make_apk()
+        self.linked_elf.write_bytes(self.app_bytes + b"symbols")
+
+        def strip(args, check):
+            self.assertTrue(check)
+            self.assertEqual(args[:3], ["llvm-strip", "--strip-unneeded", "-o"])
+            self.assertEqual(Path(args[-1]), self.linked_elf)
+            Path(args[3]).write_bytes(self.app_bytes)
+
+        with patch.object(inspector.subprocess, "run", side_effect=strip):
+            self.assertIn("Android APK inventory", self.verify(strip_tool="llvm-strip"))
+        self.assertEqual(self.linked_elf.read_bytes(), self.app_bytes + b"symbols")
 
     def test_missing_openssl_rejected(self):
         self.make_apk(excluded=(f"lib/{self.ABI}/libcrypto_3.so",))
