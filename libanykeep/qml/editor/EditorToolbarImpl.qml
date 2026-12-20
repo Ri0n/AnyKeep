@@ -338,7 +338,7 @@ ToolBar {
                 ToolTip.text: Accessible.name
                 onClicked: microphoneMenu.open()
 
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     id: microphoneMenu
                     y: microphoneSelector.height
 
@@ -400,7 +400,7 @@ ToolBar {
             ToolTip.text: Accessible.name
             onClicked: listMenu.open()
 
-            Menu {
+            Shared.AdaptiveMenuImpl {
                 id: listMenu
                 objectName: "editorListMenu"
                 onAboutToShow: if (!root.listCommandTargetPrepared) root.captureListCommandTarget()
@@ -463,7 +463,7 @@ ToolBar {
             ToolTip.text: Accessible.name
             onClicked: headingMenu.open()
 
-            Menu {
+            Shared.AdaptiveMenuImpl {
                 id: headingMenu
                 MenuItem { text: qsTr("Normal paragraph"); enabled: !root.multiListItemSelection; onTriggered: root.blockEditor.convertActiveToHeading(0) }
                 MenuItem { text: qsTr("Heading 1"); onTriggered: root.blockEditor.convertActiveToHeading(1) }
@@ -682,7 +682,7 @@ ToolBar {
                     desktopOverflowMenu.open()
             }
 
-            Menu {
+            Shared.AdaptiveMenuImpl {
                 id: desktopOverflowMenu
                 onAboutToShow: if (!root.listCommandTargetPrepared) root.captureListCommandTarget()
                 onClosed: root.listCommandTargetPrepared = false
@@ -713,7 +713,7 @@ ToolBar {
                     onTriggered: root.toggleMarkdownMode()
                 }
 
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     title: qsTr("Insert")
                     MenuItem { text: qsTr("Bullet list"); onTriggered: root.insertCapturedList(root.bulletListType) }
                     MenuItem { text: qsTr("Numbered list"); onTriggered: root.insertCapturedList(root.numberedListType) }
@@ -727,7 +727,7 @@ ToolBar {
                         onTriggered: root.insertMedia()
                     }
                 }
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     title: qsTr("Paragraph style")
                     enabled: root.editorBackend && root.editorBackend.markdown && !root.multiListItemSelection
                     MenuItem { text: qsTr("Normal paragraph"); enabled: !root.multiListItemSelection; onTriggered: root.blockEditor.convertActiveToHeading(0) }
@@ -737,7 +737,7 @@ ToolBar {
                     MenuItem { text: qsTr("Heading 4"); onTriggered: root.blockEditor.convertActiveToHeading(4) }
                     MenuItem { text: qsTr("Block quote"); onTriggered: root.blockEditor.convertActiveToQuote(true) }
                 }
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     title: qsTr("Formatting")
                     enabled: root.editorBackend && root.editorBackend.markdown
                     MenuItem { text: qsTr("Bold"); onTriggered: root.formatSelection("bold") }
@@ -758,7 +758,7 @@ ToolBar {
                     text: qsTr("Export")
                     onTriggered: root.exportRequested()
                 }
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     enabled: root.pinActionsVisible
                     //: Pin the note to the desktop or keep its window above other windows.
                     title: qsTr("Pin")
@@ -783,7 +783,7 @@ ToolBar {
                 }
             }
 
-            Menu {
+            Shared.AdaptiveMenuImpl {
                 id: mobileOverflowMenu
                 onAboutToShow: if (!root.listCommandTargetPrepared) root.captureListCommandTarget()
                 onClosed: root.listCommandTargetPrepared = false
@@ -813,7 +813,7 @@ ToolBar {
                     onTriggered: root.toggleMarkdownMode()
                 }
 
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     title: qsTr("Insert")
                     MenuItem { text: qsTr("Bullet list"); onTriggered: root.insertCapturedList(root.bulletListType) }
                     MenuItem { text: qsTr("Numbered list"); onTriggered: root.insertCapturedList(root.numberedListType) }
@@ -827,7 +827,7 @@ ToolBar {
                         onTriggered: root.insertMedia()
                     }
                 }
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     title: qsTr("Paragraph style")
                     enabled: root.editorBackend && root.editorBackend.markdown && !root.multiListItemSelection
                     MenuItem { text: qsTr("Normal paragraph"); enabled: !root.multiListItemSelection; onTriggered: root.blockEditor.convertActiveToHeading(0) }
@@ -837,7 +837,7 @@ ToolBar {
                     MenuItem { text: qsTr("Heading 4"); onTriggered: root.blockEditor.convertActiveToHeading(4) }
                     MenuItem { text: qsTr("Block quote"); onTriggered: root.blockEditor.convertActiveToQuote(true) }
                 }
-                Menu {
+                Shared.AdaptiveMenuImpl {
                     title: qsTr("Formatting")
                     enabled: root.editorBackend && root.editorBackend.markdown
                     MenuItem { text: qsTr("Bold"); onTriggered: root.formatSelection("bold") }

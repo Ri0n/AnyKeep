@@ -16,6 +16,7 @@ class ANYKEEP_EXPORT DialogService final : public QObject {
     Q_PROPERTY(QString message READ message NOTIFY activeChanged)
     Q_PROPERTY(QString acceptText READ acceptText NOTIFY activeChanged)
     Q_PROPERTY(QString rejectText READ rejectText NOTIFY activeChanged)
+    Q_PROPERTY(QString alternativeText READ alternativeText NOTIFY activeChanged)
     Q_PROPERTY(bool destructive READ destructive NOTIFY activeChanged)
 
 public:
@@ -28,16 +29,22 @@ public:
     QString acceptText() const;
     QString rejectText() const;
     bool    destructive() const;
+    QString alternativeText() const;
 
     Q_INVOKABLE quint64 confirm(const QString &title, const QString &message, const QString &acceptText = {},
                                 const QString &rejectText = {}, bool destructive = false);
     Q_INVOKABLE quint64 inform(const QString &title, const QString &message, const QString &acceptText = {});
+    quint64 choose(const QString &title, const QString &message, const QString &acceptText,
+                   const QString &alternativeText, const QString &rejectText);
+    void cancel(quint64 requestId);
+    Q_INVOKABLE void    chooseAlternative();
     Q_INVOKABLE void    accept();
     Q_INVOKABLE void    reject();
 
 signals:
     void activeChanged();
     void completed(quint64 requestId, bool accepted);
+    void choiceCompleted(quint64 requestId, int choice);
 
 private:
     struct Request {
@@ -46,11 +53,12 @@ private:
         QString message;
         QString acceptText;
         QString rejectText;
+        QString alternativeText;
         bool    destructive = false;
     };
 
     quint64 enqueue(Request request);
-    void    finish(bool accepted);
+    void    finish(int choice);
     void    showNext();
 
     QQueue<Request> pending_;

@@ -2,7 +2,14 @@
 
 #include <QCryptographicHash>
 #include <QDateTime>
+#include <QFile>
+#include <QFileInfo>
+#include <QCoreApplication>
+#include <QMetaObject>
+#include <QMimeDatabase>
 #include <QPointer>
+#include <QSet>
+#include <QThread>
 #include <QUrlQuery>
 #include <QVariant>
 #include <utility>
@@ -12,6 +19,9 @@
 #include <QJniEnvironment>
 #include <QJniObject>
 #include <QtCore/private/qandroidextras_p.h>
+#include <QtCore/private/qjnihelpers_p.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 namespace AnyKeep {
@@ -42,13 +52,13 @@ void AndroidPlatformServices::setKeepScreenOn(bool enabled)
 
 namespace {
 #ifdef Q_OS_ANDROID
-    constexpr int ExportRequestCode = 0x514e01;
-    constexpr int SpeechRequestCode = 0x514e02;
-    constexpr int ImageRequestCode  = 0x514e03;
-    constexpr int FileRequestCode   = 0x514e04;
-    constexpr int PhotoRequestCode  = 0x514e05;
+    constexpr int ExportRequestCode         = 0x514e01;
+    constexpr int SpeechRequestCode         = 0x514e02;
+    constexpr int ImageRequestCode          = 0x514e03;
+    constexpr int FileRequestCode           = 0x514e04;
+    constexpr int PhotoRequestCode          = 0x514e05;
     constexpr int BackupDocumentRequestCode = 0x514e06;
-    constexpr int ActivityResultOk  = -1;
+    constexpr int ActivityResultOk          = -1;
 
     QJniObject androidContext() { return QNativeInterface::QAndroidApplication::context(); }
 
@@ -101,41 +111,18 @@ namespace {
         return true;
     }
 
-    QByteArray readBytesFromUri(const QJniObject &uri)
+    // Only camera thumbnails/captures use this bounded compatibility path.
+    // File picker and incoming shares never materialize provider contents.
+    QByteArray readCameraBytes(const QJniObject &uri)
     {
-        const auto context = androidContext();
-        if (!context.isValid() || !uri.isValid())
+        constexpr qint64 limit = 64LL * 1024 * 1024;
+        if (!uri.isValid())
             return {};
-        const auto resolver = context.callObjectMethod("getContentResolver", "()Landroid/content/ContentResolver;");
-        const auto stream
-            = resolver.callObjectMethod("openInputStream", "(Landroid/net/Uri;)Ljava/io/InputStream;", uri.object());
-        if (!stream.isValid())
+        QFile file(uri.toString());
+        if (!file.open(QIODevice::ReadOnly))
             return {};
-
-        QJniObject      output("java/io/ByteArrayOutputStream", "()V");
-        QJniEnvironment environment;
-        jbyteArray      buffer = environment->NewByteArray(16 * 1024);
-        if (!output.isValid() || !buffer)
-            return {};
-        while (true) {
-            const jint count = stream.callMethod<jint>("read", "([B)I", buffer);
-            if (count <= 0)
-                break;
-            output.callMethod<void>("write", "([BII)V", buffer, 0, count);
-        }
-        stream.callMethod<void>("close", "()V");
-        const auto bytes = output.callObjectMethod("toByteArray", "()[B");
-        environment->DeleteLocalRef(buffer);
-        if (!bytes.isValid() || environment->ExceptionCheck()) {
-            environment->ExceptionClear();
-            return {};
-        }
-        const auto  array = bytes.object<jbyteArray>();
-        const jsize size  = environment->GetArrayLength(array);
-        QByteArray  result(size, Qt::Uninitialized);
-        if (size > 0)
-            environment->GetByteArrayRegion(array, 0, size, reinterpret_cast<jbyte *>(result.data()));
-        return result;
+        auto bytes = file.read(limit + 1);
+        return bytes.size() <= limit && file.atEnd() ? bytes : QByteArray();
     }
 
     QString mimeTypeForUri(const QJniObject &uri)
@@ -231,6 +218,151 @@ namespace {
             environment->ExceptionClear();
     }
 
+    QUrl contentUri(const QJniObject &object)
+    {
+        if (!object.isValid())
+            return {};
+        QJniEnvironment env;
+        const jclass uriClass = env->FindClass("android/net/Uri");
+        if (!uriClass)
+            return {};
+        const bool isUri = env->IsInstanceOf(object.object(), uriClass);
+        env->DeleteLocalRef(uriClass);
+        if (!isUri)
+            return {};
+        const auto url = QUrl::fromEncoded(object.toString().toUtf8(), QUrl::StrictMode);
+        // Never open file: paths named by another application using our own
+        // privileges. Only ContentResolver grants authorize shared inputs.
+        return url.isValid() && url.scheme() == QLatin1String("content") && !url.host().isEmpty() ? url : QUrl();
+    }
+
+    bool parseShareIntent(const QJniObject &intent, SharedInputRequest *request)
+    {
+        if (!intent.isValid())
+            return false;
+        const auto action = intent.callObjectMethod("getAction", "()Ljava/lang/String;").toString();
+        if (action != QLatin1String("android.intent.action.SEND")
+            && action != QLatin1String("android.intent.action.SEND_MULTIPLE"))
+            return false;
+
+        const auto textKey = javaString(QStringLiteral("android.intent.extra.TEXT"));
+        const auto value = intent.callObjectMethod("getCharSequenceExtra",
+            "(Ljava/lang/String;)Ljava/lang/CharSequence;", textKey.object<jstring>());
+        if (value.isValid())
+            request->text = value.toString();
+        QSet<QUrl> seen;
+        const auto addUri = [&](const QJniObject &object) {
+            if (!object.isValid())
+                return;
+            const auto uri = contentUri(object);
+            if (uri.isEmpty()) {
+                request->error = AndroidPlatformServices::tr("A shared file has an unsupported URI.");
+                return;
+            }
+            if (seen.contains(uri))
+                return;
+            if (seen.size() >= 64) {
+                request->error = AndroidPlatformServices::tr("Too many files in one share (maximum 64).");
+                return;
+            }
+            seen.insert(uri);
+            SharedInputFile file;
+            file.uri = uri;
+            file.name = uri.fileName();
+            request->files.append(std::move(file));
+        };
+
+        const auto streamKey = javaString(QStringLiteral("android.intent.extra.STREAM"));
+        if (action == QLatin1String("android.intent.action.SEND")) {
+            addUri(intent.callObjectMethod("getParcelableExtra", "(Ljava/lang/String;)Landroid/os/Parcelable;",
+                                           streamKey.object<jstring>()));
+        } else {
+            const auto list = intent.callObjectMethod("getParcelableArrayListExtra",
+                "(Ljava/lang/String;)Ljava/util/ArrayList;", streamKey.object<jstring>());
+            if (list.isValid()) {
+                const jint count = list.callMethod<jint>("size", "()I");
+                if (count > 64)
+                    request->error = AndroidPlatformServices::tr("Too many files in one share (maximum 64).");
+                for (jint index = 0; index < qMin(count, jint(64)); ++index) {
+                    const auto entry = list.callObjectMethod("get", "(I)Ljava/lang/Object;", index);
+                    if (!entry.isValid())
+                        request->error = AndroidPlatformServices::tr("A shared file is missing its URI.");
+                    else
+                        addUri(entry);
+                }
+            }
+        }
+        const auto clip = intent.callObjectMethod("getClipData", "()Landroid/content/ClipData;");
+        if (clip.isValid()) {
+            const jint count = clip.callMethod<jint>("getItemCount", "()I");
+            if (count > 64)
+                request->error = AndroidPlatformServices::tr("Too many files in one share (maximum 64).");
+            for (jint index = 0; index < qMin(count, jint(64)); ++index) {
+                const auto item = clip.callObjectMethod("getItemAt", "(I)Landroid/content/ClipData$Item;", index);
+                if (item.isValid())
+                    addUri(item.callObjectMethod("getUri", "()Landroid/net/Uri;"));
+            }
+        }
+        if (request->files.isEmpty() && request->text.trimmed().isEmpty() && request->error.isEmpty())
+            request->error = AndroidPlatformServices::tr("No readable files or text were received from the share.");
+        return true;
+    }
+
+    QJniObject javaUri(const QUrl &url)
+    {
+        return QJniObject::callStaticObjectMethod("android/net/Uri", "parse",
+            "(Ljava/lang/String;)Landroid/net/Uri;", javaString(url.toString(QUrl::FullyEncoded)).object<jstring>());
+    }
+
+    // A URI grant alone is not a durable external-file reference. Only offer
+    // Keep in place if the descriptor identifies a regular, directly readable
+    // file in shared storage and reopening its ordinary path yields that inode.
+    QString verifiedLocalPath(int fd, const QUrl &uri)
+    {
+        const auto authority = uri.authority();
+        if (authority != QLatin1String("media")
+            && authority != QLatin1String("com.android.externalstorage.documents")
+            && authority != QLatin1String("com.android.providers.media.documents"))
+            return {};
+        if (fd < 0)
+            return {};
+        struct stat source {};
+        if (::fstat(fd, &source) != 0 || !S_ISREG(source.st_mode))
+            return {};
+        QByteArray link(4096, Qt::Uninitialized);
+        const auto name = QByteArray("/proc/self/fd/") + QByteArray::number(fd);
+        const auto count = ::readlink(name.constData(), link.data(), size_t(link.size()));
+        if (count <= 0 || count >= link.size())
+            return {};
+        link.resize(qsizetype(count));
+        const auto path = QFile::decodeName(link);
+        if (!path.startsWith(QLatin1String("/storage/")))
+            return {};
+        QFile direct(path);
+        struct stat reopened {};
+        if (!direct.open(QIODevice::ReadOnly) || ::fstat(direct.handle(), &reopened) != 0
+            || source.st_dev != reopened.st_dev || source.st_ino != reopened.st_ino)
+            return {};
+        return QFileInfo(path).absoluteFilePath();
+    }
+
+    void consumeActivityShareIntent(const QJniObject &received)
+    {
+        QNativeInterface::QAndroidApplication::runOnAndroidMainThread([received]() -> QVariant {
+            const auto activity = androidContext();
+            if (!activity.isValid())
+                return {};
+            const auto current = activity.callObjectMethod("getIntent", "()Landroid/content/Intent;");
+            QJniEnvironment env;
+            if (current.isValid() && env->IsSameObject(current.object(), received.object())) {
+                const auto main = newIntent("android.intent.action.MAIN");
+                if (main.isValid())
+                    activity.callMethod<void>("setIntent", "(Landroid/content/Intent;)V", main.object());
+            }
+            return {};
+        });
+    }
+
     QByteArray cameraThumbnailJpeg(const QJniObject &data)
     {
         if (!data.isValid())
@@ -268,7 +400,44 @@ namespace {
 #endif
 }
 
-AndroidPlatformServices::AndroidPlatformServices(QObject *parent) : QObject(parent) {}
+#ifdef Q_OS_ANDROID
+class AndroidShareIntentListener final : public QtAndroidPrivate::NewIntentListener {
+public:
+    explicit AndroidShareIntentListener(AndroidPlatformServices *owner) : owner_(owner) {}
+
+    bool handleNewIntent(JNIEnv *, jobject intent) override
+    {
+        const QPointer<AndroidPlatformServices> guard(owner_);
+        if (!guard || !intent)
+            return false;
+        const QJniObject object(intent);
+        return guard->handleAndroidShareIntent(object);
+    }
+
+private:
+    QPointer<AndroidPlatformServices> owner_;
+};
+#endif
+
+AndroidPlatformServices::AndroidPlatformServices(QObject *parent) : QObject(parent)
+{
+#ifdef Q_OS_ANDROID
+    newIntentListener_ = new AndroidShareIntentListener(this);
+    QtAndroidPrivate::registerNewIntentListener(newIntentListener_);
+    collectInitialShare();
+#endif
+}
+
+AndroidPlatformServices::~AndroidPlatformServices()
+{
+#ifdef Q_OS_ANDROID
+    if (newIntentListener_) {
+        QtAndroidPrivate::unregisterNewIntentListener(newIntentListener_);
+        delete newIntentListener_;
+        newIntentListener_ = nullptr;
+    }
+#endif
+}
 
 bool AndroidPlatformServices::speechRecognitionAvailable() const
 {
@@ -315,7 +484,7 @@ bool AndroidPlatformServices::shareText(const QString &title, const QString &tex
         chooserTitle.object<jstring>());
     if (!chooser.isValid())
         return false;
-    QtAndroidPrivate::startActivity(chooser, 0);
+    startExternalActivity(chooser, 0);
     return true;
 #else
     Q_UNUSED(title)
@@ -337,7 +506,7 @@ bool AndroidPlatformServices::exportData(const QString &fileName, const QString 
     putStringExtra(intent, "android.intent.extra.TITLE", fileName);
 
     const QPointer<AndroidPlatformServices> guard(this);
-    QtAndroidPrivate::startActivity(
+    startExternalActivity(
         intent, ExportRequestCode, [guard, contents](int requestCode, int resultCode, const QJniObject &data) {
             if (!guard || requestCode != ExportRequestCode || resultCode != ActivityResultOk || !data.isValid())
                 return;
@@ -363,7 +532,7 @@ bool AndroidPlatformServices::requestBackupDocument(const QString &fileName, boo
 }
 
 bool AndroidPlatformServices::requestMediaExport(const QString &fileName, const QString &mimeType,
-                                                  std::function<void(QUrl)> selected)
+                                                 std::function<void(QUrl)> selected)
 {
     return requestDocument(fileName, false, true, mimeType, std::move(selected));
 }
@@ -375,48 +544,56 @@ bool AndroidPlatformServices::requestDocument(const QString &fileName, bool dire
     if (backupPickerPending_)
         return false;
     const bool exporting = write || !fileName.isEmpty();
-    auto intent = newIntent(directory ? "android.intent.action.OPEN_DOCUMENT_TREE"
-                                     : exporting ? "android.intent.action.CREATE_DOCUMENT" : "android.intent.action.OPEN_DOCUMENT");
+    auto       intent    = newIntent(directory       ? "android.intent.action.OPEN_DOCUMENT_TREE"
+                                         : exporting ? "android.intent.action.CREATE_DOCUMENT"
+                                                     : "android.intent.action.OPEN_DOCUMENT");
     if (!intent.isValid())
         return false;
     if (!directory) {
         const auto category = javaString(QStringLiteral("android.intent.category.OPENABLE"));
-        intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", category.object<jstring>());
-        const auto mime = javaString(!mimeType.isEmpty() ? mimeType : exporting
-            ? (fileName.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive) ? QStringLiteral("application/zip")
-                                                                            : QStringLiteral("application/octet-stream"))
-            : QStringLiteral("*/*"));
+        intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;",
+                                category.object<jstring>());
+        const auto mime = javaString(!mimeType.isEmpty() ? mimeType
+                                         : exporting ? (fileName.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive)
+                                                            ? QStringLiteral("application/zip")
+                                                            : QStringLiteral("application/octet-stream"))
+                                                     : QStringLiteral("*/*"));
         intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", mime.object<jstring>());
         if (exporting)
             putStringExtra(intent, "android.intent.extra.TITLE", fileName);
     }
     // Tree grants must include descendants (FLAG_GRANT_PREFIX_URI_PERMISSION).
-    intent.callObjectMethod("addFlags", "(I)Landroid/content/Intent;", jint((exporting ? 3 : 1) | (directory ? 128 : 0)));
+    intent.callObjectMethod("addFlags", "(I)Landroid/content/Intent;",
+                            jint((exporting ? 3 : 1) | (directory ? 128 : 0)));
 
     backupPickerPending_ = true;
     const QPointer<AndroidPlatformServices> guard(this);
-    QtAndroidPrivate::startActivity(intent, BackupDocumentRequestCode,
-        [guard, exporting, directory, selected = std::move(selected)](int requestCode, int resultCode, const QJniObject &data) {
-            if (!guard || requestCode != BackupDocumentRequestCode)
-                return;
-            QUrl url;
-            if (resultCode == ActivityResultOk && data.isValid()) {
-                const auto uri = data.callObjectMethod("getData", "()Landroid/net/Uri;");
-                if (uri.isValid())
-                    url = QUrl::fromEncoded(uri.toString().toUtf8());
-            }
-            QMetaObject::invokeMethod(guard.data(), [guard, url, exporting, directory, selected] {
-                if (!guard)
-                    return;
-                guard->backupPickerPending_ = false;
-                if (url.isValid() && url.scheme() == QStringLiteral("content")) {
-                    if (selected)
-                        selected(url);
-                    else
-                        emit guard->backupDocumentSelected(url, exporting, directory);
-                }
-            }, Qt::QueuedConnection);
-        });
+    startExternalActivity(intent, BackupDocumentRequestCode,
+                                    [guard, exporting, directory, selected = std::move(selected)](
+                                        int requestCode, int resultCode, const QJniObject &data) {
+                                        if (!guard || requestCode != BackupDocumentRequestCode)
+                                            return;
+                                        QUrl url;
+                                        if (resultCode == ActivityResultOk && data.isValid()) {
+                                            const auto uri = data.callObjectMethod("getData", "()Landroid/net/Uri;");
+                                            if (uri.isValid())
+                                                url = QUrl::fromEncoded(uri.toString().toUtf8());
+                                        }
+                                        QMetaObject::invokeMethod(
+                                            guard.data(),
+                                            [guard, url, exporting, directory, selected] {
+                                                if (!guard)
+                                                    return;
+                                                guard->backupPickerPending_ = false;
+                                                if (url.isValid() && url.scheme() == QStringLiteral("content")) {
+                                                    if (selected)
+                                                        selected(url);
+                                                    else
+                                                        emit guard->backupDocumentSelected(url, exporting, directory);
+                                                }
+                                            },
+                                            Qt::QueuedConnection);
+                                    });
     return true;
 #else
     Q_UNUSED(fileName)
@@ -443,7 +620,7 @@ bool AndroidPlatformServices::requestSpeechRecognition(const QString &language)
         putStringExtra(intent, "android.speech.extra.LANGUAGE", language);
 
     const QPointer<AndroidPlatformServices> guard(this);
-    QtAndroidPrivate::startActivity(
+    startExternalActivity(
         intent, SpeechRequestCode, [guard](int requestCode, int resultCode, const QJniObject &data) {
             if (!guard || requestCode != SpeechRequestCode || resultCode != ActivityResultOk || !data.isValid())
                 return;
@@ -466,40 +643,15 @@ bool AndroidPlatformServices::requestSpeechRecognition(const QString &language)
 
 bool AndroidPlatformServices::requestImage()
 {
-#ifdef Q_OS_ANDROID
-    auto intent = newIntent("android.intent.action.OPEN_DOCUMENT");
-    if (!intent.isValid())
-        return false;
-    const auto category = javaString(QStringLiteral("android.intent.category.OPENABLE"));
-    intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", category.object<jstring>());
-    const auto mime = javaString(QStringLiteral("image/*"));
-    intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", mime.object<jstring>());
-
-    const QPointer<AndroidPlatformServices> guard(this);
-    QtAndroidPrivate::startActivity(
-        intent, ImageRequestCode, [guard](int requestCode, int resultCode, const QJniObject &data) {
-            if (!guard || requestCode != ImageRequestCode || resultCode != ActivityResultOk || !data.isValid())
-                return;
-            const auto       uri   = data.callObjectMethod("getData", "()Landroid/net/Uri;");
-            const QByteArray bytes = readBytesFromUri(uri);
-            if (bytes.isEmpty()) {
-                emit guard->operationFailed(AndroidPlatformServices::tr("Could not read the selected image."));
-                return;
-            }
-            QString name = displayNameForUri(uri);
-            if (name.isEmpty())
-                name = uri.callObjectMethod("getLastPathSegment", "()Ljava/lang/String;").toString();
-            if (name.isEmpty())
-                name = QStringLiteral("image");
-            emit guard->imageSelected(bytes, name, mimeTypeForUri(uri));
-        });
-    return true;
-#else
-    return false;
-#endif
+    return requestInputFile(QStringLiteral("image/*"));
 }
 
 bool AndroidPlatformServices::requestFile()
+{
+    return requestInputFile(QStringLiteral("*/*"));
+}
+
+bool AndroidPlatformServices::requestInputFile(const QString &mimeType)
 {
 #ifdef Q_OS_ANDROID
     auto intent = newIntent("android.intent.action.OPEN_DOCUMENT");
@@ -507,29 +659,23 @@ bool AndroidPlatformServices::requestFile()
         return false;
     const auto category = javaString(QStringLiteral("android.intent.category.OPENABLE"));
     intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", category.object<jstring>());
-    const auto mime = javaString(QStringLiteral("*/*"));
+    const auto mime = javaString(mimeType);
     intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", mime.object<jstring>());
-
     const QPointer<AndroidPlatformServices> guard(this);
-    QtAndroidPrivate::startActivity(
-        intent, FileRequestCode, [guard](int requestCode, int resultCode, const QJniObject &data) {
-            if (!guard || requestCode != FileRequestCode || resultCode != ActivityResultOk || !data.isValid())
-                return;
-            const auto       uri   = data.callObjectMethod("getData", "()Landroid/net/Uri;");
-            const QByteArray bytes = readBytesFromUri(uri);
-            if (bytes.isEmpty()) {
-                emit guard->operationFailed(AndroidPlatformServices::tr("Could not read the selected file."));
-                return;
-            }
-            QString name = displayNameForUri(uri);
-            if (name.isEmpty())
-                name = uri.callObjectMethod("getLastPathSegment", "()Ljava/lang/String;").toString();
-            if (name.isEmpty())
-                name = QStringLiteral("attachment");
-            emit guard->fileSelected(bytes, name, mimeTypeForUri(uri));
-        });
+    startExternalActivity(intent, FileRequestCode, [guard](int requestCode, int resultCode, const QJniObject &data) {
+        if (!guard || requestCode != FileRequestCode || resultCode != ActivityResultOk || !data.isValid())
+            return;
+        SharedInputFile file;
+        file.uri = contentUri(data.callObjectMethod("getData", "()Landroid/net/Uri;"));
+        if (file.uri.isEmpty()) {
+            emit guard->operationFailed(AndroidPlatformServices::tr("Could not read the selected file."));
+            return;
+        }
+        emit guard->fileSelected(file);
+    });
     return true;
 #else
+    Q_UNUSED(mimeType)
     return false;
 #endif
 }
@@ -552,7 +698,7 @@ bool AndroidPlatformServices::requestPhoto()
     }
 
     const QPointer<AndroidPlatformServices> guard(this);
-    QtAndroidPrivate::startActivity(
+    startExternalActivity(
         intent, PhotoRequestCode,
         [guard, photoUri, photoName](int requestCode, int resultCode, const QJniObject &data) {
             if (!guard || requestCode != PhotoRequestCode) {
@@ -566,7 +712,7 @@ bool AndroidPlatformServices::requestPhoto()
 
             QByteArray bytes;
             if (photoUri.isValid()) {
-                bytes = readBytesFromUri(photoUri);
+                bytes = readCameraBytes(photoUri);
                 deleteUri(photoUri);
             }
             // Some camera applications ignore EXTRA_OUTPUT. Retain the
@@ -638,6 +784,158 @@ bool AndroidPlatformServices::addHomeScreenShortcut(const QString &storageId, co
     Q_UNUSED(title)
     return false;
 #endif
+}
+
+SharedInputRequest AndroidPlatformServices::takePendingShare()
+{
+    return pendingShares_.isEmpty() ? SharedInputRequest {} : pendingShares_.dequeue();
+}
+
+#ifdef Q_OS_ANDROID
+void AndroidPlatformServices::enqueueShare(SharedInputRequest request)
+{
+    Q_ASSERT(thread() == QThread::currentThread());
+    // The Activity owns the temporary URI grants. Until the user resolves the
+    // request, keep the URI descriptors in arrival order, never overwrite them.
+    pendingShares_.enqueue(std::move(request));
+    emit shareIntentAvailable();
+}
+
+void AndroidPlatformServices::collectInitialShare()
+{
+    if (!QNativeInterface::QAndroidApplication::isActivityContext())
+        return;
+    const auto context = androidContext();
+    SharedInputRequest request;
+    const auto intent = context.callObjectMethod("getIntent", "()Landroid/content/Intent;");
+    if (parseShareIntent(intent, &request)) {
+        pendingShares_.enqueue(std::move(request));
+        consumeActivityShareIntent(intent);
+    }
+}
+
+bool AndroidPlatformServices::handleAndroidShareIntent(const QJniObject &intent)
+{
+    SharedInputRequest request;
+    if (!parseShareIntent(intent, &request))
+        return false;
+    consumeActivityShareIntent(intent);
+    // No provider reads or shared-state mutations on the Android UI thread.
+    QMetaObject::invokeMethod(this, [this, request = std::move(request)]() mutable {
+        enqueueShare(std::move(request));
+    }, Qt::QueuedConnection);
+    return true;
+}
+
+void AndroidPlatformServices::startExternalActivity(const QJniObject &intent, int requestCode,
+    std::function<void(int, int, const QJniObject &)> result)
+{
+    ++externalActivities_;
+    const QPointer<AndroidPlatformServices> guard(this);
+    QtAndroidPrivate::startActivity(intent, requestCode,
+        [guard, result = std::move(result)](int code, int status, const QJniObject &data) {
+            if (!guard)
+                return;
+            QMetaObject::invokeMethod(guard.data(), [guard, result, code, status, data] {
+                if (!guard)
+                    return;
+                if (result)
+                    result(code, status, data);
+                --guard->externalActivities_;
+                emit guard->externalActivityFinished();
+            }, Qt::QueuedConnection);
+        });
+}
+#endif
+
+bool AndroidPlatformServices::screenLocked() const
+{
+#ifdef Q_OS_ANDROID
+    const auto context = androidContext();
+    const auto power = context.callObjectMethod("getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;",
+                                               javaString(QStringLiteral("power")).object<jstring>());
+    const auto keyguard = context.callObjectMethod("getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;",
+                                                  javaString(QStringLiteral("keyguard")).object<jstring>());
+    return (power.isValid() && !power.callMethod<jboolean>("isInteractive", "()Z"))
+        || (keyguard.isValid() && keyguard.callMethod<jboolean>("isKeyguardLocked", "()Z"));
+#else
+    return false;
+#endif
+}
+
+std::unique_ptr<QIODevice> AndroidPlatformServices::openInputFile(const SharedInputFile &file)
+{
+    if (!file.uri.isValid() || file.uri.scheme() != QLatin1String("content"))
+        return {};
+#ifdef Q_OS_ANDROID
+    const auto context = androidContext();
+    const auto resolver = context.callObjectMethod("getContentResolver", "()Landroid/content/ContentResolver;");
+    const auto uri = javaUri(file.uri);
+    const auto descriptor = resolver.callObjectMethod("openFileDescriptor",
+        "(Landroid/net/Uri;Ljava/lang/String;)Landroid/os/ParcelFileDescriptor;",
+        uri.object(), javaString(QStringLiteral("r")).object<jstring>());
+    if (descriptor.isValid()) {
+        QJniEnvironment env;
+        const auto cls = env->GetObjectClass(descriptor.object());
+        const auto method = cls ? env->GetMethodID(cls, "detachFd", "()I") : nullptr;
+        jint fd = -1;
+        if (method)
+            fd = env->CallIntMethod(descriptor.object(), method);
+        if (env->ExceptionCheck()) {
+            env->ExceptionClear();
+            fd = -1;
+        }
+        if (cls)
+            env->DeleteLocalRef(cls);
+        if (fd >= 0) {
+            auto input = std::make_unique<QFile>();
+            if (input->open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle))
+                return input;
+            ::close(fd);
+        }
+    }
+    // Some providers expose only an asset stream rather than a raw descriptor.
+    auto input = std::make_unique<QFile>(file.uri.toString(QUrl::FullyEncoded));
+    if (input->open(QIODevice::ReadOnly))
+        return input;
+#endif
+    return {};
+}
+
+bool AndroidPlatformServices::describeInputFile(SharedInputFile *file, QString *error)
+{
+    if (!file)
+        return false;
+#ifdef Q_OS_ANDROID
+    file->localPath.clear();
+    file->size = -1;
+    const auto uri = javaUri(file->uri);
+    file->name = displayNameForUri(uri);
+    if (file->name.isEmpty())
+        file->name = file->uri.fileName();
+    file->name = QFileInfo(file->name).fileName();
+    if (file->name.isEmpty())
+        file->name = QStringLiteral("attachment");
+    file->mediaType = mimeTypeForUri(uri);
+    if (file->mediaType.isEmpty())
+        file->mediaType = QMimeDatabase().mimeTypeForFile(file->name, QMimeDatabase::MatchExtension).name();
+    if (file->mediaType.isEmpty())
+        file->mediaType = QStringLiteral("application/octet-stream");
+    auto input = openInputFile(*file);
+    if (input) {
+        if (auto *plain = qobject_cast<QFile *>(input.get())) {
+            struct stat info {};
+            if (plain->handle() >= 0 && ::fstat(plain->handle(), &info) == 0 && S_ISREG(info.st_mode)) {
+                file->size = info.st_size;
+                file->localPath = verifiedLocalPath(plain->handle(), file->uri);
+            }
+        }
+        return true;
+    }
+#endif
+    if (error)
+        *error = tr("Could not open the shared file %1.").arg(file->name);
+    return false;
 }
 
 QUrl AndroidPlatformServices::pendingLaunchUrl() const

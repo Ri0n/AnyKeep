@@ -1,6 +1,7 @@
 #ifndef ANYKEEP_MOBILEAPPLICATION_H
 #define ANYKEEP_MOBILEAPPLICATION_H
 
+#include "androidplatformservices.h"
 #include "bundledpluginregistry.h"
 #include "note.h"
 #include "pluginlistmodel.h"
@@ -25,6 +26,7 @@ class NoteStorage;
 class PluginHost;
 class NotesWorkspaceController;
 class MobileEditorPlatformBackend;
+class MobileMediaImporter;
 
 class MobileApplication final : public QObject {
     Q_OBJECT
@@ -55,6 +57,15 @@ class MobileApplication final : public QObject {
     Q_PROPERTY(VoiceInputMode microphoneMode READ microphoneMode WRITE setMicrophoneMode NOTIFY voiceInputStateChanged)
     Q_PROPERTY(bool homeScreenShortcutAvailable READ homeScreenShortcutAvailable CONSTANT)
     Q_PROPERTY(QVariantList recoverableDrafts READ recoverableDrafts NOTIFY recoverableDraftsChanged)
+    Q_PROPERTY(bool sharePending READ sharePending NOTIFY sharePendingChanged)
+    Q_PROPERTY(QVariantList sharePendingFiles READ sharePendingFiles NOTIFY sharePendingChanged)
+    Q_PROPERTY(QString sharePendingText READ sharePendingText NOTIFY sharePendingChanged)
+    Q_PROPERTY(bool shareBusy READ shareBusy NOTIFY shareBusyChanged)
+    Q_PROPERTY(bool fileImportBusy READ fileImportBusy NOTIFY shareBusyChanged)
+    Q_PROPERTY(QString fileImportProgress READ fileImportProgress NOTIFY shareBusyChanged)
+    Q_PROPERTY(bool shareCanCancel READ shareCanCancel NOTIFY shareBusyChanged)
+    Q_PROPERTY(bool shareCheckpointPending READ shareCheckpointPending NOTIFY shareBusyChanged)
+    Q_PROPERTY(QString shareProgress READ shareProgress NOTIFY shareBusyChanged)
 
 public:
     enum VoiceInputMode {
@@ -92,6 +103,16 @@ public:
     VoiceInputMode microphoneMode() const;
     bool           homeScreenShortcutAvailable() const;
     QVariantList   recoverableDrafts() const;
+    bool           sharePending() const { return sharePending_; }
+    QVariantList   sharePendingFiles() const;
+    QString        sharePendingText() const { return pendingSharedText_; }
+    bool           shareBusy() const { return shareBusy_; }
+    bool           fileImportBusy() const;
+    QString        fileImportProgress() const;
+    Q_INVOKABLE void cancelFileImport();
+    bool           shareCanCancel() const;
+    bool           shareCheckpointPending() const { return shareCheckpointPending_; }
+    QString        shareProgress() const;
 
     Q_INVOKABLE bool     createNote();
     Q_INVOKABLE bool     requestBackupDocument(const QString &name, bool directory = false, bool write = false);
@@ -103,6 +124,16 @@ public:
     Q_INVOKABLE bool     requestVoiceInput(int insertionRow = -1);
     Q_INVOKABLE bool     addCurrentNoteToHomeScreen();
     Q_INVOKABLE bool     processPendingLaunchIntent();
+    Q_INVOKABLE bool     canStartPendingShare() const;
+    Q_INVOKABLE bool     processPendingShareIntent();
+    Q_INVOKABLE bool     retryShareCheckpoint();
+    Q_INVOKABLE void     offerRecovery();
+    Q_INVOKABLE bool     shouldCloseEditorOnBackground() const;
+    Q_INVOKABLE bool     shouldCloseEditorAfterOperation() const;
+    Q_INVOKABLE bool     attachPendingShareToNewNote(const QString &comment);
+    Q_INVOKABLE bool     attachPendingShareToExistingNote(const QString &storageId, const QString &noteId,
+                                                          const QString &comment);
+    Q_INVOKABLE void     cancelPendingShare();
     Q_INVOKABLE bool     openDraft(const QString &draftId);
     Q_INVOKABLE bool     discardDraft(const QString &draftId);
     Q_INVOKABLE bool     setPluginEnabled(int row, bool enabled);
@@ -130,14 +161,17 @@ signals:
     void androidSpeechEnabledChanged();
     void voiceInputStateChanged();
     void recoverableDraftsChanged();
+    void sharePendingChanged();
+    void shareRequestAvailable();
+    void externalOperationFinished();
+    void shareBusyChanged();
     void speechRecognized(const QString &text);
     void operationFailed(const QString &message);
     void operationCompleted(const QString &message);
     void backupDocumentSelected(const QUrl &url, bool exporting, bool directory);
 
 private:
-    bool           openEditor(const Note &note, const QUuid &draftId = {});
-    void           recoverDraft(NoteStorage *storage);
+
     QString        currentNoteTitle() const;
     QString        currentNoteFileName(const QString &suffix) const;
     void           applyAndroidSpeechEnabled(bool enabled);
@@ -145,6 +179,17 @@ private:
     void           refreshSpeechProvider();
     void           applyColorScheme();
     void           updateVideoScreenOn();
+    void           scheduleBackgroundActivityUpdate();
+    void           updateBackgroundActivity();
+    bool           startShareTarget(const QString &storageId, const QString &noteId, const QString &comment,
+                                    bool newNote);
+    void           openShareTarget(const QString &storageId, const QString &noteId, const QString &comment,
+                                   bool newNote);
+    void           finishShareTarget(bool opened, const QString &comment, bool newNote);
+    bool           applyPendingShare(NoteEditor *editor, const QList<MediaReference> &imports, const QString &comment,
+                                     bool newNote);
+    void           clearPendingShare();
+    void           setShareBusy(bool busy);
 
     QMetaObject::Connection playbackStateConnection_;
 
@@ -158,8 +203,21 @@ private:
     StoragePriorityModel         storages_;
     NotesWorkspaceController    *workspace_ { nullptr };
     MobileEditorPlatformBackend *editorPlatformBackend_ { nullptr };
+    MobileMediaImporter          *mediaImporter_ { nullptr };
     QString                      initializationError_;
     QString                      handledLaunchUrl_;
+    QList<SharedInputFile>       pendingSharedFiles_;
+    QString                      pendingSharedText_;
+    QList<MediaReference>        pendingShareImports_;
+    bool                         shareImportsReady_ { false };
+    bool                         shareCheckpointPending_ { false };
+    bool                         recoveryOffered_ { false };
+    quint64                      recoveryRequestId_ { 0 };
+    QUuid                        recoveryDraftId_;
+    bool                         sharePending_ { false };
+    bool                         shareBusy_ { false };
+    bool                         backgroundSuspended_ { false };
+    bool                         backgroundUpdateQueued_ { false };
     bool                         askBeforeDelete_ { true };
     bool                         androidSpeechEnabled_ { false };
     VoiceInputMode               microphoneMode_ { AndroidSpeech };

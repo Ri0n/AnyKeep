@@ -30,8 +30,11 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertIn("navigation.currentItem.canHandleBack", main)
         self.assertIn("canHandleBack: notesPage.canHandleBack", root)
         self.assertIn("return notesPage.handleBack()", root)
-        self.assertIn("canHandleBack: manager.searchExpanded", notes)
-        self.assertRegex(notes, r'if \(!canHandleBack\)\s*return false\s*'
+        self.assertIn("canHandleBack: shareMode || manager.searchExpanded", notes)
+        self.assertRegex(notes, r'function handleBack\(\)\s*\{\s*'
+                                r'if \(mobileApp\.sharePending\)\s*\{\s*'
+                                r'if \(mobileApp\.shareCanCancel\)\s*mobileApp\.cancelPendingShare\(\)\s*return true\s*\}'
+                                r'\s*if \(!manager\.searchExpanded\)\s*return false\s*'
                                 r'manager\.closeSearch\(\)\s*Qt\.inputMethod\.hide\(\)\s*return true')
 
     def test_android_back_uses_same_safe_close_path_as_window_close(self):
@@ -39,6 +42,8 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertRegex(
             qml,
             r'function navigateBack\(\)\s*\{\s*'
+            r'if \(mobileApp\.sharePending\)\s*\{\s*'
+            r'if \(mobileApp\.shareCanCancel\)\s*mobileApp\.cancelPendingShare\(\)\s*return\s*\}\s*'
             r'if \(backupDialog\.visible\)\s*\{\s*'
             r'if \(!mobileApp\.backupController\.busy\)\s*'
             r'backupDialog\.close\(\)\s*return\s*\}\s*'
@@ -61,11 +66,56 @@ class AndroidBackNavigationTest(unittest.TestCase):
         self.assertRegex(
             editor,
             r'function closeEditor\(\)\s*\{\s*'
+            r'if \(mobileApp\.fileImportBusy\)\s*\{\s*mobileApp\.cancelFileImport\(\)\s*return\s*\}\s*'
             r'if \(editorPane\.blockEditor\.mediaFullScreen\)\s*\{\s*'
             r'editorPane\.blockEditor\.exitMediaFullScreen\(\)\s*return\s*\}\s*'
             r'if \(editorPane\.closeEditor\(\)\)\s*backRequested\(\)',
         )
         self.assertIn('closeHandler: function() { return mobileApp.closeCurrentNote() }', editor)
+
+
+    def test_share_has_priority_over_recovery_and_preserves_existing_editor(self):
+        main = MAIN.read_text(encoding="utf-8")
+        app = (ROOT / "src/mobile/mobileapplication.cpp").read_text(encoding="utf-8")
+        self.assertRegex(main, r'function handleActivation\(\)\s*\{\s*'
+                               r'if \(startPendingShare\(\) \|\| mobileApp\.sharePending\)\s*return')
+        self.assertRegex(main, r'if \(!closeForExternalNavigation\(\)\)\s*return false\s*'
+                               r'if \(!mobileApp\.processPendingShareIntent\(\)\)\s*return false')
+        self.assertRegex(app, r'void MobileApplication::offerRecovery\(\)\s*\{\s*'
+                              r'if \(recoveryOffered_ \|\| recoveryRequestId_ \|\| sharePending_'
+                              r' \|\| platformServices_->hasPendingShare\(\)')
+        self.assertNotIn("recoverLastDraft(", app)
+
+    def test_background_closes_through_the_draft_aware_path(self):
+        main = MAIN.read_text(encoding="utf-8")
+        app = (ROOT / "src/mobile/mobileapplication.cpp").read_text(encoding="utf-8")
+        self.assertRegex(main, r'if \(mobileApp\.shouldCloseEditorOnBackground\(\)\)\s*\{'
+                               r'[^}]*if \(window\.closeForExternalNavigation\(\)\)')
+        self.assertIn("platformServices_->externalActivityPending()", app)
+        self.assertIn("state == Qt::ApplicationInactive && platformServices_->screenLocked()", app)
+
+    def test_background_drains_publications_before_stopping_storages(self):
+        manifest = (ROOT / "src/mobile/android/AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertRegex(manifest, r'android:name="android.app.background_running"\s+android:value="true"')
+        app = (ROOT / "src/mobile/mobileapplication.cpp").read_text(encoding="utf-8")
+        handler = app.split("void MobileApplication::updateBackgroundActivity()", 1)[1]
+        handler = handler.split("bool MobileApplication::shouldCloseEditorOnBackground()", 1)[0]
+        self.assertRegex(handler, r'if \(!drafts->suspendPublicationWhenIdle\(\)\)\s+return;')
+        self.assertLess(handler.index("drafts->suspendPublicationWhenIdle()"),
+                        handler.index("NoteManager::instance()->setBackgroundSuspended(true)"))
+        self.assertLess(handler.index("NoteManager::instance()->setBackgroundSuspended(false)"),
+                        handler.index("drafts->resumePublication()"))
+
+    def test_pending_share_contains_descriptors_not_file_contents(self):
+        header = (ROOT / "src/mobile/androidplatformservices.h").read_text(encoding="utf-8")
+        descriptor = re.search(r"struct SharedInputFile \{(.*?)\n\};", header, re.S).group(1)
+        self.assertIn("QUrl uri", descriptor)
+        self.assertNotIn("QByteArray", descriptor)
+        importer = (ROOT / "src/mobile/mobilemediaimporter.cpp").read_text(encoding="utf-8")
+        self.assertIn("store->importSource(", importer)
+        self.assertIn("store->referenceFile(", importer)
+        self.assertIn("EditorPlatformBackend::fileImportChoice(", importer)
+        self.assertRegex(importer, r'completion\(std::move\(files\), std::move\(error\), cancelled\);\s*emit changed\(\);')
 
 
 if __name__ == "__main__":

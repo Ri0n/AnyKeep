@@ -17,7 +17,10 @@
   synchronization, formatting, spell checking, link interaction, and local
   pointer/keyboard handling.
 - `EditorBlockDelegate.qml`: visual shell for one model row and the structural
-  reorder handle.
+  reorder handle. Its handle geometry (a full-block-height grip at y=0) is
+  shared by desktop and touch; only visibility differs. Do not add a fixed
+  touch-only height or viewport-relative offset: tall blocks must retain the
+  same full-height handle as desktop.
 - `EditorBlockFactories.qml`: creates the reusable `Component` factories once
   per editor instance and supplies them to delegates. Do not create a full
   factory set per delegate.
@@ -107,7 +110,15 @@ ctest --test-dir build/Desktop-Debug -L editor --output-on-failure
   alignment, selection, reorder, resize, and context-menu commands. Its single
   visual gesture layer handles both images and videos, without covering
   transport buttons. It should not paint its own video placeholder or layer
-  a separate outline over video.
+  a separate outline over video. Keep its context menu declaratively populated
+  with visibility bindings and refresh platform/storage state in
+  `refreshMediaContextMenu()` before opening; rebuilding menu items while the
+  FluentWinUI3 popup is visible makes entries disappear during hover. On touch
+  targets, image Copy/Convert/Reset and Remove Media live in the overflow menu;
+  Copy is also a direct context-menu entry. The only separator in both media
+  menus is the one before Remove Media. Image Copy is shown only when
+  `MediaSyncService` reports the complete object available locally; never offer
+  it for a partial remote cache.
 - `blocks/MediaVideoCard.qml` is the **single** visual video card. Its outer
   `Rectangle` owns the background, corner radius and border. Within it a
   dedicated preview frame owns poster/placeholder/live video, and the transport

@@ -208,6 +208,8 @@ void NoteManager::registerStorage(std::unique_ptr<NoteStorage> ownedStorage)
     _notesIndex->addStorage(storage);
 
     emit                           storageAdded(storage);
+    if (backgroundSuspended_)
+        storage->setBackgroundSuspended(true);
     auto                          *job = storage->initAsync(this);
     const QPointer<NoteStorage>    storageGuard(storage);
     const QPointer<StorageInitJob> jobGuard(job);
@@ -247,6 +249,23 @@ void NoteManager::unregisterStorage(NoteStorage *storage)
     emit storageRemoved(storage);
     storage->shutdown();
     _ownedStorages.erase(storageId);
+}
+
+void NoteManager::setBackgroundSuspended(bool suspended)
+{
+    if (backgroundSuspended_ == suspended)
+        return;
+    backgroundSuspended_ = suspended;
+    // Stop automatic refresh first. Restore provider transport before
+    // re-admitting index refreshes on foreground activation.
+    if (suspended)
+        _notesIndex->setBackgroundSuspended(true);
+    for (const auto &storage : storages(true)) {
+        if (storage)
+            storage->setBackgroundSuspended(suspended);
+    }
+    if (!suspended)
+        _notesIndex->setBackgroundSuspended(false);
 }
 
 bool NoteManager::loadAll()

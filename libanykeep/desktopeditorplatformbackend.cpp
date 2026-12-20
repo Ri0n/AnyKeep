@@ -291,14 +291,11 @@ bool DesktopEditorPlatformBackend::chooseFileImportMode(const QString &fileName,
     if (!mode)
         return false;
 
-    QMessageBox dialog(QMessageBox::Question, tr("Store file"),
-                       tr("How should AnyKeep use %1?").arg(QFileInfo(fileName).fileName()), QMessageBox::NoButton,
-                       dialogParent_);
-    dialog.setInformativeText(tr("Copying into encrypted storage makes the note independent of the original file. "
-                                 "Keeping the file in place avoids another full copy, but the note will depend on that "
-                                 "file remaining available and unchanged."));
-    auto *copyButton = dialog.addButton(tr("Copy into encrypted storage"), QMessageBox::AcceptRole);
-    auto *keepButton = dialog.addButton(tr("Keep file in place"), QMessageBox::ActionRole);
+    const auto choice = fileImportChoice(QFileInfo(fileName).fileName());
+    QMessageBox dialog(QMessageBox::Question, choice.title, choice.question, QMessageBox::NoButton, dialogParent_);
+    dialog.setInformativeText(choice.explanation);
+    auto *copyButton = dialog.addButton(choice.copy, QMessageBox::AcceptRole);
+    auto *keepButton = dialog.addButton(choice.keep, QMessageBox::ActionRole);
     dialog.addButton(QMessageBox::Cancel);
     dialog.exec();
 

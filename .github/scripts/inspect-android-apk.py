@@ -47,7 +47,29 @@ def verify_openssl_dependencies(archive, abi, readelf):
                 raise ValueError(f"{name}: unexpected OpenSSL dependencies {sorted(unexpected)}")
 
 
-def inspect_apk(apk_path: Path, abi: str, linked_size: int, readelf=None) -> str:
+def verify_application_elf(archive, main_name, linked_elf: Path, strip_tool=None):
+    linked_size = linked_elf.stat().st_size
+    packaged_size = archive.getinfo(main_name).file_size
+    if max(linked_size, packaged_size) > 32 * 1024 * 1024:
+        raise ValueError("Release application library is unexpectedly large")
+    packaged = archive.read(main_name)
+    if packaged == linked_elf.read_bytes():
+        return packaged_size
+
+    # AGP strips release JNI symbols using the NDK when it is available.
+    # Reproduce that operation on a disposable copy of the verified linker
+    # output. Never alter Ninja's output or accept an arbitrary smaller ELF.
+    if strip_tool:
+        with tempfile.TemporaryDirectory() as tmp:
+            stripped = Path(tmp) / "stripped.so"
+            subprocess.run([strip_tool, "--strip-unneeded", "-o", str(stripped),
+                            str(linked_elf)], check=True)
+            if packaged == stripped.read_bytes():
+                return packaged_size
+    raise ValueError("Packaged AnyKeep library differs from the verified linked ELF")
+
+
+def inspect_apk(apk_path: Path, abi: str, linked_elf: Path, readelf=None, strip_tool=None) -> str:
     lib_prefix = f"lib/{abi}/"
     main_name = f"{lib_prefix}libanykeep_{abi}.so"
     with zipfile.ZipFile(apk_path) as archive:
@@ -60,10 +82,7 @@ def inspect_apk(apk_path: Path, abi: str, linked_size: int, readelf=None) -> str
         lib_map = {item.filename: item for item in libraries}
         if main_name not in lib_map:
             raise ValueError(f"Missing application library: {main_name}")
-        if lib_map[main_name].file_size != linked_size:
-            raise ValueError("Packaged AnyKeep library differs from the verified linked ELF")
-        if linked_size > 32 * 1024 * 1024:
-            raise ValueError("Release application library is unexpectedly large")
+        linked_size = verify_application_elf(archive, main_name, linked_elf, strip_tool)
 
         # Only the expected ABI is allowed; no accidental universal APK.
         other_abi_libs = [
@@ -155,11 +174,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
     parser.add_argument("abi", choices=tuple(BASELINE_APK_BYTES))
-    parser.add_argument("linked_size", type=int)
+    parser.add_argument("linked_elf", type=Path)
     parser.add_argument("--readelf", help="NDK llvm-readelf executable for dependency verification")
+    parser.add_argument("--strip-tool", help="NDK llvm-strip executable used by Gradle")
     args = parser.parse_args()
     try:
-        report = inspect_apk(args.apk, args.abi, args.linked_size, args.readelf)
+        report = inspect_apk(args.apk, args.abi, args.linked_elf, args.readelf, args.strip_tool)
     except (ValueError, OSError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         print(f"Android APK verification failed: {exc}", file=sys.stderr)
         return 1

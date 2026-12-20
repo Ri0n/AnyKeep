@@ -166,3 +166,14 @@ a draft while a create acknowledgement is still in flight.
 
 Every new recovery path should state: authoritative persistent state, remote side
 effect which may already have happened, and why retry is idempotent or reconciled.
+
+## Mobile lifecycle and incoming shares
+
+A normal phone lock/background closes the active editor using the same final
+checkpoint and routing path as explicit Back. App-owned external activities
+(e.g. the file picker or camera) and unfinished import/share operations
+checkpoint instead of closing. A failed close retains the live editor.
+Unowned Editing records after interruption are offered for review, not advanced
+to Ready automatically. Cold and warm Android shares take precedence over this
+offer. A share is not resolved until its target note has a successful local
+checkpoint; retrying a failed checkpoint must not reinsert attachments.

@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Controls
+import "../shared" as Shared
 
-Menu {
+Shared.AdaptiveMenuImpl {
     id: menu
     required property var controller
     required property var editorBackend

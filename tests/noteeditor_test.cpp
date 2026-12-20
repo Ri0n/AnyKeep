@@ -1,17 +1,27 @@
 #include <QtTest>
 
+#include <QBuffer>
 #include <QClipboard>
+#include <QColor>
+#include <QCryptographicHash>
+#include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QGuiApplication>
+#include <QImage>
 #include <QMimeData>
+#include <QMutexLocker>
 #include <QScopeGuard>
+#include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextDocument>
+
+#include <cstring>
 
 #include "draftmanager.h"
 #include "draftstore.h"
 #include "localmediastore.h"
+#include "mediasource.h"
 #include "noteblockmodel.h"
 #include "notedata.h"
 #include "noteeditor.h"
@@ -24,6 +34,24 @@
 #include "videothumbnailgenerator.h"
 
 using namespace AnyKeep;
+
+namespace AnyKeep {
+class NoteEditorClipboardTestAccess {
+public:
+    static QString    rootPath(LocalMediaStore &store) { return store.rootPath_; }
+    static QByteArray masterKey(LocalMediaStore &store)
+    {
+        const QMutexLocker locker(&store.masterKeyMutex_);
+        return store.masterKey_;
+    }
+    static void setProfile(LocalMediaStore &store, const QString &root, const QByteArray &key)
+    {
+        const QMutexLocker locker(&store.masterKeyMutex_);
+        store.rootPath_  = root;
+        store.masterKey_ = key;
+    }
+};
+} // namespace AnyKeep
 
 namespace {
 class MemoryDraftStore final : public DraftStore {
@@ -60,6 +88,35 @@ public:
     }
 
     QHash<QUuid, DraftRecord> drafts;
+};
+
+class MemoryMediaSource final : public MediaSource {
+public:
+    explicit MemoryMediaSource(QByteArray bytes) : bytes_(std::move(bytes)) {}
+
+    bool open(QString *error) override
+    {
+        if (error)
+            error->clear();
+        return true;
+    }
+    void   close() override {}
+    qint64 size() const override { return bytes_.size(); }
+    qint64 read(qint64 offset, char *data, qint64 maxSize, QString *error) override
+    {
+        if (offset < 0 || maxSize < 0 || offset > bytes_.size() || (!data && maxSize)) {
+            if (error)
+                *error = QStringLiteral("Invalid cached read");
+            return -1;
+        }
+        const qint64 count = qMin<qint64>(maxSize, bytes_.size() - offset);
+        if (count > 0)
+            std::memcpy(data, bytes_.constData() + offset, count);
+        return count;
+    }
+
+private:
+    QByteArray bytes_;
 };
 
 Note plainNote(const QString &title = QStringLiteral("Title"), const QString &body = QStringLiteral("Body"))
@@ -137,7 +194,7 @@ private slots:
     void bulkTagInsertionUsesCanonicalTagLine()
     {
         DraftManager drafts(std::make_unique<MemoryDraftStore>());
-        Note note(new NoteData(nullptr));
+        Note         note(new NoteData(nullptr));
         note.setTitle(QStringLiteral("Title"));
         note.setText(QStringLiteral("Body paragraph"), Note::Markdown);
         NoteEditor editor(note, drafts);
@@ -162,7 +219,7 @@ private slots:
     void bulkTagInsertionPreservesPlainTextBody()
     {
         DraftManager drafts(std::make_unique<MemoryDraftStore>());
-        NoteEditor editor(plainNote(QStringLiteral("Title"), QStringLiteral("Body\nsecond line")), drafts);
+        NoteEditor   editor(plainNote(QStringLiteral("Title"), QStringLiteral("Body\nsecond line")), drafts);
         QVERIFY(editor.addTag(QStringLiteral("alpha")));
         QVERIFY(editor.addTag(QStringLiteral("beta")));
         QCOMPARE(editor.note().tags(), QStringList({ QStringLiteral("alpha"), QStringLiteral("beta") }));
@@ -176,9 +233,9 @@ private slots:
 
     void bulkMetadataUpdatesOnePendingDraft()
     {
-        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        DraftManager    drafts(std::make_unique<MemoryDraftStore>());
         FavoriteStorage storage;
-        auto note = storage.createNote();
+        auto            note = storage.createNote();
         note.setId(QStringLiteral("remote-note"));
         note.setTitle(QStringLiteral("Title"));
         note.setText(QStringLiteral("Body"), Note::Markdown);
@@ -212,13 +269,13 @@ private slots:
 
     void bulkTagsDoNotPublishRecoveredEditingDraft()
     {
-        auto store = std::make_unique<MemoryDraftStore>();
-        const auto id = QUuid::createUuid();
+        auto        store = std::make_unique<MemoryDraftStore>();
+        const auto  id    = QUuid::createUuid();
         DraftRecord record;
-        record.id = id;
-        record.state = DraftRecord::Editing;
-        record.title = QStringLiteral("Recovered");
-        record.body = QStringLiteral("Not yet finished");
+        record.id     = id;
+        record.state  = DraftRecord::Editing;
+        record.title  = QStringLiteral("Recovered");
+        record.body   = QStringLiteral("Not yet finished");
         record.format = Note::Markdown;
         QVERIFY(!store->write(record));
         DraftManager drafts(std::move(store));
@@ -430,7 +487,7 @@ private slots:
         note.setText(QString(), Note::Markdown);
         NoteEditor editor(note, drafts);
 
-        const QString heading = QStringLiteral("# Открытые задачи и эпики по `component = Platform_HWS`");
+        const QString heading  = QStringLiteral("# Открытые задачи и эпики по `component = Platform_HWS`");
         const QString expected = QStringLiteral("Открытые задачи и эпики по component = Platform_HWS");
         editor.setText(QStringLiteral("\n\n") + heading + QStringLiteral("\n\nNext paragraph"));
         QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::Heading));
@@ -876,6 +933,104 @@ private slots:
         QVERIFY(editor.redo());
         QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::AltRole).toString(),
                  QStringLiteral("  Planning notes  "));
+    }
+
+    void copiesFullyCachedRemoteImageAsClipboardImage()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+
+        auto      *store          = LocalMediaStore::instance();
+        const auto oldRoot        = NoteEditorClipboardTestAccess::rootPath(*store);
+        const auto oldKey         = NoteEditorClipboardTestAccess::masterKey(*store);
+        const auto restoreProfile = qScopeGuard(
+            [store, oldRoot, oldKey] { NoteEditorClipboardTestAccess::setProfile(*store, oldRoot, oldKey); });
+        NoteEditorClipboardTestAccess::setProfile(*store, QDir(directory.path()).filePath(QStringLiteral("media")),
+                                                  SecureEnvelope::generateMasterKey());
+
+        QImage image(48, 32, QImage::Format_RGB32);
+        image.fill(Qt::green);
+        QByteArray bytes;
+        QBuffer    buffer(&bytes);
+        QVERIFY(buffer.open(QIODevice::WriteOnly));
+        QVERIFY(image.save(&buffer, "PNG"));
+        buffer.close();
+
+        MediaReference reference;
+        reference.id           = QUuid::createUuid();
+        reference.originalName = QStringLiteral("remote.png");
+        reference.portableName = QStringLiteral("remote.png");
+        reference.mediaType    = QStringLiteral("image/png");
+        reference.size         = bytes.size();
+        reference.checksum     = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256);
+        reference.remoteData.insert(QStringLiteral("test.cache"), true);
+
+        QObject owner;
+        LocalMediaStore::registerCachedMediaFactory(
+            QStringLiteral("test.cache"), &owner, [id = reference.id, bytes](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
+                if (candidate.id != id)
+                    return {};
+                return std::make_unique<MemoryMediaSource>(bytes);
+            });
+
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(plainNote(), drafts);
+        editor.setMarkdown(true);
+        editor.setMedia({ reference });
+        editor.model()->insertMedia(1, reference.uri(), reference.originalName, reference.mediaType);
+        editor.resetHistory();
+
+        auto      *clipboard      = QGuiApplication::clipboard();
+        const auto clearClipboard = qScopeGuard([clipboard] { clipboard->clear(); });
+        clipboard->clear();
+        QVERIFY(editor.copyBlockToClipboard(1));
+        QTRY_VERIFY(clipboard->mimeData() && clipboard->mimeData()->hasImage());
+        const QImage copied = qvariant_cast<QImage>(clipboard->mimeData()->imageData());
+        QCOMPARE(copied.size(), image.size());
+        QCOMPARE(copied.pixelColor(0, 0), QColor(Qt::green));
+    }
+
+    void copiesKeepInPlaceImageAsClipboardImage()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString imagePath = QDir(directory.path()).filePath(QStringLiteral("photo.png"));
+        QImage        image(120, 60, QImage::Format_RGB32);
+        image.fill(Qt::blue);
+        QVERIFY(image.save(imagePath));
+
+        auto      *store          = LocalMediaStore::instance();
+        const auto oldRoot        = NoteEditorClipboardTestAccess::rootPath(*store);
+        const auto oldKey         = NoteEditorClipboardTestAccess::masterKey(*store);
+        const auto restoreProfile = qScopeGuard(
+            [store, oldRoot, oldKey] { NoteEditorClipboardTestAccess::setProfile(*store, oldRoot, oldKey); });
+        NoteEditorClipboardTestAccess::setProfile(*store, QDir(directory.path()).filePath(QStringLiteral("media")),
+                                                  SecureEnvelope::generateMasterKey());
+
+        const auto referenced = store->referenceFile(imagePath);
+        QVERIFY2(referenced, qPrintable(referenced.error));
+        QVERIFY(referenced.value.blobId.isEmpty());
+        QCOMPARE(referenced.value.mediaType, QStringLiteral("image/png"));
+
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(plainNote(), drafts);
+        editor.setMarkdown(true);
+        editor.setMedia({ referenced.value });
+        editor.model()->insertMedia(1, referenced.value.uri(), referenced.value.originalName,
+                                    referenced.value.mediaType);
+        editor.resetHistory();
+
+        auto      *clipboard      = QGuiApplication::clipboard();
+        const auto clearClipboard = qScopeGuard([clipboard] { clipboard->clear(); });
+        clipboard->clear();
+        QVERIFY(editor.copyBlockToClipboard(1));
+        const QMimeData *mimeData = clipboard->mimeData();
+        QVERIFY(mimeData);
+        QVERIFY(mimeData->hasImage());
+        const QImage copied = qvariant_cast<QImage>(mimeData->imageData());
+        QCOMPARE(copied.size(), image.size());
+        QCOMPARE(copied.pixelColor(0, 0), QColor(Qt::blue));
+        QVERIFY(mimeData->hasFormat(QString::fromLatin1(NoteTransferController::FragmentMimeType)));
     }
 
     void copiesSingleAudioBlockAsStructuredClipboardData()

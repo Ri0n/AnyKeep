@@ -223,7 +223,7 @@ Item {
                     confirmOwnerAction.open()
                 }
 
-                Menu {
+                AdaptiveMenu {
                     id: ownerMenu
                     MenuItem {
                         text: qsTr("Open note")

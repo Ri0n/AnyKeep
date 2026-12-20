@@ -246,7 +246,8 @@ runs:
 
         # Android Release uses lld --strip-debug at link time, rather than
         # changing Ninja's built output after linking (which triggers a relink).
-        # Gradle may not find the externally installed NDK to strip JNI libs.
+        # Gradle can additionally strip the non-runtime symbols with its NDK.
+        # Verify the packaged file against the linked ELF or its stripped copy.
         cmake --build "build/android-${{ inputs.abi }}" --target apk --parallel 4
 
         mapfile -t app_libraries < <(
@@ -274,7 +275,7 @@ runs:
           exit 1
         fi
 
-        echo "app_size=$app_size" >> "$GITHUB_OUTPUT"
+        echo "app_library=$app_library" >> "$GITHUB_OUTPUT"
 
     - name: Sign and inspect APK
       shell: ci-android {0}
@@ -293,10 +294,11 @@ runs:
           : "${ANYKEEP_SIGNING_STORE_PASSWORD:?ANDROID_SIGNING_STORE_PASSWORD secret is required}"
           : "${ANYKEEP_SIGNING_KEY_PASSWORD:?ANDROID_SIGNING_KEY_PASSWORD secret is required}"
         fi
-        app_size="${{ steps.build-apk.outputs.app_size }}"
-        [[ "$app_size" =~ ^[0-9]+$ ]]
+        app_library="${{ steps.build-apk.outputs.app_library }}"
+        test -f "$app_library"
         readelf_tool="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
-        test -x "$readelf_tool"
+        strip_tool="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+        test -x "$readelf_tool" && test -x "$strip_tool"
         mkdir -p packages
         mapfile -t apks < <(
           find "build/android-${{ inputs.abi }}" -type f -path '*/outputs/apk/release/*.apk' -print
@@ -308,4 +310,4 @@ runs:
         apk="${apks[0]}"
 
         bash .github/scripts/sign-android-apk.sh "$apk" "packages/AnyKeep-${{ inputs.abi }}.apk"
-        python3 .github/scripts/inspect-android-apk.py "packages/AnyKeep-${{ inputs.abi }}.apk" "${{ inputs.abi }}" "$app_size" --readelf "$readelf_tool"
+        python3 .github/scripts/inspect-android-apk.py "packages/AnyKeep-${{ inputs.abi }}.apk" "${{ inputs.abi }}" "$app_library" --readelf "$readelf_tool" --strip-tool "$strip_tool"

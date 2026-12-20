@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 
-Menu {
+AdaptiveMenuImpl {
     id: root
 
     required property var workspace

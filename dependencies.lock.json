@@ -1,18 +1,18 @@
 {
     "qt": {
-        "toolchain_version": "6.12.0",
+        "toolchain_version": "6.12.1",
         "minimum_mobile": "6.11",
         "minimum_desktop": "6.4"
     },
     "iris": {
-        "tag": "v1.6.5",
-        "commit": "c7a81b9799aacd73742a128c3159f2ea159c6833",
+        "tag": "v1.6.7",
+        "commit": "01fc5def8ffc0aec1a5d1bb9efc3ad03346fbeff",
         "nightly_compatibility": "same-minor",
         "minimum_version": "1.6.2"
     },
     "qca": {
-        "tag": "v3.4.1",
-        "commit": "b3a8e54a183024c2a3deb0e5e7f48280b63c1146",
+        "tag": "v3.5.2",
+        "commit": "829a5086e4847292d3532165ba94c0ca32b6e2b4",
         "nightly_compatibility": "same-minor",
         "minimum_version": "3.0.10"
     },
@@ -35,6 +35,7 @@
     "qtkeychain": {
         "tag": "deps-qtkeychain-0.14.3-r1-qt6.12",
         "version": "0.14.3",
+        "commit": "38ff50766c7e4ec490fecb2d9939b7cdc4b74b8e",
         "revision": "r1",
         "nightly_compatibility": "same-minor",
         "android_source": {

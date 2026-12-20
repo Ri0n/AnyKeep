@@ -17,6 +17,7 @@ public:
     explicit NotesIndex(QObject *parent = nullptr);
 
     void addStorage(const NoteStorage::Ptr &storage);
+    void setBackgroundSuspended(bool suspended);
     void removeStorage(NoteStorage *storage);
     void markStorageReady(const NoteStorage::Ptr &storage);
     void markStorageInitializationFailed(const NoteStorage::Ptr &storage, const StorageError &error);
@@ -56,6 +57,7 @@ private:
     const StorageState *stateForStorage(const QString &storageId) const;
 
     QHash<QString, StorageState> states_;
+    bool backgroundSuspended_ { false };
 };
 
 } // namespace AnyKeep
