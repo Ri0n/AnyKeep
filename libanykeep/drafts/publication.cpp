@@ -6,6 +6,7 @@
 #include "conflictresolver.h"
 #include "notemanager.h"
 #include "noteeditor.h"
+#include "notespellcheckpreferences.h"
 #include "notestorage.h"
 #include "notetransfercontroller.h"
 #include "storagejob.h"
@@ -657,6 +658,8 @@ void DraftManager::resolveConflict(const DraftRecord &record, const StorageError
                 CONFLICT_TRACE << "Conflict trace: resolver action=discard draft=" << id.toString(QUuid::WithoutBraces);
                 if (const auto removeError = store_->remove(id))
                     emit publicationAbandoned(tr("Failed to discard a conflicting draft: %1").arg(removeError.message));
+                else
+                    NoteSpellCheckPreferences::forgetDraft(id);
                 break;
             }
         });
@@ -877,6 +880,7 @@ void DraftManager::finishPublishedDraft(const DraftRecord &record, const Note &n
         retry(record, removeError.message, true);
         return;
     }
+    NoteSpellCheckPreferences::publishDraft(record, note);
     emit draftsChanged();
     emit draftPublished(record.id, note);
 }

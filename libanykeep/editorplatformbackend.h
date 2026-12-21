@@ -144,6 +144,7 @@ private:
 
     bool insertImportedMedia(const QList<MediaReference> &references, int row, const QString &historyKind);
     void clearRegisteredDocuments();
+    void applySpellCheckEnabled(bool enabled);
     void scheduleRehighlight(NoteHighlighter *highlighter);
     void flushPendingRehighlights();
     void installBuiltInExtensions();

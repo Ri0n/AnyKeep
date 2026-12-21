@@ -11,6 +11,7 @@
 #include "notedata.h"
 #include "notedocumenthistory.h"
 #include "notemanager.h"
+#include "notespellcheckpreferences.h"
 #include "notestorage.h"
 #include "notetagline.h"
 #include "videothumbnailgenerator.h"
@@ -123,6 +124,7 @@ NoteEditor::NoteEditor(const Note &note, DraftManager &drafts, const QUuid &draf
     const auto draft = drafts_->editingDraft(draftId_);
     if (draft)
         adoptEditingDraft(draft.value);
+    spellCheckEnabled_ = NoteSpellCheckPreferences::enabled(note_, draftId_, draft ? &draft.value : nullptr);
     loadFromNote();
     media_ = note_.media();
     if (!note_.isNull())
@@ -230,6 +232,12 @@ void NoteEditor::attachStorageContext(const Note &context)
     replacement.setMedia(media_);
     note_ = std::move(replacement);
 
+    const auto draft = drafts_->editingDraft(draftId_);
+    const bool spellCheck = NoteSpellCheckPreferences::enabled(note_, draftId_, draft ? &draft.value : nullptr);
+    if (spellCheckEnabled_ != spellCheck) {
+        spellCheckEnabled_ = spellCheck;
+        emit spellCheckEnabledChanged();
+    }
     emit identityChanged();
     emit storageCapabilitiesChanged();
     qCInfo(logEditorPersistence) << "Attached storage context to shared live note: draft="
@@ -254,6 +262,7 @@ void NoteEditor::detachStorageContextForRecovery()
         portableData.insert(favoriteKey, current.backendData().value(favoriteKey));
     detached.setBackendData(std::move(portableData));
 
+    NoteSpellCheckPreferences::preserveDraft(draftId_, spellCheckEnabled_);
     note_ = std::move(detached);
     emit identityChanged();
     emit storageCapabilitiesChanged();
@@ -500,6 +509,7 @@ bool NoteEditor::retargetStorage(const QString &destinationStorageId)
             destination.setFavorite(moved.value.backendData.value(favoriteKey).toBool());
     }
 
+    NoteSpellCheckPreferences::preserveDraft(draftId_, spellCheckEnabled_);
     note_               = destination;
     folderUserOverride_ = moved.value.folderUserOverride;
     draftPersisted_     = true;
@@ -556,6 +566,10 @@ bool NoteEditor::close()
             }
         } else if (draft.error.code != DraftStoreError::NotFound) {
             return setError(draft.error.message);
+        } else {
+            // No draft will be published: the published note preference, if
+            // present, is already durable. Drop the temporary override.
+            NoteSpellCheckPreferences::forgetDraft(draftId_);
         }
     }
 
@@ -616,6 +630,15 @@ bool NoteEditor::releaseViewsForLifecycleMutation()
     setDirty(false);
     emit allViewsClosed();
     return true;
+}
+
+void NoteEditor::setSpellCheckEnabled(bool enabled)
+{
+    if (spellCheckEnabled_ == enabled)
+        return;
+    spellCheckEnabled_ = enabled;
+    NoteSpellCheckPreferences::setEnabled(note_, draftId_, enabled);
+    emit spellCheckEnabledChanged();
 }
 
 void NoteEditor::setDirty(bool dirty)
