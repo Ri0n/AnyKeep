@@ -1,57 +1,81 @@
-AnyKeep
-======
+# AnyKeep
 
-[![CI](https://github.com/Ri0n/QtNote/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/Ri0n/QtNote/actions/workflows/ci.yml)
+[![CI](https://github.com/Ri0n/AnyKeep/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/Ri0n/AnyKeep/actions/workflows/ci.yml)
 
-It's a Qt app which usually lives in your system tray and allows you to make notes quick way.
+AnyKeep is an open-source, cross-platform note-taking application built with
+Qt. Keep notes locally, organize them in folders, attach files, or synchronize
+them across your own devices using Nextcloud Notes or XMPP.
 
-AnyKeep was written as a clone of Tomboy with use of Qt.
-It's not so feature rich as Tomboy but light and fast and usually suits all common needs.
-Moreover AnyKeep can work with Tomboy notes and it's not so hard add support of other apps.
+## Features
 
-Some features:
-* Quick access to notes from tray menu
-* Internal notes manager to handle multiple notes at once / search notes
-* Support for Tomboy/Gnote notes
-* Support for markdown
-* Create notes from selection by a hotkey
-* Spell checking (hunspell)
-* Cross-platform (tested on Linux and Windows with gcc and Visual Studio)
-* Other: configurable amount of notes in menu. configurable storage path, print note, save note dialog geometry
+- Markdown-based rich-text editing with lists, tables, code blocks, images, audio, video, and file attachments.
+- Quick note search, folders, tags, favorites, and archives.
+- A media gallery and tools for managing attachment storage.
+- Portable backup and restore of notes, folders, and attachments, including optional password-protected ZIP archives.
+- Local PTF storage, Tomboy/Gnote compatibility on desktop, and [Nextcloud Notes](plugins/nextcloud/README.md) storage.
+- [Encrypted XMPP Private Notes](plugins/xmpppubsub/README.md) with note and media synchronization between your own devices.
+- Desktop integration, quick note creation from the system tray or selected text, printing, and spell checking where supported.
+- Desktop and touch-friendly Android interfaces.
 
+## Downloads and installation
 
-## Downloads
+Visit [anykeep.net](https://anykeep.net) or the [latest GitHub release](https://github.com/Ri0n/AnyKeep/releases/latest)
+for stable downloads.
 
-Check https://anykeep.net page for the latest downloads.
+### Ubuntu 24.04 and 26.04
 
-Some older releases could be found at https://yadi.sk/d/HbnqnaTN6fwzN.
+Install AnyKeep from its APT repository. The [AnyKeep PPA](https://launchpad.net/~rion4ik/+archive/ubuntu/anykeep)
+uses QCA and Iris packages from the [Psi+ libraries PPA](https://launchpad.net/~psi-plus/+archive/ubuntu/libs),
+so enable both repositories:
+
+```bash
+sudo add-apt-repository ppa:psi-plus/libs
+sudo add-apt-repository ppa:rion4ik/anykeep
+sudo apt update
+sudo apt install anykeep
+```
+
+Once published, new stable versions can be installed through normal APT updates.
+These PPAs are for Ubuntu; on Debian, use the Debian release packages instead.
+
+### Other platforms
+
+- **Debian 13:** DEB package archive; check the release notes for required dependencies.
+- **Windows:** MSI and interactive EXE installer; MSIX is also available in the release assets.
+- **macOS:** packages for Intel and Apple Silicon.
+- **Android:** APKs for arm64-v8a and x86_64 (Android 9 or newer).
 
 ## Building
 
 AnyKeep requires:
 
-* a C++20 compiler;
-* CMake 3.25 or newer;
-* Python 3 for build-time generation of dynamic plugin metadata;
-* Qt 6.4 or newer with the Core, Gui, Widgets, PrintSupport, Network, and XML
-  modules;
-* [QCA3 (Qt Cryptographic Architecture 3)](https://psi-im.github.io/qca/) built for Qt 6, preferred; installed QCA 2 remains a temporary compatibility option;
-* QtKeychain built for Qt 6.
+- a C++20 compiler;
+- CMake 3.25 or newer;
+- Python 3 for build-time generation of dynamic plugin metadata;
+- Qt 6.4 or newer for desktop, Qt 6.11 or newer for Android, with Core, Gui, Network, Qml, Quick, QuickControls2, and Svg;
+- Qt Widgets, PrintSupport, and QuickWidgets for desktop; Qt XML for XMPP and Android;
+- [QCA 3 (Qt Cryptographic Architecture)](https://psi-im.github.io/qca/) built for Qt 6, preferred; installed QCA 2 remains a temporary compatibility option;
+- QtKeychain built for Qt 6;
+- libarchive for portable backups.
 
-The default Linux configuration also uses Qt DBus and Qml. Qt Test is required
-when configuring with `BUILD_TESTING=ON`, which is the default.
+Qt API baselines and the toolchain and dependency versions used by CI are
+recorded in [`dependencies.lock.json`](dependencies.lock.json). The default
+Linux configuration also uses Qt DBus. Qt Test is required when configuring
+with `BUILD_TESTING=ON` (the default).
 
-Optional dependencies enable additional features and plugins:
+Additional dependencies enable features and plugins:
 
-* Qt Multimedia for audio recording;
-* Xlib development files for `baseintegration` and other direct X11 support
-  when `ANYKEEP_ENABLE_X11=ON` (the default on Linux);
-* Hunspell for spell checking;
-* ECM, KDE Frameworks 6 (Config, CoreAddons, GlobalAccel, Notifications, and
-  WindowSystem), and Plasma 6 development files for KDE integration;
-* QXmpp 1.11 or newer with OMEMO, QCoro, and Qt Network/XML for XMPP PubSub
-  storage. Alternatively, configure with `ANYKEEP_BUILD_BUNDLED_QXMPP=ON`; the
-  bundled build additionally requires OpenSSL 3 and `libomemo-c`.
+- Qt Multimedia for audio recording and media playback;
+- Xlib development files for `baseintegration` and other direct X11 support when `ANYKEEP_ENABLE_X11=ON` (the default on Linux);
+- Hunspell for spell checking;
+- ECM, KDE Frameworks 6 (Config, CoreAddons, GlobalAccel, Notifications, and WindowSystem), and Plasma 6 development files for KDE integration;
+- [Iris](https://github.com/psi-im/iris) with JDNS support for XMPP Private Notes (the default XMPP backend). On desktop Linux, use installed Iris and QCA packages with matching QCA ABIs and the QCA Cyrus SASL provider and system SASL mechanisms (`libsasl2-modules` on Debian/Ubuntu).
+
+Iris can also be built from the pinned sources using `ANYKEEP_BUILD_BUNDLED_IRIS=ON`
+(the default on Android, Windows, and macOS). Alternatively, select
+`ANYKEEP_XMPP_BACKEND=QXMPP` to use QXmpp 1.11 or newer with OMEMO and QCoro.
+The optional bundled QXmpp fallback also requires OpenSSL 3 and `libomemo-c`.
+See the [XMPP plugin build instructions](plugins/xmpppubsub/README.md).
 
 On Plasma 5 systems, use an X11 session with `baseintegration`. The native KDE
 integration targets Qt 6, KDE Frameworks 6, and Plasma 6; Qt 5/KF5 builds are
@@ -60,20 +84,19 @@ not supported.
 Configure and build AnyKeep with:
 
 ```bash
+git clone --recursive https://github.com/Ri0n/AnyKeep.git
+cd AnyKeep
 cmake -S . -B build
 cmake --build build -j
 cmake --install build
 ```
 
-For the experimental Qt Quick Android application and Qt Creator kit setup,
-see [Android build](docs/android-build.md).
+The install step is optional. Its default prefix is normally `/usr/local`;
+set another one during configuration with `-DCMAKE_INSTALL_PREFIX=/path/to/prefix`.
 
-For automated desktop builds, tests, and the unsigned Windows nightly packaging pipeline,
-see [Continuous integration](docs/continuous-integration.md).
-
-The install step is optional. Its default prefix is normally `/usr/local`; set
-another one during configuration with, for example,
-`-DCMAKE_INSTALL_PREFIX=/usr`.
+For the Qt Quick Android application and Qt Creator kit setup, see
+[Android build](docs/android-build.md). For automated builds, packaging, and
+release validation, see [Continuous integration](docs/continuous-integration.md).
 
 To list AnyKeep-specific configuration options after configuring the build
 directory, run:
@@ -84,28 +107,34 @@ cmake -LA -N build | grep ANYKEEP
 
 The principal options are:
 
-* `ANYKEEP_DEVEL` — use development resource and plugin search paths;
-* `ANYKEEP_ENABLE_X11` — build components which access X11 directly;
-* `ANYKEEP_BUILD_BUNDLED_QXMPP` — build the bundled QXmpp fallback;
-* `ANYKEEP_PLUGIN_ENABLE_<name>` — `AUTO` (default: detect platform and
-  dependencies on each configure), `ON` (require the plugin and fail when
-  prerequisites are absent), or `OFF` (skip the plugin and its dependency
-  probes). AUTO is preserved in the CMake cache across reconfiguration.
+- `ANYKEEP_DEVEL` — use development resource and plugin search paths;
+- `ANYKEEP_ENABLE_X11` — build components which access X11 directly;
+- `ANYKEEP_BUILD_MOBILE` — build the Qt Quick mobile application (automatic on Android);
+- `ANYKEEP_USE_CONAN` — resolve dependencies with Conan 2 during configuration (enabled by default on Windows and Android);
+- `ANYKEEP_XMPP_BACKEND` — select `IRIS` (default) or `QXMPP`;
+- `ANYKEEP_BUILD_BUNDLED_IRIS` and `ANYKEEP_BUILD_BUNDLED_QXMPP` — enable the respective bundled fallback;
+- `ANYKEEP_PLUGIN_ENABLE_<name>` — `AUTO` (default: detect platform and dependencies on each configure), `ON` (require the plugin and fail when prerequisites are absent), or `OFF` (skip the plugin and its dependency probes). AUTO is preserved in the CMake cache across reconfiguration.
 
-## Build DEB/RPM
+### Building Debian and Ubuntu packages
 
-Check ./admin/{deb,rpm}build.sh scripts.
+Native release packages use distribution-specific profiles:
+`sdk-ubuntu-24.04`, `sdk-ubuntu-26.04`, and `sdk-debian-13`.
+Build on the matching distribution with the profile's build dependencies installed:
 
 ```bash
-./admin/debbuild.sh qt6
+packaging/build-deb sdk-ubuntu-24.04 -us -uc
 ```
 
-## Build on Microsoft Windows
+See [packaging documentation](packaging/README.md) for source packages, other
+profiles, and PPA publishing. The legacy RPM helper still targets Qt 5 and
+is not part of the current Qt 6 release packaging.
 
-You need conan in your PATH. It's up to you how you install it. Then you need to enable
-Conan support in Qt Creator plugins. You need cmake and ninja in PATH too because
-Qt Creator doesn't pass their locations to Conan (just add those installed by
-Qt Maintenance tool). The remaining magic should work automatically.
+### Building on Microsoft Windows
+
+Install Conan 2, CMake, and Ninja and make them available in `PATH`.
+Select a Qt 6 MSVC kit in Qt Creator (or configure CMake directly).
+AnyKeep's CMake configuration invokes Conan automatically; no separate Qt
+Creator Conan plugin is required.
 
 Windows QCA3 uses WinCrypto (CNG/Schannel), WinGSS and Cyrus SASL. The source
 fallback builds Cyrus SASL with the matching MSVC runtime and embedded
@@ -119,10 +148,11 @@ the version and archive checksums are recorded in `dependencies.lock.json`.
 `ANYKEEP_CYRUS_SASL_ROOT` can select a matching static SDK on these platforms.
 Desktop Linux requires installed QCA with its Cyrus SASL provider and system
 SASL mechanisms (`libsasl2-modules` on Debian/Ubuntu); bundled QCA is rejected.
-Iris requires version 1.6.1 or newer and JDNS support. Bundled Iris enables
-JDNS explicitly, including in build trees that previously cached it off.
+Iris requires JDNS support and the minimum version specified in
+`dependencies.lock.json`. Bundled Iris enables JDNS explicitly, including in
+build trees that previously cached it off.
 
-### Creating Windows packages
+#### Creating Windows packages
 
 To build the MSI/interactive EXE installer, `wix.exe` from WiX Toolset must be
 available. The Microsoft Store MSIX target additionally uses `MakeAppx.exe`
@@ -142,7 +172,7 @@ MSIX launches `anykeep.exe` directly and lets Microsoft Store manage updates.
 
 ## Internationalization
 
-https://app.transifex.com/rion/anykeep
+Translations are maintained on [Transifex](https://app.transifex.com/rion/anykeep).
 
 Refresh all Qt TS catalogs (desktop, Android and Plasma) with
 `./admin/update-translations.sh`; see [translation maintenance](admin/README.md#updating-qt-translation-catalogs).
@@ -151,12 +181,12 @@ Refresh all Qt TS catalogs (desktop, Android and Plasma) with
 
 - [Media storage, encrypted local blobs, drafts, and remote caches](docs/media-storage-architecture.md)
 - [QML editor Markdown compatibility](docs/markdown-support.md)
+- [Portable backup format](docs/portable-backup-format.md)
+- [Windows update architecture](docs/windows-update-architecture.md)
 
-### Planned major featues
+See the [issue tracker](https://github.com/Ri0n/AnyKeep/issues) for planned
+features, bug reports, and enhancement requests.
 
-1. note encryption (QCA-based)
-2. AI-based classification
-3. more plugins for various popular systems
+## Credits and third-party assets
 
-## Credits and Third-Party Assets
-* **Icons**: Select icons used in this project are sourced from the [KDE Breeze Icons](https://kde.org) theme, licensed under the [GNU LGPLv2.1+](https://gnu.org).
+- **Icons:** Select icons used in this project are sourced from the [KDE Breeze Icons](https://kde.org) theme, licensed under the [GNU LGPLv2.1+](https://gnu.org).

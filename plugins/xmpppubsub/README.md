@@ -45,19 +45,19 @@ the storage key during device onboarding.
 
 ## Building
 
-The plugin is available on Linux/Unix, macOS, and Windows. The XMPP
+The plugin is available on Linux/Unix, macOS, Windows, and Android. The XMPP
 implementation is selected at configure time with `ANYKEEP_XMPP_BACKEND`:
 
-- `QXMPP` (default) requires QXmpp 1.11 or newer, its matching OMEMO library,
+- `QXMPP` (alternative backend) requires QXmpp 1.11 or newer, its matching OMEMO library,
   and QCoro Core for the selected Qt major version;
-- `IRIS` prefers an installed Iris CMake package exposing `Iris::Iris`. If no
+- `IRIS` (default) prefers an installed Iris CMake package exposing `Iris::Iris`. If no
   suitable system package exists, `ANYKEEP_BUILD_BUNDLED_IRIS=ON` enables the
   pinned FetchContent fallback. The fallback is enabled by default on Android,
   Windows, and macOS and disabled by default on Linux/Unix. When QCA itself is
   bundled, AnyKeep deliberately does not use a system Iris so both AnyKeep and
   Iris consume the same bundled QCA runtime.
 
-Both backends require Qt Network and Qt XML. Configure the default QXmpp build
+Both backends require Qt Network and Qt XML. Configure the default Iris build
 normally:
 
 ```sh
@@ -65,11 +65,11 @@ cmake -S . -B build
 cmake --build build
 ```
 
-Select Iris explicitly:
+Select QXmpp explicitly if needed:
 
 ```sh
-cmake -S . -B build-iris -DANYKEEP_XMPP_BACKEND=IRIS
-cmake --build build-iris
+cmake -S . -B build-qxmpp -DANYKEEP_XMPP_BACKEND=QXMPP
+cmake --build build-qxmpp
 ```
 
 The bundled Iris build uses AnyKeep's source-controlled upstream commit pin;

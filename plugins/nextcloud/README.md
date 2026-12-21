@@ -1,16 +1,18 @@
 # AnyKeep Nextcloud Notes storage
 
-This directory is intended to be copied to `AnyKeep/plugins/nextcloud`.
+The Nextcloud Notes storage plugin is part of AnyKeep's desktop and Android
+builds. It is selected automatically by CMake; no source tree changes are needed.
+To explicitly require it in a custom build, configure with
+`-DANYKEEP_PLUGIN_ENABLE_nextcloud=ON`.
 
-## Integration
+## Configuration
 
-1. Add `nextcloud` to `plugins_list` in `plugins/CMakeLists.txt`.
-2. Reconfigure CMake and build AnyKeep.
-3. Enable the plugin and enter:
-   - the base Nextcloud URL, including any installation subdirectory;
-   - the Nextcloud user name;
-   - an app password;
-   - a request timeout.
+Enable the plugin and enter:
+
+- the base Nextcloud URL, including any installation subdirectory;
+- the Nextcloud user name;
+- an app password;
+- a request timeout.
 
 Example server URL:
 
