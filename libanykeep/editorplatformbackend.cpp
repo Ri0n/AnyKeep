@@ -251,16 +251,21 @@ void EditorPlatformBackend::setEditor(NoteEditor *editor)
     // to register again until the format is toggled. Stale documents remove
     // their QSyntaxHighlighter automatically when they are destroyed.
     if (editor_) {
+        connect(editor_, &NoteEditor::spellCheckEnabledChanged, this, [this] {
+            applySpellCheckEnabled(editor_->spellCheckEnabled());
+        });
         connect(editor_, &NoteEditor::formatChanged, this, [this] {
             emit canInsertMediaChanged();
             emit canInsertAttachmentsChanged();
         });
         connect(editor_, &QObject::destroyed, this, [this] {
             editor_.clear();
+            applySpellCheckEnabled(true);
             emit canInsertMediaChanged();
             emit canInsertAttachmentsChanged();
         });
     }
+    applySpellCheckEnabled(editor_ ? editor_->spellCheckEnabled() : true);
     emit canInsertMediaChanged();
     emit canInsertAttachmentsChanged();
     // NotesManager switches its reusable QML documents after this C++ signal
@@ -822,6 +827,15 @@ bool EditorPlatformBackend::insertImageFragment(const NoteFragment &sourceFragme
 }
 
 void EditorPlatformBackend::setSpellCheckEnabled(bool enabled)
+{
+    if (editor_) {
+        editor_->setSpellCheckEnabled(enabled);
+        return;
+    }
+    applySpellCheckEnabled(enabled);
+}
+
+void EditorPlatformBackend::applySpellCheckEnabled(bool enabled)
 {
     if (spellCheckEnabled_ == enabled)
         return;

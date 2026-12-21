@@ -81,6 +81,8 @@ public:
     bool                  isMarkdown() const { return format_ != Note::PlainText; }
     Note::Format          format() const { return format_; }
     bool                  isDirty() const { return dirty_; }
+    bool                  spellCheckEnabled() const { return spellCheckEnabled_; }
+    void                  setSpellCheckEnabled(bool enabled);
     QUuid                 folderId() const { return note_.folderId(); }
     bool                  isFavorite() const { return note_.isFavorite(); }
     bool                  supportsFavorite() const;
@@ -216,6 +218,7 @@ signals:
     void textChanged();
     void formatChanged();
     void dirtyChanged();
+    void spellCheckEnabledChanged();
     void errorStringChanged();
     void folderIdChanged();
     void favoriteChanged();
@@ -263,6 +266,7 @@ private:
     bool                           contentDirty_ { false };
     bool                           metadataDirty_ { false };
     bool                           dirty_ { false };
+    bool                           spellCheckEnabled_ { true };
     bool                           localEditsStarted_ { false };
     bool                           applyingStorageRefresh_ { false };
     bool                           draftPersisted_ { false };

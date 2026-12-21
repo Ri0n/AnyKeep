@@ -12,6 +12,7 @@
 #include <QMimeData>
 #include <QMutexLocker>
 #include <QScopeGuard>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextDocument>
@@ -20,6 +21,7 @@
 
 #include "draftmanager.h"
 #include "draftstore.h"
+#include "editorplatformbackend.h"
 #include "localmediastore.h"
 #include "mediasource.h"
 #include "noteblockmodel.h"
@@ -129,10 +131,10 @@ Note plainNote(const QString &title = QStringLiteral("Title"), const QString &bo
 
 class FavoriteStorage final : public NoteStorage {
 public:
-    using NoteStorage::NoteStorage;
+    explicit FavoriteStorage(QString id = QStringLiteral("favorite-test")) : id_(std::move(id)) {}
 
     bool                init() override { return true; }
-    const QString       systemName() const override { return QStringLiteral("favorite-test"); }
+    const QString       systemName() const override { return id_; }
     const QString       name() const override { return QStringLiteral("Favorite test"); }
     QIcon               storageIcon() const override { return {}; }
     QIcon               noteIcon() const override { return {}; }
@@ -144,6 +146,9 @@ public:
     Note                createNote() override { return Note(new NoteData(this)); }
     bool                saveNote(const Note &) override { return true; }
     void                removeNote(const QString &) override {}
+
+private:
+    QString id_;
 };
 
 class RejectAllSpellCheckProvider final : public SpellCheckProvider {
@@ -164,6 +169,77 @@ class NoteEditorTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void spellCheckPreferenceIsSharedAndPersistsPerNote()
+    {
+        const auto oldOrganization = QCoreApplication::organizationName();
+        const auto oldDomain = QCoreApplication::organizationDomain();
+        const auto testOrganization = QStringLiteral("anykeep-spellcheck-test-")
+            + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        QCoreApplication::setOrganizationName(testOrganization);
+        QCoreApplication::setOrganizationDomain(testOrganization + QStringLiteral(".invalid"));
+        const auto cleanup = qScopeGuard([&] {
+            QSettings().clear();
+            QCoreApplication::setOrganizationName(oldOrganization);
+            QCoreApplication::setOrganizationDomain(oldDomain);
+        });
+
+        FavoriteStorage firstStorage(QStringLiteral("spellcheck-first"));
+        FavoriteStorage secondStorage(QStringLiteral("spellcheck-second"));
+        auto makeNote = [](FavoriteStorage &storage) {
+            auto note = storage.createNote();
+            note.setId(QStringLiteral("same/note-id"));
+            note.setTitle(QStringLiteral("Title"));
+            note.setText(QStringLiteral("Body"), Note::PlainText);
+            return note;
+        };
+        const auto firstNote = makeNote(firstStorage);
+        const auto secondNote = makeNote(secondStorage);
+        auto store = std::make_unique<MemoryDraftStore>();
+        auto *data = store.get();
+        DraftManager drafts(std::move(store));
+
+        {
+            NoteEditor first(firstNote, drafts);
+            NoteEditor second(secondNote, drafts);
+            EditorPlatformBackend firstView(&first);
+            EditorPlatformBackend otherView(&first);
+            QVERIFY(firstView.spellCheckEnabled());
+            QVERIFY(otherView.spellCheckEnabled());
+            QSignalSpy otherViewChanged(&otherView, &EditorPlatformBackend::spellCheckEnabledChanged);
+
+            firstView.setSpellCheckEnabled(false);
+            QVERIFY(!first.spellCheckEnabled());
+            QVERIFY(!otherView.spellCheckEnabled());
+            QCOMPARE(otherViewChanged.count(), 1);
+            QVERIFY(!first.isDirty());
+            QVERIFY(data->drafts.isEmpty());
+
+            firstView.setEditor(&second);
+            QVERIFY(firstView.spellCheckEnabled());
+            QVERIFY(!otherView.spellCheckEnabled());
+            firstView.setEditor(&first);
+            QVERIFY(!firstView.spellCheckEnabled());
+            QVERIFY(first.close());
+            QVERIFY(second.close());
+            QVERIFY(data->drafts.isEmpty());
+            QSettings settings;
+            settings.beginGroup(QStringLiteral("editor/noteSpellCheck/drafts"));
+            QVERIFY(settings.childKeys().isEmpty());
+        }
+
+        {
+            NoteEditor reopened(firstNote, drafts);
+            EditorPlatformBackend view(&reopened);
+            QVERIFY(!view.spellCheckEnabled());
+            view.setSpellCheckEnabled(true);
+            QVERIFY(!reopened.isDirty());
+            QVERIFY(reopened.close());
+        }
+        NoteEditor reopened(firstNote, drafts);
+        QVERIFY(reopened.spellCheckEnabled());
+        QVERIFY(reopened.close());
+    }
+
     void audioFilenameUsesManifestNotEditableTitle()
     {
         DraftManager   drafts(std::make_unique<MemoryDraftStore>());

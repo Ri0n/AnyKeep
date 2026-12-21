@@ -28,6 +28,7 @@ list(APPEND libanykeep_HDRS "${CMAKE_CURRENT_SOURCE_DIR}/iconutils.h")
 list(REMOVE_DUPLICATES libanykeep_SRCS)
 list(REMOVE_DUPLICATES libanykeep_HDRS)
 list(FILTER libanykeep_HDRS EXCLUDE REGEX "/notedocumenthistory\\.h$")
+list(FILTER libanykeep_HDRS EXCLUDE REGEX "/notespellcheckpreferences\\.h$")
 list(FILTER libanykeep_HDRS EXCLUDE REGEX "/localkeyrecoverypolicy\\.h$")
 list(FILTER libanykeep_HDRS EXCLUDE REGEX "/keychainservice\\.h$")
 list(FILTER libanykeep_HDRS EXCLUDE REGEX "/ptffolderindex\\.h$")
@@ -251,6 +252,7 @@ set(anykeep_CORE_HDRS
     noteblockmodel.h
     notedata.h
     noteeditor.h
+    notespellcheckpreferences.h
     notetitleresolver.h
     notepresentationorder.h
     notehighlighter.h

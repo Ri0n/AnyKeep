@@ -8,6 +8,7 @@
 #include "notetransfercontroller.h"
 
 #include <QScopeGuard>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -269,6 +270,7 @@ private slots:
     void backupCapturesLiveEditsWithoutPublication();
     void backupReportsFailedLoadsAndSupportsCancellation();
     void publishesDestinationBeforeDeletingSource();
+    void spellCheckPreferenceSurvivesDraftPublicationAndTransfer();
     void preservesSourceWhenDestinationPublicationFails();
     void synchronouslyFailedLoadDoesNotStrandDraft();
     void synchronouslyFailedSaveDoesNotStrandDraft();
@@ -714,6 +716,67 @@ void DraftManagerTransferTest::backupReportsFailedLoadsAndSupportsCancellation()
     QCOMPARE(cancelled->state(), StorageJob::Cancelled);
     QVERIFY(cancelled->result().storages.first().notes.isEmpty());
     delete cancelled;
+}
+
+void DraftManagerTransferTest::spellCheckPreferenceSurvivesDraftPublicationAndTransfer()
+{
+    const auto oldOrganization = QCoreApplication::organizationName();
+    const auto oldDomain = QCoreApplication::organizationDomain();
+    const auto testOrganization = QStringLiteral("anykeep-spellcheck-publication-test-")
+        + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QCoreApplication::setOrganizationName(testOrganization);
+    QCoreApplication::setOrganizationDomain(testOrganization + QStringLiteral(".invalid"));
+    const auto settingsCleanup = qScopeGuard([&] {
+        QSettings().clear();
+        QCoreApplication::setOrganizationName(oldOrganization);
+        QCoreApplication::setOrganizationDomain(oldDomain);
+    });
+
+    auto *source = registerStorage(std::make_unique<TransferStorage>(QStringLiteral("spellcheck-source")));
+    auto *destination = registerStorage(std::make_unique<TransferStorage>(QStringLiteral("spellcheck-destination")));
+    const auto cleanup = qScopeGuard([source, destination]() {
+        NoteManager::instance()->unregisterStorage(source);
+        NoteManager::instance()->unregisterStorage(destination);
+    });
+    DraftManager drafts(std::make_unique<MemoryDraftStore>());
+    QSignalSpy published(&drafts, &DraftManager::draftPublished);
+
+    QUuid draftId;
+    {
+        auto note = source->createNote();
+        note.setText(QString(), Note::Markdown);
+        NoteEditor editor(note, drafts);
+        editor.setText(QStringLiteral("Title\n\nBody"));
+        editor.setSpellCheckEnabled(false);
+        QVERIFY(editor.save());
+        draftId = editor.draftId();
+        // Emulate reopening an editing draft before it is published.
+    }
+    {
+        NoteEditor resumed(source->createNote(), drafts, draftId);
+        QVERIFY(!resumed.spellCheckEnabled());
+        QVERIFY(resumed.close());
+    }
+
+    QTRY_COMPARE(published.count(), 1);
+    QCOMPARE(source->notes_.size(), 1);
+    const auto note = source->notes_.constFirst();
+    {
+        NoteEditor reopened(note, drafts);
+        QVERIFY(!reopened.spellCheckEnabled());
+        QVERIFY(reopened.close());
+    }
+
+    // Moving a published note from the manager does not require an open editor.
+    const auto error = drafts.stageTransfer(note, destination->systemName(), {});
+    QVERIFY2(!error, qPrintable(error.message));
+    QTRY_COMPARE(published.count(), 2);
+    QCOMPARE(destination->notes_.size(), 1);
+    NoteEditor moved(destination->notes_.constFirst(), drafts);
+    QVERIFY(!moved.spellCheckEnabled());
+    moved.setSpellCheckEnabled(true);
+    QVERIFY(!moved.isDirty());
+    QVERIFY(moved.close());
 }
 
 void DraftManagerTransferTest::publishesDestinationBeforeDeletingSource()

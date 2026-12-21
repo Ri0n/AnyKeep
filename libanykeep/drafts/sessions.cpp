@@ -6,6 +6,7 @@
 #include "mediagarbagecollector.h"
 #include "notedata.h"
 #include "noteeditor.h"
+#include "notespellcheckpreferences.h"
 #include "notemanager.h"
 #include "notestorage.h"
 #include "notetagline.h"
@@ -642,8 +643,10 @@ DraftStoreError DraftManager::discard(const QUuid &draftId)
         MediaGarbageCollector::instance()->schedule();
     if (result.code == DraftStoreError::NotFound)
         result = {};
-    if (!result)
+    if (!result) {
+        NoteSpellCheckPreferences::forgetDraft(draftId);
         emit draftsChanged();
+    }
     return result;
 }
 
@@ -781,6 +784,7 @@ DraftStoreError DraftManager::queueDraftDeletion(const QUuid &draftId)
     if (removeError)
         return removeError;
 
+    NoteSpellCheckPreferences::forgetDraft(draftId);
     MediaGarbageCollector::instance()->schedule();
     emit draftsChanged();
     QTimer::singleShot(0, this, &DraftManager::publishPending);
