@@ -94,6 +94,16 @@ Desktop uses `NotesManagerWindow.qml`. Android starts in Recent mode and exposes
 swipe-right deletion plus Delete in the open-note toolbar. Desktop defaults to
 By storage. The same `NotesManagerPage.qml` implements both layouts.
 
+The desktop application lazily creates the manager host and releases it through
+`deleteLater()` after the QML close handler accepts the request. This releases
+its engine before its workspace and editor adapters; application-owned index,
+draft publication, providers and independent note windows remain alive. A hide
+or minimize is not a close. Geometry, navigation width, selected view and
+collapsed storage IDs are saved in QSettings. Storage expansion uses IDs rather
+than row positions, including when a storage becomes ready asynchronously.
+The close handler vetoes backup, checkpoint/close failures and unfinished
+workspace-owned operations, including publication follow-up.
+
 ## ABI
 
 The notes-manager migration originally introduced ABI version 2. The subsequent

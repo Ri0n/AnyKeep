@@ -150,6 +150,21 @@ bool NotesWorkspaceController::busy() const
 {
     return loading_ || pendingOperations_ > 0 || (folderOperations_ && folderOperations_->busy());
 }
+bool NotesWorkspaceController::hasPendingCloseWork() const
+{
+    if (busy() || metadataBatchBusy_ || movePreparationBusy_ || !pendingReorders_.isEmpty())
+        return true;
+    // A failed overlay update can leave bookkeeping for an already removed
+    // draft. Only outstanding publications can still need this workspace.
+    for (auto it = pendingFolderAssignments_.cbegin(); it != pendingFolderAssignments_.cend(); ++it) {
+        if (draftManager_->liveEditorForDraft(it.key()))
+            return true;
+        const auto draft = draftManager_->pendingDraft(it.key());
+        if (draft ? draft.value.operation == DraftRecord::Publish : draft.error.code != DraftStoreError::NotFound)
+            return true;
+    }
+    return false;
+}
 int     NotesWorkspaceController::noteCount() const { return notesModel_->noteCount(); }
 QString NotesWorkspaceController::searchText() const { return searchModel_->searchText(); }
 bool    NotesWorkspaceController::searchInBody() const { return searchModel_->searchInBody(); }

@@ -80,6 +80,7 @@ public:
     QString             currentFolderId() const;
     bool                loading() const { return loading_; }
     bool                busy() const;
+    bool                hasPendingCloseWork() const;
     bool                metadataBatchBusy() const { return metadataBatchBusy_; }
     bool                movePreparationBusy() const { return movePreparationBusy_; }
     QString             errorString() const { return errorString_; }

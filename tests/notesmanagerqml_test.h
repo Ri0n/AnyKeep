@@ -7,6 +7,7 @@ class NotesManagerQmlTest : public QObject {
 
 private slots:
     void loadsNotesManagerQmlShell();
+    void managerCloseReleasesHostAndRestoresViewState();
     void notesManagerFoldersTabInstantiatesInOwnerContext();
     void noteUpdatesKeepVisibleRowsAndCollapsedStorages();
     void groupedRowsRetainUniqueIdentityAcrossPages_data();

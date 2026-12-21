@@ -17,6 +17,19 @@ NotesSearchModel::NotesSearchModel(QObject *parent) : QSortFilterProxyModel(pare
     connect(this, &QAbstractItemModel::rowsInserted, this, &NotesSearchModel::rememberInsertedGroups);
 }
 
+NotesSearchModel::~NotesSearchModel()
+{
+    if (finder_) {
+        disconnect(finder_, nullptr, this, nullptr);
+        finder_->abort();
+    }
+}
+
+QString NotesSearchModel::storageIdForIndex(const QModelIndex &index) const
+{
+    return index.data(NotesModel::StorageIdRole).toString();
+}
+
 void NotesSearchModel::setSourceModel(QAbstractItemModel *source)
 {
     if (source == sourceModel())

@@ -14,6 +14,8 @@ Item {
     // describes the shape of the source model only: true for a native model
     // hierarchy, false for an already flattened projection with a depth role.
     property bool nativeModelHierarchy: false
+    // User-collapsed storage IDs, independent of row positions or delegates.
+    property var collapsedStorageIds: []
     // Recent contains only independent note rows, unlike the flattened
     // folders projection which still has group indentation.
     property bool flatNoteRows: false
@@ -233,14 +235,18 @@ Item {
             ignoreUnknownSignals: true
 
             function onStorageGroupReady(index) {
-                const row = treeView.rowAtIndex(index)
-                if (row >= 0)
-                    treeView.expand(row)
+                collection.expandStorageGroup(index)
             }
         }
         Component.onCompleted: Qt.callLater(function() {
-            if (collection.nativeModelHierarchy && treeView.model)
-                expandRecursively(-1, 1)
+            if (collection.nativeModelHierarchy && treeView.model) {
+                if (typeof treeView.model.storageIdForIndex === "function") {
+                    for (let i = 0; i < treeView.model.rowCount(); ++i)
+                        collection.expandStorageGroup(treeView.model.index(i, 0))
+                } else {
+                    expandRecursively(-1, 1)
+                }
+            }
             collection.scheduleIncrementalFetch()
         })
         delegate: TreeNoteListRow {
@@ -441,13 +447,35 @@ Item {
                 ? Boolean(groupCanCollapseProvider(item)) : item.groupHasChildren
     }
 
+    function expandStorageGroup(index) {
+        const model = treeView.model
+        if (typeof model.storageIdForIndex === "function"
+                && collapsedStorageIds.indexOf(model.storageIdForIndex(index)) >= 0)
+            return
+        const row = treeView.rowAtIndex(index)
+        if (row >= 0)
+            treeView.expand(row)
+    }
+
     function toggleGroup(item) {
         if (typeof groupToggleHandler === "function") {
             groupToggleHandler(item)
             return
         }
-        if (nativeModelHierarchy)
+        if (nativeModelHierarchy) {
+            if (item.groupKind === "storage" && item.storageId.length > 0) {
+                const ids = Array.from(collapsedStorageIds)
+                const index = ids.indexOf(item.storageId)
+                if (treeView.isExpanded(item.rowIndex)) {
+                    if (index < 0)
+                        ids.push(item.storageId)
+                } else if (index >= 0) {
+                    ids.splice(index, 1)
+                }
+                collapsedStorageIds = ids
+            }
             treeView.toggleExpanded(item.rowIndex)
+        }
     }
 
     function activateGroup(item) {
