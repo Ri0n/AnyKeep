@@ -45,6 +45,12 @@ These PPAs are for Ubuntu; on Debian, use the Debian release packages instead.
 - **macOS:** packages for Intel and Apple Silicon.
 - **Android:** APKs for arm64-v8a and x86_64 (Android 9 or newer).
 
+## Screenshots
+
+![AnyKeep desktop workflow – note windows, tray search, and a sticky note](https://www.anykeep.net/assets/desktop-workflow-cover.png)
+
+![A structured AnyKeep note with audio, a checklist, a table, a quote, and code](https://www.anykeep.net/assets/morning-desk.png)
+
 ## Building
 
 AnyKeep requires:
