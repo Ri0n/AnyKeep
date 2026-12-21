@@ -9,8 +9,18 @@ on:
     inputs:
       release_tag:
         description: Exact stable AnyKeep release tag
-        default: v4.0.30
+        required: true
         type: string
+      revision:
+        description: Debian packaging revision
+        default: '1'
+        type: string
+      publish:
+        description: Sign and submit to ppa:rion4ik/anykeep
+        default: false
+        type: boolean
+permissions:
+  contents: read
 jobs:
   source:
     runs-on: ubuntu-24.04
@@ -19,9 +29,9 @@ jobs:
       matrix:
         include:
           - series: noble
-            os: ubuntu-24.04
+            ubuntu: '24.04'
           - series: resolute
-            os: ubuntu-26.04
+            ubuntu: '26.04'
     # Use the target distribution's own Qt and Debian packaging tools.
     container: ubuntu:${{ matrix.series }}
     steps:
@@ -32,22 +42,83 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Prepare and extract source package
         shell: bash
         env:
           RELEASE_TAG: ${{ inputs.release_tag || 'v4.0.30' }}
+          REVISION: ${{ inputs.revision || '1' }}
+          SERIES: ${{ matrix.series }}
+          UBUNTU: ${{ matrix.ubuntu }}
         run: |
           set -euo pipefail
+          [[ "$REVISION" =~ ^[1-9][0-9]*$ ]]
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          packaging/prepare-source "$RELEASE_TAG" ${{ matrix.series }} 1 source-debs
-          dpkg-source -x source-debs/*.dsc extracted
+          version="${RELEASE_TAG#v}-$REVISION~ubuntu$UBUNTU.1"
+          bash -n packaging/sign-and-publish
+          packaging/prepare-source "$RELEASE_TAG" "$SERIES" "$REVISION~ubuntu$UBUNTU.1" source-debs
+          dpkg-source -x "source-debs/anykeep_${version}.dsc" extracted
+          test "$(dpkg-parsechangelog -l extracted/debian/changelog -S Version)" = "$version"
+          test "$(dpkg-parsechangelog -l extracted/debian/changelog -S Distribution)" = "$SERIES"
           test "$(cat extracted/anykeep.version)" = "${RELEASE_TAG#v}"
           test -f extracted/3rdparty/qtsingleapplication/CMakeLists.txt
           grep -q 'ANYKEEP_ALLOW_SOURCE_DEPENDENCY_FALLBACKS=OFF' extracted/debian/build-profile.mk
           grep -q 'ANYKEEP_PLUGIN_ENABLE_xmpppubsub=ON' extracted/debian/build-profile.mk
           test "$(cat extracted/debian/source/format)" = '3.0 (quilt)'
           git diff --exit-code
+          (cd source-debs && sha256sum *.tar.* *.dsc *.changes *.buildinfo > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v7
         with:
           name: anykeep-source-${{ matrix.series }}
           path: source-debs/
+          if-no-files-found: error
+
+  publish:
+    if: >-
+      github.repository == 'Ri0n/AnyKeep' &&
+      github.ref == 'refs/heads/master' &&
+      github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: source
+    runs-on: ubuntu-24.04
+    environment: ppa-publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - series: noble
+            ubuntu: '24.04'
+          - series: resolute
+            ubuntu: '26.04'
+    concurrency:
+      group: anykeep-ppa-${{ matrix.series }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: anykeep-source-${{ matrix.series }}
+          path: source-debs
+      - name: Verify stable release and artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName \
+            | jq -e --arg tag "$RELEASE_TAG" '.tagName == $tag and (.isDraft or .isPrerelease | not)'
+          (cd source-debs && sha256sum -c SHA256SUMS.txt)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends devscripts dput gnupg
+      - name: Sign and submit source package
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          REVISION: ${{ inputs.revision }}
+          SERIES: ${{ matrix.series }}
+          UBUNTU: ${{ matrix.ubuntu }}
+          PPA_GPG_FINGERPRINT: ${{ vars.PPA_GPG_FINGERPRINT }}
+          PPA_GPG_PRIVATE_KEY: ${{ secrets.PPA_GPG_PRIVATE_KEY }}
+          PPA_GPG_PASSPHRASE: ${{ secrets.PPA_GPG_PASSPHRASE }}
+        run: bash packaging/sign-and-publish source-debs

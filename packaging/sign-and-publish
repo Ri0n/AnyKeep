@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Run only from the protected signing job, with its verified source artifacts.
+set -euo pipefail
+[[ $# == 1 ]]
+cd "$1"
+[[ "$RELEASE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ && "$REVISION" =~ ^[1-9][0-9]*$ ]]
+case "$SERIES:$UBUNTU" in
+    noble:24.04|resolute:26.04) ;;
+    *) echo "Unsupported Ubuntu series" >&2; exit 1 ;;
+esac
+version="${RELEASE_TAG#v}-$REVISION~ubuntu$UBUNTU.1"
+stem="anykeep_$version"
+changes="${stem}_source.changes"
+test -f "$changes"
+grep -Fx 'Source: anykeep' "$changes"
+grep -Fx "Distribution: $SERIES" "$changes"
+grep -Fx "Version: $version" "$changes"
+
+# Avoid re-uploading an already accepted version. Never reuse a deleted or
+# superseded Debian version; the archive may have retained its file names.
+records=$(curl --fail --silent --show-error --get \
+    'https://api.launchpad.net/1.0/~rion4ik/+archive/ubuntu/anykeep' \
+    --data-urlencode 'ws.op=getPublishedSources' \
+    --data-urlencode 'source_name=anykeep' \
+    --data-urlencode 'exact_match=true' \
+    --data-urlencode "distro_series=https://api.launchpad.net/1.0/ubuntu/$SERIES" \
+    --data-urlencode "version=$version")
+jq -e '.entries | type == "array"' <<< "$records" >/dev/null
+if jq -e '.entries | any(.status == "Pending" or .status == "Published")' <<< "$records" >/dev/null; then
+    echo "$version already accepted by Launchpad"
+    exit 0
+fi
+if jq -e '.entries | length > 0' <<< "$records" >/dev/null; then
+    echo "$version has already been used; increment the packaging revision" >&2
+    exit 1
+fi
+
+: "${PPA_GPG_PRIVATE_KEY:?Configure the ppa-publish environment signing key}"
+: "${PPA_GPG_FINGERPRINT:?Configure the signing key fingerprint}"
+[[ "$PPA_GPG_FINGERPRINT" =~ ^[A-Fa-f0-9]{40}$ ]]
+umask 077
+export GNUPGHOME
+GNUPGHOME=$(mktemp -d)
+trap 'gpgconf --kill all || true; rm -rf "$GNUPGHOME"' EXIT
+printf '%s\n' "$PPA_GPG_PRIVATE_KEY" | gpg --batch --import
+unset PPA_GPG_PRIVATE_KEY
+fingerprint=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="sec"{primary=1;next} $1=="fpr" && primary{print $10;primary=0}')
+test "$fingerprint" = "${PPA_GPG_FINGERPRINT^^}"
+printf '%s' "${PPA_GPG_PASSPHRASE:-}" > "$GNUPGHOME/passphrase"
+unset PPA_GPG_PASSPHRASE
+cat > "$GNUPGHOME/sign-gpg" <<'EOF'
+#!/usr/bin/env bash
+exec gpg --batch --pinentry-mode loopback --passphrase-file "$GNUPGHOME/passphrase" "$@"
+EOF
+chmod 700 "$GNUPGHOME/sign-gpg"
+debsign "-k$fingerprint" "-p$GNUPGHOME/sign-gpg" "$changes"
+for file in "${stem}.dsc" "${stem}_source.buildinfo" "$changes"; do
+    gpg --batch --verify "$file"
+done
+dput ppa:rion4ik/anykeep "$changes"
+echo "Submitted $version to Launchpad; acceptance and building are asynchronous."
