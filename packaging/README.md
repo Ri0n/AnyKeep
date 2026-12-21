@@ -49,6 +49,23 @@ dh-cmake-compat). The source builder itself resolves all Build-Depends
 from APT. Existing native binary packaging continues to use
 `packaging/build-deb`.
 
+To publish through CI, use the protected GitHub environment `ppa-publish`
+with variable `PPA_GPG_FINGERPRINT` and secrets `PPA_GPG_PRIVATE_KEY`
+and `PPA_GPG_PASSPHRASE` (if the key is passphrase-protected). Restrict
+the environment to the master branch. The upload target is fixed to
+`ppa:rion4ik/anykeep`; its dependency archive is `ppa:psi-plus/libs`.
+
+```sh
+gh workflow run ppa-source.yml --ref master -f release_tag=v4.0.30 -f revision=1 -f publish=true
+```
+
+Omit `publish=true` to prepare unsigned artifacts only. Publishing is allowed
+only from master, after both source-package jobs succeed, for an existing
+non-prerelease GitHub release. Each Ubuntu series gets its own Debian version
+suffix. A previously accepted version is skipped; increment the revision for
+a new packaging attempt. Check Launchpad for source acceptance and build
+results after upload.
+
 The legacy qt6-noble QXmpp profile is not suitable for a network-isolated PPA.
 
 The selected Qt major is copied into `debian/build-profile.mk`, so it remains
