@@ -88,6 +88,7 @@ notes index.
 opening, undo state and the current shared `NoteEditor` lease. The application
 owns `NoteOperationsController` through `DraftManager`: it prepares moves and
 copies, bulk metadata changes and reorder jobs independently of UI instances.
+The busy state concerns active operation jobs, not durable draft publication.
 `FolderCatalogManager` owns the single folder operations controller for its
 catalog. Draft leases, checkpoints and durable publication remain inside
 `NoteEditor` and `DraftManager`; the catalog consumes the final routed folder

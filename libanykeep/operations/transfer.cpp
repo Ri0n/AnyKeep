@@ -6,12 +6,9 @@
 #include "notemanager.h"
 #include "notesindex.h"
 #include "notestorage.h"
-#include "notetransfercontroller.h"
 #include "storagejob.h"
 
-#include <QCoreApplication>
 #include <QSet>
-#include <QTimer>
 #include <algorithm>
 #include <memory>
 #include <utility>
@@ -25,115 +22,70 @@ bool NoteOperationsController::moveNote(const QString &sourceStorageId, const QS
 }
 
 bool NoteOperationsController::moveNoteAt(const QString &sourceStorageId, const QString &noteId,
-                                          const QString &destinationStorageId, const QUuid &reorderBatchId,
-                                          int reorderIndex, std::function<void(bool, const QString &)> prepared)
+                                          const QString &destinationStorageId, const Reorder &reorder,
+                                          int index, std::function<void(bool, const QString &)> prepared)
 {
-    const auto reportPrepared = [prepared = std::move(prepared)](bool success, const QString &error = {}) {
+    const auto report = [this, reorder, index, prepared = std::move(prepared)](bool success) {
+        const auto error = success ? QString() : errorString_;
+        if (!success)
+            completePendingReorderMove(reorder, index, {});
         if (prepared)
             prepared(success, error);
         return success;
     };
-    if (sourceStorageId.isEmpty() || noteId.isEmpty() || destinationStorageId.isEmpty()
-        || sourceStorageId == destinationStorageId) {
-        return reportPrepared(false);
-    }
     setError({});
+    if (sourceStorageId.isEmpty() || noteId.isEmpty() || destinationStorageId.isEmpty()
+        || sourceStorageId == destinationStorageId)
+        return report(false);
 
-    QUuid       pendingDraftId;
-    NoteEditor *liveEditor = nullptr;
+    if (const auto draftId = sourceDraftId(sourceStorageId, noteId); !draftId.isNull())
+        return report(moveDraftTo(draftId, destinationStorageId, reorder, index));
     if (sourceStorageId == DraftManager::draftsStorageId()) {
-        pendingDraftId = QUuid(noteId);
-        if (pendingDraftId.isNull()) {
-            setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "The draft identifier is invalid"));
-            return reportPrepared(false, errorString_);
-        }
-        liveEditor = draftManager_->liveEditorForDraft(pendingDraftId);
-    } else {
-        liveEditor         = draftManager_->liveEditorForNote(sourceStorageId, noteId);
-        const auto pending = draftManager_->pendingDraftForNote(sourceStorageId, noteId);
-        if (pending) {
-            pendingDraftId = pending.value.id;
-        } else {
-            const QUuid presentedDraftId(noteId);
-            const auto  presentedDraft = draftManager_->pendingDraft(presentedDraftId);
-            if (presentedDraft && presentedDraft.value.storageId == sourceStorageId)
-                pendingDraftId = presentedDraftId;
-        }
+        setError(Strings::tr("The draft identifier is invalid"));
+        return report(false);
     }
 
-    if (!liveEditor && !pendingDraftId.isNull())
-        liveEditor = draftManager_->liveEditorForDraft(pendingDraftId);
-
-    // A live note has one canonical in-process model. Moving it is only a
-    // persistence-target change for that model; no view closes and no second
-    // destination editor/draft is created.
-    if (liveEditor) {
-        if (!retargetEditor(liveEditor, destinationStorageId))
-            return reportPrepared(false, errorString_);
-        trackPendingMove(liveEditor->draftId(), { reorderBatchId, reorderIndex, false });
-        return reportPrepared(true);
-    }
-
-    // A persisted draft with no live view can be retargeted directly. Its
-    // existing removeSource* fields make this restart-safe.
-    if (!pendingDraftId.isNull()) {
-        const auto error = draftManager_->moveDraft(pendingDraftId, destinationStorageId);
-        if (error) {
-            setError(error.message);
-            return reportPrepared(false, error.message);
-        }
-        trackPendingMove(pendingDraftId, { reorderBatchId, reorderIndex, false });
-        return reportPrepared(true);
-    }
-
-    auto      *manager = NoteManager::instance();
+    auto *manager = NoteManager::instance();
     const auto storage = manager->storage(sourceStorageId);
-    auto      *job     = manager->loadNoteAsync(sourceStorageId, noteId, this);
-    if (!job) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "Could not start loading the selected note"));
-        return reportPrepared(false, errorString_);
-    }
-    beginOperation();
-    const auto loaded = [this, job, sourceStorageId, noteId, destinationStorageId, reorderBatchId, reorderIndex,
-                         reportPrepared]() {
-        if (job->state() == StorageJob::Succeeded
-            && (draftManager_->liveEditorForNote(sourceStorageId, noteId)
-                || draftManager_->pendingDraftForNote(sourceStorageId, noteId))) {
-            job->deleteLater();
-            const bool started = moveNoteAt(sourceStorageId, noteId, destinationStorageId, reorderBatchId,
-                                             reorderIndex, reportPrepared);
-            if (!started)
-                completePendingReorderMove(reorderBatchId, reorderIndex, {});
-            endOperation();
+    observeJob(manager->loadNoteAsync(sourceStorageId, noteId, this), storage,
+               [this, sourceStorageId, noteId, destinationStorageId, reorder, index, report](NoteLoadJob *job) {
+        if (job->state() != StorageJob::Succeeded) {
+            setError(job->error().message.isEmpty() ? Strings::tr("Failed to load the note for moving")
+                                                    : job->error().message);
+            report(false);
             return;
         }
-        bool    staged = false;
-        QString error;
-        if (job->state() == StorageJob::Succeeded) {
-            staged = beginMove(job->result(), destinationStorageId, reorderBatchId, reorderIndex);
-            if (!staged)
-                error = errorString_;
-        } else if (job->state() != StorageJob::Cancelled) {
-            error = job->error().message.isEmpty()
-                ? QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                              "Failed to load the note for moving")
-                : job->error().message;
-            setError(error);
+        // Another view may have opened the source while the load was in flight.
+        if (const auto draftId = sourceDraftId(sourceStorageId, noteId); !draftId.isNull()) {
+            report(moveDraftTo(draftId, destinationStorageId, reorder, index));
+            return;
         }
-        if (!staged)
-            completePendingReorderMove(reorderBatchId, reorderIndex, {});
-        job->deleteLater();
-        endOperation();
-        reportPrepared(staged, error);
-    };
-    connect(job, &StorageJob::finished, this, loaded);
-    if (job->isFinished()) {
-        QTimer::singleShot(0, this, loaded);
-    } else {
-        observeStorageRemoval(job, storage);
+        QUuid draftId;
+        const QUuid folderId = effectiveFolderId(job->result());
+        if (const auto error = draftManager_->stageTransfer(job->result(), destinationStorageId, folderId, &draftId)) {
+            setError(error.message);
+            report(false);
+            return;
+        }
+        trackPendingMove(draftId, reorder, index);
+        if (!folderId.isNull())
+            folderOperations_->prepareNativeFolderTree(destinationStorageId);
+        report(true);
+    });
+    return true;
+}
+
+bool NoteOperationsController::moveDraftTo(const QUuid &draftId, const QString &destinationStorageId,
+                                           const Reorder &reorder, int index)
+{
+    if (auto *editor = draftManager_->liveEditorForDraft(draftId)) {
+        if (!retargetEditor(editor, destinationStorageId))
+            return false;
+    } else if (const auto error = draftManager_->moveDraft(draftId, destinationStorageId)) {
+        setError(error.message);
+        return false;
     }
+    trackPendingMove(draftId, reorder, index);
     return true;
 }
 
@@ -157,95 +109,61 @@ bool NoteOperationsController::retargetEditor(NoteEditor *editor, const QString 
 bool NoteOperationsController::copyNote(const QString &sourceStorageId, const QString &noteId,
                                         const QString &destinationStorageId)
 {
-    if (sourceStorageId.isEmpty() || noteId.isEmpty() || destinationStorageId.isEmpty()
-        || sourceStorageId == destinationStorageId) {
-        return false;
-    }
     setError({});
+    if (sourceStorageId.isEmpty() || noteId.isEmpty() || destinationStorageId.isEmpty()
+        || sourceStorageId == destinationStorageId)
+        return false;
 
-    QUuid pendingDraftId;
-    if (sourceStorageId == DraftManager::draftsStorageId()) {
-        pendingDraftId = QUuid(noteId);
-    } else {
-        const auto pending = draftManager_->pendingDraftForNote(sourceStorageId, noteId);
-        if (pending) {
-            pendingDraftId = pending.value.id;
-        } else {
-            const QUuid presentedDraftId(noteId);
-            const auto  presentedDraft = draftManager_->pendingDraft(presentedDraftId);
-            if (presentedDraft && presentedDraft.value.storageId == sourceStorageId)
-                pendingDraftId = presentedDraftId;
-        }
-    }
-    if (!pendingDraftId.isNull()) {
-        if (auto *liveEditor = draftManager_->liveEditorForDraft(pendingDraftId)) {
-            if (!liveEditor->save()) {
-                setError(liveEditor->errorString());
-                return false;
-            }
-        }
-        const auto error = draftManager_->copyDraft(pendingDraftId, destinationStorageId);
-        if (error) {
-            setError(error.message);
-            return false;
-        }
-        return true;
-    }
+    if (const auto draftId = sourceDraftId(sourceStorageId, noteId); !draftId.isNull())
+        return copyDraftTo(draftId, destinationStorageId);
 
-    const auto stageAndPublish = [this, destinationStorageId](const Note &source, bool folderUserOverride = false) {
-        QUuid draftId;
-        if (!stageCopy(source, destinationStorageId, &draftId, folderUserOverride))
-            return false;
-        draftManager_->publishPending();
-        return true;
-    };
+    auto *manager = NoteManager::instance();
+    const auto storage = manager->storage(sourceStorageId);
+    observeJob(manager->loadNoteAsync(sourceStorageId, noteId, this), storage,
+               [this, sourceStorageId, noteId, destinationStorageId](NoteLoadJob *job) {
+        if (job->state() != StorageJob::Succeeded) {
+            setError(job->error().message.isEmpty() ? Strings::tr("Failed to load the note for copying")
+                                                    : job->error().message);
+            return;
+        }
+        if (const auto draftId = sourceDraftId(sourceStorageId, noteId); !draftId.isNull()) {
+            copyDraftTo(draftId, destinationStorageId);
+            return;
+        }
+        copySnapshot(job->result(), destinationStorageId);
+    });
+    return true;
+}
 
-    if (auto *editor = draftManager_->liveEditorForNote(sourceStorageId, noteId)) {
+bool NoteOperationsController::copyDraftTo(const QUuid &draftId, const QString &destinationStorageId)
+{
+    if (auto *editor = draftManager_->liveEditorForDraft(draftId)) {
         if (!editor->save()) {
             setError(editor->errorString());
             return false;
         }
-        return stageAndPublish(editor->note(), editor->folderUserOverride());
+        // A clean editor owns a lease but does not necessarily have a draft on disk.
+        if (!editor->hasPersistedDraft())
+            return copySnapshot(editor->note(), destinationStorageId, editor->folderUserOverride());
     }
-
-    auto *manager = NoteManager::instance();
-    auto *job = manager->loadNoteAsync(sourceStorageId, noteId, this);
-    if (!job) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "Could not start loading the selected note"));
+    if (const auto error = draftManager_->copyDraft(draftId, destinationStorageId)) {
+        setError(error.message);
         return false;
     }
-    beginOperation();
-    const auto finished = [this, job, sourceStorageId, noteId, destinationStorageId]() {
-        if (job->state() != StorageJob::Succeeded) {
-            if (job->state() != StorageJob::Cancelled)
-                setError(job->error().message.isEmpty()
-                    ? QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                                  "Failed to load the note for copying")
-                                                        : job->error().message);
-            job->deleteLater();
-            endOperation();
-            return;
-        }
-        if (draftManager_->liveEditorForNote(sourceStorageId, noteId)
-            || draftManager_->pendingDraftForNote(sourceStorageId, noteId)) {
-            job->deleteLater();
-            copyNote(sourceStorageId, noteId, destinationStorageId);
-            endOperation();
-            return;
-        }
-        const Note source = job->result();
-        job->deleteLater();
-        QUuid draftId;
-        if (stageCopy(source, destinationStorageId, &draftId))
-            draftManager_->publishPending();
-        endOperation();
-    };
-    connect(job, &StorageJob::finished, this, finished);
-    if (job->isFinished())
-        QTimer::singleShot(0, this, finished);
-    else
-        observeStorageRemoval(job, manager->storage(sourceStorageId));
+    return true;
+}
+
+bool NoteOperationsController::copySnapshot(const Note &note, const QString &destinationStorageId, bool folderOverride)
+{
+    const QUuid folderId = effectiveFolderId(note);
+    const auto error = draftManager_->stageStorageTransfer(note, destinationStorageId, folderId, nullptr,
+                                                          folderOverride, DraftManager::TransferKind::Copy);
+    if (error) {
+        setError(error.message);
+        return false;
+    }
+    if (!folderId.isNull())
+        folderOperations_->prepareNativeFolderTree(destinationStorageId);
     return true;
 }
 
@@ -259,8 +177,7 @@ bool NoteOperationsController::moveSelectedNotes(const QVariantList &notes, cons
                                                  MoveCompletion completion)
 {
     if (movePreparationBusy_) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "Another bulk note operation is still running"));
+        setError(Strings::tr("Another bulk note operation is still running"));
         return false;
     }
     return startNoteMoves(notes, destinationStorageId, {}, false, std::move(completion));
@@ -273,8 +190,7 @@ bool NoteOperationsController::startNoteMoves(const QVariantList &notes, const Q
         return false;
     const auto destinationStorage = NoteManager::instance()->storage(destinationStorageId);
     if (!destinationStorage || !destinationStorage->canAcceptWrites()) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "The destination storage is unavailable"));
+        setError(Strings::tr("The destination storage is unavailable"));
         return false;
     }
     setError({});
@@ -298,71 +214,44 @@ bool NoteOperationsController::startNoteMoves(const QVariantList &notes, const Q
     if (sources.isEmpty())
         return false;
 
-    const bool  reorderSupported = destinationStorage->supportsNoteReordering();
-    const auto  indexed          = NoteManager::instance()->notesIndex()->notes(destinationStorageId);
-    QList<Note> remaining;
-    remaining.reserve(indexed.size());
-    for (const auto &note : indexed) {
-        const QString key = destinationStorageId + QLatin1Char('\n') + note.id();
-        if (!seen.contains(key))
-            remaining.append(note);
-    }
+    const auto pendingMoveCount = std::count_if(sources.cbegin(), sources.cend(), [&](const Source &source) {
+        return source.storageId != destinationStorageId;
+    });
+    const bool hasSameStorageNotes = pendingMoveCount < sources.size();
+    if (!pendingMoveCount && completion)
+        return false;
 
-    QString afterNoteId;
-    if (reorderSupported) {
-        qsizetype insertionIndex = 0;
+    Reorder reorder;
+    if (destinationStorage->supportsNoteReordering()) {
+        reorder = std::make_shared<PendingReorder>();
+        reorder->storage = destinationStorage;
+        reorder->pendingMoves = pendingMoveCount;
         if (!anchorNoteId.isEmpty()) {
-            const auto anchor = std::find_if(remaining.cbegin(), remaining.cend(),
-                                             [&anchorNoteId](const Note &note) { return note.id() == anchorNoteId; });
-            if (anchor == remaining.cend()) {
-                setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                            "The note used as the drop boundary is no longer available"));
+            bool found = false;
+            for (const auto &note : NoteManager::instance()->notesIndex()->notes(destinationStorageId)) {
+                if (seen.contains(destinationStorageId + QLatin1Char('\n') + note.id()))
+                    continue;
+                if (note.id() == anchorNoteId) {
+                    found = true;
+                    if (insertAfter)
+                        reorder->afterNoteId = note.id();
+                    break;
+                }
+                reorder->afterNoteId = note.id();
+            }
+            if (!found) {
+                setError(Strings::tr("The note used as the drop boundary is no longer available"));
                 return false;
             }
-            insertionIndex = std::distance(remaining.cbegin(), anchor) + (insertAfter ? 1 : 0);
         }
-        if (insertionIndex > 0)
-            afterNoteId = remaining.at(insertionIndex - 1).id();
-    }
-
-    int sameStorageCount = 0;
-    int pendingMoveCount = 0;
-    for (const auto &source : std::as_const(sources)) {
-        if (source.storageId == destinationStorageId)
-            ++sameStorageCount;
-        else
-            ++pendingMoveCount;
-    }
-
-    if (pendingMoveCount == 0) {
-        if (completion)
-            return false;
-        if (!reorderSupported)
-            return true;
-        QStringList noteIds;
-        noteIds.reserve(sources.size());
         for (const auto &source : std::as_const(sources))
-            noteIds.append(source.noteId);
-        return startStorageReorder(destinationStorage, noteIds, afterNoteId);
+            reorder->orderedNoteIds.append(source.storageId == destinationStorageId ? source.noteId : QString());
     }
-
-    QUuid reorderBatchId;
-    if (reorderSupported) {
-        reorderBatchId = QUuid::createUuid();
-        PendingReorder batch;
-        batch.storage      = destinationStorage;
-        batch.afterNoteId  = afterNoteId;
-        batch.pendingMoves = pendingMoveCount;
-        batch.orderedNoteIds.reserve(sources.size());
-        for (const auto &source : std::as_const(sources)) {
-            batch.orderedNoteIds.append(source.storageId == destinationStorageId ? source.noteId : QString());
-        }
-        pendingReorders_.insert(reorderBatchId, std::move(batch));
-    }
+    if (!pendingMoveCount)
+        return !reorder || startStorageReorder(destinationStorage, reorder->orderedNoteIds, reorder->afterNoteId);
 
     struct Preparation {
-        int          remaining { 0 };
-        int          failed { 0 };
+        qsizetype    remaining { 0 };
         QString      firstError;
         QVariantList prepared;
     };
@@ -382,23 +271,20 @@ bool NoteOperationsController::startNoteMoves(const QVariantList &notes, const Q
 
         std::function<void(bool, const QString &)> prepared;
         if (preparation) {
-            prepared = [this, preparation, source, completion](bool success, const QString &error) {
+            prepared = [this, preparation, source, completion, pendingMoveCount](bool success, const QString &error) {
                 if (success) {
                     preparation->prepared.append(QVariantMap {
                         { QStringLiteral("storageId"), source.storageId },
                         { QStringLiteral("noteId"), source.noteId },
                     });
-                } else {
-                    ++preparation->failed;
-                    if (preparation->firstError.isEmpty())
-                        preparation->firstError = error;
+                } else if (preparation->firstError.isEmpty()) {
+                    preparation->firstError = error;
                 }
                 if (--preparation->remaining > 0)
                     return;
-                if (preparation->failed > 0) {
-                    auto summary
-                        = QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                                    "%n selected note(s) could not be queued for moving", nullptr, preparation->failed);
+                const int failed = int(pendingMoveCount - preparation->prepared.size());
+                if (failed) {
+                    auto summary = Strings::tr("%n selected note(s) could not be queued for moving", nullptr, failed);
                     if (!preparation->firstError.isEmpty())
                         summary += QStringLiteral(": ") + preparation->firstError;
                     setError(summary);
@@ -408,23 +294,16 @@ bool NoteOperationsController::startNoteMoves(const QVariantList &notes, const Q
                 emit movePreparationBusyChanged();
             };
         }
-        const bool moveStarted = moveNoteAt(source.storageId, source.noteId, destinationStorageId, reorderBatchId,
-                                            int(i), std::move(prepared));
-        started                = moveStarted || started;
-        if (!moveStarted)
-            completePendingReorderMove(reorderBatchId, int(i), {});
+        started = moveNoteAt(source.storageId, source.noteId, destinationStorageId, reorder, int(i),
+                             std::move(prepared)) || started;
     }
-    return started || sameStorageCount > 0;
+    return started || hasSameStorageNotes;
 }
 
 bool NoteOperationsController::startStorageReorder(NoteStorage *storage, const QStringList &noteIds,
                                                    const QString &afterNoteId)
 {
-    if (!storage || noteIds.isEmpty())
-        return false;
-    if (!storage->supportsNoteReordering())
-        return true;
-    beginOperation();
+    Q_ASSERT(storage && storage->supportsNoteReordering() && !noteIds.isEmpty());
     trackReorderJob(storage->reorderNotesAsync(noteIds, afterNoteId, this), storage);
     return true;
 }
@@ -432,157 +311,35 @@ bool NoteOperationsController::startStorageReorder(NoteStorage *storage, const Q
 bool NoteOperationsController::reorderBetween(NoteStorage *storage, const QStringList &noteIds,
                                                const QDateTime &newer, const QDateTime &older)
 {
-    if (!storage)
-        return false;
+    Q_ASSERT(storage && !noteIds.isEmpty());
     setError({});
-    beginOperation();
     trackReorderJob(storage->reorderNotesBetweenAsync(noteIds, newer, older, this), storage);
     return true;
 }
 
 void NoteOperationsController::trackReorderJob(NoteReorderJob *job, NoteStorage *storage)
 {
-    if (!job) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController", "Failed to reorder the note"));
-        endOperation();
-        return;
-    }
-    const auto finished = [this, job]() {
-        if (job->state() != StorageJob::Succeeded && job->state() != StorageJob::Cancelled) {
-            setError(job->error().message.isEmpty()
-                ? QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                              "Failed to reorder the note")
-                : job->error().message);
-        }
-        job->deleteLater();
-        endOperation();
-    };
-    connect(job, &StorageJob::finished, this, finished);
-    if (job->isFinished())
-        QTimer::singleShot(0, this, finished);
-    else
-        observeStorageRemoval(job, storage);
+    observeJob(job, storage, [this](NoteReorderJob *finished) {
+        if (finished->state() == StorageJob::Failed)
+            setError(finished->error().message.isEmpty() ? Strings::tr("Failed to reorder the note")
+                                                         : finished->error().message);
+    });
 }
 
-void NoteOperationsController::completePendingReorderMove(const QUuid &batchId, int index,
+void NoteOperationsController::completePendingReorderMove(const Reorder &reorder, int index,
                                                           const QString &destinationNoteId)
 {
-    if (batchId.isNull())
+    if (!reorder)
         return;
-    auto it = pendingReorders_.find(batchId);
-    if (it == pendingReorders_.end())
-        return;
-    if (index >= 0 && index < it->orderedNoteIds.size())
-        it->orderedNoteIds[index] = destinationNoteId;
-    it->pendingMoves = qMax(0, it->pendingMoves - 1);
-    if (it->pendingMoves > 0)
+    Q_ASSERT(index >= 0 && index < reorder->orderedNoteIds.size() && reorder->pendingMoves > 0);
+    reorder->orderedNoteIds[index] = destinationNoteId;
+    if (--reorder->pendingMoves)
         return;
 
-    const auto  batch = pendingReorders_.take(batchId);
-    QStringList reorderedIds;
-    reorderedIds.reserve(batch.orderedNoteIds.size());
-    for (const auto &noteId : batch.orderedNoteIds) {
-        if (!noteId.isEmpty())
-            reorderedIds.append(noteId);
-    }
-    if (!reorderedIds.isEmpty() && batch.storage)
-        startStorageReorder(batch.storage, reorderedIds, batch.afterNoteId);
-}
-
-bool NoteOperationsController::stageCopy(const Note &source, const QString &destinationStorageId, QUuid *draftId,
-                                         bool folderUserOverride)
-{
-    auto destinationStorage = NoteManager::instance()->storage(destinationStorageId);
-    if (source.isNull() || !destinationStorage || !destinationStorage->canAcceptWrites()) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "The destination storage is unavailable"));
-        return false;
-    }
-    const auto   formats           = destinationStorage->availableFormats();
-    Note::Format destinationFormat = source.format();
-    if (!formats.contains(destinationFormat)) {
-        const QList<Note::Format> conversionPreference {
-            Note::Markdown,
-            Note::PlainText,
-            Note::Html,
-        };
-        const auto supported = std::ranges::find_if(
-            conversionPreference, [&formats](Note::Format format) { return formats.contains(format); });
-        if (supported == conversionPreference.cend()) {
-            setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "The destination storage does not support this note format"));
-            return false;
-        }
-        destinationFormat = *supported;
-    }
-    if (!source.media().isEmpty() && !destinationStorage->supportsMedia()) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "The destination storage does not support note attachments"));
-        return false;
-    }
-
-    Note destination = destinationStorage->createNote();
-    if (destination.isNull()) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "Could not create the destination note"));
-        return false;
-    }
-    const QString title = NoteTransferController::convertTextFormat(source.title(), source.format(), destinationFormat);
-    const QString body  = NoteTransferController::convertTextFormat(source.text(), source.format(), destinationFormat);
-    destination.setTitle(title);
-    destination.setText(body, destinationFormat);
-    destination.setTags(source.tags());
-    destination.setFolderId(effectiveFolderId(source));
-    destination.setMedia(source.media());
-
-    auto       *drafts   = draftManager_;
-    const QUuid stagedId = drafts->acquireEditingSession(destination);
-    const auto  saveError
-        = drafts->saveEditing(stagedId, destination, title, body, destinationFormat, folderUserOverride);
-    if (saveError) {
-        drafts->releaseEditingSession(stagedId);
-        setError(saveError.message);
-        return false;
-    }
-    if (!destination.folderId().isNull())
-        folderOperations_->prepareNativeFolderTree(destinationStorage->systemName());
-    const auto readyError = drafts->markReady(stagedId);
-    drafts->releaseEditingSession(stagedId);
-    if (readyError) {
-        drafts->discard(stagedId);
-        setError(readyError.message);
-        return false;
-    }
-
-    if (draftId)
-        *draftId = stagedId;
-    return true;
-}
-
-bool NoteOperationsController::stageDurableMove(const Note &source, const QString &destinationStorageId,
-                                                 QUuid *draftId)
-{
-    const QUuid folderId = effectiveFolderId(source);
-    const auto  error
-        = draftManager_->stageTransfer(source, destinationStorageId, folderId, draftId);
-    if (error) {
-        setError(error.message);
-        return false;
-    }
-    if (!folderId.isNull())
-        folderOperations_->prepareNativeFolderTree(destinationStorageId);
-    return true;
-}
-
-bool NoteOperationsController::beginMove(const Note &source, const QString &destinationStorageId,
-                                         const QUuid &reorderBatchId, int reorderIndex)
-{
-    QUuid draftId;
-    if (!stageDurableMove(source, destinationStorageId, &draftId))
-        return false;
-    trackPendingMove(draftId, { reorderBatchId, reorderIndex, true });
-    draftManager_->publishPending();
-    return true;
+    auto ids = reorder->orderedNoteIds;
+    ids.removeAll(QString());
+    if (reorder->storage && !ids.isEmpty())
+        startStorageReorder(reorder->storage, ids, reorder->afterNoteId);
 }
 
 } // namespace AnyKeep

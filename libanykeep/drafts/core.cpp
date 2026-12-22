@@ -89,8 +89,7 @@ DraftManager::DraftManager(std::unique_ptr<DraftStore> store, QObject *parent) :
 }
 DraftManager::~DraftManager()
 {
-    qDeleteAll(noteOperations_);
-    noteOperations_.clear();
+    delete noteOperations_.data();
     // NoteEditor releases DraftManager editing leases from its destructor.
     // QObject would normally delete children from its base destructor, after
     // DraftManager members have already been destroyed. Delete canonical live
@@ -101,18 +100,13 @@ DraftManager::~DraftManager()
 
 NoteOperationsController *DraftManager::noteOperations(FolderCatalogManager *catalog)
 {
-    if (auto *existing = noteOperations_.value(catalog))
-        return existing;
-    auto *operations = new NoteOperationsController(this, catalog, this);
-    noteOperations_.insert(catalog, operations);
-    // Either dependency can disappear first in injected test/profile contexts.
-    // The connection is scoped to the service, so DraftManager destruction
-    // cannot leave a callback referencing its destroyed members.
-    connect(catalog, &QObject::destroyed, operations, [this, catalog, operations] {
-        noteOperations_.remove(catalog);
-        delete operations;
-    });
-    return operations;
+    if (!noteOperations_) {
+        auto *operations = new NoteOperationsController(this, catalog);
+        noteOperations_ = operations;
+        connect(catalog, &QObject::destroyed, operations, [operations] { delete operations; });
+    }
+    Q_ASSERT(noteOperations_->folderCatalogManager() == catalog);
+    return noteOperations_;
 }
 
 QString DraftManager::sourceKey(const QString &storageId, const QString &noteId)

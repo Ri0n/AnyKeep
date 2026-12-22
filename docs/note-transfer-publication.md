@@ -55,6 +55,7 @@ base concurrency token.
 
 With no live model, `stageTransfer()` persists the canonical source document,
 records `removeSource*`, marks the destination Ready and lets publication run.
+Copying uses the same preparation without the source-removal intent.
 
 Application/profile-scoped `NoteOperationsController` owns the pending
 drop-order bookkeeping, including across workspace destruction and retryable

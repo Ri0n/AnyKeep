@@ -157,7 +157,12 @@ signals:
 
 private:
     friend class NotesWorkspaceController;
+    friend class NoteOperationsController;
     NoteOperationsController *noteOperations(FolderCatalogManager *catalog);
+    enum class TransferKind { Move, Copy };
+    DraftStoreError stageStorageTransfer(const Note &source, const QString &destinationStorageId,
+                                         const QUuid &folderId, QUuid *draftId, bool folderUserOverride,
+                                         TransferKind kind);
     explicit DraftManager(QObject *parent = nullptr);
     void           process(const DraftRecord &record);
     void           publish(const DraftRecord &record);
@@ -177,7 +182,7 @@ private:
     static QString sourceKey(const QString &storageId, const QString &noteId);
     static QString sourceKey(const Note &note);
 
-    QHash<FolderCatalogManager *, NoteOperationsController *> noteOperations_;
+    QPointer<NoteOperationsController> noteOperations_;
     std::unique_ptr<DraftStore>        store_;
     QSet<QUuid>                        publishing_;
     QHash<QUuid, QPointer<StorageJob>> publishJobs_;

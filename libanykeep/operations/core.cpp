@@ -15,9 +15,8 @@ namespace AnyKeep {
 
 Q_LOGGING_CATEGORY(logNoteOperations, "anykeep.persistence.noteoperations")
 
-NoteOperationsController::NoteOperationsController(DraftManager *drafts, FolderCatalogManager *catalog,
-                                                   QObject *parent) :
-    QObject(parent), draftManager_(drafts), folderCatalogManager_(catalog), folderOperations_(catalog->operations())
+NoteOperationsController::NoteOperationsController(DraftManager *drafts, FolderCatalogManager *catalog) :
+    QObject(drafts), draftManager_(drafts), folderCatalogManager_(catalog), folderOperations_(catalog->operations())
 {
     folderOperations_->observeDraftManager(drafts);
     connect(folderOperations_, &FolderOperationsController::busyChanged, this, &NoteOperationsController::busyChanged);
@@ -35,29 +34,18 @@ NoteOperationsController::NoteOperationsController(DraftManager *drafts, FolderC
             });
 
     connect(drafts, &DraftManager::draftPublished, this, [this](const QUuid &id, const Note &note) {
-        const auto move = pendingMoves_.value(id);
-        const auto batch = pendingReorders_.constFind(move.reorderBatchId);
-        // Retargeting/rules can change a draft's destination while it is open.
-        // Never insert its resulting ID into a different storage's order.
-        const bool matches = batch != pendingReorders_.cend() && batch->storage
-            && batch->storage->systemName() == note.storageId();
-        finishPendingMove(id, matches ? note.id() : QString());
+        const auto it = pendingMoves_.constFind(id);
+        if (it == pendingMoves_.cend())
+            return;
+        const auto &storage = it->reorder->storage;
+        finishPendingMove(id, storage && storage->systemName() == note.storageId() ? note.id() : QString());
     });
     connect(drafts, &DraftManager::draftPublishFailed, this, [this](const QUuid &id, const QString &message) {
-        auto move = pendingMoves_.find(id);
-        if (move == pendingMoves_.end())
+        if (!pendingMoves_.contains(id))
             return;
         const auto draft = draftManager_->pendingDraft(id);
-        // A retryable failure is still a durable move. Keep its drop boundary
-        // in this process, but don't count the idle retry as active work.
-        if (!move->reorderBatchId.isNull() && draft && draft.value.retryAt.isValid()) {
-            if (move->operationStarted) {
-                move->operationStarted = false;
-                endOperation();
-            }
-        } else {
+        if (draft && !draft.value.retryAt.isValid())
             finishPendingMove(id, {});
-        }
         setError(message);
     });
     // draftPublished follows draftsChanged in the same transaction. Pruning
@@ -82,7 +70,8 @@ void NoteOperationsController::beginOperation()
 void NoteOperationsController::endOperation()
 {
     const bool oldBusy = busy();
-    pendingOperations_ = qMax(0, pendingOperations_ - 1);
+    Q_ASSERT(pendingOperations_ > 0);
+    --pendingOperations_;
     if (oldBusy != busy())
         emit busyChanged();
 }
@@ -97,65 +86,59 @@ void NoteOperationsController::setError(const QString &error)
     emit errorStringChanged();
 }
 
-void NoteOperationsController::trackPendingMove(const QUuid &draftId, PendingMove move)
+void NoteOperationsController::trackPendingMove(const QUuid &draftId, const Reorder &reorder, int index)
 {
-    // A second explicit move supersedes a previous drop boundary.
     finishPendingMove(draftId, {});
-    if (move.reorderBatchId.isNull() && !move.operationStarted)
-        return;
-    pendingMoves_.insert(draftId, move);
-    if (move.operationStarted)
-        beginOperation();
+    if (reorder)
+        pendingMoves_.insert(draftId, { reorder, index });
 }
 
 void NoteOperationsController::finishPendingMove(const QUuid &draftId, const QString &destinationNoteId)
 {
-    if (!pendingMoves_.contains(draftId))
-        return;
-    const auto move = pendingMoves_.take(draftId);
-    completePendingReorderMove(move.reorderBatchId, move.reorderIndex, destinationNoteId);
-    if (move.operationStarted)
-        endOperation();
+    if (auto move = pendingMoves_.take(draftId); move.reorder)
+        completePendingReorderMove(move.reorder, move.index, destinationNoteId);
 }
 
 void NoteOperationsController::prunePendingMoves()
 {
     for (const auto &id : pendingMoves_.keys()) {
         const auto draft = draftManager_->pendingDraft(id);
-        const auto move = pendingMoves_.value(id);
-        const auto batch = pendingReorders_.constFind(move.reorderBatchId);
-        const bool abandonedOrder = batch != pendingReorders_.cend()
-            && (!batch->storage || (draft && (draft.value.storageId != batch->storage->systemName()
-                                             || FolderCatalog::isRecycleBinId(draft.value.folderId))));
-        if (abandonedOrder || (draft && draft.value.operation != DraftRecord::Publish)
-            || (!draft && draft.error.code == DraftStoreError::NotFound && !draftManager_->liveEditorForDraft(id))) {
+        const auto storage = pendingMoves_.value(id).reorder->storage;
+        // Retargeting, recycling and discarding all invalidate the original drop.
+        if (!storage || (draft && (draft.value.storageId != storage->systemName()
+                                  || FolderCatalog::isRecycleBinId(draft.value.folderId)))
+            || (!draft && draft.error.code == DraftStoreError::NotFound)) {
             finishPendingMove(id, {});
         }
     }
 }
 
+QUuid NoteOperationsController::sourceDraftId(const QString &storageId, const QString &noteId) const
+{
+    if (storageId == DraftManager::draftsStorageId())
+        return QUuid(noteId);
+    if (auto *editor = draftManager_->liveEditorForNote(storageId, noteId))
+        return editor->draftId();
+    if (const auto draft = draftManager_->pendingDraftForNote(storageId, noteId))
+        return draft.value.id;
+    // A pending destination without a remote ID is presented under its draft UUID.
+    const QUuid id(noteId);
+    if (id.isNull())
+        return {};
+    const auto presented = draftManager_->pendingDraft(id);
+    return presented && presented.value.storageId == storageId ? id : QUuid {};
+}
+
 bool NoteOperationsController::isRecycledNote(const QString &storageId, const QString &noteId) const
 {
-    if (storageId.isEmpty() || noteId.isEmpty())
-        return false;
-    if (storageId == DraftManager::draftsStorageId()) {
-        const auto draft = draftManager_->pendingDraft(QUuid(noteId));
-        return draft && FolderCatalog::isRecycleBinId(draft.value.folderId);
-    }
-    const auto pending = draftManager_->pendingDraftForNote(storageId, noteId);
-    if (pending)
-        return FolderCatalog::isRecycleBinId(pending.value.folderId);
-    const QUuid presentedDraftId(noteId);
-    const auto  presentedDraft = draftManager_->pendingDraft(presentedDraftId);
-    if (presentedDraft && presentedDraft.value.storageId == storageId)
-        return FolderCatalog::isRecycleBinId(presentedDraft.value.folderId);
-    return folderCatalogManager_ && folderCatalogManager_->isAvailable()
-        && folderCatalogManager_->catalog().isRecycled(storageId, noteId);
+    if (const auto draft = draftManager_->pendingDraft(sourceDraftId(storageId, noteId)))
+        return FolderCatalog::isRecycleBinId(draft.value.folderId);
+    return folderCatalogManager_->isAvailable() && folderCatalogManager_->catalog().isRecycled(storageId, noteId);
 }
 
 QUuid NoteOperationsController::effectiveFolderId(const Note &note) const
 {
-    if (note.isNull() || !folderCatalogManager_ || !folderCatalogManager_->isAvailable())
+    if (note.isNull() || !folderCatalogManager_->isAvailable())
         return note.folderId();
 
     const auto &catalog = folderCatalogManager_->catalog();

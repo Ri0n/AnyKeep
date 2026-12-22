@@ -130,6 +130,9 @@ public:
 
     // All consumers should use these methods. The synchronous API above is
     // retained temporarily while storage implementations are being migrated.
+    // Async methods return a non-null job parented to owner (or the storage
+    // if no owner is given), including on immediate failure. A job may already
+    // be terminal when returned.
     virtual StorageInitJob      *initAsync(QObject *owner = nullptr);
     virtual NoteListJob         *refreshNotesAsync(int limit = 0, QObject *owner = nullptr);
     virtual NoteLoadJob         *loadNoteAsync(const QString &id, QObject *owner = nullptr);

@@ -107,11 +107,7 @@ bool NotesWorkspaceController::openNote(const QString &storageId, const QString 
     setLoading(true);
     auto *job = NoteManager::instance()->loadNoteAsync(effectiveStorageId, effectiveNoteId, this);
     loadJob_  = job;
-    if (!job) {
-        setLoading(false);
-        setError(tr("Failed to load note"));
-        return done(false);
-    }
+    Q_ASSERT(job);
     const auto finish = [this, job, draftId, done]() {
         if (loadJob_ != job) {
             job->deleteLater();

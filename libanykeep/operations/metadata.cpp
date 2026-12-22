@@ -7,7 +7,6 @@
 #include "notetagline.h"
 #include "storagejob.h"
 
-#include <QCoreApplication>
 #include <QSet>
 #include <memory>
 #include <utility>
@@ -20,7 +19,7 @@ bool NoteOperationsController::addTagToNotes(const QVariantList &notes, const QS
     const QString trimmed = tag.trimmed();
     const QString name = trimmed.startsWith(QLatin1Char('#')) ? trimmed.mid(1) : trimmed;
     if (!NoteTagLine::isValidTagName(name)) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController", "Invalid tag name"));
+        setError(Strings::tr("Invalid tag name"));
         return false;
     }
     return updateNotesMetadata(notes, name, -1, std::move(completion));
@@ -36,12 +35,11 @@ bool NoteOperationsController::updateNotesMetadata(const QVariantList &notes, co
                                                    MetadataCompletion completion)
 {
     if (metadataBatchBusy_) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                    "Another bulk note operation is still running"));
+        setError(Strings::tr("Another bulk note operation is still running"));
         return false;
     }
     if (notes.isEmpty()) {
-        setError(QCoreApplication::translate("AnyKeep::NotesWorkspaceController", "Select notes first"));
+        setError(Strings::tr("Select notes first"));
         return false;
     }
 
@@ -54,7 +52,6 @@ bool NoteOperationsController::updateNotesMetadata(const QVariantList &notes, co
     batch->remaining = notes.size();
     metadataBatchBusy_ = true;
     emit metadataBatchBusyChanged();
-    beginOperation();
 
     const auto complete = [this, batch, completion = std::move(completion)](const QVariantMap &descriptor, const QString &error) {
         if (!error.isEmpty()) {
@@ -67,18 +64,15 @@ bool NoteOperationsController::updateNotesMetadata(const QVariantList &notes, co
         metadataBatchBusy_ = false;
         emit metadataBatchBusyChanged();
         const QString summary = batch->errors.isEmpty() ? QString()
-            : QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "%n selected note(s) could not be updated", nullptr, int(batch->failed.size()))
+            : Strings::tr("%n selected note(s) could not be updated", nullptr, int(batch->failed.size()))
                   + QStringLiteral(": ") + batch->errors.join(QStringLiteral("; "));
         setError(summary);
         if (completion)
             completion(batch->failed, summary);
-        endOperation();
     };
 
     const auto applyToEditor = [tag, favoriteChange](NoteEditor *editor) -> QString {
-        if (!editor)
-            return QObject::tr("The note is unavailable");
+        Q_ASSERT(editor);
         if (favoriteChange >= 0) {
             if (!editor->supportsFavorite())
                 return QObject::tr("Favorites are not supported by this storage");
@@ -91,27 +85,10 @@ bool NoteOperationsController::updateNotesMetadata(const QVariantList &notes, co
         return {};
     };
 
-    const auto applyLoaded = [this, tag, favoriteChange, applyToEditor](const QString &storageId,
-                                                                      const QString &noteId,
-                                                                      const Note &loaded) -> QString {
-        // A new editor or durable draft may have appeared during the load.
-        // Always update that canonical source instead of overwriting it with
-        // the older remote body returned by the storage job.
-        if (auto *editor = draftManager_->liveEditorForNote(storageId, noteId))
+    const auto applyDraft = [this, tag, favoriteChange, applyToEditor](const QUuid &draftId) {
+        if (auto *editor = draftManager_->liveEditorForDraft(draftId))
             return applyToEditor(editor);
-        if (const auto pending = draftManager_->pendingDraftForNote(storageId, noteId)) {
-            if (const auto error = draftManager_->updatePendingMetadata(pending.value.id, tag, favoriteChange))
-                return error.message;
-            return {};
-        }
-        if (loaded.isNull())
-            return QObject::tr("Could not load note");
-        NoteEditor editor(loaded, *draftManager_);
-        if (const auto error = applyToEditor(&editor); !error.isEmpty())
-            return error;
-        return editor.close() ? QString()
-                              : (editor.errorString().isEmpty() ? QObject::tr("Could not queue note publication")
-                                                                : editor.errorString());
+        return draftManager_->updatePendingMetadata(draftId, tag, favoriteChange).message;
     };
 
     QSet<QString> seen;
@@ -121,79 +98,58 @@ bool NoteOperationsController::updateNotesMetadata(const QVariantList &notes, co
         const QString noteId = descriptor.value(QStringLiteral("noteId")).toString();
         const QString key = storageId + QChar(0x1f) + noteId;
         if (storageId.isEmpty() || noteId.isEmpty() || seen.contains(key)) {
-            complete(descriptor, QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "Invalid or duplicate note selection"));
+            complete(descriptor, Strings::tr("Invalid or duplicate note selection"));
             continue;
         }
         seen.insert(key);
         if (isRecycledNote(storageId, noteId)) {
-            complete(descriptor, QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "Restore this note before changing its metadata"));
+            complete(descriptor, Strings::tr("Restore this note before changing its metadata"));
             continue;
         }
 
         const bool isDraft = storageId == DraftManager::draftsStorageId();
         auto storage = isDraft ? NoteStorage::Ptr {} : NoteManager::instance()->storage(storageId);
         if (!isDraft && !storage) {
-            complete(descriptor, QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "The note storage is unavailable"));
+            complete(descriptor, Strings::tr("The note storage is unavailable"));
             continue;
         }
         if (!isDraft && !storage->canAcceptWrites()) {
-            complete(descriptor, QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "The note storage is read-only"));
+            complete(descriptor, Strings::tr("The note storage is read-only"));
             continue;
         }
         if (favoriteChange >= 0 && (isDraft || !storage->supportsFavorite())) {
-            complete(descriptor, QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "Favorites are not supported by this storage"));
+            complete(descriptor, Strings::tr("Favorites are not supported by this storage"));
             continue;
         }
 
-        auto *live = isDraft ? draftManager_->liveEditorForDraft(QUuid(noteId))
-                             : draftManager_->liveEditorForNote(storageId, noteId);
-        if (live) {
-            complete(descriptor, applyToEditor(live));
-            continue;
-        }
-
-        const auto pending = isDraft ? draftManager_->pendingDraft(QUuid(noteId))
-                                     : draftManager_->pendingDraftForNote(storageId, noteId);
-        if (pending) {
-            const auto error = draftManager_->updatePendingMetadata(pending.value.id, tag, favoriteChange);
-            complete(descriptor, error ? error.message : QString());
+        if (const auto draftId = sourceDraftId(storageId, noteId); !draftId.isNull()) {
+            complete(descriptor, applyDraft(draftId));
             continue;
         }
         if (isDraft) {
-            complete(descriptor, QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "The selected draft no longer exists"));
+            complete(descriptor, Strings::tr("The selected draft no longer exists"));
             continue;
         }
 
-        auto *job = storage->loadNoteAsync(noteId, this);
-        if (!job) {
-            complete(descriptor, QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                        "Could not start loading the selected note"));
-            continue;
-        }
-        const auto finished = [this, job, descriptor, storageId, noteId, applyLoaded, complete]() {
-            QString error;
-            if (job->state() == StorageJob::Succeeded)
-                error = applyLoaded(storageId, noteId, job->result());
-            else
-                error = job->error().message.isEmpty()
-                    ? QCoreApplication::translate("AnyKeep::NotesWorkspaceController",
-                                                  "Could not load note")
-                    : job->error().message;
+        observeJob(storage->loadNoteAsync(noteId, this), storage,
+                   [this, descriptor, storageId, noteId, applyDraft, applyToEditor, complete](NoteLoadJob *job) {
+            if (job->state() != StorageJob::Succeeded) {
+                complete(descriptor, job->error().message.isEmpty() ? Strings::tr("Could not load note")
+                                                                   : job->error().message);
+                return;
+            }
+            // Prefer a canonical editor/draft opened during the provider load.
+            if (const auto draftId = sourceDraftId(storageId, noteId); !draftId.isNull()) {
+                complete(descriptor, applyDraft(draftId));
+                return;
+            }
+            NoteEditor editor(job->result(), *draftManager_);
+            auto error = applyToEditor(&editor);
+            if (error.isEmpty() && !editor.close())
+                error = editor.errorString().isEmpty() ? QObject::tr("Could not queue note publication")
+                                                       : editor.errorString();
             complete(descriptor, error);
-            job->deleteLater();
-        };
-        connect(job, &StorageJob::finished, this, finished);
-        // Some storage adapters finish synchronously before returning a job.
-        if (job->isFinished())
-            finished();
-        else
-            observeStorageRemoval(job, storage);
+        });
     }
     return true;
 }
