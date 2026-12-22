@@ -23,6 +23,7 @@ class DraftManager;
 class FolderCatalogManager;
 class NoteManager;
 class NoteStorage;
+class StorageJob;
 
 /**
  * Coordinates one note-to-folder operation across the global encrypted
@@ -47,6 +48,8 @@ public:
     explicit FolderOperationsController(FolderCatalogManager *catalogManager = nullptr,
                                         NoteManager *noteManager = nullptr, QObject *parent = nullptr);
 
+    void observeDraftManager(DraftManager *drafts);
+
     bool    busy() const { return pendingOperations_ > 0; }
     QString errorString() const { return errorString_; }
 
@@ -67,6 +70,7 @@ public:
     bool prepareNativeFolderTrees();
 
 signals:
+    void publicationFolderFailed(const QString &storageId, const QString &noteId, const QString &message);
     void busyChanged();
     void errorStringChanged();
     void assignmentFinished(const QString &storageId, const QString &noteId, const QUuid &folderId, bool nativeStored);
@@ -78,7 +82,9 @@ private:
     int                   pendingOperations_ { 0 };
     QString               errorString_;
 
+    void commitPublishedFolder(const QString &storageId, const QString &noteId, const QUuid &folderId);
     void                                       setError(const QString &error);
+    template<typename Job> void observeStorageRemoval(Job *job, NoteStorage *storage);
     void                                       beginOperation();
     void                                       endOperation();
     FolderCatalogResult<FolderCatalogSnapshot> nativeTreeSnapshot(NoteStorage *storage) const;

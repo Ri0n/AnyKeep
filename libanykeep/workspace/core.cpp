@@ -1,4 +1,5 @@
 #include "notesworkspacecontroller.h"
+#include "operations/controller.h"
 
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
@@ -48,7 +49,8 @@ NotesWorkspaceController::NotesWorkspaceController(FolderCatalogManager *folderC
     storagePriorityModel_ = new StoragePriorityModel(this);
     folderNotesModel_     = new FolderNotesModel(folderCatalogManager_, draftManager_, this);
     folderNotesModel_->setSearchModel(searchModel_);
-    folderOperations_ = new FolderOperationsController(folderCatalogManager_, NoteManager::instance(), this);
+    folderOperations_ = folderCatalogManager_->operations();
+    operations_       = draftManager_->noteOperations(folderCatalogManager_);
     connect(this, &NotesWorkspaceController::trashUndoChanged, this, &NotesWorkspaceController::folderTrashUndoChanged);
 
     connect(notesModel_, &NotesModel::statsChanged, this, &NotesWorkspaceController::noteCountChanged);
@@ -71,55 +73,21 @@ NotesWorkspaceController::NotesWorkspaceController(FolderCatalogManager *folderC
 
     connect(folderCatalogManager_, &FolderCatalogManager::availabilityChanged, this,
             [this](bool) { emit folderCatalogAvailabilityChanged(); });
-    connect(folderOperations_, &FolderOperationsController::busyChanged, this, &NotesWorkspaceController::busyChanged);
-    connect(folderOperations_, &FolderOperationsController::errorStringChanged, this, [this] {
-        if (!folderOperations_->errorString().isEmpty())
-            setError(folderOperations_->errorString());
-    });
-    connect(folderOperations_, &FolderOperationsController::assignmentFinished, this,
-            [this](const QString &storageId, const QString &noteId, const QUuid &folderId, bool nativeStored) {
-                if (!nativeStored)
-                    return;
-                if (!currentEditor_ || currentEditor_->storageId() != storageId || currentEditor_->noteId() != noteId
-                    || currentEditor_->folderId() != folderId) {
-                    return;
-                }
-                currentEditor_->markFolderPersisted(folderId);
-                pendingFolderAssignments_.remove(currentEditor_->draftId());
-            });
-
-    auto *drafts = draftManager_;
-    connect(drafts, &DraftManager::draftPublished, this, [this, drafts](const QUuid &draftId, const Note &note) {
-        const auto assignment = pendingFolderAssignments_.find(draftId);
-        if (assignment != pendingFolderAssignments_.end() && !note.storageId().isEmpty() && !note.id().isEmpty()) {
-            if (folderOperations_->storeOverlayAssignment(note.storageId(), note.id(), assignment->folderId))
-                pendingFolderAssignments_.erase(assignment);
-        }
-
-        if (!pendingMoves_.contains(draftId))
-            return;
-        const auto move = pendingMoves_.take(draftId);
-        // DraftManager owns the durable two-phase transfer, including source
-        // deletion after destination acknowledgement. Workspace state is only
-        // presentation/reorder bookkeeping and must never queue deletion again.
-        completePendingReorderMove(move.reorderBatchId, move.reorderIndex, note.id());
-        if (move.operationStarted)
-            endOperation();
-    });
-    connect(drafts, &DraftManager::draftPublishFailed, this, [this](const QUuid &draftId, const QString &message) {
-        if (pendingFolderAssignments_.contains(draftId))
-            setError(message);
-        if (!pendingMoves_.contains(draftId))
-            return;
-        const auto move = pendingMoves_.take(draftId);
-        completePendingReorderMove(move.reorderBatchId, move.reorderIndex, {});
-        setError(message);
-        if (move.operationStarted)
-            endOperation();
-    });
+    connect(operations_, &NoteOperationsController::busyChanged, this, &NotesWorkspaceController::busyChanged);
+    connect(operations_, &NoteOperationsController::metadataBatchBusyChanged, this,
+            &NotesWorkspaceController::metadataBatchBusyChanged);
+    connect(operations_, &NoteOperationsController::movePreparationBusyChanged, this,
+            &NotesWorkspaceController::movePreparationBusyChanged);
+    connect(operations_, &NoteOperationsController::errorStringChanged, this,
+            [this] { setError(operations_->errorString()); });
+    errorString_ = operations_->errorString();
 }
 
-NotesWorkspaceController::~NotesWorkspaceController() { closeCurrentNote(); }
+NotesWorkspaceController::~NotesWorkspaceController()
+{
+    cancelPendingOpen();
+    closeCurrentNote();
+}
 
 QAbstractItemModel *NotesWorkspaceController::notesModel() const { return searchModel_; }
 QAbstractItemModel *NotesWorkspaceController::groupedNotesModel() const { return searchModel_; }
@@ -148,23 +116,11 @@ QString NotesWorkspaceController::currentFolderId() const
 }
 bool NotesWorkspaceController::busy() const
 {
-    return loading_ || pendingOperations_ > 0 || (folderOperations_ && folderOperations_->busy());
+    return loading_ || pendingEditorOperations_ > 0 || operations_->busy();
 }
-bool NotesWorkspaceController::hasPendingCloseWork() const
-{
-    if (busy() || metadataBatchBusy_ || movePreparationBusy_ || !pendingReorders_.isEmpty())
-        return true;
-    // A failed overlay update can leave bookkeeping for an already removed
-    // draft. Only outstanding publications can still need this workspace.
-    for (auto it = pendingFolderAssignments_.cbegin(); it != pendingFolderAssignments_.cend(); ++it) {
-        if (draftManager_->liveEditorForDraft(it.key()))
-            return true;
-        const auto draft = draftManager_->pendingDraft(it.key());
-        if (draft ? draft.value.operation == DraftRecord::Publish : draft.error.code != DraftStoreError::NotFound)
-            return true;
-    }
-    return false;
-}
+bool NotesWorkspaceController::metadataBatchBusy() const { return operations_->metadataBatchBusy(); }
+bool NotesWorkspaceController::movePreparationBusy() const { return operations_->movePreparationBusy(); }
+
 int     NotesWorkspaceController::noteCount() const { return notesModel_->noteCount(); }
 QString NotesWorkspaceController::searchText() const { return searchModel_->searchText(); }
 bool    NotesWorkspaceController::searchInBody() const { return searchModel_->searchInBody(); }
@@ -275,8 +231,6 @@ void NotesWorkspaceController::clearCurrentEditor()
     // otherwise a standalone edit can update a manager that no longer owns the
     // view, and reopening the same model accumulates duplicate connections.
     QObject::disconnect(old, nullptr, this, nullptr);
-    if (!old->hasPersistedDraft())
-        pendingFolderAssignments_.remove(old->draftId());
     emit currentEditorChanged();
     emit currentTitleChanged();
     emit currentFolderIdChanged();
@@ -301,18 +255,18 @@ void NotesWorkspaceController::setError(const QString &error)
     emit errorStringChanged();
 }
 
-void NotesWorkspaceController::beginOperation()
+void NotesWorkspaceController::beginEditorOperation()
 {
     const bool oldBusy = busy();
-    ++pendingOperations_;
+    ++pendingEditorOperations_;
     if (oldBusy != busy())
         emit busyChanged();
 }
 
-void NotesWorkspaceController::endOperation()
+void NotesWorkspaceController::endEditorOperation()
 {
     const bool oldBusy = busy();
-    pendingOperations_ = qMax(0, pendingOperations_ - 1);
+    pendingEditorOperations_ = qMax(0, pendingEditorOperations_ - 1);
     if (oldBusy != busy())
         emit busyChanged();
 }

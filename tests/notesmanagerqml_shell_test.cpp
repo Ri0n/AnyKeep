@@ -25,6 +25,7 @@
 #include "notesworkspacecontroller.h"
 #include "ptfstorage.h"
 #include "recentnotesmodel.h"
+#include "storagejob.h"
 #include "themediconimageprovider.h"
 
 #include "desktopqmltestsupport.h"
@@ -81,6 +82,17 @@ void NotesManagerQmlTest::managerCloseReleasesHostAndRestoresViewState()
         explicit TestStorage(const QString &path) { notesDir.setPath(path); }
         bool init() override { return isAccessible(); }
         const QString systemName() const override { return QStringLiteral("manager-close-lifecycle"); }
+        NoteLoadJob *loadNoteAsync(const QString &id, QObject *owner = nullptr) override
+        {
+            if (!deferLoads)
+                return PTFStorage::loadNoteAsync(id, owner);
+            auto *job = new NoteLoadJob(owner ? owner : this);
+            job->start();
+            pendingLoad = job;
+            return job;
+        }
+        bool deferLoads { false };
+        QPointer<NoteLoadJob> pendingLoad;
     };
     {
         QFile note(directory.filePath(QStringLiteral("note.md")));
@@ -147,6 +159,16 @@ void NotesManagerQmlTest::managerCloseReleasesHostAndRestoresViewState()
     manager->show();
     QVERIFY(manager->isVisible());
 
+    raw->deferLoads = true;
+    const auto noteList = raw->noteList();
+    QVERIFY(!noteList.isEmpty());
+    const QVariantList selection { QVariantMap { { QStringLiteral("storageId"), raw->systemName() },
+                                                { QStringLiteral("noteId"), noteList.first().id() } } };
+    QVERIFY(workspace->addTagToNotes(selection, QStringLiteral("background")));
+    QVERIFY(workspace->metadataBatchBusy());
+    QPointer<NoteLoadJob> pendingLoad = raw->pendingLoad;
+    QVERIFY(pendingLoad);
+
     // Exercise a native window close, not just the host's close() wrapper.
     QVERIFY(window->close());
     QCOMPARE(accepted.size(), 1);
@@ -154,6 +176,7 @@ void NotesManagerQmlTest::managerCloseReleasesHostAndRestoresViewState()
     QTRY_VERIFY(manager.isNull());
     QVERIFY(engine.isNull());
     QVERIFY(workspace.isNull());
+    QVERIFY(pendingLoad);
     QCOMPARE(settings.value(QStringLiteral("viewMode")).toInt(), 0);
     QCOMPARE(settings.value(QStringLiteral("collapsedStorageIds")).toStringList(),
              QStringList { raw->systemName() });
@@ -162,6 +185,15 @@ void NotesManagerQmlTest::managerCloseReleasesHostAndRestoresViewState()
     openManager();
     QVERIFY(manager->isReady());
     engine = manager->findChild<QQmlApplicationEngine *>();
+    workspace = manager->findChild<NotesWorkspaceController *>();
+    QVERIFY(workspace);
+    QVERIFY(workspace->metadataBatchBusy());
+    QSignalSpy completed(workspace.data(), &NotesWorkspaceController::metadataBatchFinished);
+    QVERIFY(pendingLoad->fail({ StorageError::Network, QStringLiteral("Offline"), true }));
+    QTRY_VERIFY(!workspace->metadataBatchBusy());
+    QVERIFY(workspace->errorString().contains(QStringLiteral("Offline")));
+    QCOMPARE(completed.count(), 0); // The old selection belongs to the destroyed view.
+    raw->deferLoads = false;
     window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
     QVERIFY(window);
     QCOMPARE(window->property("viewMode").toInt(), 0);

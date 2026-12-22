@@ -82,6 +82,22 @@ public:
         return NoteStorage::changeNoteFolderAsync(note, owner);
     }
     void removeNote(const QString &) override {}
+    bool supportsNoteReordering() const override { return allowReorder; }
+    NoteReorderJob *reorderNotesAsync(const QStringList &ids, const QString &after, QObject *owner) override
+    {
+        if (!allowReorder)
+            return NoteStorage::reorderNotesAsync(ids, after, owner);
+        reorderedNotes = ids;
+        ++reorderCalls;
+        auto *job = new NoteReorderJob(owner ? owner : this);
+        job->start();
+        job->complete();
+        return job;
+    }
+
+    bool allowReorder { false };
+    QStringList reorderedNotes;
+    int reorderCalls { 0 };
 
     bool                  snapshotFolderWrites { false };
     bool                  writeAvailable { true };
@@ -129,6 +145,7 @@ private slots:
     void bulkMoveReportsDurableDraftsWithPartialSourceFailure_data();
     void bulkMoveReportsDurableDraftsWithPartialSourceFailure();
     void opensDurableDraftWithoutTargetStorage();
+    void backgroundTransferSurvivesWorkspaceAndRetry();
 };
 
 void NotesWorkspaceFoldersTest::initTestCase()
@@ -830,6 +847,78 @@ void NotesWorkspaceFoldersTest::opensDurableDraftWithoutTargetStorage()
     QCOMPARE(workspace.editor()->text(), QStringLiteral("Recovered\n\nDurable body"));
     QVERIFY(workspace.editor()->storageId().isEmpty());
     QVERIFY(workspace.editor()->noteId() == QStringLiteral("remote-note"));
+}
+
+void NotesWorkspaceFoldersTest::backgroundTransferSurvivesWorkspaceAndRetry()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    FolderCatalogManager catalog(makeCatalogStore(directory));
+    DraftManager drafts(makeDraftStore(directory));
+    QVERIFY(catalog.initialize());
+
+    const QString sourceId = QStringLiteral("background-source");
+    const QString targetId = QStringLiteral("background-target");
+    const QString sourceNoteId = QStringLiteral("original");
+    auto source = std::make_unique<WorkspaceFolderStorage>(sourceId);
+    auto target = std::make_unique<WorkspaceFolderStorage>(targetId);
+    auto *sourceStorage = source.get();
+    auto *targetStorage = target.get();
+    Note note = source->makeNote(sourceNoteId, QStringLiteral("Original"));
+    note.setText(QStringLiteral("Body"), Note::Markdown);
+    source->notes = { note };
+    source->deferredLoadId = sourceNoteId;
+    target->deferSaves = true;
+    target->allowReorder = true;
+    auto *manager = NoteManager::instance();
+    manager->registerStorage(std::move(source));
+    manager->registerStorage(std::move(target));
+    const auto cleanup = qScopeGuard([&] {
+        manager->unregisterStorage(targetStorage);
+        manager->unregisterStorage(sourceStorage);
+    });
+    QTRY_VERIFY(manager->notesIndex()->hasSnapshot(sourceId));
+    QTRY_VERIFY(manager->notesIndex()->hasSnapshot(targetId));
+
+    auto workspace = std::make_unique<NotesWorkspaceController>(&catalog, &drafts, nullptr);
+    const QUuid folder(workspace->createFolder(QStringLiteral("Transfer folder")));
+    QVERIFY(!folder.isNull());
+    QVERIFY(!catalog.assignNote(sourceId, sourceNoteId, folder));
+    const QVariantList selection { QVariantMap { { QStringLiteral("storageId"), sourceId },
+                                                { QStringLiteral("noteId"), sourceNoteId } } };
+    QVERIFY(workspace->moveNotes(selection, targetId, {}, false));
+    QVERIFY(workspace->busy());
+    QPointer<NoteLoadJob> loading = sourceStorage->deferredLoad;
+    workspace.reset();
+    QVERIFY(loading);
+    QVERIFY(loading->complete(note));
+    QTRY_VERIFY(targetStorage->deferredSave);
+    const auto pending = drafts.pendingDrafts();
+    QCOMPARE(pending.size(), 1);
+    const auto draftId = pending.first().id;
+    QCOMPARE(pending.first().folderId, folder);
+    QVERIFY(drafts.hasPendingTransferFrom(sourceId, sourceNoteId));
+
+    workspace = std::make_unique<NotesWorkspaceController>(&catalog, &drafts, nullptr);
+    QVERIFY(workspace->busy());
+    QVERIFY(targetStorage->deferredSave->fail({ StorageError::Network, QStringLiteral("Offline"), true }));
+    QTRY_VERIFY(!workspace->busy());
+    const auto retry = drafts.pendingDraft(draftId);
+    QVERIFY(retry);
+    QCOMPARE(retry.value.state, DraftRecord::Retry);
+    QVERIFY(retry.value.retryAt.isValid());
+    workspace.reset();
+
+    QVERIFY(!drafts.retryDraftNow(draftId));
+    QTRY_VERIFY(targetStorage->deferredSave && targetStorage->deferredSave->state() == StorageJob::Running);
+    // The provider returns its canonical identity but does not support native folders.
+    Note saved = targetStorage->makeNote(QStringLiteral("published"), note.title());
+    QVERIFY(saved.folderId().isNull());
+    QVERIFY(targetStorage->deferredSave->complete(saved));
+    QTRY_COMPARE(targetStorage->reorderCalls, 1);
+    QCOMPARE(targetStorage->reorderedNotes, QStringList { saved.id() });
+    QVERIFY(!drafts.pendingDraft(draftId));
+    QCOMPARE(catalog.catalog().folderForNote(targetId, saved.id()), folder);
 }
 
 QTEST_MAIN(NotesWorkspaceFoldersTest)

@@ -16,6 +16,9 @@ namespace AnyKeep {
 
 class ConflictResolver;
 class FileDraftStore;
+class FolderCatalogManager;
+class NoteOperationsController;
+class NotesWorkspaceController;
 class NoteEditor;
 class NoteSaveJob;
 class NoteStorage;
@@ -144,6 +147,8 @@ signals:
     void discardEditorsForDraftRequested(const QUuid &draftId);
     void draftsChanged();
     void draftPublished(const QUuid &draftId, const Note &note);
+    // Use the routed durable folder, not a provider-specific save result.
+    void draftFolderPublished(const QString &storageId, const QString &noteId, const QUuid &folderId);
     void draftPublishFailed(const QUuid &draftId, const QString &message);
     void publishingIdle();
     void publicationAbandoned(const QString &message);
@@ -151,6 +156,8 @@ signals:
     void conflictResolved(const QString &message);
 
 private:
+    friend class NotesWorkspaceController;
+    NoteOperationsController *noteOperations(FolderCatalogManager *catalog);
     explicit DraftManager(QObject *parent = nullptr);
     void           process(const DraftRecord &record);
     void           publish(const DraftRecord &record);
@@ -170,6 +177,7 @@ private:
     static QString sourceKey(const QString &storageId, const QString &noteId);
     static QString sourceKey(const Note &note);
 
+    QHash<FolderCatalogManager *, NoteOperationsController *> noteOperations_;
     std::unique_ptr<DraftStore>        store_;
     QSet<QUuid>                        publishing_;
     QHash<QUuid, QPointer<StorageJob>> publishJobs_;

@@ -46,9 +46,23 @@ FolderOperationsController::FolderOperationsController(FolderCatalogManager *cat
 
 FolderOperationsController *FolderOperationsController::instance()
 {
-    static FolderOperationsController *controller = new FolderOperationsController(
-        FolderCatalogManager::instance(), NoteManager::instance(), QCoreApplication::instance());
-    return controller;
+    return FolderCatalogManager::instance()->operations();
+}
+
+void FolderOperationsController::observeDraftManager(DraftManager *drafts)
+{
+    if (drafts)
+        connect(drafts, &DraftManager::draftFolderPublished, this, &FolderOperationsController::commitPublishedFolder,
+                Qt::UniqueConnection);
+}
+
+void FolderOperationsController::commitPublishedFolder(const QString &storageId, const QString &noteId,
+                                                        const QUuid &folderId)
+{
+    if (storageId.isEmpty() || noteId.isEmpty() || !catalogManager_->isAvailable())
+        return;
+    if (!storeOverlayAssignment(storageId, noteId, folderId))
+        emit publicationFolderFailed(storageId, noteId, errorString_);
 }
 
 bool FolderOperationsController::assignNoteFolder(const QString &storageId, const QString &noteId,
@@ -187,6 +201,15 @@ void FolderOperationsController::setError(const QString &error)
         return;
     errorString_ = error;
     emit errorStringChanged();
+}
+
+template<typename Job> void FolderOperationsController::observeStorageRemoval(Job *job, NoteStorage *storage)
+{
+    connect(noteManager_, &NoteManager::storageRemoved, job,
+            [job, guard = QPointer<NoteStorage>(storage)](NoteStorage::Ptr removed) {
+                if (removed == guard)
+                    job->fail({ StorageError::Unavailable, tr("The note storage is no longer available"), false });
+            });
 }
 
 void FolderOperationsController::beginOperation()
@@ -334,6 +357,8 @@ void FolderOperationsController::startAssignmentLoad(NoteStorage *storage, const
     connect(job, &StorageJob::finished, this, finish);
     if (job->isFinished())
         QTimer::singleShot(0, this, finish);
+    else
+        observeStorageRemoval(job, storage);
 }
 
 void FolderOperationsController::startNativeAssignment(NoteStorage *storage, const Note &note, const QUuid &folderId,
@@ -376,6 +401,8 @@ void FolderOperationsController::startNativeAssignment(NoteStorage *storage, con
     connect(job, &StorageJob::finished, this, finish);
     if (job->isFinished())
         QTimer::singleShot(0, this, finish);
+    else
+        observeStorageRemoval(job, storage);
 }
 
 void FolderOperationsController::startNativeTreePreparation(NoteStorage *storage, bool assignmentFollows, Note note,
@@ -477,10 +504,14 @@ void FolderOperationsController::startNativeTreePreparation(NoteStorage *storage
         connect(change, &StorageJob::finished, this, finishChange);
         if (change->isFinished())
             QTimer::singleShot(0, this, finishChange);
+        else
+            observeStorageRemoval(change, storageGuard);
     };
     connect(job, &StorageJob::finished, this, finish);
     if (job->isFinished())
         QTimer::singleShot(0, this, finish);
+    else
+        observeStorageRemoval(job, storage);
 }
 
 void FolderOperationsController::finishAssignment(const QString &storageId, const QString &noteId,

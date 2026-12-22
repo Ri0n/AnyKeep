@@ -56,8 +56,12 @@ base concurrency token.
 With no live model, `stageTransfer()` persists the canonical source document,
 records `removeSource*`, marks the destination Ready and lets publication run.
 
-Workspace `pendingMoves_` is UI/reorder bookkeeping only. Source deletion is
-owned exclusively by DraftManager.
+Application/profile-scoped `NoteOperationsController` owns the pending
+drop-order bookkeeping, including across workspace destruction and retryable
+publication failures. This order is in-process metadata, not a restart-safe
+transaction; source deletion and the durable move itself are owned exclusively
+by DraftManager. Only the final routed draft folder is committed to the local
+folder catalog on successful publication.
 
 ## Vanished existing-note target
 

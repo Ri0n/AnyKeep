@@ -217,22 +217,18 @@ bool NotesManagerWindow::close()
 
 bool NotesManagerWindow::canCloseWorkspace()
 {
-    if (!workspace_->busy())
-        return true;
-    emit operationFailed(tr("Wait for the current note manager operation to finish before closing the window."));
-    return false;
+    if (workspace_->editorOperationActive()) {
+        emit operationFailed(tr("Wait for the current note manager operation to finish before closing the window."));
+        return false;
+    }
+    workspace_->cancelPendingOpen();
+    return true;
 }
 
 bool NotesManagerWindow::acceptClose()
 {
     if (closeAccepted_)
         return true;
-    // Closing the editor may start publication or folder/reorder follow-up.
-    // Do not destroy the workspace while it still owns that work.
-    if (workspace_->hasPendingCloseWork()) {
-        emit operationFailed(tr("Wait for the current note manager operation to finish before closing the window."));
-        return false;
-    }
     saveWindowState();
     closeAccepted_ = true;
     emit closeAccepted();

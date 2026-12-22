@@ -882,6 +882,7 @@ void DraftManager::finishPublishedDraft(const DraftRecord &record, const Note &n
     }
     NoteSpellCheckPreferences::publishDraft(record, note);
     emit draftsChanged();
+    emit draftFolderPublished(note.storageId(), note.id(), record.folderId);
     emit draftPublished(record.id, note);
 }
 

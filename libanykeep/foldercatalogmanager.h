@@ -23,6 +23,7 @@ the Free Software Foundation, either version 3 of the License, or
 namespace AnyKeep {
 
 class FileFolderCatalogStore;
+class FolderOperationsController;
 class NoteManager;
 class NoteStorage;
 
@@ -51,6 +52,8 @@ public:
      * callers that only need to display Unsorted notes.
      */
     bool initialize(QString *errorText = nullptr);
+
+    FolderOperationsController *operations();
 
     bool    isAvailable() const { return available_; }
     bool    needsRecovery() const { return needsRecovery_; }
@@ -108,6 +111,7 @@ private:
 
     std::unique_ptr<FileFolderCatalogStore> store_;
     FolderCatalog                           catalog_;
+    FolderOperationsController             *operations_ { nullptr };
     NoteManager                            *noteManager_ { nullptr };
     QSet<QString>                           readyStorageIds_;
     QSet<NoteStorage *>                     observedStorages_;
