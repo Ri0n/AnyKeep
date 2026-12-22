@@ -19,6 +19,7 @@
 
 #include <QDebug>
 #include <QFileDialog>
+#include <QJSValue>
 #include <QStandardPaths>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
@@ -68,8 +69,11 @@ NotesManagerWindow::NotesManagerWindow(UpdateController *updates, QObject *paren
         QUrl component = storage->settingsComponent();
         if (component.isEmpty())
             component = QUrl(QStringLiteral("qrc:/qml/SettingsForm.qml"));
+        // Storage settings are independent top-level windows. Closing the
+        // manager must not discard edits in an open settings window.
         auto *settings
-            = new SettingsWindow(controller, component, storage->name() + QStringLiteral(": ") + tr("Settings"), this);
+            = new SettingsWindow(controller, component, storage->name() + QStringLiteral(": ") + tr("Settings"),
+                                 this->parent());
         settings->show();
     });
 
@@ -107,8 +111,10 @@ NotesManagerWindow::NotesManagerWindow(UpdateController *updates, QObject *paren
 
 NotesManagerWindow::~NotesManagerWindow()
 {
-    saveWindowState();
-    requestWorkspaceClose();
+    if (!closeAccepted_) {
+        saveWindowState();
+        requestWorkspaceClose();
+    }
 
     // workspace_, platformBackend_, and engine_ are QObject children of this
     // object. QObject child deletion order must not be allowed to destroy the
@@ -165,7 +171,7 @@ bool NotesManagerWindow::checkpoint()
 
 void NotesManagerWindow::show()
 {
-    if (!window_)
+    if (!window_ || closeAccepted_)
         return;
 
 #ifdef Q_OS_WIN
@@ -206,7 +212,27 @@ bool NotesManagerWindow::close()
     // The window's closing handler owns the backup veto and final editor
     // close. Do not release the editor before it has accepted the request,
     // and propagate the actual outcome to the application quit path.
-    return window_ ? window_->close() : requestWorkspaceClose();
+    return closeAccepted_ || (window_ ? window_->close() : requestWorkspaceClose());
+}
+
+bool NotesManagerWindow::canCloseWorkspace()
+{
+    if (workspace_->editorOperationActive()) {
+        emit operationFailed(tr("Wait for the current note manager operation to finish before closing the window."));
+        return false;
+    }
+    workspace_->cancelPendingOpen();
+    return true;
+}
+
+bool NotesManagerWindow::acceptClose()
+{
+    if (closeAccepted_)
+        return true;
+    saveWindowState();
+    closeAccepted_ = true;
+    emit closeAccepted();
+    return true;
 }
 
 bool NotesManagerWindow::requestWorkspaceClose()
@@ -274,6 +300,12 @@ void NotesManagerWindow::restoreWindowState()
     if (settings.contains(QStringLiteral("navigationWidth"))) {
         window_->setProperty("navigationWidth", settings.value(QStringLiteral("navigationWidth")).toReal());
     }
+    if (settings.contains(QStringLiteral("viewMode"))) {
+        const int mode = settings.value(QStringLiteral("viewMode")).toInt();
+        if (mode >= 0 && mode <= 2)
+            window_->setProperty("viewMode", mode);
+    }
+    window_->setProperty("collapsedStorageIds", settings.value(QStringLiteral("collapsedStorageIds")).toStringList());
 }
 
 void NotesManagerWindow::saveWindowState() const
@@ -288,6 +320,11 @@ void NotesManagerWindow::saveWindowState() const
     settings.setValue(QStringLiteral("x"), window_->x());
     settings.setValue(QStringLiteral("y"), window_->y());
     settings.setValue(QStringLiteral("navigationWidth"), window_->property("navigationWidth"));
+    settings.setValue(QStringLiteral("viewMode"), window_->property("viewMode"));
+    auto collapsed = window_->property("collapsedStorageIds");
+    if (collapsed.metaType() == QMetaType::fromType<QJSValue>())
+        collapsed = collapsed.value<QJSValue>().toVariant();
+    settings.setValue(QStringLiteral("collapsedStorageIds"), collapsed.toStringList());
 }
 
 bool NotesManagerWindow::eventFilter(QObject *watched, QEvent *event)
@@ -324,7 +361,7 @@ bool NotesManagerWindow::eventFilter(QObject *watched, QEvent *event)
                 emit operationFailed(workspace_->editor()->errorString());
             return true;
         }
-    } else if (event->type() == QEvent::Hide) {
+    } else if (event->type() == QEvent::Hide && !closeAccepted_) {
         // A hidden manager is no longer considered an actively edited note by
         // the automatic-update policy, so checkpoint it before it becomes a
         // tray-only session.

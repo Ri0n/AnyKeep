@@ -20,12 +20,11 @@ namespace AnyKeep {
 class DraftManager;
 class NoteEditor;
 class NoteLoadJob;
-class NoteReorderJob;
-class NoteStorage;
 class FolderCatalogManager;
 class FolderNotesModel;
 class FolderOperationsController;
 struct FolderCatalogError;
+class NoteOperationsController;
 class NotesModel;
 class NotesSearchModel;
 class RecentNotesModel;
@@ -80,8 +79,10 @@ public:
     QString             currentFolderId() const;
     bool                loading() const { return loading_; }
     bool                busy() const;
-    bool                metadataBatchBusy() const { return metadataBatchBusy_; }
-    bool                movePreparationBusy() const { return movePreparationBusy_; }
+    bool                editorOperationActive() const { return pendingEditorOperations_ > 0; }
+    void                cancelPendingOpen();
+    bool                metadataBatchBusy() const;
+    bool                movePreparationBusy() const;
     QString             errorString() const { return errorString_; }
     int                 noteCount() const;
     QString             searchText() const;
@@ -189,23 +190,6 @@ signals:
     void storageSettingsRequested(const QString &storageId);
 
 private:
-    struct PendingMove {
-        QUuid reorderBatchId;
-        int   reorderIndex { -1 };
-        bool  operationStarted { false };
-    };
-
-    struct PendingReorder {
-        QPointer<NoteStorage> storage;
-        QString               afterNoteId;
-        QStringList           orderedNoteIds;
-        int                   pendingMoves { 0 };
-    };
-
-    struct PendingFolderAssignment {
-        QUuid folderId;
-    };
-
     struct TrashUndoEntry {
         enum Kind { NoteTrash, FolderTrash } kind { NoteTrash };
         QString             storageId;
@@ -218,24 +202,8 @@ private:
     void    clearCurrentEditor();
     void    setLoading(bool loading);
     void    setError(const QString &error);
-    void    beginOperation();
-    void    endOperation();
-    bool    stageMove(const Note &source, const QString &destinationStorageId, QUuid *draftId,
-                      bool folderUserOverride = false);
-    bool    stageDurableMove(const Note &source, const QString &destinationStorageId, QUuid *draftId,
-                             bool folderUserOverride = false);
-    void    startStagedMove(const QUuid &draftId, const Note &source, const QUuid &reorderBatchId = {},
-                            int reorderIndex = -1);
-    bool    beginMove(const Note &source, const QString &destinationStorageId, const QUuid &reorderBatchId = {},
-                      int reorderIndex = -1);
-    bool    startNoteMoves(const QVariantList &notes, const QString &destinationStorageId, const QString &anchorNoteId,
-                           bool insertAfter, bool reportPreparation);
-    bool    moveNoteAt(const QString &sourceStorageId, const QString &noteId, const QString &destinationStorageId,
-                       const QUuid &reorderBatchId = {}, int reorderIndex = -1,
-                       std::function<void(bool, const QString &)> prepared = {});
-    bool    startStorageReorder(NoteStorage *storage, const QStringList &noteIds, const QString &afterNoteId);
-    void    trackReorderJob(NoteReorderJob *job);
-    void    completePendingReorderMove(const QUuid &batchId, int index, const QString &destinationNoteId);
+    void    beginEditorOperation();
+    void    endEditorOperation();
     void    connectEditorSignals(NoteEditor *editor);
     bool    ensureFolderCatalogAvailable();
     bool    parseFolderId(const QString &text, QUuid *folderId);
@@ -243,10 +211,8 @@ private:
     qint64  nextFolderSortOrder(const QUuid &parentFolderId) const;
     QString defaultFolderName(const QUuid &parentFolderId) const;
     bool    applyFolderMutation(const FolderCatalogError &error);
-    void    rememberPendingFolderAssignment(const QUuid &draftId, const QUuid &folderId);
     bool    restoreFolderTrashAt(qsizetype index);
     void    removeNoteTrashUndo(const QString &storageId, const QString &noteId);
-    bool    updateNotesMetadata(const QVariantList &notes, const QString &tag, int favoriteChange);
 
     NotesModel                           *notesModel_ { nullptr };
     NotesSearchModel                     *searchModel_ { nullptr };
@@ -255,17 +221,13 @@ private:
     FolderCatalogManager                 *folderCatalogManager_ { nullptr };
     FolderNotesModel                     *folderNotesModel_ { nullptr };
     FolderOperationsController           *folderOperations_ { nullptr };
+    NoteOperationsController             *operations_ { nullptr };
     StoragePriorityModel                 *storagePriorityModel_ { nullptr };
     QPointer<NoteEditor>                  currentEditor_;
     QPointer<NoteLoadJob>                 loadJob_;
-    QHash<QUuid, PendingMove>             pendingMoves_;
-    QHash<QUuid, PendingReorder>          pendingReorders_;
-    QHash<QUuid, PendingFolderAssignment> pendingFolderAssignments_;
     QList<TrashUndoEntry>                 trashUndoEntries_;
     bool                                  loading_ { false };
-    bool                                  metadataBatchBusy_ { false };
-    bool                                  movePreparationBusy_ { false };
-    int                                   pendingOperations_ { 0 };
+    int                                   pendingEditorOperations_ { 0 };
     QString                               errorString_;
 };
 

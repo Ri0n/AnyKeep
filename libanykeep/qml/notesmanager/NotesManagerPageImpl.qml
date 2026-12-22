@@ -37,6 +37,7 @@ Item {
     property bool compact: width < 760
     property int viewMode: embeddedEditor ? groupedByStorageMode : recentMode
     property real navigationWidth: 340
+    property alias collapsedStorageIds: groupedNotes.collapsedStorageIds
     property string selectedStorageId: ""
     property string selectedNoteId: ""
     property string selectedTitle: ""

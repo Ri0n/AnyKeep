@@ -11,6 +11,8 @@ ApplicationWindow {
     visible: false
     title: qsTr("Note Manager (%1)").arg(notesWorkspace.noteCount)
     property alias navigationWidth: managerPage.navigationWidth
+    property alias viewMode: managerPage.viewMode
+    property alias collapsedStorageIds: managerPage.collapsedStorageIds
 
     function insertionRowAtPoint(x, y) { return managerPage.insertionRowAtPoint(x, y) }
     function flushEditorChanges() { managerPage.flushEditorChanges() }
@@ -63,7 +65,11 @@ ApplicationWindow {
             close.accepted = false
             return
         }
-        if (!managerPage.closeWorkspace()) {
+        if (!notesManagerHost.canCloseWorkspace() || !managerPage.closeWorkspace()) {
+            close.accepted = false
+            return
+        }
+        if (!notesManagerHost.acceptClose()) {
             close.accepted = false
             return
         }

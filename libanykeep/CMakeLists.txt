@@ -166,6 +166,9 @@ set(anykeep_CORE_SRCS
     notesindex.cpp
     notesmodel.cpp
     notessearchmodel.cpp
+    operations/core.cpp
+    operations/metadata.cpp
+    operations/transfer.cpp
     workspace/core.cpp
     workspace/folders.cpp
     workspace/metadata.cpp
@@ -208,6 +211,7 @@ set(anykeep_CORE_SRCS
     notewindowgeometrystore.cpp
     windowgeometryutils.cpp)
 set(anykeep_CORE_HDRS
+    operations/controller.h
     activitylog.h
     audioattachmentrecorder.h
     medialistmodel.h

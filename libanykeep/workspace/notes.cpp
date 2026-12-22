@@ -1,4 +1,5 @@
 #include "notesworkspacecontroller.h"
+#include "operations/controller.h"
 
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
@@ -106,7 +107,8 @@ bool NotesWorkspaceController::openNote(const QString &storageId, const QString 
     setLoading(true);
     auto *job = NoteManager::instance()->loadNoteAsync(effectiveStorageId, effectiveNoteId, this);
     loadJob_  = job;
-    connect(job, &StorageJob::finished, this, [this, job, draftId, done]() {
+    Q_ASSERT(job);
+    const auto finish = [this, job, draftId, done]() {
         if (loadJob_ != job) {
             job->deleteLater();
             done(false);
@@ -127,8 +129,30 @@ bool NotesWorkspaceController::openNote(const QString &storageId, const QString 
         if (!opened)
             setError(errorString_.isEmpty() ? tr("Could not switch to the selected note") : errorString_);
         done(opened);
-    });
+    };
+    if (job->isFinished())
+        finish();
+    else {
+        connect(job, &StorageJob::finished, this, finish);
+        connect(NoteManager::instance(), &NoteManager::storageRemoved, job,
+                [job, storageId = effectiveStorageId](NoteStorage::Ptr removed) {
+                    if (removed && removed->systemName() == storageId)
+                        job->fail({ StorageError::Unavailable, tr("The source storage is unavailable"), false });
+                });
+    }
     return true;
+}
+
+void NotesWorkspaceController::cancelPendingOpen()
+{
+    if (!loadJob_)
+        return;
+    auto *job = loadJob_.data();
+    loadJob_.clear();
+    disconnect(job, nullptr, this, nullptr);
+    job->cancel();
+    job->deleteLater();
+    setLoading(false);
 }
 
 bool NotesWorkspaceController::openNote(const Note &note, const QUuid &draftId)
@@ -178,7 +202,6 @@ bool NotesWorkspaceController::createNoteInFolder(const QString &folderIdText, c
         return false;
     if (!folderId.isNull()) {
         currentEditor_->setFolderUserOverride();
-        rememberPendingFolderAssignment(currentEditor_->draftId(), folderId);
         folderOperations_->prepareNativeFolderTree(storage->systemName());
     }
     return true;
@@ -233,7 +256,7 @@ bool NotesWorkspaceController::changeMediaOwner(const QString &storageId, const 
         return false;
     }
     setError({});
-    beginOperation();
+    beginEditorOperation();
     return openNote(storageId, noteId, [this, storageId, noteId, attachment, kind, identity, deleteWholeNote,
                                         alreadyOpen](bool opened) {
         if (opened && currentEditor_) {
@@ -260,7 +283,7 @@ bool NotesWorkspaceController::changeMediaOwner(const QString &storageId, const 
                 setError(currentEditor_->errorString());
             } else if (!currentEditor_->save()) {
                 setError(currentEditor_->errorString());
-                endOperation();
+                endEditorOperation();
                 return;
             }
             if (!alreadyOpen && currentEditor_) {
@@ -269,7 +292,7 @@ bool NotesWorkspaceController::changeMediaOwner(const QString &storageId, const 
                     setError(error);
             }
         }
-        endOperation();
+        endEditorOperation();
     });
 }
 
@@ -480,21 +503,7 @@ bool NotesWorkspaceController::emptyRecycleBin()
 
 bool NotesWorkspaceController::isRecycledNote(const QString &storageId, const QString &noteId) const
 {
-    if (storageId.isEmpty() || noteId.isEmpty())
-        return false;
-    if (storageId == DraftManager::draftsStorageId()) {
-        const auto draft = draftManager_->pendingDraft(QUuid(noteId));
-        return draft && FolderCatalog::isRecycleBinId(draft.value.folderId);
-    }
-    const auto pending = draftManager_->pendingDraftForNote(storageId, noteId);
-    if (pending)
-        return FolderCatalog::isRecycleBinId(pending.value.folderId);
-    const QUuid presentedDraftId(noteId);
-    const auto  presentedDraft = draftManager_->pendingDraft(presentedDraftId);
-    if (presentedDraft && presentedDraft.value.storageId == storageId)
-        return FolderCatalog::isRecycleBinId(presentedDraft.value.folderId);
-    return folderCatalogManager_ && folderCatalogManager_->isAvailable()
-        && folderCatalogManager_->catalog().isRecycled(storageId, noteId);
+    return operations_->isRecycledNote(storageId, noteId);
 }
 
 bool NotesWorkspaceController::askBeforePermanentDelete() const

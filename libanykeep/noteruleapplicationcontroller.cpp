@@ -28,7 +28,7 @@ NoteRuleApplicationController::NoteRuleApplicationController(NoteRuleManager    
     noteManager_(noteManager ? noteManager : NoteManager::instance()),
     draftManager_(draftManager ? draftManager : DraftManager::instance())
 {
-    folderOperations_ = new FolderOperationsController(folderCatalogManager_, noteManager_, this);
+    folderOperations_ = folderCatalogManager_->operations();
     if (draftManager_) {
         connect(draftManager_, &QObject::destroyed, this, [this]() { draftManager_ = nullptr; });
     }
@@ -54,6 +54,9 @@ void NoteRuleApplicationController::initialize()
     initialized_ = true;
 
     if (draftManager_) {
+        folderOperations_->observeDraftManager(draftManager_);
+        connect(folderOperations_, &FolderOperationsController::publicationFolderFailed, this,
+                &NoteRuleApplicationController::reportFailure);
         draftManager_->setPrePublicationHandler([this](DraftRecord *record) { return routeDraft(record); });
         connect(draftManager_, &DraftManager::draftPublished, this,
                 [this](const QUuid &draftId, const Note &note) { handleDraftPublished(draftId, note); });
@@ -153,11 +156,7 @@ DraftStoreError NoteRuleApplicationController::routeDraft(DraftRecord *record)
 
 void NoteRuleApplicationController::handleDraftPublished(const QUuid &draftId, const Note &note)
 {
-    if (!note.isNull() && !note.storageId().isEmpty() && !note.id().isEmpty() && folderCatalogManager_
-        && folderCatalogManager_->isAvailable()
-        && !folderOperations_->storeOverlayAssignment(note.storageId(), note.id(), note.folderId())) {
-        reportFailure(note.storageId(), note.id(), folderOperations_->errorString());
-    }
+    Q_UNUSED(note)
 
     const auto pending = publicationMarkers_.take(draftId);
     if (!pending.ruleIds.isEmpty())

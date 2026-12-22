@@ -84,15 +84,34 @@ Remote storage implementations may still maintain protocol/offline caches as
 part of their backend, but those caches are distinct from the application-wide
 notes index.
 
-`NotesWorkspaceController` owns only selection, asynchronous open/move/delete
-commands and the current shared `NoteEditor`. Draft leases, checkpoint, reload
-and publication remain inside `NoteEditor` and `DraftManager`.
+`NotesWorkspaceController` owns view models, selection, view-only asynchronous
+opening, undo state and the current shared `NoteEditor` lease. The application
+owns `NoteOperationsController` through `DraftManager`: it prepares moves and
+copies, bulk metadata changes and reorder jobs independently of UI instances.
+The busy state concerns active operation jobs, not durable draft publication.
+`FolderCatalogManager` owns the single folder operations controller for its
+catalog. Draft leases, checkpoints and durable publication remain inside
+`NoteEditor` and `DraftManager`; the catalog consumes the final routed folder
+from successful publication. Bulk completion updates only the initiating view
+if it still exists, never the selection in a subsequently opened view.
 
 ## Desktop and Android
 
 Desktop uses `NotesManagerWindow.qml`. Android starts in Recent mode and exposes
 swipe-right deletion plus Delete in the open-note toolbar. Desktop defaults to
 By storage. The same `NotesManagerPage.qml` implements both layouts.
+
+The desktop application lazily creates the manager host and releases it through
+`deleteLater()` after the QML close handler accepts the request. This releases
+its engine before its workspace and editor adapters; application-owned index,
+draft publication, providers and independent note windows remain alive. A hide
+or minimize is not a close. Geometry, navigation width, selected view and
+collapsed storage IDs are saved in QSettings. Storage expansion uses IDs rather
+than row positions, including when a storage becomes ready asynchronously.
+The close handler vetoes backup, checkpoint/close failures and editor-bound
+mutations that cannot yet release the editor lease. A pending view-only load is
+cancelled. Background note and folder operations are not a close veto and
+continue to run, or retry through the durable draft pipeline, without a manager.
 
 ## ABI
 

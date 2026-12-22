@@ -42,14 +42,23 @@ namespace {
 DraftStoreError DraftManager::stageTransfer(const Note &source, const QString &destinationStorageId,
                                             const QUuid &destinationFolderId, QUuid *draftId, bool folderUserOverride)
 {
+    return stageStorageTransfer(source, destinationStorageId, destinationFolderId, draftId, folderUserOverride,
+                                TransferKind::Move);
+}
+
+DraftStoreError DraftManager::stageStorageTransfer(const Note &source, const QString &destinationStorageId,
+                                                  const QUuid &destinationFolderId, QUuid *draftId,
+                                                  bool folderUserOverride, TransferKind kind)
+{
     if (!store_)
         return { DraftStoreError::Locked, lastError_.isEmpty() ? tr("Draft store is locked") : lastError_ };
     if (draftId)
         *draftId = {};
-    if (source.isNull() || source.storageId().isEmpty() || source.id().isEmpty() || destinationStorageId.isEmpty()) {
+    if (source.isNull() || destinationStorageId.isEmpty()
+        || (kind == TransferKind::Move && (source.storageId().isEmpty() || source.id().isEmpty()))) {
         return { DraftStoreError::InvalidArgument, tr("A source note and destination storage are required") };
     }
-    if (source.storageId() == destinationStorageId)
+    if (kind == TransferKind::Move && source.storageId() == destinationStorageId)
         return { DraftStoreError::InvalidArgument, tr("The source and destination storage are the same") };
 
     auto destinationStorage = NoteManager::instance()->storage(destinationStorageId);
@@ -82,9 +91,13 @@ DraftStoreError DraftManager::stageTransfer(const Note &source, const QString &d
     transfer.folderId              = destinationFolderId;
     transfer.folderUserOverride    = folderUserOverride;
     transfer.media                 = source.media();
-    transfer.removeSourceStorageId = source.storageId();
-    transfer.removeSourceNoteId    = source.id();
-    transfer.backendData           = source.backendData();
+    if (kind == TransferKind::Move) {
+        transfer.removeSourceStorageId = source.storageId();
+        transfer.removeSourceNoteId    = source.id();
+        transfer.backendData           = source.backendData();
+    } else {
+        transfer.backendData = destination.backendData();
+    }
     transfer.revision              = 1;
     transfer.updatedAt             = QDateTime::currentDateTimeUtc();
     if (const auto error = store_->write(transfer))

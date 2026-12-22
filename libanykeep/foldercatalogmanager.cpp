@@ -11,6 +11,7 @@ the Free Software Foundation, either version 3 of the License, or
 #include "foldercatalogmanager.h"
 
 #include "filefoldercatalogstore.h"
+#include "folderoperationscontroller.h"
 #include "localdatakeystore.h"
 #include "notemanager.h"
 #include "notestorage.h"
@@ -58,7 +59,14 @@ FolderCatalogManager::FolderCatalogManager(std::unique_ptr<FileFolderCatalogStor
 {
 }
 
-FolderCatalogManager::~FolderCatalogManager() = default;
+FolderCatalogManager::~FolderCatalogManager() { delete operations_; }
+
+FolderOperationsController *FolderCatalogManager::operations()
+{
+    if (!operations_)
+        operations_ = new FolderOperationsController(this, noteManager_, this);
+    return operations_;
+}
 
 FolderCatalogManager *FolderCatalogManager::instance()
 {

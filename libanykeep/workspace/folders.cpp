@@ -1,4 +1,5 @@
 #include "notesworkspacecontroller.h"
+#include "operations/controller.h"
 
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
@@ -445,7 +446,6 @@ bool NotesWorkspaceController::assignCurrentNoteFolder(const QString &folderIdTe
                                 << "persistedDraft=" << currentEditor_->hasPersistedDraft();
     currentEditor_->setFolderId(folderId);
     currentEditor_->setFolderUserOverride();
-    rememberPendingFolderAssignment(currentEditor_->draftId(), folderId);
 
     if (publishWithContent) {
         if (!currentEditor_->save()) {
@@ -465,7 +465,6 @@ bool NotesWorkspaceController::assignCurrentNoteFolder(const QString &folderIdTe
     if (folderOperations_->assignNoteFolder(currentEditor_->storageId(), currentEditor_->noteId(), folderId))
         return true;
 
-    pendingFolderAssignments_.remove(currentEditor_->draftId());
     currentEditor_->setFolderId(previousFolderId);
     currentEditor_->setFolderUserOverride(previousFolderUserOverride);
     return false;
@@ -500,14 +499,7 @@ bool NotesWorkspaceController::parseFolderId(const QString &text, QUuid *folderI
 
 QUuid NotesWorkspaceController::effectiveFolderId(const Note &note) const
 {
-    if (note.isNull() || !folderCatalogManager_ || !folderCatalogManager_->isAvailable())
-        return note.folderId();
-
-    const auto &catalog = folderCatalogManager_->catalog();
-    if (const auto *assignment = catalog.assignment(note.storageId(), note.id())) {
-        return !assignment->tombstone && catalog.folder(assignment->folderId) ? assignment->folderId : QUuid {};
-    }
-    return catalog.folder(note.folderId()) ? note.folderId() : QUuid {};
+    return operations_->effectiveFolderId(note);
 }
 
 qint64 NotesWorkspaceController::nextFolderSortOrder(const QUuid &parentFolderId) const
@@ -549,12 +541,6 @@ bool NotesWorkspaceController::applyFolderMutation(const FolderCatalogError &err
     }
     folderOperations_->prepareNativeFolderTrees();
     return true;
-}
-
-void NotesWorkspaceController::rememberPendingFolderAssignment(const QUuid &draftId, const QUuid &folderId)
-{
-    if (!draftId.isNull())
-        pendingFolderAssignments_.insert(draftId, { folderId });
 }
 
 } // namespace AnyKeep

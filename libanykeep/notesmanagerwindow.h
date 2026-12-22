@@ -47,6 +47,8 @@ public:
     void                          show();
     void                          setSpeechRecognitionProvider(SpeechRecognitionProviderInterface *provider);
     bool                          close();
+    Q_INVOKABLE bool canCloseWorkspace();
+    Q_INVOKABLE bool acceptClose();
     Q_INVOKABLE QUrl chooseBackupDirectory(bool destination);
     Q_INVOKABLE QUrl chooseBackupArchive();
 
@@ -54,6 +56,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 signals:
+    void closeAccepted();
     void operationFailed(const QString &message);
     void openNoteRequested(const QString &storageId, const QString &noteId);
 
@@ -72,6 +75,7 @@ private:
     SpeechRecognitionController  *speechController_ { nullptr };
     UpdateController             *updates_ { nullptr };
     QPointer<QQuickWindow>        window_;
+    bool                          closeAccepted_ { false };
     bool                          fileDragAccepted_ { false };
     bool                          imageDragAccepted_ { false };
     bool                          initialRevealPending_ { false };

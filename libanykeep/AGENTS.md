@@ -12,7 +12,7 @@ without moving those headers.
 | Editor operations/history | `noteeditor*`, `editor/`, `notedocumenthistory.*`, `editorcursorcontroller.*` | `noteeditor_test`, CTest label `editor` |
 | Editor QML | `qml/editor/`; read its scoped `AGENTS.md` | `editorqml_test`, `desktopnoteeditorhost_test` |
 | Note lifecycle/drafts | `note.*`, `draftmanager.h`, `drafts/`, `draftstore.h`, `filedraftstore.*`, `conflictresolver.*` | `filedraftstore_test`, `draftmanagertransfer_test` |
-| Workspace/transfer | `notesworkspacecontroller.h`, `workspace/`, `notetransfercontroller.*` | `notesworkspacefolders_test`, `notetransfercontroller_test` |
+| Workspace/transfer | `notesworkspacecontroller.h`, `workspace/`, `operations/`, `notetransfercontroller.*` | `notesworkspacefolders_test`, `notetransfercontroller_test` |
 | Folders/rules | `foldercatalog.h`, `folders/`, `foldercatalogmanager.*`, `foldernotesmodel.*`, `folderoperationscontroller.*`, `noterule*`, `rulescontroller.*` | matching `folder*`, `noterule*`, and `rules*` targets |
 | Media list/viewer | `medialistmodel.*`, `mediaviewer.*`, `mediaplaybacksession.*` | `mediaplaybacksuspend_test` |
 | Storage/cache/media | `notestorage.*`, `ptfstorage.*`, `filestorage.*`, `fileremotecachestore.*`, `localmediastore.*` | `ptfstorage_test`, `fileremotecachestore_test`, `localmediastore_test` |
@@ -82,8 +82,14 @@ units. Keep clipboard- or formatting-only helpers in their owning `.cpp`.
 | --- | --- |
 | Construction, models, properties, editor session and operation state | `workspace/core.cpp` |
 | Open/create/save/close/delete/recycle and standalone notes | `workspace/notes.cpp` |
-| Move/copy/batch/reorder and staged transfer | `workspace/transfer.cpp` |
+| Move/copy/batch/reorder view commands | `workspace/transfer.cpp` |
 | Folder CRUD, flags, trash/undo and note assignments | `workspace/folders.cpp` |
+| Profile-scoped asynchronous mutations and transfer follow-up | `operations/`, `folderoperationscontroller.*` |
+
+Mutation jobs must outlive workspace destruction. Do not keep a workspace alive
+for publication follow-up or route old bulk completion into a new view. The
+final durable draft folder is the single input to the catalog publication
+handler; the workspace must not maintain a second pending assignment map.
 
 ### `DraftManager` implementation
 

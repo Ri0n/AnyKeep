@@ -1,4 +1,6 @@
 #include "draftmanager.h"
+#include "foldercatalogmanager.h"
+#include "operations/controller.h"
 
 #include "private.h"
 
@@ -22,6 +24,7 @@
 #include <QFileInfo>
 #include <QLoggingCategory>
 #include <QTimer>
+#include <QtAlgorithms>
 #include <QUuid>
 
 namespace AnyKeep {
@@ -86,12 +89,24 @@ DraftManager::DraftManager(std::unique_ptr<DraftStore> store, QObject *parent) :
 }
 DraftManager::~DraftManager()
 {
+    delete noteOperations_.data();
     // NoteEditor releases DraftManager editing leases from its destructor.
     // QObject would normally delete children from its base destructor, after
     // DraftManager members have already been destroyed. Delete canonical live
     // editors here while the session maps are still valid.
     const auto editors = findChildren<NoteEditor *>(QString(), Qt::FindDirectChildrenOnly);
     qDeleteAll(editors);
+}
+
+NoteOperationsController *DraftManager::noteOperations(FolderCatalogManager *catalog)
+{
+    if (!noteOperations_) {
+        auto *operations = new NoteOperationsController(this, catalog);
+        noteOperations_ = operations;
+        connect(catalog, &QObject::destroyed, operations, [operations] { delete operations; });
+    }
+    Q_ASSERT(noteOperations_->folderCatalogManager() == catalog);
+    return noteOperations_;
 }
 
 QString DraftManager::sourceKey(const QString &storageId, const QString &noteId)

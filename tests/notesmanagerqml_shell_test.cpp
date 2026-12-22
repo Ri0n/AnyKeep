@@ -11,6 +11,7 @@
 #include <QQuickItem>
 #include <QQuickWidget>
 #include <QScopeGuard>
+#include <QSettings>
 #include <QStandardItemModel>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -24,6 +25,7 @@
 #include "notesworkspacecontroller.h"
 #include "ptfstorage.h"
 #include "recentnotesmodel.h"
+#include "storagejob.h"
 #include "themediconimageprovider.h"
 
 #include "desktopqmltestsupport.h"
@@ -49,6 +51,7 @@ void NotesManagerQmlTest::loadsNotesManagerQmlShell()
     manager.show();
     QVERIFY(manager.isVisible());
 
+    QSignalSpy accepted(&manager, &NotesManagerWindow::closeAccepted);
     // A native/QML close veto must reach Main::exitAnyKeep as false.
     class CloseVeto final : public QObject {
         bool eventFilter(QObject *watched, QEvent *event) override
@@ -63,9 +66,148 @@ void NotesManagerQmlTest::loadsNotesManagerQmlShell()
     window->installEventFilter(&veto);
     QVERIFY(!manager.close());
     QVERIFY(manager.isVisible());
+    QCOMPARE(accepted.size(), 0);
     window->removeEventFilter(&veto);
     QVERIFY(manager.close());
     QVERIFY(!manager.isVisible());
+    QCOMPARE(accepted.size(), 1);
+}
+
+void NotesManagerQmlTest::managerCloseReleasesHostAndRestoresViewState()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    class TestStorage final : public PTFStorage {
+    public:
+        explicit TestStorage(const QString &path) { notesDir.setPath(path); }
+        bool init() override { return isAccessible(); }
+        const QString systemName() const override { return QStringLiteral("manager-close-lifecycle"); }
+        NoteLoadJob *loadNoteAsync(const QString &id, QObject *owner = nullptr) override
+        {
+            if (!deferLoads)
+                return PTFStorage::loadNoteAsync(id, owner);
+            auto *job = new NoteLoadJob(owner ? owner : this);
+            job->start();
+            pendingLoad = job;
+            return job;
+        }
+        bool deferLoads { false };
+        QPointer<NoteLoadJob> pendingLoad;
+    };
+    {
+        QFile note(directory.filePath(QStringLiteral("note.md")));
+        QVERIFY(note.open(QIODevice::WriteOnly));
+        QVERIFY(note.write("# Note\n\nBody\n") > 0);
+    }
+
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("note-manager-window"));
+    QVariantMap previous;
+    for (const auto &key : settings.allKeys())
+        previous.insert(key, settings.value(key));
+    settings.remove(QString());
+    const auto restoreSettings = qScopeGuard([&] {
+        settings.remove(QString());
+        for (auto it = previous.cbegin(); it != previous.cend(); ++it)
+            settings.setValue(it.key(), it.value());
+    });
+
+    auto *notes   = NoteManager::instance();
+    auto  storage = std::make_unique<TestStorage>(directory.path());
+    auto *raw     = storage.get();
+    notes->registerStorage(std::move(storage));
+    const auto cleanup = qScopeGuard([notes, raw] { notes->unregisterStorage(raw); });
+    DraftManager drafts(std::make_unique<MemoryDraftStore>());
+    QObject owner;
+    QPointer<NotesManagerWindow> manager;
+    const auto openManager = [&] {
+        manager = new NotesManagerWindow(&owner);
+        QObject::connect(manager.data(), &NotesManagerWindow::closeAccepted, manager.data(),
+                         &QObject::deleteLater);
+        manager->show();
+    };
+
+    openManager();
+    QVERIFY(manager->isReady());
+    QPointer<QQmlApplicationEngine> engine = manager->findChild<QQmlApplicationEngine *>();
+    QPointer<NotesWorkspaceController> workspace = manager->findChild<NotesWorkspaceController *>();
+    QVERIFY(engine);
+    QVERIFY(workspace);
+    auto *window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
+    QVERIFY(window);
+    auto *tree = window->findChild<QQuickItem *>(QStringLiteral("notesTree"));
+    QVERIFY(tree);
+    QTRY_COMPARE(tree->property("rows").toInt(), 2);
+    auto *collection = tree->property("collectionOwner").value<QObject *>();
+    QVERIFY(collection);
+    QQuickItem *group = nullptr;
+    const auto groupName = QStringLiteral("groupedDelegate-%1-").arg(raw->systemName());
+    QTRY_VERIFY((group = quickVisibleItemByName(tree, groupName)));
+    QVERIFY(QMetaObject::invokeMethod(collection, "toggleGroup",
+                                      Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(group)))));
+    QTRY_COMPARE(tree->property("rows").toInt(), 1);
+    QVERIFY(window->setProperty("viewMode", 0));
+    QVERIFY(window->setProperty("navigationWidth", 272.0));
+
+    QSignalSpy accepted(manager.data(), &NotesManagerWindow::closeAccepted);
+    window->hide();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(manager);
+    QVERIFY(engine);
+    QVERIFY(workspace);
+    QCOMPARE(accepted.size(), 0);
+    manager->show();
+    QVERIFY(manager->isVisible());
+
+    raw->deferLoads = true;
+    const auto noteList = raw->noteList();
+    QVERIFY(!noteList.isEmpty());
+    const QVariantList selection { QVariantMap { { QStringLiteral("storageId"), raw->systemName() },
+                                                { QStringLiteral("noteId"), noteList.first().id() } } };
+    QVERIFY(workspace->addTagToNotes(selection, QStringLiteral("background")));
+    QVERIFY(workspace->metadataBatchBusy());
+    QPointer<NoteLoadJob> pendingLoad = raw->pendingLoad;
+    QVERIFY(pendingLoad);
+
+    // Exercise a native window close, not just the host's close() wrapper.
+    QVERIFY(window->close());
+    QCOMPARE(accepted.size(), 1);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QTRY_VERIFY(manager.isNull());
+    QVERIFY(engine.isNull());
+    QVERIFY(workspace.isNull());
+    QVERIFY(pendingLoad);
+    QCOMPARE(settings.value(QStringLiteral("viewMode")).toInt(), 0);
+    QCOMPARE(settings.value(QStringLiteral("collapsedStorageIds")).toStringList(),
+             QStringList { raw->systemName() });
+    QVERIFY(notes->storage(raw->systemName()) == raw);
+
+    openManager();
+    QVERIFY(manager->isReady());
+    engine = manager->findChild<QQmlApplicationEngine *>();
+    workspace = manager->findChild<NotesWorkspaceController *>();
+    QVERIFY(workspace);
+    QVERIFY(workspace->metadataBatchBusy());
+    QSignalSpy completed(workspace.data(), &NotesWorkspaceController::metadataBatchFinished);
+    QVERIFY(pendingLoad->fail({ StorageError::Network, QStringLiteral("Offline"), true }));
+    QTRY_VERIFY(!workspace->metadataBatchBusy());
+    QVERIFY(workspace->errorString().contains(QStringLiteral("Offline")));
+    QCOMPARE(completed.count(), 0); // The old selection belongs to the destroyed view.
+    raw->deferLoads = false;
+    window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
+    QVERIFY(window);
+    QCOMPARE(window->property("viewMode").toInt(), 0);
+    QCOMPARE(window->property("navigationWidth").toReal(), 272.0);
+    QVERIFY(window->setProperty("viewMode", 1));
+    tree = window->findChild<QQuickItem *>(QStringLiteral("notesTree"));
+    QVERIFY(tree);
+    QTRY_COMPARE(tree->property("rows").toInt(), 1);
+    bool expanded = true;
+    QVERIFY(QMetaObject::invokeMethod(tree, "isExpanded", Q_RETURN_ARG(bool, expanded), Q_ARG(int, 0)));
+    QVERIFY(!expanded);
+    QVERIFY(manager->close());
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QTRY_VERIFY(manager.isNull());
 }
 
 void NotesManagerQmlTest::recentDragChangesTheNoteTimestamp_data()

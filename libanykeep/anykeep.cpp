@@ -863,14 +863,19 @@ void Main::restoreUpdateSessionForStorage(const QString &storageId)
                         d->restoringSessionManagerNote = true;
                         auto *job = NoteManager::instance()->loadNoteAsync(session.noteManagerStorageId,
                                                                            session.noteManagerNoteId, this);
-                        connect(job, &StorageJob::finished, this, [this, job] {
+                        const QPointer<NotesManagerWindow> target = d->notesManagerWindow;
+                        connect(job, &StorageJob::finished, this, [this, job, target] {
                             d->restoringSessionManagerNote = false;
                             if (!d->pendingUpdateSession) {
                                 job->deleteLater();
                                 return;
                             }
-                            if (job->state() != StorageJob::Succeeded || !d->notesManagerWindow
-                                || !d->notesManagerWindow->openNote(job->result())) {
+                            if (!target || target.data() != d->notesManagerWindow.data() || d->restoredSessionManagerNote) {
+                                job->deleteLater();
+                                maybeFinishUpdateSessionRestore();
+                                return;
+                            }
+                            if (job->state() != StorageJob::Succeeded || !target->openNote(job->result())) {
                                 qCWarning(logMain)
                                     << "Failed to restore Note Manager note after update" << job->error().message;
                                 job->deleteLater();
@@ -1037,9 +1042,24 @@ void Main::showNoteManager()
         d->notesManagerWindow->setSpeechRecognitionProvider(_pluginManager->speechRecognitionProvider());
         connect(d->notesManagerWindow, &NotesManagerWindow::openNoteRequested, this, &Main::openNoteDialog);
         connect(d->notesManagerWindow, &NotesManagerWindow::operationFailed, this, &Main::notifyError);
-        connect(this, &Main::settingsUpdated, d->notesManagerWindow, [this] {
-            d->notesManagerWindow->platformBackend()->reloadVisualSettings();
-            d->notesManagerWindow->setSpeechRecognitionProvider(_pluginManager->speechRecognitionProvider());
+        auto *manager = d->notesManagerWindow.data();
+        connect(this, &Main::settingsUpdated, manager, [this, manager] {
+            manager->platformBackend()->reloadVisualSettings();
+            manager->setSpeechRecognitionProvider(_pluginManager->speechRecognitionProvider());
+        });
+        connect(manager, &NotesManagerWindow::closeAccepted, this, [this, manager] {
+            // Close is accepted inside the QML close event. Never delete the
+            // engine while that handler is still on the stack.
+            d->notesManagerWindow.clear();
+#ifdef Q_OS_WIN
+            if (d->pendingUpdateSession && d->restoredSessionManager) {
+                // Explicit close wins over a delayed update-session note load.
+                d->restoredSessionManagerNote = true;
+                QMetaObject::invokeMethod(this, [this] { maybeFinishUpdateSessionRestore(); },
+                                          Qt::QueuedConnection);
+            }
+#endif
+            manager->deleteLater();
         });
     }
     if (!d->notesManagerWindow->isReady()) {
