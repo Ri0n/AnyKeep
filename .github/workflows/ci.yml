@@ -452,9 +452,13 @@ jobs:
           github-token: ${{ github.token }}
 
   macos:
-    name: macOS / Intel / current Qt + crypto providers
-    runs-on: macos-15-intel
-    timeout-minutes: 75
+    name: macOS / ${{ matrix.arch }} / osxcross
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
 
     steps:
       - name: Checkout
@@ -465,101 +469,75 @@ jobs:
       - name: Load dependency versions
         uses: ./.github/actions/load-dependencies
 
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+      - name: Set up Qt and osxcross
+        id: cross
+        # Use the same target Qt, host tools and toolchain as packages.yml.
+        uses: Ri0n/ci-toolkit/actions/setup-osxcross@dcd0ccf65cf04d04e9e0ffe1ddfa4aacf002698a
         with:
-          version: ${{ env.QT_VERSION }}
-          # Qt 6.12's QmlAssetDownloaderPrivate plugin depends on the
-          # TaskTree addon even though AnyKeep does not use TaskTree directly.
-          modules: qtmultimedia qttasktree
-          cache: true
-
-      - name: Ensure OpenSSL 3 is available
-        run: |
-          brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
-          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          qt-version: ${{ env.QT_VERSION }}
+          qt-modules: qtmultimedia qttasktree
 
       - name: Download QCA/Iris SDKs
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          mkdir -p qca-sdk iris-sdk
-
-          gh release download "$IRIS_TAG" \
-            --repo psi-im/iris \
-            -p "iris-qt6-macos-x86_64.zip" \
-            -O iris.zip
-
-          gh release download "$QCA_TAG" \
-            --repo psi-im/qca \
-            -p "qca3-qt6-macos-x86_64.zip" \
-            -O qca.zip
-
+          mkdir qca-sdk iris-sdk
+          gh release download "$QCA_TAG" --repo psi-im/qca \
+            -p "qca3-qt6-macos-$ARCH.zip" -O qca.zip
+          gh release download "$IRIS_TAG" --repo psi-im/iris \
+            -p "iris-qt6-macos-$ARCH.zip" -O iris.zip
           (cd qca-sdk && cmake -E tar xvf ../qca.zip)
           (cd iris-sdk && cmake -E tar xvf ../iris.zip)
-
           test -d qca-sdk/lib/cmake/Qca3-qt6
           test -f qca-sdk/lib/libcrypto.3.dylib
           test -f qca-sdk/lib/libssl.3.dylib
           test -d iris-sdk/lib/cmake/Iris
 
-      - name: Build locked QtKeychain for native macOS
+      - name: Download matching OpenSSL headers and SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
         shell: bash
-        run: bash .github/scripts/build-macos-qtkeychain.sh
+        run: bash .github/scripts/download-macos-openssl.sh
 
-      - name: Build pinned macOS libarchive
+      - name: Restore compiler cache
+        uses: actions/cache@v5
+        with:
+          path: .ccache-osxcross
+          key: anykeep-osxcross-${{ matrix.arch }}-qt${{ env.QT_VERSION }}-ci-${{ hashFiles('.github/scripts/build-macos-cross.sh', 'dependencies.lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            anykeep-osxcross-${{ matrix.arch }}-qt${{ env.QT_VERSION }}-ci-
+            anykeep-osxcross-${{ matrix.arch }}-qt${{ env.QT_VERSION }}-
+
+      - name: Cross-build and verify macOS app and test executables
+        env:
+          IMAGE: ${{ steps.cross.outputs.image }}
+          ARCH: ${{ matrix.arch }}
         shell: bash
         run: |
-          sdk=$(xcrun --show-sdk-path)
-          bash .github/scripts/build-libarchive-sdk.sh \
-            -DCMAKE_OSX_SYSROOT="$sdk" \
-            -DCMAKE_MAKE_PROGRAM="$(command -v ninja)" \
-            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
-            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
-            -DICONV_INCLUDE_DIR="$sdk/usr/include" \
-            -DLIBICONV_PATH="$sdk/usr/lib/libiconv.tbd" \
-            -DCMAKE_IGNORE_PREFIX_PATH="$(brew --prefix)"
-
-      - name: Configure
-        run: |
-          sdk=$(xcrun --show-sdk-path)
-          cmake -S . -B build/macos -G Ninja \
-            -DZLIB_INCLUDE_DIR="$sdk/usr/include" \
-            -DZLIB_LIBRARY="$sdk/usr/lib/libz.tbd" \
-            -DIconv_INCLUDE_DIR="$sdk/usr/include" \
-            -DIconv_LIBRARY="$sdk/usr/lib/libiconv.tbd" \
-            -DLibArchive_INCLUDE_DIR="$PWD/libarchive-sdk/include" \
-            -DLibArchive_LIBRARY="$PWD/libarchive-sdk/lib/libarchive.a" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" \
-            -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
-            -DANYKEEP_BUILD_BUNDLED_IRIS=OFF \
-            -DANYKEEP_BUILD_BUNDLED_QTKEYCHAIN=OFF \
-            -DANYKEEP_QCA_SDK_ROOT="$PWD/qca-sdk" \
-            -DANYKEEP_IRIS_SDK_ROOT="$PWD/iris-sdk" \
-            -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$PWD/qtkeychain-sdk" \
-            -DANYKEEP_BUILD_BUNDLED_QXMPP=OFF \
-            -DANYKEEP_BUILD_BUNDLED_QCORO=OFF \
-            -DBUILD_TESTING=ON
-
-      - name: Build
-        run: cmake --build build/macos --parallel 4
-
-      - name: Verify SDK crypto providers and portable backups
-        run: |
-          export QCA_PLUGIN_PATH="$PWD/qca-sdk/lib/qca3-qt6"
-          export DYLD_LIBRARY_PATH="$PWD/qca-sdk/lib:$PWD/iris-sdk/lib:${DYLD_LIBRARY_PATH:-}"
-          ctest --test-dir build/macos -R '^(cryptoproviders|ptfstorage)_test$' --output-on-failure --timeout 180
-
-      - name: Verify bundled macOS crypto providers
-        run: |
-          cmake -S . -B build/macos -DANYKEEP_QCA_SDK_ROOT= -DANYKEEP_BUILD_BUNDLED_QCA=ON
-          cmake --build build/macos --target cryptoproviders_test --parallel 4
-          qca_prefix="$PWD/build/macos/_deps/qca/install"
-          export QCA_PLUGIN_PATH="$qca_prefix/lib/qca3-qt6"
-          export DYLD_LIBRARY_PATH="$qca_prefix/lib:$PWD/iris-sdk/lib:${DYLD_LIBRARY_PATH:-}"
-          ctest --test-dir build/macos -R '^cryptoproviders_test$' --output-on-failure --timeout 180
+          set -euo pipefail
+          mkdir -p .ccache-osxcross
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e ARCH \
+            -e CCACHE_DIR="$PWD/.ccache-osxcross" -e CCACHE_MAXSIZE=2G \
+            -v "$PWD:$PWD" -w "$PWD" "$IMAGE" bash -euo pipefail -c '
+              # Exercise the exact SDK-based release build, deployment and
+              # signature/dependency verification without uploading a release.
+              bash .github/scripts/build-macos-cross.sh
+              # Reuse its generated toolchain and cached dependency paths.
+              # Darwin test executables cannot be run on a Linux runner.
+              export MACOSX_DEPLOYMENT_TARGET="$(cat macos-target.txt)"
+              cmake -S . -B build/package -DBUILD_TESTING=ON
+              cmake --build build/package --target anykeep_all_tests --parallel 4
+              test -x build/package/tests/cryptoproviders_test
+              test -x build/package/tests/ptfstorage_test
+              python3 /opt/ci-toolkit/osxcross/macos_macho.py "$ARCH" "$(cat macos-target.txt)" \
+                build/package/tests/cryptoproviders_test build/package/tests/ptfstorage_test
+              ccache --show-stats
+            '
+          echo "macOS: cross-build, package audit and test compilation only (native runtime tests are not executed)." >> "$GITHUB_STEP_SUMMARY"
 
   # A branch-scoped installable preview, produced only after *all* CI jobs
   # succeed. Keep release/nightly packaging separate from an unmerged PR.
