@@ -15,7 +15,7 @@ private slots:
     void recentDragChangesTheNoteTimestamp_data();
     void recentDragChangesTheNoteTimestamp();
     void notesManagerContextMenusAndSelectionWork();
-    void mobileStorageLongPressOpensContextActions();
+    void mobileStorageOverflowOpensContextActions();
     void mobileNoteMenuStartsSelectionExplicitly();
     void notesManagerInternalDragsWork();
     void notesManagerVirtualizedDragsWork();

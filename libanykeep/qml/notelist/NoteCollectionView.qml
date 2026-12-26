@@ -222,8 +222,7 @@ Item {
         pointerNavigationEnabled: false
         // The accepted mobile hold owns movement until drop/cancel. Before
         // that point Flickable handles ordinary touch scrolling unchanged.
-        interactive: !(collection.touchActions && collection.dragging
-                       && collection.activePayload && collection.activePayload.kind === "notes")
+        interactive: !collection.touchActions || !collection.dragging
         reuseItems: true
         rowSpacing: 1
         boundsBehavior: Flickable.StopAtBounds
@@ -665,7 +664,7 @@ Item {
             noteCount: payload.notes ? payload.notes.length : 0
         })
         if (started) {
-            if (!touchActions || !item.noteRow) {
+            if (!touchActions) {
                 item.suppressClickUntil = Date.now() + 500
                 selectionController.clear()
             }
@@ -685,7 +684,7 @@ Item {
         if (!item || !item.internalDragActive)
             return
         item.internalDragActive = false
-        if (touchActions && item.noteRow)
+        if (touchActions)
             selectionController.clear()
         restoreDragCursor()
         const generation = ++pendingFinishGeneration

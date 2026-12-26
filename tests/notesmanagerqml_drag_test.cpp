@@ -1,8 +1,10 @@
 #include <QFile>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QStyleHints>
 #include <QtTest>
 
 #include "managerinteractionfixture.h"
@@ -173,6 +175,9 @@ void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
     QTRY_VERIFY(!menu->property("visible").toBool());
     QVERIFY(!page->property("selectionMode").toBool());
 
+    // Separate the two gestures by the platform's double-tap interval.
+    QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 50);
+    QTRY_VERIFY((button = quickVisibleItemByName(page, QStringLiteral("noteMenuButton-storage-a-note-a2"))));
     tap(button);
     QTRY_VERIFY(menu->property("opened").toBool());
     auto *select = menu->findChild<QQuickItem *>(QStringLiteral("noteContextSelect"));
@@ -183,10 +188,10 @@ void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
     QTRY_VERIFY(page->property("selectionMode").toBool());
     const auto selected = page->property("selectedNotes").toMap();
     QCOMPARE(selected.size(), 1);
-    QVERIFY(selected.contains(QStringLiteral("storage-a\nnote-a")));
+    QVERIFY(selected.contains(QStringLiteral("storage-a\nnote-a2")));
 }
 
-void NotesManagerQmlTest::mobileStorageLongPressOpensContextActions()
+void NotesManagerQmlTest::mobileStorageOverflowOpensContextActions()
 {
     ManagerInteractionFixture fixture;
     fixture.quick.hide();
@@ -212,12 +217,23 @@ void NotesManagerQmlTest::mobileStorageLongPressOpensContextActions()
     const auto center
         = [](QQuickItem *item) { return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint(); };
     auto *device = QTest::createTouchDevice();
+    const QPoint body = center(storage);
+    QTest::touchEvent(&view, device).press(0, body);
+    QTRY_VERIFY_WITH_TIMEOUT(page->property("dragSelectionSuppressed").toBool(), 2500);
+    QVERIFY(!menu->property("visible").toBool());
+    QTest::touchEvent(&view, device).release(0, body);
+    QTRY_VERIFY(!page->property("dragSelectionSuppressed").toBool());
+    QCOMPARE(workspace->property("movedStorages").toInt(), 0);
+
     for (const auto *name : { "storageContextNewNote", "storageContextRaisePriority", "storageContextSelectAll" }) {
-        const QPoint point = center(storage);
+        QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 50);
+        QQuickItem *button = nullptr;
+        QTRY_VERIFY((button = quickVisibleItemByName(page, QStringLiteral("groupMenuButton-storage-b"))));
+        const QPoint point = center(button);
         QTest::touchEvent(&view, device).press(0, point);
-        QTRY_VERIFY_WITH_TIMEOUT(menu->property("opened").toBool(), 2500);
+        QVERIFY(!menu->property("visible").toBool());
         QTest::touchEvent(&view, device).release(0, point);
-        QVERIFY(menu->property("opened").toBool());
+        QTRY_VERIFY(menu->property("opened").toBool());
         QCOMPARE(page->property("selectedStorageId").toString(), QStringLiteral("storage-b"));
         for (const auto *entry : { "storageContextNewNote", "storageContextRaisePriority", "storageContextSelectAll",
                                    "storageContextSettings" }) {

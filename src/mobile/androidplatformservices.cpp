@@ -56,7 +56,7 @@ void AndroidPlatformServices::performLongPressHaptic()
     QNativeInterface::QAndroidApplication::runOnAndroidMainThread([]() -> QVariant {
         if (!QNativeInterface::QAndroidApplication::isActivityContext())
             return {};
-        const auto activity = QNativeInterface::QAndroidApplication::context();
+        const QJniObject activity = QNativeInterface::QAndroidApplication::context();
         if (!activity.isValid())
             return {};
         const auto window = activity.callObjectMethod("getWindow", "()Landroid/view/Window;");

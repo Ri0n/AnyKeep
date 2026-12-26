@@ -184,7 +184,7 @@ void NotesManagerQmlTest::touchNoteCollectionDistinguishesTapScrollAndHold()
     QTRY_VERIFY((first = quickVisibleItemByName(rootItem, QStringLiteral("touchSelectionRow-0"))));
     QTRY_VERIFY((firstMenu = quickVisibleItemByName(first, QStringLiteral("noteMenuButton-storage-0"))));
     QTRY_VERIFY((firstCheck = quickItemByName(first, QStringLiteral("noteSelectionCheckBox-storage-0"))));
-    QVERIFY(!first->property("touchReorderHandleVisible").toBool());
+    QVERIFY(!quickVisibleItemByName(first, QStringLiteral("noteReorderHandle-storage-0")));
     QVERIFY(!firstCheck->isVisible());
 
     auto *device = QTest::createTouchDevice();
@@ -277,8 +277,8 @@ void NotesManagerQmlTest::touchNoteCollectionDistinguishesTapScrollAndHold()
 
     // Share-target pickers still only support tap-to-open.
     collection->setProperty("shareTargetMode", true);
-    QTRY_VERIFY(!first->property("touchNoteMenuVisible").toBool());
-    QTRY_VERIFY(!first->property("touchReorderHandleVisible").toBool());
+    QTRY_VERIFY(!first->property("touchMenuVisible").toBool());
+    QVERIFY(!quickVisibleItemByName(first, QStringLiteral("noteReorderHandle-storage-0")));
     QVERIFY(!collection->property("selectionMode").toBool());
     tap(center(first));
     QTRY_COMPARE(root->property("activationCount").toInt(), 3);

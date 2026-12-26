@@ -4,6 +4,8 @@ Item {
     id: root
 
     property bool dragEnabled: true
+    property alias holdBeforeTouchDrag: dragHandle.holdBeforeTouchDrag
+    property alias touchScrollItem: dragHandle.touchScrollItem
     property bool forceVisible: false
     property bool fullHeight: false
     property color handleColor: "#808080"
@@ -15,6 +17,7 @@ Item {
     signal dragStarted()
     signal dragMoved(real dx, real dy)
     signal dragFinished()
+    signal dragCanceled()
 
     opacity: forceVisible || hovered || dragging ? 1 : 0
 
@@ -48,5 +51,6 @@ Item {
         onDragStarted: root.dragStarted()
         onDragMoved: function(dx, dy) { root.dragMoved(dx, dy) }
         onDragFinished: root.dragFinished()
+        onDragCanceled: root.dragCanceled()
     }
 }

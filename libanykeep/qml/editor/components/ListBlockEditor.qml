@@ -564,6 +564,10 @@ Column {
                         onClicked: editorView.runEditTransaction("toggle-task", function() {
                             editorView.blockModel.setChecked(listRoot.blockIndex, rowWrapper.index, checked)
                         })
+                        Connections {
+                            target: editorView.touchMode ? taskMarker : null
+                            function onPressAndHold() {} // The grip owns long presses.
+                        }
                     }
 
                     Label {
@@ -585,12 +589,16 @@ Column {
                     Reorder.ReorderDragHandle {
                         objectName: "listReorderHandle-" + listRoot.blockIndex + "-" + rowWrapper.index
                         anchors.fill: parent
-                        dragEnabled: dragging || (!editorView.blockInReorderRange(listRoot.blockIndex)
+                        holdBeforeTouchDrag: editorView.touchMode
+                        touchScrollItem: editorView
+                        dragEnabled: dragging || (!reorderController.dragging
+                                     && !editorView.blockInReorderRange(listRoot.blockIndex)
                                      && !editorView.listHasReorderSelection(listRoot.blockIndex))
                         hoverCursorShape: rowWrapper.itemType === 2 ? Qt.PointingHandCursor : Qt.OpenHandCursor
                         onDragStarted: reorderController.startListDrag(listRoot, rowWrapper)
                         onDragMoved: function(dx, dy) { reorderController.moveListDrag(dx, dy) }
                         onDragFinished: reorderController.finishListDrag()
+                        onDragCanceled: reorderController.cancelDrag()
                         onTapped: {
                             if (rowWrapper.itemType !== 2)
                                 return
@@ -687,6 +695,8 @@ Column {
                                       && !editorView.blockInReorderRange(listRoot.blockIndex)
                                       && !editorView.listHasReorderSelection(listRoot.blockIndex))
                 forceVisible: editorView.touchMode
+                holdBeforeTouchDrag: editorView.touchMode
+                touchScrollItem: editorView
                 fullHeight: true
                 x: listRoot.rightToLeft
                    ? rowWrapper.width - handleLevel * editorView.listIndent - levelHandleGutter
@@ -720,6 +730,10 @@ Column {
                 onDragMoved: function(dx, dy) { reorderController.moveListDrag(dx, dy) }
                 onDragFinished: {
                     reorderController.finishListDrag()
+                    dragHeightSnapshot = 0
+                }
+                onDragCanceled: {
+                    reorderController.cancelDrag()
                     dragHeightSnapshot = 0
                 }
             }

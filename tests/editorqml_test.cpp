@@ -606,10 +606,78 @@ private slots:
         const QPoint from = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
         const QPoint to(from.x(), paragraph->mapToScene(QPointF(0, handle->height() / 2)).toPoint().y());
         QTest::touchEvent(&view, device).press(0, from);
+        QTRY_VERIFY_WITH_TIMEOUT(handle->property("dragging").toBool(), 2500);
         for (int step = 1; step <= 8; ++step)
             QTest::touchEvent(&view, device).move(0, from + (to - from) * step / 8);
         QTest::touchEvent(&view, device).release(0, to);
         QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Media));
+    }
+
+    void touchChecklistGripDistinguishesScrollHoldAndTap()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Checklist"));
+        QStringList items;
+        for (int index = 0; index < 24; ++index)
+            items.append(QStringLiteral("- [ ] Item %1").arg(index));
+        note.setText(items.join(QLatin1Char('\n')), Note::Markdown);
+        DraftManager drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor   editor(note, drafts);
+        QQuickView   view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(360, 500);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/NoteBlockEditor.qml")),
+                                  { { QStringLiteral("blockModel"), QVariant::fromValue(editor.model()) },
+                                    { QStringLiteral("editorBackend"), QVariant::fromValue(&editor) },
+                                    { QStringLiteral("touchMode"), true } },
+                                  &error),
+                 qPrintable(error));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto *root = view.rootObject();
+        auto *controller = root->findChild<QObject *>(QStringLiteral("editorReorderController"));
+        QVERIFY(controller);
+        const QString handleName = QStringLiteral("listReorderHandle-1-3");
+        QQuickItem *handle = nullptr;
+        QTRY_VERIFY((handle = quickVisibleItemByName(root, handleName)));
+        const auto center = [](QQuickItem *item) {
+            return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+        };
+        const QPoint start = center(handle);
+        QVERIFY(start.y() > 100 && start.y() < view.height());
+        const auto initialY = root->property("contentY").toReal();
+        const auto before = editor.model()->contents();
+        auto *device = QTest::createTouchDevice();
+        QTest::touchEvent(&view, device).press(0, start);
+        for (int step = 1; step <= 8; ++step) {
+            QTest::touchEvent(&view, device).move(0, start - QPoint(0, step * 12));
+            QVERIFY(!controller->property("dragging").toBool());
+            QTest::qWait(15);
+        }
+        QTest::touchEvent(&view, device).release(0, start - QPoint(0, 96));
+        QTRY_VERIFY(root->property("contentY").toReal() > initialY + 20);
+        QTRY_VERIFY_WITH_TIMEOUT(!root->property("moving").toBool(), 5000);
+        QCOMPARE(editor.model()->contents(), before);
+
+        root->setProperty("contentY", initialY);
+        QTRY_VERIFY((handle = quickVisibleItemByName(root, handleName)));
+        const QPoint hold = center(handle);
+        QTest::touchEvent(&view, device).press(0, hold);
+        QTRY_VERIFY_WITH_TIMEOUT(controller->property("dragging").toBool(), 2500);
+        QVERIFY(!root->property("interactive").toBool());
+        QTest::touchEvent(&view, device).release(0, hold);
+        QTRY_VERIFY(!controller->property("dragging").toBool());
+        QTRY_VERIFY(root->property("interactive").toBool());
+        QCOMPARE(editor.model()->contents(), before);
+
+        QTRY_VERIFY((handle = quickVisibleItemByName(root, handleName)));
+        const QPoint tap = center(handle);
+        QTest::touchEvent(&view, device).press(0, tap);
+        QTest::touchEvent(&view, device).release(0, tap);
+        QTRY_VERIFY(editor.model()->index(1).data(NoteBlockModel::CheckedRole).toList().at(3).toBool());
+        QVERIFY(!controller->property("dragging").toBool());
     }
 
     void touchStructuralBlockHandleSpansTallTextBlock()
@@ -722,9 +790,10 @@ private slots:
         QSignalSpy   moved(editor.model(), &NoteBlockModel::rowsMoved);
         QSignalSpy   reset(editor.model(), &NoteBlockModel::modelReset);
         auto        *device = touchMode ? QTest::createTouchDevice() : nullptr;
-        const auto   drag   = [&view, device, from](const QPoint &end) {
+        const auto   drag   = [&view, device, from, handle](const QPoint &end) {
             if (device) {
                 QTest::touchEvent(&view, device).press(0, from);
+                QTRY_VERIFY_WITH_TIMEOUT(handle->property("dragging").toBool(), 2500);
                 for (int step = 1; step <= 8; ++step)
                     QTest::touchEvent(&view, device).move(0, from + (end - from) * step / 8);
                 QTest::touchEvent(&view, device).release(0, end);
@@ -808,9 +877,14 @@ private slots:
         const auto before      = editor.model()->contents();
         const auto beforeItems = editor.model()->index(1).data(NoteBlockModel::ItemsRole).toStringList();
         auto      *device      = touchMode ? QTest::createTouchDevice() : nullptr;
-        const auto drag        = [&view, device](const QPoint &start, const QPoint &end) {
+        const auto drag        = [&view, device, root](const QPoint &start, const QPoint &end, bool holdBeforeDrag = false) {
             if (device) {
                 QTest::touchEvent(&view, device).press(0, start);
+                if (holdBeforeDrag) {
+                    auto *handle = quickVisibleItemByName(root, QStringLiteral("listItemRangeReorderHandle"));
+                    QVERIFY(handle);
+                    QTRY_VERIFY_WITH_TIMEOUT(handle->property("dragging").toBool(), 2500);
+                }
                 for (int step = 1; step <= 8; ++step)
                     QTest::touchEvent(&view, device).move(0, start + (end - start) * step / 8);
                 QTest::touchEvent(&view, device).release(0, end);
@@ -890,10 +964,10 @@ private slots:
         }
         const QPoint to(from.x() + (crossList ? indentStep : 0),
                         target->mapToScene(QPointF(0, target->height() + 12)).toPoint().y());
-        drag(from, QPoint(-64, to.y()));
+        drag(from, QPoint(-64, to.y()), true);
         QCOMPARE(editor.model()->contents(), before);
         QVERIFY(quickVisibleItemByName(root, QStringLiteral("listItemRangeReorderHandle")));
-        drag(from, to);
+        drag(from, to, true);
         const QStringList remaining { "Stay before", "Keep grandchild", "Keep sibling", "Stay after" };
         const QStringList moved { "Move parent", "Move child" };
         if (crossList) {
