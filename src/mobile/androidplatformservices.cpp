@@ -50,6 +50,31 @@ void AndroidPlatformServices::setKeepScreenOn(bool enabled)
 #endif
 }
 
+void AndroidPlatformServices::performLongPressHaptic()
+{
+#ifdef Q_OS_ANDROID
+    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([]() -> QVariant {
+        if (!QNativeInterface::QAndroidApplication::isActivityContext())
+            return {};
+        const auto activity = QNativeInterface::QAndroidApplication::context();
+        if (!activity.isValid())
+            return {};
+        const auto window = activity.callObjectMethod("getWindow", "()Landroid/view/Window;");
+        if (!window.isValid())
+            return {};
+        const auto decor = window.callObjectMethod("getDecorView", "()Landroid/view/View;");
+        if (decor.isValid()) {
+            // Respect the user's system haptic-feedback preference; no
+            // vibration permission or custom vibration pattern is needed.
+            const auto feedback = QJniObject::getStaticField<jint>(
+                "android/view/HapticFeedbackConstants", "LONG_PRESS");
+            decor.callMethod<jboolean>("performHapticFeedback", "(I)Z", feedback);
+        }
+        return {};
+    });
+#endif
+}
+
 namespace {
 #ifdef Q_OS_ANDROID
     constexpr int ExportRequestCode         = 0x514e01;

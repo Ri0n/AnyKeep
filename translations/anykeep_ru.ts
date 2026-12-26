@@ -8160,6 +8160,11 @@ Encryption: end-to-end, key %4</source>
         <source>%1 selected</source>
         <translation type="vanished">Выбрано: %1</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1003"/>
+        <source>Select note</source>
+        <translation>Выбрать заметку</translation>
+    </message>
 </context>
 <context>
     <name>NotesManagerWindow</name>

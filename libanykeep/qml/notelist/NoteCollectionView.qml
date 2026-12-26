@@ -78,6 +78,7 @@ Item {
     onVerticalScrollBarInsetChanged: Qt.callLater(function() { treeView.forceLayout() })
     readonly property var activePayload: reorderController.sourcePayload
     readonly property var dropBoundary: reorderController.targetBoundary
+    readonly property bool scrolling: treeView.moving
     readonly property bool dragging: reorderController.dragging
     readonly property bool dragSelectionSuppressed: dragging
     readonly property bool committingDrop: reorderController.committingDrop
@@ -219,6 +220,10 @@ Item {
         clip: true
         model: collection.model
         pointerNavigationEnabled: false
+        // The accepted mobile hold owns movement until drop/cancel. Before
+        // that point Flickable handles ordinary touch scrolling unchanged.
+        interactive: !(collection.touchActions && collection.dragging
+                       && collection.activePayload && collection.activePayload.kind === "notes")
         reuseItems: true
         rowSpacing: 1
         boundsBehavior: Flickable.StopAtBounds
@@ -492,8 +497,8 @@ Item {
 
     function activateNote(item) {
         if (touchActions) {
-            // A normal mobile tap is navigation. Selection is entered by a
-            // long press (requestContextMenu()) and remains explicit until the
+            // A normal mobile tap is navigation. Selection is entered
+            // explicitly from the note menu and remains active until the
             // final selected row is toggled off.
             if (selectionMode) {
                 setNoteSelected(item, !noteIsSelected(item.storageId, item.noteId))
@@ -549,7 +554,9 @@ Item {
             // menu on an unselected row first makes that row the sole
             // selection, while right-clicking any member of an existing
             // multi-selection preserves the whole selection.
-            if (!selectionController.isSelected(item.storageId, item.noteId)) {
+            // On touch, merely opening/dismissing the menu is not a
+            // selection gesture. Its explicit Select action starts selection.
+            if (!touchActions && !selectionController.isSelected(item.storageId, item.noteId)) {
                 selectionController.select(item, Qt.NoModifier, visibleItems())
                 if (typeof noteSelectionHandler === "function")
                     noteSelectionHandler(item)
@@ -658,8 +665,10 @@ Item {
             noteCount: payload.notes ? payload.notes.length : 0
         })
         if (started) {
-            item.suppressClickUntil = Date.now() + 500
-            selectionController.clear()
+            if (!touchActions || !item.noteRow) {
+                item.suppressClickUntil = Date.now() + 500
+                selectionController.clear()
+            }
             updateDragCursor()
         }
         return started
@@ -676,6 +685,8 @@ Item {
         if (!item || !item.internalDragActive)
             return
         item.internalDragActive = false
+        if (touchActions && item.noteRow)
+            selectionController.clear()
         restoreDragCursor()
         const generation = ++pendingFinishGeneration
         diagnose("finish-scheduled", {

@@ -416,14 +416,14 @@ QtObject {
         return assignContextNotesFolder(folderId)
     }
 
-    function showNoteMenu(storageId, noteId, title, position) {
+    function showNoteMenu(storageId, noteId, title, position, descriptor) {
         page.selectedStorageId = storageId
         page.selectedNoteId = noteId
         page.selectedTitle = title
 
         const selected = noteSelection.isSelected(storageId, noteId)
         const descriptors = selected ? selectedNoteDescriptors() : []
-        page.contextMenuNotes = descriptors.length > 0 ? descriptors : [{
+        page.contextMenuNotes = descriptors.length > 0 ? descriptors : [descriptor || {
             storageId: String(storageId || ""),
             noteId: String(noteId || ""),
             title: String(title || ""),

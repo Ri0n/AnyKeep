@@ -41,6 +41,9 @@ SwipeDelegate {
     property bool internalDragActive: false
     property bool inReusePool: false
     property double suppressClickUntil: 0
+    property bool heldNoteDrag: false
+    property bool heldNoteMoved: false
+    property point heldNoteOrigin: Qt.point(0, 0)
 
     readonly property bool noteRow: itemType === collection.noteItemType
     readonly property bool openingNote: noteRow
@@ -77,8 +80,11 @@ SwipeDelegate {
     readonly property bool dragHovered: directTarget || dropBefore || dropAfter
     readonly property bool storageDropHovered: directTarget && groupKind === "storage"
     readonly property bool selectionCheckBoxVisible: collection.selectionMode && noteRow
+    readonly property bool mobileNote: collection.touchActions && noteRow
+    readonly property bool touchNoteMenuVisible: mobileNote && !collection.shareTargetMode
+                                                 && typeof collection.noteContextHandler === "function"
     readonly property bool touchReorderHandleVisible: collection.touchActions
-                                                       && !editing
+                                                       && groupRow && !editing
                                                        && collection.dragEnabled(row)
     readonly property bool swipeDeleteAvailable: collection.touchActions
                                                   && collection.swipeDeleteEnabled
@@ -120,7 +126,11 @@ SwipeDelegate {
     TableView.onPooled: row.inReusePool = true
     TableView.onReused: row.inReusePool = false
     onGroupIdChanged: scheduleRenameFocusAfterReuse()
-    onInReusePoolChanged: scheduleRenameFocusAfterReuse()
+    onInReusePoolChanged: {
+        if (inReusePool && heldNoteDrag)
+            cancelHeldNoteDrag("source-pooled")
+        scheduleRenameFocusAfterReuse()
+    }
 
     function scheduleRenameFocusAfterReuse() {
         if (!editing)
@@ -132,7 +142,19 @@ SwipeDelegate {
                 row.focusRenameField()
         })
     }
-    onNoteIdChanged: closeDeleteSwipe()
+    onVisibleChanged: {
+        if (!visible && heldNoteDrag)
+            cancelHeldNoteDrag("source-hidden")
+    }
+    onStorageIdChanged: {
+        if (heldNoteDrag)
+            cancelHeldNoteDrag("source-changed")
+    }
+    onNoteIdChanged: {
+        if (heldNoteDrag)
+            cancelHeldNoteDrag("source-changed")
+        closeDeleteSwipe()
+    }
     onSwipeDeleteAvailableChanged: {
         if (!swipeDeleteAvailable)
             closeDeleteSwipe()
@@ -422,14 +444,76 @@ SwipeDelegate {
         }
 
         CheckBox {
+            id: selectionCheckBox
             objectName: "noteSelectionCheckBox-" + row.storageId + "-" + row.noteId
             visible: row.selectionCheckBoxVisible
             checked: collection.noteIsSelected(row.storageId, row.noteId)
             Accessible.name: qsTr("Select %1").arg(row.title)
             onClicked: collection.setNoteSelected(row, checked)
         }
+
+        // A passive tap recognizer never steals a scrolling gesture. The
+        // overflow target is a separate hit region, not a row activation.
+        Item {
+            id: noteMenuButton
+            objectName: "noteMenuButton-" + row.storageId + "-" + row.noteId
+            visible: row.touchNoteMenuVisible
+            enabled: visible && !row.collection.dragging && row.swipe.position === 0
+            Layout.preferredWidth: visible ? 44 : 0
+            Layout.fillHeight: true
+            activeFocusOnTab: enabled
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTranslate("EditorToolbarImpl", "More actions")
+            Accessible.onPressAction: openMenu()
+
+            function openMenu() {
+                if (!enabled || row.collection.scrolling)
+                    return
+                row.claimInteractionFocus()
+                row.collection.requestContextMenu(row, mapToItem(row.collection, width / 2, height))
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: 4
+                color: row.palette.button
+                opacity: menuTap.pressed || noteMenuButton.activeFocus ? 0.65 : 0
+            }
+
+            App.ThemedIcon {
+                anchors.centerIn: parent
+                themeName: "view-more-vertical-symbolic"
+                fallbackName: "view-more-vertical-symbolic.svg"
+                recolorFallback: true
+                fallbackTintMode: String(row.highlighted
+                                         ? row.palette.highlightedText : row.palette.text)
+                pixelSize: 20
+            }
+
+            TapHandler {
+                id: menuTap
+                property bool startedWhileScrolling: false
+                acceptedButtons: Qt.LeftButton
+                gesturePolicy: TapHandler.DragThreshold
+                onPressedChanged: {
+                    if (pressed)
+                        startedWhileScrolling = row.collection.scrolling
+                }
+                onTapped: {
+                    if (!startedWhileScrolling)
+                        noteMenuButton.openMenu()
+                }
+            }
+
+            Keys.onReturnPressed: openMenu()
+            Keys.onSpacePressed: openMenu()
+        }
     }
 
+    // Once lifted, the note, rather than the horizontal swipe action, owns
+    // the movement until the tracked pointer is released or cancelled.
+    swipe.enabled: !row.mobileNote || !row.collection.dragging
     swipe.left: Button {
         objectName: "noteSwipeDelete-" + row.storageId + "-" + row.noteId
         // Qt 6.4 can leave a SwipeDelegate action item painted after a
@@ -498,7 +582,7 @@ SwipeDelegate {
                      ? Qt.ForbiddenCursor : Qt.ClosedHandCursor
         enabled: Boolean(row.collection)
                  && typeof row.collection.dragEnabled === "function"
-                 && row.collection.dragEnabled(row) && !row.editing
+                 && row.collection.dragEnabled(row) && !row.editing && !row.mobileNote
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onActiveTranslationChanged: {
             if (active && row.collection)
@@ -544,12 +628,15 @@ SwipeDelegate {
         acceptedButtons: Qt.LeftButton
         acceptedDevices: PointerDevice.Mouse
         enabled: Boolean(row.collection) && row.noteRow
+                 && !row.mobileNote
                  && row.collection.embeddedEditor && !row.collection.shareTargetMode
                  && !row.collection.dragSelectionSuppressed
         onDoubleTapped: collection.openStandalone(row)
     }
 
     onClicked: {
+        if (mobileNote)
+            return
         if (collection.dragSelectionSuppressed || Date.now() < suppressClickUntil) {
             suppressClickUntil = 0
             return
@@ -557,8 +644,126 @@ SwipeDelegate {
         row.claimInteractionFocus()
         if (row.groupRow)
             collection.activateGroup(row)
-        else if (collection.touchActions)
+    }
+
+    // Mobile notes use the same gesture recognizer for tap and hold, rather
+    // than the SwipeDelegate's synthesized mouse click after a touch.
+    Accessible.onPressAction: {
+        if (mobileNote)
+            activateTouchNote()
+        else
+            row.clicked()
+    }
+    Keys.onPressed: function(event) {
+        if (mobileNote && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter
+                           || event.key === Qt.Key_Space)) {
+            activateTouchNote()
+            event.accepted = true
+        } else {
+            event.accepted = false
+        }
+    }
+
+    function activateTouchNote() {
+        if (!collection.dragging && !inReusePool) {
+            row.claimInteractionFocus()
             collection.activateNote(row)
+        }
+    }
+
+    function isNoteBodyPress(position) {
+        if (row.swipe.position !== 0 || collection.scrolling || collection.dragging)
+            return false
+        for (const control of [noteMenuButton, selectionCheckBox]) {
+            if (control.visible && control.contains(control.mapFromItem(row, position)))
+                return false
+        }
+        return true
+    }
+
+    function beginHeldNoteDrag(position) {
+        if (!notePointer.active || notePointer.point.id !== noteTap.point.id
+                || !collection.dragEnabled(row) || collection.scrolling)
+            return
+        row.claimInteractionFocus()
+        heldNoteOrigin = position
+        heldNoteMoved = false
+        const local = row.mapFromItem(null, position)
+        heldNoteDrag = collection.beginDrag(row, local.x, local.y)
+        if (heldNoteDrag && typeof mobileApp !== "undefined"
+                && typeof mobileApp.performLongPressHaptic === "function")
+            mobileApp.performLongPressHaptic()
+    }
+
+    function moveHeldNoteDrag(position) {
+        if (!heldNoteDrag || !internalDragActive)
+            return
+        const dx = position.x - heldNoteOrigin.x
+        const dy = position.y - heldNoteOrigin.y
+        if (Math.sqrt(dx * dx + dy * dy) >= noteTap.dragThreshold)
+            heldNoteMoved = true
+        collection.moveDrag(row, dx, dy)
+    }
+
+    function cancelHeldNoteDrag(reason) {
+        heldNoteDrag = false
+        if (internalDragActive)
+            collection.cancelDrag(reason)
+    }
+
+    // Track the original pointer passively from press to release. Before the
+    // system hold threshold, the TreeView and SwipeDelegate remain free to
+    // scroll/swipe. Only a valid long press starts the existing reorder
+    // controller, which then owns the preview and drop routing.
+    PointHandler {
+        id: notePointer
+        enabled: row.mobileNote && !row.inReusePool
+        acceptedButtons: Qt.NoButton
+        target: null
+        onEnabledChanged: {
+            if (!enabled && row.heldNoteDrag)
+                row.cancelHeldNoteDrag("touch-disabled")
+        }
+        onPointChanged: {
+            if (active)
+                row.moveHeldNoteDrag(point.scenePosition)
+        }
+        onGrabChanged: function(transition, eventPoint) {
+            if (!row.heldNoteDrag)
+                return
+            if (transition === PointerDevice.CancelGrabPassive) {
+                row.cancelHeldNoteDrag("touch-cancelled")
+            } else if (transition === PointerDevice.UngrabPassive) {
+                row.moveHeldNoteDrag(eventPoint.scenePosition)
+                row.heldNoteDrag = false
+                if (row.internalDragActive) {
+                    if (row.heldNoteMoved)
+                        row.collection.finishDrag(row)
+                    else
+                        row.collection.cancelDrag("hold-without-movement")
+                }
+            }
+        }
+    }
+
+    TapHandler {
+        id: noteTap
+        enabled: row.mobileNote && !row.inReusePool
+        property bool bodyPress: false
+        acceptedButtons: Qt.LeftButton
+        gesturePolicy: TapHandler.DragThreshold
+        onPressedChanged: {
+            if (pressed)
+                bodyPress = row.isNoteBodyPress(point.pressPosition)
+        }
+        onTapped: {
+            if (bodyPress && !row.collection.scrolling)
+                row.activateTouchNote()
+        }
+        onLongPressed: {
+            if (bodyPress)
+                row.beginHeldNoteDrag(point.scenePosition)
+        }
     }
 
     MouseArea {
@@ -577,18 +782,14 @@ SwipeDelegate {
 
     TapHandler {
         id: touchHold
-        enabled: collection.touchActions && !collection.shareTargetMode
+        enabled: collection.touchActions && row.groupRow && !collection.shareTargetMode
         acceptedButtons: Qt.LeftButton
         acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Stylus
         gesturePolicy: TapHandler.DragThreshold
         onLongPressed: {
             row.claimInteractionFocus()
             row.suppressClickUntil = Date.now() + 1000
-            // Long-press a note to enter selection mode, or a group to open its menu.
-            if (row.noteRow)
-                collection.setNoteSelected(row, true)
-            else
-                collection.requestContextMenu(row, row.mapToItem(collection, touchHold.point.position))
+            collection.requestContextMenu(row, row.mapToItem(collection, touchHold.point.position))
         }
     }
 }

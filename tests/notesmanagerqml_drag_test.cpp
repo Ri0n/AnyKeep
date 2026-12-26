@@ -139,6 +139,53 @@ void NotesManagerQmlTest::notesManagerContextMenusAndSelectionWork()
     QVERIFY(page->property("selectedNotes").toMap().contains(QStringLiteral("storage-b\nnote-b")));
 }
 
+void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
+{
+    ManagerInteractionFixture fixture;
+    QVERIFY2(fixture.isReady(), qPrintable(fixture.errorString()));
+    fixture.quick.hide();
+    QQuickView view(fixture.quick.engine(), nullptr);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(360, 480);
+    view.setSource(QUrl(QStringLiteral("qrc:/qml/ManagerInteractionHarness.qml")));
+    QVERIFY(view.rootObject());
+    auto *page = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("managerPage"));
+    auto *menu = view.rootObject()->findChild<QObject *>(QStringLiteral("noteContextMenu"));
+    QVERIFY(page);
+    QVERIFY(menu);
+    page->setProperty("touchActions", true);
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+
+    QQuickItem *button = nullptr;
+    QTRY_VERIFY((button = quickVisibleItemByName(page, QStringLiteral("noteMenuButton-storage-a-note-a"))));
+    auto *device = QTest::createTouchDevice();
+    const auto tap = [&view, device](QQuickItem *item) {
+        const auto point = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+        QTest::touchEvent(&view, device).press(0, point);
+        QTest::touchEvent(&view, device).release(0, point);
+    };
+
+    tap(button);
+    QTRY_VERIFY(menu->property("opened").toBool());
+    QVERIFY(!page->property("selectionMode").toBool());
+    QVERIFY(QMetaObject::invokeMethod(menu, "close"));
+    QTRY_VERIFY(!menu->property("visible").toBool());
+    QVERIFY(!page->property("selectionMode").toBool());
+
+    tap(button);
+    QTRY_VERIFY(menu->property("opened").toBool());
+    auto *select = menu->findChild<QQuickItem *>(QStringLiteral("noteContextSelect"));
+    QVERIFY(select);
+    QVERIFY(select->isVisible());
+    tap(select);
+    QTRY_VERIFY(!menu->property("visible").toBool());
+    QTRY_VERIFY(page->property("selectionMode").toBool());
+    const auto selected = page->property("selectedNotes").toMap();
+    QCOMPARE(selected.size(), 1);
+    QVERIFY(selected.contains(QStringLiteral("storage-a\nnote-a")));
+}
+
 void NotesManagerQmlTest::mobileStorageLongPressOpensContextActions()
 {
     ManagerInteractionFixture fixture;

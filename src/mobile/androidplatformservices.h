@@ -59,6 +59,7 @@ public:
     bool externalActivityPending() const { return externalActivities_ > 0; }
     bool screenLocked() const;
     void setKeepScreenOn(bool enabled);
+    void performLongPressHaptic();
 
 signals:
     void speechRecognized(const QString &text);

@@ -98,8 +98,13 @@ if it still exists, never the selection in a subsequently opened view.
 ## Desktop and Android
 
 Desktop uses `NotesManagerWindow.qml`. Android starts in Recent mode and exposes
-swipe-right deletion plus Delete in the open-note toolbar. Desktop defaults to
-By storage. The same `NotesManagerPage.qml` implements both layouts.
+swipe-right deletion plus Delete in the open-note toolbar. On touch, a
+short tap opens a note, a stationary long press lifts it for reordering, and
+a vertical three-dot button opens its menu (including explicit selection).
+Both recognizers yield to scrolling before the hold threshold; releasing a
+lifted note without moving cancels the drag. Desktop defaults to By storage
+and retains its mouse drag and context menu behavior. The same
+`NotesManagerPage.qml` implements both layouts.
 
 The desktop application lazily creates the manager host and releases it through
 `deleteLater()` after the QML close handler accepts the request. This releases
