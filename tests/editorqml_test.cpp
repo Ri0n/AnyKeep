@@ -932,7 +932,11 @@ private slots:
         QCOMPARE(
             handle->y() + handle->height(),
             lastRow->mapToItem(root, QPointF(0, lastRow->height() - lastRow->property("trailingSpace").toReal())).y());
-        const QPoint from       = handle->mapToScene(QPointF(handle->width() / 2, handle->height() - 5)).toPoint();
+        const auto rangeGripPoint = [touchMode](QQuickItem *grip) {
+            return grip->mapToScene(QPointF(grip->width() / 2,
+                                          touchMode ? grip->height() / 2 : grip->height() - 5)).toPoint();
+        };
+        const QPoint from = rangeGripPoint(handle);
         const int    indentStep = root->property("listIndent").toInt();
         if (reindent) {
             const auto indents
@@ -966,8 +970,15 @@ private slots:
                         target->mapToScene(QPointF(0, target->height() + 12)).toPoint().y());
         drag(from, QPoint(-64, to.y()), true);
         QCOMPARE(editor.model()->contents(), before);
-        QVERIFY(quickVisibleItemByName(root, QStringLiteral("listItemRangeReorderHandle")));
-        drag(from, to, true);
+        QTRY_VERIFY(root->property("interactive").toBool());
+        QTRY_VERIFY((handle = quickVisibleItemByName(root, QStringLiteral("listItemRangeReorderHandle"))));
+        QTRY_VERIFY(!handle->property("dragging").toBool());
+        // Cancellation may have changed the visible range/viewport. Use
+        // the current handle and target positions for the next gesture.
+        const QPoint nextFrom = rangeGripPoint(handle);
+        const QPoint nextTo(nextFrom.x() + (crossList ? indentStep : 0),
+                            target->mapToScene(QPointF(0, target->height() + 12)).toPoint().y());
+        drag(nextFrom, nextTo, true);
         const QStringList remaining { "Stay before", "Keep grandchild", "Keep sibling", "Stay after" };
         const QStringList moved { "Move parent", "Move child" };
         if (crossList) {

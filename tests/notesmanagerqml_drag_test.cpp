@@ -1,6 +1,7 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QJsonDocument>
+#include <QQmlContext>
 #include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickView>
@@ -10,6 +11,8 @@
 #include "managerinteractionfixture.h"
 #include "notesmanagerqml_test.h"
 #include "quicktestsupport.h"
+#include "storageiconimageprovider.h"
+#include "themediconimageprovider.h"
 
 using namespace AnyKeep::TestSupport;
 
@@ -146,9 +149,13 @@ void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
     ManagerInteractionFixture fixture;
     QVERIFY2(fixture.isReady(), qPrintable(fixture.errorString()));
     fixture.quick.hide();
-    QQuickView view(fixture.quick.engine(), nullptr);
+    QQuickView view;
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.resize(360, 480);
+    AnyKeep::installStorageIconImageProvider(view.engine());
+    AnyKeep::installThemedIconImageProvider(view.engine());
+    view.rootContext()->setContextProperty(QStringLiteral("testNotesModel"), &fixture.notesModel);
+    view.rootContext()->setContextProperty(QStringLiteral("testRecentNotesModel"), &fixture.notesModel);
     view.setSource(QUrl(QStringLiteral("qrc:/qml/ManagerInteractionHarness.qml")));
     QVERIFY(view.rootObject());
     auto *page = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("managerPage"));
@@ -162,10 +169,13 @@ void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
     QQuickItem *button = nullptr;
     QTRY_VERIFY((button = quickVisibleItemByName(page, QStringLiteral("noteMenuButton-storage-a-note-a"))));
     auto *device = QTest::createTouchDevice();
-    const auto tap = [&view, device](QQuickItem *item) {
+    const auto tap = [device](QQuickItem *item) {
+        auto *window = item->window();
+        QVERIFY(window);
         const auto point = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
-        QTest::touchEvent(&view, device).press(0, point);
-        QTest::touchEvent(&view, device).release(0, point);
+        QVERIFY(QRect(QPoint(), window->size()).contains(point));
+        QTest::touchEvent(window, device).press(0, point);
+        QTest::touchEvent(window, device).release(0, point);
     };
 
     tap(button);
@@ -197,9 +207,13 @@ void NotesManagerQmlTest::mobileStorageOverflowOpensContextActions()
     fixture.quick.hide();
     fixture.notesModel.item(3)->setData(2, Qt::UserRole + 9);
 
-    QQuickView view(fixture.quick.engine(), nullptr);
+    QQuickView view;
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.resize(360, 480);
+    AnyKeep::installStorageIconImageProvider(view.engine());
+    AnyKeep::installThemedIconImageProvider(view.engine());
+    view.rootContext()->setContextProperty(QStringLiteral("testNotesModel"), &fixture.notesModel);
+    view.rootContext()->setContextProperty(QStringLiteral("testRecentNotesModel"), &fixture.notesModel);
     view.setSource(QUrl(QStringLiteral("qrc:/qml/ManagerInteractionHarness.qml")));
     QVERIFY(view.rootObject());
     auto *page      = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("managerPage"));
@@ -247,7 +261,10 @@ void NotesManagerQmlTest::mobileStorageOverflowOpensContextActions()
         auto *item = menu->findChild<QQuickItem *>(QString::fromLatin1(name));
         QVERIFY2(item, name);
         QVERIFY(item->isEnabled());
-        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, center(item));
+        QVERIFY(item->window());
+        QVERIFY(QRect(QPoint(), item->window()->size()).contains(center(item)));
+        QTest::touchEvent(item->window(), device).press(0, center(item));
+        QTest::touchEvent(item->window(), device).release(0, center(item));
         QTRY_VERIFY(!menu->property("visible").toBool());
     }
     QCOMPARE(workspace->property("createdNoteStorage").toString(), QStringLiteral("storage-b"));

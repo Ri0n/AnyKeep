@@ -69,6 +69,13 @@ The same statuses drive desktop storage settings and system-tray
 indicators through `TrayIconUtils`, so the mobile shell must not implement
 its own polling or infer network health from visible notes.
 
+Storage priorities use the shared flat-list reorder controller. Touch row
+holds lift the storage only after the platform threshold; fast swipes
+(including those starting in the overflow target) remain scrolling gestures.
+Short taps open storage settings. The overflow menu retains explicit up/down
+actions for accessibility; both menu and drop commit by stable storage ID
+through `StoragePriorityModel::moveStorageToRow`.
+
 ## Android share and editor recovery
 
 - Incoming intents enqueue URI descriptors, not file contents. The Android

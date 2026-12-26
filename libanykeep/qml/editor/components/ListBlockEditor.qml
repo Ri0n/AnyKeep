@@ -547,6 +547,15 @@ Column {
                     Layout.preferredHeight: editorView.touchMode ? 44 : editorView.editorFontMetricsHeight
                     Layout.alignment: Qt.AlignTop
 
+                    function toggleTask() {
+                        if (rowWrapper.itemType === 2) {
+                            editorView.runEditTransaction("toggle-task", function() {
+                                editorView.blockModel.setChecked(
+                                    listRoot.blockIndex, rowWrapper.index, !rowWrapper.itemChecked)
+                            })
+                        }
+                    }
+
                     CheckBox {
                         id: taskMarker
 
@@ -561,13 +570,22 @@ Column {
                         // first text line; match the row's touch target instead.
                         height: editorView.touchMode ? 44 : editorView.editorFontMetricsHeight
                         padding: 0
-                        onClicked: editorView.runEditTransaction("toggle-task", function() {
-                            editorView.blockModel.setChecked(listRoot.blockIndex, rowWrapper.index, checked)
-                        })
-                        Connections {
-                            target: editorView.touchMode ? taskMarker : null
-                            function onPressAndHold() {} // The grip owns long presses.
+                        // On touch the passive grip recognizer owns pointer
+                        // taps as well as holds. A native CheckBox click must
+                        // not toggle the model a second time.
+                        nextCheckState: function() {
+                            return editorView.touchMode ? checkState
+                                                        : (checked ? Qt.Unchecked : Qt.Checked)
                         }
+                        onClicked: {
+                            if (!editorView.touchMode) {
+                                editorView.runEditTransaction("toggle-task", function() {
+                                    editorView.blockModel.setChecked(listRoot.blockIndex, rowWrapper.index, checked)
+                                })
+                            }
+                        }
+                        Accessible.onPressAction: markerSlot.toggleTask()
+                        Keys.onSpacePressed: markerSlot.toggleTask()
                     }
 
                     Label {
@@ -599,14 +617,7 @@ Column {
                         onDragMoved: function(dx, dy) { reorderController.moveListDrag(dx, dy) }
                         onDragFinished: reorderController.finishListDrag()
                         onDragCanceled: reorderController.cancelDrag()
-                        onTapped: {
-                            if (rowWrapper.itemType !== 2)
-                                return
-                            editorView.runEditTransaction("toggle-task", function() {
-                                editorView.blockModel.setChecked(
-                                    listRoot.blockIndex, rowWrapper.index, !rowWrapper.itemChecked)
-                            })
-                        }
+                        onTapped: markerSlot.toggleTask()
                     }
                 }
 

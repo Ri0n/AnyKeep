@@ -376,6 +376,8 @@ Item {
         const menu = contextFolderSystem ? recycleBinContextMenu : folderContextMenu
         if (mapped === undefined)
             menu.popup()
+        else if (root.touchActions)
+            menu.popupBelowPoint(root, mapped)
         else
             menu.popup(root, mapped)
     }
