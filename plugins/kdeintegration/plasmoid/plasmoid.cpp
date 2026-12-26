@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QDBusError>
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
@@ -21,6 +22,7 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <QTranslator>
+#include <QUuid>
 #include <QWindow>
 #include <utility>
 
@@ -113,6 +115,8 @@ NotesModel::NotesModel(QObject *parent) : QAbstractListModel(parent)
     bus.connect(QLatin1String(ServiceName), QLatin1String(ObjectPath), QLatin1String(InterfaceName),
                 QStringLiteral("notesChanged"), this, SLOT(refresh()));
     bus.connect(QLatin1String(ServiceName), QLatin1String(ObjectPath), QLatin1String(InterfaceName),
+                QStringLiteral("noteBodySearchCompleted"), this, SLOT(bodySearchCompleted(QString)));
+    bus.connect(QLatin1String(ServiceName), QLatin1String(ObjectPath), QLatin1String(InterfaceName),
                 QStringLiteral("storageConnectivityChanged"), this, SLOT(refreshConnectivity()));
 
     const auto reply = bus.interface()->isServiceRegistered(QLatin1String(ServiceName));
@@ -122,6 +126,12 @@ NotesModel::NotesModel(QObject *parent) : QAbstractListModel(parent)
         refresh();
         refreshConnectivity();
     }
+}
+
+NotesModel::~NotesModel()
+{
+    if (!m_bodySearchId.isEmpty() && m_available)
+        callBackendWithoutActivation(QStringLiteral("cancelNoteBodySearch"), { m_bodySearchId });
 }
 
 int NotesModel::rowCount(const QModelIndex &parent) const { return parent.isValid() ? 0 : m_items.size(); }
@@ -169,12 +179,63 @@ void NotesModel::setQuery(const QString &query)
         return;
 
     m_query = normalizedQuery;
+    m_bodySearchActive = true;
+    restartQuery();
+    emit queryChanged();
+}
+
+void NotesModel::setSearchInBody(bool enabled)
+{
+    if (m_searchInBody == enabled)
+        return;
+    m_searchInBody = enabled;
+    m_bodySearchActive = true;
+    restartQuery();
+    emit searchInBodyChanged();
+}
+
+bool NotesModel::wantsBodySearch() const
+{
+    return m_bodySearchActive && m_searchInBody && !m_query.isEmpty();
+}
+
+void NotesModel::setBodySearchActive(bool active)
+{
+    if (m_bodySearchActive == active)
+        return;
+    m_bodySearchActive = active;
+    if (!active && m_searchInBody && !m_query.isEmpty()) {
+        ++m_requestSerial;
+        m_queryRefreshTimer->stop();
+        cancelBodySearch();
+        setHasMore(false);
+        setLoading(false);
+        setLoadingMore(false);
+    }
+}
+
+void NotesModel::cancelBodySearch()
+{
+    const auto searchId = std::exchange(m_bodySearchId, QString());
+    if (!searchId.isEmpty() && m_available)
+        callBackendWithoutActivation(QStringLiteral("cancelNoteBodySearch"), { searchId });
+    setSearchingBody(false);
+}
+
+void NotesModel::bodySearchCompleted(const QString &searchId)
+{
+    if (!searchId.isEmpty() && searchId == m_bodySearchId)
+        refresh();
+}
+
+void NotesModel::restartQuery()
+{
     ++m_requestSerial;
     if (m_available && m_interface)
         setLoading(true);
+    cancelBodySearch();
     setLoadingMore(false);
     m_queryRefreshTimer->start();
-    emit queryChanged();
 }
 
 void NotesModel::refresh()
@@ -197,7 +258,7 @@ void NotesModel::loadMore()
 }
 
 bool NotesModel::parseNotesResponse(const QString &response, QList<Item> *items, bool *hasMore,
-                                    QString *revision, int *visibleRows) const
+                                    QString *revision, int *visibleRows, bool *searchingBody) const
 {
     QJsonParseError error;
     const auto      document = QJsonDocument::fromJson(response.toUtf8(), &error);
@@ -234,6 +295,7 @@ bool NotesModel::parseNotesResponse(const QString &response, QList<Item> *items,
         identities.insert(key);
         items->append(std::move(item));
     }
+    *searchingBody = object.value(QStringLiteral("searchingBody")).toBool(false);
     *hasMore = object.value(QStringLiteral("hasMore")).toBool(false);
     *revision = object.value(QStringLiteral("revision")).toString();
     *visibleRows = qMax(1, object.value(QStringLiteral("visibleRows")).toInt(15));
@@ -299,9 +361,15 @@ void NotesModel::requestPage(int offset, bool append)
         setLoadingMore(false);
     }
 
+    const bool searchBody = wantsBodySearch();
+    if (searchBody && m_bodySearchId.isEmpty())
+        m_bodySearchId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     auto *watcher = new QDBusPendingCallWatcher(
-        callBackendWithoutActivation(QStringLiteral("notesJson"), { offset, m_pageSize, m_query }), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, requestSerial, append]() {
+        searchBody ? callBackendWithoutActivation(QStringLiteral("bodySearchNotesJson"),
+                                                   { offset, m_pageSize, m_query, m_bodySearchId })
+                   : callBackendWithoutActivation(QStringLiteral("notesJson"), { offset, m_pageSize, m_query }),
+        this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, requestSerial, append, searchBody]() {
         const QDBusPendingReply<QString> reply = *watcher;
         watcher->deleteLater();
         if (requestSerial != m_requestSerial)
@@ -318,8 +386,19 @@ void NotesModel::requestPage(int offset, bool append)
                 setLoading(false);
         };
         if (reply.isError()) {
+            if (searchBody && reply.error().type() == QDBusError::UnknownMethod) {
+                // A running backend from before the applet update can still
+                // serve ordinary notes. Do not present those as body matches.
+                m_bodySearchId.clear();
+                m_searchInBody = false;
+                emit searchInBodyChanged();
+                setSearchingBody(false);
+                refresh();
+                return;
+            }
             qCWarning(logPlasmoid) << "Failed to fetch notes:" << reply.error().message();
             setHasMore(false);
+            setSearchingBody(false);
             finish();
             return;
         }
@@ -328,8 +407,10 @@ void NotesModel::requestPage(int offset, bool append)
         bool hasMore = false;
         QString revision;
         int visibleRows = 15;
-        if (!parseNotesResponse(reply.value(), &items, &hasMore, &revision, &visibleRows)) {
+        bool searchingBody = false;
+        if (!parseNotesResponse(reply.value(), &items, &hasMore, &revision, &visibleRows, &searchingBody)) {
             setHasMore(false);
+            setSearchingBody(false);
             finish();
             return;
         }
@@ -369,6 +450,7 @@ void NotesModel::requestPage(int offset, bool append)
             m_pageRevision = revision;
         }
 
+        setSearchingBody(searchingBody);
         setHasMore(hasMore);
         finish();
     });
@@ -450,6 +532,8 @@ void NotesModel::serviceUnregistered()
 {
     ++m_requestSerial;
     ++m_connectivitySerial;
+    m_bodySearchId.clear();
+    setSearchingBody(false);
     setConnectivity(0, {});
     m_starting = false;
     m_pendingCall.clear();
@@ -491,6 +575,14 @@ void NotesModel::setLoadingMore(bool loadingMore)
         return;
     m_loadingMore = loadingMore;
     emit loadingMoreChanged();
+}
+
+void NotesModel::setSearchingBody(bool searching)
+{
+    if (m_searchingBody == searching)
+        return;
+    m_searchingBody = searching;
+    emit searchingBodyChanged();
 }
 
 void NotesModel::setHasMore(bool hasMore)

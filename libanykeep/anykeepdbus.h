@@ -7,14 +7,20 @@
 
 #include "anykeep_export.h"
 
+#include <QDBusContext>
+#include <QHash>
 #include <QObject>
+#include <QPair>
+#include <QSet>
 #include <QString>
+
+class QDBusServiceWatcher;
 
 namespace AnyKeep {
 
 class Main;
 
-class ANYKEEP_EXPORT AnyKeepDBus : public QObject {
+class ANYKEEP_EXPORT AnyKeepDBus : public QObject, protected QDBusContext {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "com.github.ri0n.AnyKeep")
 
@@ -24,6 +30,7 @@ public:
 
 signals:
     Q_SCRIPTABLE void notesChanged();
+    Q_SCRIPTABLE void noteBodySearchCompleted(const QString &searchId);
     Q_SCRIPTABLE void storageConnectivityChanged();
     Q_SCRIPTABLE void stickyNotesChanged();
     Q_SCRIPTABLE void globalShortcutsChanged();
@@ -38,6 +45,8 @@ signals:
 
 public slots:
     Q_SCRIPTABLE QString notesJson(int offset, int limit, const QString &query) const;
+    Q_SCRIPTABLE QString bodySearchNotesJson(int offset, int limit, const QString &query, const QString &searchId);
+    Q_SCRIPTABLE void    cancelNoteBodySearch(const QString &searchId);
     Q_SCRIPTABLE QString storageConnectivityJson() const;
     Q_SCRIPTABLE QString globalShortcutsJson() const;
     Q_SCRIPTABLE QString stickyNotesJson() const;
@@ -63,8 +72,16 @@ public slots:
     Q_SCRIPTABLE void    quit();
 
 private:
-    Main *m_anykeep;
-    bool  m_registeredService = false;
+    using SearchKey = QPair<QString, QString>;
+    struct BodySearch;
+    QString notesJsonImpl(int offset, int limit, const QString &query, const QSet<QPair<QString, QString>> *bodyMatches,
+                          bool searching) const;
+    void removeBodySearch(const SearchKey &key);
+
+    QHash<SearchKey, BodySearch *> m_bodySearches;
+    QDBusServiceWatcher           *m_searchOwnerWatcher;
+    Main                         *m_anykeep;
+    bool                          m_registeredService = false;
 };
 
 } // namespace AnyKeep

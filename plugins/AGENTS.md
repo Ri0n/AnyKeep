@@ -64,9 +64,12 @@ and tags immediately. A nonblank query reveals **Search in text**, which uses
 locally. Cancel the finder on query changes and popup destruction; pending
 edits must override matches from the stored version of a note.
 
-The Plasma applet, GNOME extension and Cinnamon applet currently expose only
-title/tag search through `notesJson`. The macOS native tray menu has no search
-field. The shared notes manager has its own **Search in text** control on all
+The Plasma applet uses `notesJson` for title/tag search and
+`bodySearchNotesJson` to scan bodies asynchronously with a per-client search
+ID. Reuse the search for pagination, cancel it when the query or mode changes
+or the popup closes, and discard it when the calling D-Bus client disappears.
+Pending draft bodies override stored matches. GNOME and Cinnamon continue to
+use `notesJson` for titles/tags. The macOS native tray menu has no search field. The shared notes manager has its own **Search in text** control on all
 desktop platforms; do not confuse it with the separate tray implementations.
 
 ## Tray list size and scrolling

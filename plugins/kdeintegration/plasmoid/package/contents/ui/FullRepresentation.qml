@@ -138,8 +138,31 @@ PlasmaExtras.Representation {
                 // PlasmaExtras.SearchField also emits accepted when its
                 // built-in clear action is triggered. Only a non-empty search
                 // represents an explicit request to open the current result.
-                onAccepted: if (text.trim().length > 0 && notesView.currentIndex >= 0) {
+                onAccepted: if (text.trim().length > 0 && !root.notesModel.loading && notesView.currentIndex >= 0) {
                     root.notesModel.openNote(notesView.currentIndex, root.Window.window);
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.hasFilter
+
+                PlasmaComponents3.CheckBox {
+                    //: Search note bodies in addition to titles and tags.
+                    text: qsTr("Search in text")
+                    checked: root.notesModel.searchInBody
+                    onToggled: root.notesModel.searchInBody = checked
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                PlasmaComponents3.BusyIndicator {
+                    running: root.notesModel.searchingBody
+                    visible: running
+                    Layout.preferredWidth: Kirigami.Units.gridUnit
+                    Layout.preferredHeight: Kirigami.Units.gridUnit
                 }
             }
         }
@@ -213,6 +236,7 @@ PlasmaExtras.Representation {
                 anchors.centerIn: parent
                 width: Math.max(0, parent.width - Kirigami.Units.gridUnit * 2)
                 visible: notesView.count === 0 && !root.notesModel.loading && !root.notesModel.loadingMore
+                    && !root.notesModel.searchingBody
                 iconName: root.notesModel.available ? "edit-none" : "network-disconnect"
                 text: root.notesModel.available
                     ? root.hasFilter
