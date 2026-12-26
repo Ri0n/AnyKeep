@@ -138,6 +138,30 @@ class NotesIndexTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void bodySearchCompletesWithoutStorages()
+    {
+        QVERIFY(NoteManager::instance()->storages().isEmpty());
+        GlobalNoteFinder finder;
+        QSignalSpy completed(&finder, &GlobalNoteFinder::completed);
+        finder.start(QStringLiteral("needle"));
+        QCOMPARE(completed.count(), 1);
+    }
+
+    void bodySearchCompletesAfterSynchronousStorageFailure()
+    {
+        auto *manager = NoteManager::instance();
+        auto storage = std::make_unique<FakeStorage>(QStringLiteral("body-search-failure"));
+        auto *raw = storage.get();
+        manager->registerStorage(std::move(storage));
+        const auto unregister = qScopeGuard([manager, raw] { manager->unregisterStorage(raw); });
+        QTRY_VERIFY(manager->notesIndex()->hasSnapshot(raw->systemName()));
+        raw->failRefreshSynchronously = true;
+        GlobalNoteFinder finder;
+        QSignalSpy completed(&finder, &GlobalNoteFinder::completed);
+        finder.start(QStringLiteral("needle"));
+        QTRY_COMPARE(completed.count(), 1);
+    }
+
     void waitsForStorageReadyBeforeInitialRefresh()
     {
         FakeStorage storage;

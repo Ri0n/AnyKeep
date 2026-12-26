@@ -9,13 +9,17 @@
 #include <QDataStream>
 #include <QDBusConnection>
 #include <QDBusError>
+#include <QDBusMessage>
+#include <QDBusServiceWatcher>
 #include <QHash>
 #include <QIODevice>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPointer>
 #include <QSet>
 #include <QSettings>
+#include <QtAlgorithms>
 #include <QtGlobal>
 
 #include <algorithm>
@@ -99,8 +103,33 @@ namespace {
 
 }
 
-AnyKeepDBus::AnyKeepDBus(Main *anykeep, QObject *parent) : QObject(parent), m_anykeep(anykeep)
+struct AnyKeepDBus::BodySearch : QObject {
+    explicit BodySearch(const QString &text, QObject *parent) : QObject(parent), query(text) {}
+    ~BodySearch() override
+    {
+        if (finder) {
+            finder->disconnect(this);
+            finder->abort();
+        }
+    }
+
+    QString                       query;
+    QPointer<GlobalNoteFinder>     finder;
+    QSet<QPair<QString, QString>> matches;
+};
+
+AnyKeepDBus::AnyKeepDBus(Main *anykeep, QObject *parent) :
+    QObject(parent), m_searchOwnerWatcher(new QDBusServiceWatcher(this)), m_anykeep(anykeep)
 {
+    m_searchOwnerWatcher->setConnection(QDBusConnection::sessionBus());
+    m_searchOwnerWatcher->setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
+    connect(m_searchOwnerWatcher, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &owner) {
+        const auto keys = m_bodySearches.keys();
+        for (const auto &key : keys) {
+            if (key.first == owner)
+                removeBodySearch(key);
+        }
+    });
     auto *manager = NoteManager::instance();
     connect(manager, &NoteManager::storageAdded, this, &AnyKeepDBus::notesChanged);
     connect(manager, &NoteManager::storageRemoved, this, &AnyKeepDBus::notesChanged);
@@ -142,6 +171,8 @@ AnyKeepDBus::AnyKeepDBus(Main *anykeep, QObject *parent) : QObject(parent), m_an
 
 AnyKeepDBus::~AnyKeepDBus()
 {
+    qDeleteAll(m_bodySearches);
+    m_bodySearches.clear();
     if (!m_registeredService)
         return;
 
@@ -187,6 +218,68 @@ QString AnyKeepDBus::storageConnectivityJson() const
 
 QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) const
 {
+    return notesJsonImpl(offset, limit, query, nullptr, false);
+}
+
+QString AnyKeepDBus::bodySearchNotesJson(int offset, int limit, const QString &query, const QString &searchId)
+{
+    const auto filter = query.trimmed();
+    if (!calledFromDBus() || filter.isEmpty() || searchId.isEmpty())
+        return notesJson(offset, limit, filter);
+
+    const SearchKey key { message().service(), searchId };
+    auto *search = m_bodySearches.value(key);
+    if (search && search->query != filter) {
+        removeBodySearch(key);
+        search = nullptr;
+    }
+    if (!search) {
+        search = new BodySearch(filter, this);
+        m_bodySearches.insert(key, search);
+        if (!m_searchOwnerWatcher->watchedServices().contains(key.first))
+            m_searchOwnerWatcher->addWatchedService(key.first);
+
+        auto *finder = NoteManager::search();
+        finder->setParent(search);
+        search->finder = finder;
+        connect(finder, &GlobalNoteFinder::found, search, [search](const QString &storageId, const QString &noteId) {
+            search->matches.insert({ storageId, noteId });
+        });
+        connect(finder, &GlobalNoteFinder::completed, search, [this, search, searchId, finder] {
+            search->finder.clear();
+            finder->deleteLater();
+            emit noteBodySearchCompleted(searchId);
+        });
+        finder->start(filter);
+    }
+
+    // Retain one snapshot of body matches per search, including across pages.
+    // While the scan is running, return title/tag and local draft matches;
+    // completion causes clients to reconcile against the complete result.
+    const QSet<QPair<QString, QString>> emptyMatches;
+    return notesJsonImpl(offset, limit, filter, search->finder ? &emptyMatches : &search->matches,
+                         !search->finder.isNull());
+}
+
+void AnyKeepDBus::cancelNoteBodySearch(const QString &searchId)
+{
+    if (calledFromDBus())
+        removeBodySearch({ message().service(), searchId });
+}
+
+void AnyKeepDBus::removeBodySearch(const SearchKey &key)
+{
+    delete m_bodySearches.take(key);
+    for (auto it = m_bodySearches.cbegin(); it != m_bodySearches.cend(); ++it) {
+        if (it.key().first == key.first)
+            return;
+    }
+    m_searchOwnerWatcher->removeWatchedService(key.first);
+}
+
+QString AnyKeepDBus::notesJsonImpl(int offset, int limit, const QString &query,
+                                  const QSet<QPair<QString, QString>> *bodyMatches, bool searching) const
+{
     offset = qMax(0, offset);
     limit  = limit > 0 ? qMin(limit, MaxNotesPageSize) : DefaultNotesPageSize;
 
@@ -226,6 +319,10 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
             pendingByNote.insert(key, draft);
     }
 
+    const auto matchesDraftBody = [bodyMatches, &filter](const DraftRecord &draft) {
+        return bodyMatches && draft.body.contains(filter, Qt::CaseInsensitive);
+    };
+
     QList<MenuNote> notes;
     QSet<QString>   presented;
     const auto      allNotes = NoteManager::instance()->noteList(-1);
@@ -263,7 +360,11 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
             entry.modified = note.lastChangeUTC();
         }
         presented.insert(key);
-        if (matchesMenuQuery(entry.title, entry.tags, filter))
+        // Pending edits replace the stored body, even when the stored body matched.
+        const bool bodyMatch = bodyMatches && (it != pendingByNote.cend()
+                                                  ? matchesDraftBody(*it)
+                                                  : bodyMatches->contains({ note.storageId(), note.id() }));
+        if (matchesMenuQuery(entry.title, entry.tags, filter) || bodyMatch)
             notes.append(std::move(entry));
     }
 
@@ -272,20 +373,20 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
             continue;
         const auto &draft = it.value();
         const auto  title = draftDisplayTitle(draft);
-        if (matchesMenuQuery(title, draft.tags, filter))
+        if (matchesMenuQuery(title, draft.tags, filter) || matchesDraftBody(draft))
             notes.append({ draft.storageId, draft.remoteNoteId, title, draft.tags, draft.updatedAt,
                            draft.backendData.value(QString::fromLatin1(FavoriteBackendKey)).toBool(), true });
     }
     for (const auto &draft : pendingTransfers) {
         const auto title = draftDisplayTitle(draft);
-        if (matchesMenuQuery(title, draft.tags, filter)) {
+        if (matchesMenuQuery(title, draft.tags, filter) || matchesDraftBody(draft)) {
             notes.append({ draft.storageId, draft.id.toString(QUuid::WithoutBraces), title, draft.tags, draft.updatedAt,
                            draft.backendData.value(QString::fromLatin1(FavoriteBackendKey)).toBool(), true });
         }
     }
     for (const auto &draft : localDrafts) {
         const auto title = draftDisplayTitle(draft);
-        if (matchesMenuQuery(title, draft.tags, filter)) {
+        if (matchesMenuQuery(title, draft.tags, filter) || matchesDraftBody(draft)) {
             notes.append({ DraftManager::draftsStorageId(), draft.id.toString(QUuid::WithoutBraces), title, draft.tags,
                            draft.updatedAt, draft.backendData.value(QString::fromLatin1(FavoriteBackendKey)).toBool(),
                            true });
@@ -333,6 +434,7 @@ QString AnyKeepDBus::notesJson(int offset, int limit, const QString &query) cons
                           { "notes", result },
                           { "revision", QString::fromLatin1(revision) },
                           { "hasMore", last < notes.size() },
+                          { "searchingBody", searching },
                           { "visibleRows", qMax(1, QSettings().value("ui.menu-notes-amount", 15).toInt()) },
                       })
             .toJson(QJsonDocument::Compact));

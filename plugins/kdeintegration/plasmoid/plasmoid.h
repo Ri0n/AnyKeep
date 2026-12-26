@@ -22,6 +22,8 @@ class NotesModel : public QAbstractListModel {
     Q_PROPERTY(bool loadingMore READ loadingMore NOTIFY loadingMoreChanged)
     Q_PROPERTY(bool hasMore READ hasMore NOTIFY hasMoreChanged)
     Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged)
+    Q_PROPERTY(bool searchInBody READ searchInBody WRITE setSearchInBody NOTIFY searchInBodyChanged)
+    Q_PROPERTY(bool searchingBody READ searchingBody NOTIFY searchingBodyChanged)
     Q_PROPERTY(int visibleRows READ visibleRows NOTIFY visibleRowsChanged)
     Q_PROPERTY(bool inSystemTray READ inSystemTray WRITE setInSystemTray NOTIFY inSystemTrayChanged)
 
@@ -36,6 +38,7 @@ public:
     Q_ENUM(Role)
 
     explicit NotesModel(QObject *parent = nullptr);
+    ~NotesModel() override;
 
     int                    rowCount(const QModelIndex &parent = {}) const override;
     QVariant               data(const QModelIndex &index, int role) const override;
@@ -50,6 +53,10 @@ public:
     QString query() const;
     int     visibleRows() const { return m_visibleRows; }
     void    setQuery(const QString &query);
+    bool    searchInBody() const { return m_searchInBody; }
+    bool    searchingBody() const { return m_searchingBody; }
+    void    setSearchInBody(bool enabled);
+    Q_INVOKABLE void setBodySearchActive(bool active);
 
     bool inSystemTray() const { return m_inSystemTray; }
 
@@ -83,10 +90,13 @@ signals:
     void loadingMoreChanged();
     void hasMoreChanged();
     void queryChanged();
+    void searchInBodyChanged();
+    void searchingBodyChanged();
     void visibleRowsChanged();
     void inSystemTrayChanged();
 
 private slots:
+    void bodySearchCompleted(const QString &searchId);
     void serviceRegistered();
     void serviceUnregistered();
 
@@ -104,8 +114,12 @@ private:
     void setLoading(bool loading);
     void setLoadingMore(bool loadingMore);
     void setHasMore(bool hasMore);
+    void setSearchingBody(bool searching);
+    void restartQuery();
+    void cancelBodySearch();
+    bool wantsBodySearch() const;
     bool parseNotesResponse(const QString &response, QList<Item> *items, bool *hasMore,
-                            QString *revision, int *visibleRows) const;
+                            QString *revision, int *visibleRows, bool *searchingBody) const;
     void reconcileFirstPage(const QList<Item> &items);
     void requestPage(int offset, bool append);
     void call(const QString &method);
@@ -121,6 +135,10 @@ private:
     QTimer              *m_queryRefreshTimer = nullptr;
     QString              m_pendingCall;
     QString              m_query;
+    QString              m_bodySearchId;
+    bool                 m_searchInBody = false;
+    bool                 m_searchingBody = false;
+    bool                 m_bodySearchActive = true;
     QString              m_pageRevision;
     bool                 m_available          = false;
     bool                 m_loading            = false;

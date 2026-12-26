@@ -6410,6 +6410,12 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>FullRepresentation</name>
     <message>
+        <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="152"/>
+        <source>Search in text</source>
+        <extracomment>Search note bodies in addition to titles and tags.</extracomment>
+        <translation type="unfinished">Cerca nel testo</translation>
+    </message>
+    <message>
         <location filename="../plugins/kdeintegration/plasmoid/package/contents/ui/FullRepresentation.qml" line="133"/>
         <source>Search notes</source>
         <translation type="unfinished"></translation>

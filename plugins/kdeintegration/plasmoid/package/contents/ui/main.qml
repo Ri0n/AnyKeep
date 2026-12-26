@@ -43,6 +43,7 @@ PlasmoidItem {
     }
 
     onExpandedChanged: {
+        notesModel.setBodySearchActive(root.expanded);
         if (root.expanded) {
             notesModel.refresh();
         }

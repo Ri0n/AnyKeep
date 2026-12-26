@@ -93,14 +93,21 @@ void NoteFinder::start(const QString &text)
     text_      = text;
     auto *job  = _storage.refreshNotesAsync(0, this);
     activeJob_ = job;
-    connect(job, &StorageJob::finished, this, [this, job]() {
+    const auto finished = [this, job]() {
         activeJob_.clear();
+        job->deleteLater();
         if (aborted_)
             return;
         if (job->state() == StorageJob::Succeeded)
             pending_ = job->result();
         loadNext();
-    });
+    };
+    // A provider can reject a request synchronously. Complete this searcher
+    // after all storage searchers have been registered.
+    if (job->isFinished())
+        QTimer::singleShot(0, this, finished);
+    else
+        connect(job, &StorageJob::finished, this, finished);
 }
 
 void NoteFinder::loadNext()
@@ -116,14 +123,19 @@ void NoteFinder::loadNext()
     const auto summary = pending_.takeFirst();
     auto      *job     = _storage.loadNoteAsync(summary.id(), this);
     activeJob_         = job;
-    connect(job, &StorageJob::finished, this, [this, job, id = summary.id()]() {
+    const auto finished = [this, job, id = summary.id()]() {
         activeJob_.clear();
+        job->deleteLater();
         if (!aborted_ && job->state() == StorageJob::Succeeded
             && job->result().text().contains(text_, Qt::CaseInsensitive)) {
             emit found(id);
         }
         loadNext();
-    });
+    };
+    if (job->isFinished())
+        QTimer::singleShot(0, this, finished);
+    else
+        connect(job, &StorageJob::finished, this, finished);
 }
 
 void NoteFinder::abort()
@@ -140,10 +152,19 @@ GlobalNoteFinder::GlobalNoteFinder(QObject *parent) : QObject(parent) {}
 void GlobalNoteFinder::start(const QString &text)
 {
     abort();
-    for (auto &storage : NoteManager::instance()->storages()) {
+    const auto storages = NoteManager::instance()->storages();
+    if (storages.isEmpty()) {
+        emit completed();
+        return;
+    }
+    for (auto &storage : storages) {
         auto so = new NoteFinder(*storage);
         connect(so, SIGNAL(found(QString)), SLOT(noteFound(QString)));
         connect(so, SIGNAL(completed()), SLOT(searcherFinished()));
+        connect(so, &QObject::destroyed, this, [this, so] {
+            if (searchers.remove(so) && searchers.isEmpty())
+                emit completed();
+        });
         searchers.insert(so, so);
         so->start(text);
     }
@@ -153,6 +174,7 @@ void GlobalNoteFinder::abort()
 {
     for (auto s : std::as_const(searchers)) {
         if (s) {
+            s->disconnect(this);
             s->abort();
         }
     }
