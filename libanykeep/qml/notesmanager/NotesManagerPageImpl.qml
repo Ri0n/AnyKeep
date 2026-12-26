@@ -249,7 +249,9 @@ Item {
     function assignContextNotesFolder(folderId) { return actionController.assignContextNotesFolder(folderId) }
     function moveContextNotesToStorage(destinationStorageId) { return actionController.moveContextNotesToStorage(destinationStorageId) }
     function copyContextNotesToStorage(destinationStorageId) { return actionController.copyContextNotesToStorage(destinationStorageId) }
-    function showNoteMenu(storageId, noteId, title, position) { return actionController.showNoteMenu(storageId, noteId, title, position) }
+    function showNoteMenu(storageId, noteId, title, position, descriptor) {
+        return actionController.showNoteMenu(storageId, noteId, title, position, descriptor)
+    }
     function selectedNoteFolderId() { return actionController.selectedNoteFolderId() }
     function assignSelectedNoteFolder(folderId) { return actionController.assignSelectedNoteFolder(folderId) }
     function showStorageMenu(storageId, title, position) { return actionController.showStorageMenu(storageId, title, position) }
@@ -629,7 +631,8 @@ Item {
                         noteContextHandler: function(item, position) {
                             if (!root.shareTargetMode)
                                 root.showNoteMenu(item.storageId, item.noteId, item.title,
-                                                  recentNotes.mapToItem(root, position))
+                                                  recentNotes.mapToItem(root, position),
+                                                  noteSelection.descriptor(item))
                         }
                         noteDeleteHandler: function(item) {
                             if (!root.shareTargetMode)
@@ -691,7 +694,8 @@ Item {
                         noteContextHandler: function(item, position) {
                             if (!root.shareTargetMode)
                                 root.showNoteMenu(item.storageId, item.noteId, item.title,
-                                                  groupedNotes.mapToItem(root, position))
+                                                  groupedNotes.mapToItem(root, position),
+                                                  noteSelection.descriptor(item))
                         }
                         groupContextHandler: function(item, position) {
                             if (root.shareTargetMode)
@@ -749,9 +753,9 @@ Item {
                             if (!root.shareTargetMode)
                                 root.openStandalone(storageId, noteId)
                         }
-                        onNoteMenuRequested: function(storageId, noteId, title, position) {
+                        onNoteMenuRequested: function(storageId, noteId, title, position, descriptor) {
                             if (!root.shareTargetMode)
-                                root.showNoteMenu(storageId, noteId, title, position)
+                                root.showNoteMenu(storageId, noteId, title, position, descriptor)
                         }
                     }
 
@@ -991,6 +995,14 @@ Item {
             text: qsTr("Open")
             enabled: root.contextNoteCount() === 1
             onTriggered: root.selectNote(root.selectedStorageId, root.selectedNoteId, root.selectedTitle)
+        }
+        CompactContextMenuItem {
+            objectName: "noteContextSelect"
+            visible: root.touchActions && root.contextNoteCount() === 1
+                     && !noteSelection.isSelected(root.selectedStorageId, root.selectedNoteId)
+            text: qsTr("Select note")
+            onTriggered: noteSelection.replaceSelection(
+                             actionController.selectedNoteDescriptors().concat(root.contextMenuNotes))
         }
         CompactContextMenuItem {
             objectName: "noteContextOpenStandalone"

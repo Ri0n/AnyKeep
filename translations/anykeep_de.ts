@@ -7791,6 +7791,11 @@ Encryption: end-to-end, key %4</source>
         <source>Copy “%1” to:</source>
         <translation>„%1“ kopieren nach:</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1003"/>
+        <source>Select note</source>
+        <translation>Notiz auswählen</translation>
+    </message>
 </context>
 <context>
     <name>NotesManagerWindow</name>

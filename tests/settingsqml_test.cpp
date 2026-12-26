@@ -6,6 +6,9 @@
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QQuickItem>
+#include <QQuickView>
+#include <QPointer>
+#include <QPersistentModelIndex>
 #include <QQuickWidget>
 #include <QQuickWindow>
 #include <QSettings>
@@ -449,6 +452,130 @@ private slots:
         QTRY_VERIFY(!root->property("dragging").toBool());
         QCOMPARE(source.ids, QStringList({ QStringLiteral("b"), QStringLiteral("c"), QStringLiteral("a") }));
         QCOMPARE(source.orderChanges, 1);
+    }
+
+    void mobileStoragePriorityUsesHoldInsteadOfScroll()
+    {
+        SettingsReorderTestModel model;
+        QStringList ids { QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c") };
+        for (int index = 3; index < 12; ++index)
+            ids.append(QString::number(index));
+        model.setIds(ids);
+        QQuickView view;
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(360, 380);
+        installThemedIconImageProvider(view.engine());
+        QString error;
+        QVERIFY2(loadQuickFixture(&view, QUrl(QStringLiteral("qrc:/qml/StoragesPage.qml")),
+                                  { { QStringLiteral("storageModel"), QVariant::fromValue(&model) } }, &error),
+                 qPrintable(error));
+        auto *root = view.rootObject();
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        auto *list = quickItemByName(root, QStringLiteral("mobileStoragesList"));
+        QVERIFY(list);
+        QSignalSpy settings(root, SIGNAL(openSettings(QString,QString)));
+        QVERIFY(settings.isValid());
+        QSignalSpy moved(&model, &QAbstractItemModel::rowsMoved);
+        QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+        const QPersistentModelIndex stableIndex(model.index(1, 0));
+        QQuickItem *first = nullptr;
+        QQuickItem *third = nullptr;
+        QTRY_VERIFY((first = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-a"))));
+        QTRY_VERIFY((third = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-c"))));
+        const auto center = [](QQuickItem *item) {
+            return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+        };
+        const auto body = [](QQuickItem *row) {
+            return row->mapToScene(QPointF(60, row->height() / 2)).toPoint();
+        };
+        auto *device = QTest::createTouchDevice();
+        const auto initialY = list->property("contentY").toReal();
+        for (bool menuSwipe : { false, true }) {
+            list->setProperty("contentY", initialY);
+            QTRY_VERIFY((third = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-c"))));
+            auto *button = quickVisibleItemByName(third, QStringLiteral("mobileStorageMenuButton-c"));
+            auto *menu = third->findChild<QObject *>(QStringLiteral("mobileStoragePriorityMenu-c"));
+            QVERIFY(button);
+            QVERIFY(menu);
+            const QPoint start = menuSwipe ? center(button) : body(third);
+            QVERIFY(start.y() > 100 && start.y() < view.height());
+            QTest::touchEvent(&view, device).press(0, start);
+            for (int step = 1; step <= 8; ++step) {
+                QTest::touchEvent(&view, device).move(0, start - QPoint(0, step * 12));
+                QTest::qWait(15);
+                QVERIFY(!root->property("dragging").toBool());
+            }
+            QTest::touchEvent(&view, device).release(0, start - QPoint(0, 96));
+            QTRY_VERIFY(list->property("contentY").toReal() > initialY + 20);
+            QTRY_VERIFY_WITH_TIMEOUT(!list->property("moving").toBool(), 5000);
+            QVERIFY(!menu->property("visible").toBool());
+            QCOMPARE(settings.count(), 0);
+            QCOMPARE(model.ids(), ids);
+        }
+
+        list->setProperty("contentY", initialY);
+        QTRY_VERIFY((first = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-a"))));
+        QTRY_VERIFY((third = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-c"))));
+        const QPoint start = body(first);
+        QTest::touchEvent(&view, device).press(0, start);
+        QTRY_VERIFY_WITH_TIMEOUT(root->property("dragging").toBool(), 2500);
+        QTest::touchEvent(&view, device).release(0, start);
+        QTRY_VERIFY(!root->property("dragging").toBool());
+        QCOMPARE(moved.count(), 0);
+        QCOMPARE(settings.count(), 0);
+
+        QTRY_VERIFY((first = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-a"))));
+        QTRY_VERIFY((third = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-c"))));
+        const QPoint from = body(first);
+        const QPoint to = body(third);
+        QTest::touchEvent(&view, device).press(0, from);
+        QTRY_VERIFY_WITH_TIMEOUT(root->property("dragging").toBool(), 2500);
+        QVERIFY(!list->property("interactive").toBool());
+        for (int step = 1; step <= 8; ++step)
+            QTest::touchEvent(&view, device).move(0, from + (to - from) * step / 8);
+        QTest::touchEvent(&view, device).release(0, to);
+        QTRY_VERIFY(!root->property("dragging").toBool());
+        QTRY_VERIFY(list->property("interactive").toBool());
+        ids.move(0, 2);
+        QCOMPARE(model.ids(), ids);
+        QCOMPARE(moved.count(), 1);
+        QCOMPARE(reset.count(), 0);
+        QCOMPARE(stableIndex.data(SettingsReorderTestModel::StorageIdRole).toString(), QStringLiteral("b"));
+        QCOMPARE(settings.count(), 0);
+
+        QTRY_VERIFY((first = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-a"))));
+        const QPoint tap = body(first);
+        QTest::touchEvent(&view, device).press(0, tap);
+        QTest::touchEvent(&view, device).release(0, tap);
+        QTRY_COMPARE(settings.count(), 1);
+        QCOMPARE(settings.first().first().toString(), QStringLiteral("a"));
+        QCOMPARE(moved.count(), 1);
+
+        // The explicit menu is also accessible without a drag gesture.
+        QTRY_VERIFY((first = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-a"))));
+        auto *menuButton = quickVisibleItemByName(first, QStringLiteral("mobileStorageMenuButton-a"));
+        auto *menu = first->findChild<QObject *>(QStringLiteral("mobileStoragePriorityMenu-a"));
+        QVERIFY(menuButton);
+        QVERIFY(menu);
+        const QPoint menuPoint = center(menuButton);
+        QTest::touchEvent(&view, device).press(0, menuPoint);
+        QVERIFY(!menu->property("visible").toBool());
+        QTest::touchEvent(&view, device).release(0, menuPoint);
+        QTRY_VERIFY(menu->property("opened").toBool());
+        auto *up = menu->findChild<QQuickItem *>(QStringLiteral("mobileStorageMoveUp-a"));
+        QVERIFY(up);
+        QVERIFY(up->isEnabled());
+        QVERIFY(up->window());
+        const QPoint upPoint = center(up);
+        QVERIFY(QRect(QPoint(), up->window()->size()).contains(upPoint));
+        QTest::touchEvent(up->window(), device).press(0, upPoint);
+        QTest::touchEvent(up->window(), device).release(0, upPoint);
+        QTRY_COMPARE(moved.count(), 2);
+        ids.move(2, 1);
+        QCOMPARE(model.ids(), ids);
+        QCOMPARE(settings.count(), 1);
+        QCOMPARE(reset.count(), 0);
     }
 
     void quickWidgetClearColorTracksApplicationPalette()

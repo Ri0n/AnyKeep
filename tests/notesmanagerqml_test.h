@@ -15,11 +15,12 @@ private slots:
     void recentDragChangesTheNoteTimestamp_data();
     void recentDragChangesTheNoteTimestamp();
     void notesManagerContextMenusAndSelectionWork();
-    void mobileStorageLongPressOpensContextActions();
+    void mobileStorageOverflowOpensContextActions();
+    void mobileNoteMenuStartsSelectionExplicitly();
     void notesManagerInternalDragsWork();
     void notesManagerVirtualizedDragsWork();
     void recentNoteSwipeClosesEveryDeleteAction();
-    void touchNoteCollectionUsesHandleAndSelectionMode();
+    void touchNoteCollectionDistinguishesTapScrollAndHold();
     void notesManagerOutsideDropRecyclesOrPermanentlyDeletes();
     void flatNoteCollectionUsesSharedTreeDragAnimation();
     void genericReorderUsesOutsideDropHandler();

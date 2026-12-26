@@ -36,9 +36,54 @@ StoragePriorityModel::StoragePriorityModel(QObject *parent) : QAbstractListModel
             emit dataChanged(index(row), index(row));
     });
     connect(NoteManager::instance(), &NoteManager::storageOrderChanged, this, [this] {
-        beginResetModel();
-        resetFromManager();
-        endResetModel();
+        QStringList desired;
+        for (const auto &storage : NoteManager::instance()->prioritizedStorages(true)) {
+            if (storage)
+                desired.append(storage->systemName());
+        }
+
+        const auto current = priorityList();
+        if (desired == current)
+            return; // moveStorage() already notified this view before persisting.
+
+        auto sortedCurrent = current;
+        auto sortedDesired = desired;
+        sortedCurrent.sort();
+        sortedDesired.sort();
+        if (sortedCurrent != sortedDesired) {
+            // A genuinely different set of storages needs reconciliation.
+            beginResetModel();
+            resetFromManager();
+            endResetModel();
+            return;
+        }
+
+        // A different view may have committed one move. Match that exact
+        // move rather than shifting every intervening delegate separately.
+        int first = 0;
+        while (current.at(first) == desired.at(first))
+            ++first;
+        const int oldDestination = desired.indexOf(current.at(first));
+        auto candidate = current;
+        candidate.move(first, oldDestination);
+        if (candidate == desired) {
+            reorderStorage(first, oldDestination);
+            return;
+        }
+        const int oldSource = current.indexOf(desired.at(first));
+        candidate = current;
+        candidate.move(oldSource, first);
+        if (candidate == desired) {
+            reorderStorage(oldSource, first);
+            return;
+        }
+
+        // For a newly accepted multi-row order, preserve every row identity.
+        for (int row = first; row < desired.size(); ++row) {
+            const int source = rowForStorage(desired.at(row));
+            if (source != row)
+                reorderStorage(source, row);
+        }
     });
 }
 

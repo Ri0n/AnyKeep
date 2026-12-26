@@ -8104,6 +8104,11 @@ Encryption: end-to-end, key %4</source>
         <source>Copy “%1” to:</source>
         <translation>將「%1」複製至：</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1003"/>
+        <source>Select note</source>
+        <translation>選取筆記</translation>
+    </message>
 </context>
 <context>
     <name>NotesManagerWindow</name>

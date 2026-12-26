@@ -3,9 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "reorder" as Reorder
 
 Page {
     id: page
+
+    property var storageModel: typeof mobileApp !== "undefined" ? mobileApp.storagesModel : null
+    readonly property bool dragging: reorderController.dragging
 
     signal openSettings(string storageId, string storageName)
     signal backRequested()
@@ -19,15 +23,39 @@ Page {
         }
     }
 
+    Reorder.FlatListReorderController {
+        id: reorderController
+
+        anchors.fill: storagesView
+        z: 1
+        clip: true
+        geometryItem: storagesView
+        listView: storagesView
+        model: page.storageModel
+        edgeScrollEnabled: true
+        previewObjectName: "mobileStorageDragPreview"
+        keyProvider: function(item) { return item.storageId }
+        payloadProvider: function(item) {
+            return { sourceRow: item.index, storageId: item.storageId }
+        }
+        commitHandler: function(payload, destination) {
+            return page.storageModel.moveStorageToRow(payload.storageId, destination)
+        }
+    }
+
     ListView {
         id: storagesView
+        objectName: "mobileStoragesList"
         anchors.fill: parent
         anchors.margins: 12
         clip: true
-        model: mobileApp.storagesModel
-        spacing: 2
+        model: page.storageModel
+        boundsBehavior: Flickable.StopAtBounds
+        // Keep the held source delegate alive during an edge-scroll.
+        cacheBuffer: Math.max(1000, count * 128)
 
         move: Transition {
+            enabled: !reorderController.committingDrop
             NumberAnimation { properties: "y"; duration: 140; easing.type: Easing.OutCubic }
         }
 
@@ -44,16 +72,73 @@ Page {
             required property string tooltip
             required property string iconSource
 
+            property bool internalDragActive: false
+            readonly property bool sourceActive: reorderController.sourceActive(storageDelegate)
+            readonly property real reorderOffset: displacement.displacement
+            readonly property bool targetBefore: reorderController.targetBefore(storageDelegate)
+            readonly property bool targetAfter: reorderController.targetAfter(storageDelegate)
+
+            objectName: "mobileStorageRow-" + storageId
             width: storagesView.width
             implicitHeight: Math.max(64, contentItem.implicitHeight + topPadding + bottomPadding)
             // Accessibility describes whether notes can currently be read or
             // written. It must not disable priority controls or settings for an
             // unconfigured/offline storage.
             enabled: true
-            rightPadding: actionRow.width + 12
-            onClicked: {
-                if (configurable)
+            rightPadding: menuButton.visible ? menuButton.width + 12 : 12
+            opacity: sourceActive ? 0 : 1
+            hoverEnabled: !page.dragging
+            transform: Translate { y: storageDelegate.reorderOffset }
+
+            function activate() {
+                if (configurable && !page.dragging && !storagesView.moving)
                     page.openSettings(storageId, name)
+            }
+
+            Accessible.name: name
+            Accessible.onPressAction: activate()
+            Keys.onReturnPressed: activate()
+            Keys.onSpacePressed: activate()
+
+            onInternalDragActiveChanged: {
+                if (!internalDragActive && rowGesture.touchDragging)
+                    rowGesture.endTouchDrag(false)
+            }
+
+            Reorder.ReorderDisplacement {
+                id: displacement
+                animationEnabled: page.dragging && !reorderController.committingDrop
+                sourceActive: storageDelegate.sourceActive
+                targetBefore: storageDelegate.targetBefore
+                targetAfter: storageDelegate.targetAfter
+                naturalExtent: storageDelegate.height
+                draggedExtent: reorderController.draggedExtent
+                displacement: reorderController.rowTranslation(storageDelegate)
+            }
+
+            Reorder.ReorderDragHandle {
+                id: rowGesture
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.right: menuButton.visible ? menuButton.left : parent.right
+                holdBeforeTouchDrag: true
+                touchScrollItem: storagesView
+                dragEnabled: storagesView.count > 1 && (!page.dragging || dragging)
+                hoverCursorShape: Qt.PointingHandCursor
+                onTapped: storageDelegate.activate()
+                onDragStarted: {
+                    if (!reorderController.beginDrag(storageDelegate, pressScenePosition))
+                        endTouchDrag(false)
+                }
+                onDragMoved: function(dx, dy) {
+                    reorderController.moveDrag(storageDelegate, dx, dy)
+                }
+                onDragFinished: reorderController.finishDrag(storageDelegate)
+                onDragCanceled: {
+                    if (storageDelegate.internalDragActive)
+                        reorderController.cancelDrag()
+                }
             }
 
             contentItem: RowLayout {
@@ -129,46 +214,90 @@ Page {
                 }
             }
 
-            Row {
-                id: actionRow
+            Item {
+                id: menuButton
+
+                objectName: "mobileStorageMenuButton-" + storageDelegate.storageId
+                visible: storagesView.count > 1
+                enabled: visible && !page.dragging
                 anchors.right: parent.right
-                anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
+                width: 44
+                height: parent.height
+                activeFocusOnTab: enabled
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTranslate("EditorToolbarImpl", "More actions")
+                Accessible.onPressAction: openMenu()
+                Keys.onReturnPressed: openMenu()
+                Keys.onSpacePressed: openMenu()
 
-                Column {
-                    visible: storagesView.count > 1
-                    spacing: 0
+                function openMenu() {
+                    if (enabled && !storagesView.moving)
+                        priorityMenu.popupBelow(menuButton)
+                }
 
-                    ToolButton {
-                        width: 34
-                        height: 28
-                        padding: 0
-                        text: "▲"
-                        font.pixelSize: 13
-                        enabled: storageDelegate.index > 0
-                        Accessible.name: qsTr("Move %1 up").arg(storageDelegate.name)
-                        ToolTip.visible: hovered
-                        ToolTip.text: Accessible.name
-                        onClicked: mobileApp.moveStorage(storageDelegate.index,
-                                                          storageDelegate.index - 1)
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: 4
+                    color: storageDelegate.palette.button
+                    opacity: menuTap.pressed || menuButton.activeFocus ? 0.65 : 0
+                }
+
+                ThemedIcon {
+                    anchors.centerIn: parent
+                    themeName: "view-more-vertical-symbolic"
+                    fallbackName: "view-more-vertical-symbolic.svg"
+                    recolorFallback: true
+                    fallbackTintMode: String(storageDelegate.palette.text)
+                    pixelSize: 20
+                }
+
+                TapHandler {
+                    id: menuTap
+                    property bool startedWhileScrolling: false
+                    gesturePolicy: TapHandler.DragThreshold
+                    onPressedChanged: {
+                        if (pressed)
+                            startedWhileScrolling = storagesView.moving
                     }
-
-                    ToolButton {
-                        width: 34
-                        height: 28
-                        padding: 0
-                        text: "▼"
-                        font.pixelSize: 13
-                        enabled: storageDelegate.index + 1 < storagesView.count
-                        Accessible.name: qsTr("Move %1 down").arg(storageDelegate.name)
-                        ToolTip.visible: hovered
-                        ToolTip.text: Accessible.name
-                        onClicked: mobileApp.moveStorage(storageDelegate.index,
-                                                          storageDelegate.index + 1)
+                    onTapped: {
+                        if (!startedWhileScrolling)
+                            menuButton.openMenu()
                     }
                 }
 
+                AdaptiveMenu {
+                    id: priorityMenu
+                    objectName: "mobileStoragePriorityMenu-" + storageDelegate.storageId
+                    modal: true
+                    dim: false
+
+                    MenuItem {
+                        objectName: "mobileStorageMoveUp-" + storageDelegate.storageId
+                        text: qsTr("Move %1 up").arg(storageDelegate.name)
+                        enabled: storageDelegate.index > 0
+                        onTriggered: page.storageModel.moveStorageToRow(
+                                         storageDelegate.storageId, storageDelegate.index - 1)
+                    }
+
+                    MenuItem {
+                        objectName: "mobileStorageMoveDown-" + storageDelegate.storageId
+                        text: qsTr("Move %1 down").arg(storageDelegate.name)
+                        enabled: storageDelegate.index + 1 < storagesView.count
+                        onTriggered: page.storageModel.moveStorageToRow(
+                                         storageDelegate.storageId, storageDelegate.index + 1)
+                    }
+                }
+            }
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                y: storageDelegate.targetAfter ? parent.height - height : 0
+                height: 3
+                visible: storageDelegate.targetBefore || storageDelegate.targetAfter
+                color: storageDelegate.palette.highlight
             }
         }
 
