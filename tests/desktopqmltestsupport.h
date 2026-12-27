@@ -2,6 +2,8 @@
 
 #include <QAbstractListModel>
 
+#include <utility>
+
 #include "pluginlistmodel.h"
 #include "settingscontroller.h"
 
@@ -82,6 +84,18 @@ public:
     {
         ++storageMoves;
         return moveTo(sourceRow, destinationRow);
+    }
+
+    Q_INVOKABLE bool moveStorageToRow(const QString &storageId, int destinationRow)
+    {
+        return reorderStorage(ids_.indexOf(storageId), destinationRow);
+    }
+
+    void setIds(QStringList ids)
+    {
+        beginResetModel();
+        ids_ = std::move(ids);
+        endResetModel();
     }
 
     void setConnectivityA(int state)

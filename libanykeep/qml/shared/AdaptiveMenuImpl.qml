@@ -46,12 +46,22 @@ Menu {
 
     // One placement policy for overflow menus opened from a button.
     function popupBelow(anchor) {
+        if (!anchor) {
+            open()
+            return
+        }
+        popupBelowPoint(anchor, Qt.point(anchor.width, anchor.height))
+    }
+
+    // Row overflow actions supply a point in their owning page. Map it into
+    // the overlay before clamping the entire menu inside the safe viewport.
+    function popupBelowPoint(anchor, position) {
         const overlay = Overlay.overlay
         if (!overlay || !anchor) {
             open()
             return
         }
-        const point = anchor.mapToItem(overlay, anchor.width, anchor.height)
+        const point = anchor.mapToItem(overlay, position.x, position.y)
         const edgeInset = Math.max(8, topMargin)
         const x = Math.max(edgeInset, Math.min(overlay.width - Math.max(1, width) - edgeInset,
                                                 point.x - width))

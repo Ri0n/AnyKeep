@@ -422,6 +422,8 @@ ListView {
         visible: dragging || (viewportSpan !== null && !root.mouseSelectionActive
                               && selectionHandles.draggingHandle < 0 && !editorReorderController.dragging)
         fullHeight: true
+        holdBeforeTouchDrag: root.touchMode
+        touchScrollItem: root
         fadeDuration: 0
         opacity: editorReorderController.dragging ? 0 : 1
         Accessible.name: root.listItemReorderRange ? qsTr("Move selected list items") : qsTr("Move selected blocks")
@@ -451,6 +453,10 @@ ListView {
         onDragMoved: function(dx, dy) { editorReorderController.moveBlockDrag(dx, dy) }
         onDragFinished: {
             editorReorderController.finishBlockDrag()
+            dragStartSpan = null
+        }
+        onDragCanceled: {
+            editorReorderController.cancelDrag()
             dragStartSpan = null
         }
     }

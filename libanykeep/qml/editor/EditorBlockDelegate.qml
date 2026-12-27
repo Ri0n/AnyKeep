@@ -81,6 +81,8 @@ FocusScope {
                  && (editorView.touchMode ? blockDelegate.activeFocus && editorView.count > 1
                                            : blockDelegate.blockType !== NoteBlockType.Media))
         forceVisible: editorView.touchMode
+        holdBeforeTouchDrag: editorView.touchMode
+        touchScrollItem: editorView
         x: editorView.rightToLeft ? blockLoader.x + blockLoader.width
                                   : Math.max(0, blockLoader.x - width)
         // The handle geometry is shared by desktop and touch; only visibility
@@ -99,6 +101,7 @@ FocusScope {
             reorderController.moveBlockDrag(dx, dy)
         }
         onDragFinished: reorderController.finishBlockDrag()
+        onDragCanceled: reorderController.cancelDrag()
     }
 
     Loader {

@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 /*
- * Adapter shared by fixed-height, flat ListView reorder implementations.
+ * Adapter shared by flat ListView reorder implementations.
  *
  * The view supplies delegate identity, payload and the domain commit callback.
  * Geometry compression, target boundaries, preview lifetime and model-reset
@@ -29,6 +29,7 @@ Item {
     }
     property var commitHandler: null
     property bool compensateForScroll: false
+    property bool edgeScrollEnabled: false
     property string previewObjectName: "flatListDragPreview"
     property string previewObjectNamePrefix: "flatListDragPreviewItem-"
     property bool previewHideSources: false
@@ -111,7 +112,7 @@ Item {
                        && targetBoundary.afterOwner)
     }
 
-    function beginDrag(item) {
+    function beginDrag(item, pressScenePosition) {
         if (!item || !model || dragging)
             return false
         let payload = typeof payloadProvider === "function"
@@ -122,6 +123,9 @@ Item {
             payload.sourceRow = Number(item.index)
 
         const extent = extentOf(item)
+        const press = pressScenePosition === undefined
+                ? Qt.point(item.width / 2, extent / 2)
+                : item.mapFromItem(null, pressScenePosition)
         const started = genericController.beginDrag({
             sources: [{
                 item: item,
@@ -135,8 +139,8 @@ Item {
             }],
             payload: payload,
             pointerItem: item,
-            pointerLocalX: item.width / 2,
-            pointerLocalY: extent / 2,
+            pointerLocalX: press.x,
+            pointerLocalY: press.y,
             targetByDraggedTop: true
         })
         item.internalDragActive = started
@@ -201,6 +205,30 @@ Item {
         }
     }
 
+    // A mobile viewport can contain only a fraction of a long priority
+    // list. Scroll it under the held pointer without surrendering the drag.
+    Timer {
+        interval: 16
+        repeat: true
+        readonly property real pointerY: root.geometryItem && root.listView
+                                         ? root.geometryItem.mapToItem(root.listView,
+                                               genericController.currentPointerX,
+                                               genericController.currentPointerY).y : 0
+        running: root.edgeScrollEnabled && root.dragging && root.listView
+                 && genericController.translationY !== 0
+                 && (pointerY < 24 || pointerY > root.listView.height - 24)
+        onTriggered: {
+            const view = root.listView
+            const minimum = view.originY - view.topMargin
+            const maximum = Math.max(minimum, view.originY + view.contentHeight
+                                     + view.bottomMargin - view.height)
+            view.contentY = Math.max(minimum, Math.min(maximum,
+                                      view.contentY + (pointerY < 24 ? -9 : 9)))
+        }
+    }
+
+    onModelChanged: if (dragging) cancelDrag()
+
     Connections {
         target: root.model
         enabled: root.dragging
@@ -212,6 +240,16 @@ Item {
         }
 
         function onRowsAboutToBeRemoved() {
+            if (!root.committingDrop)
+                root.cancelDrag()
+        }
+
+        function onRowsAboutToBeInserted() {
+            if (!root.committingDrop)
+                root.cancelDrag()
+        }
+
+        function onRowsAboutToBeMoved() {
             if (!root.committingDrop)
                 root.cancelDrag()
         }

@@ -115,6 +115,7 @@ public:
     QString        shareProgress() const;
 
     Q_INVOKABLE bool     createNote();
+    Q_INVOKABLE void     performLongPressHaptic();
     Q_INVOKABLE bool     requestBackupDocument(const QString &name, bool directory = false, bool write = false);
     Q_INVOKABLE bool     saveCurrentNote();
     Q_INVOKABLE bool     closeCurrentNote();

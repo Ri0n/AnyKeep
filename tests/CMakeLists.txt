@@ -84,6 +84,10 @@ set_target_properties(notesmanagerqml_test PROPERTIES AUTORCC ON)
 
 add_anykeep_test(settingsqml_test settingsqml_test.cpp desktopqmltestsupport.h)
 target_link_libraries(settingsqml_test PRIVATE Qt6::QuickWidgets)
+qt_add_resources(settingsqml_test "mobile_storage_settings"
+                 PREFIX "/qml"
+                 BASE "${CMAKE_SOURCE_DIR}/src/mobile"
+                 FILES "${CMAKE_SOURCE_DIR}/src/mobile/StoragesPage.qml")
 
 add_custom_target(desktop_qml_tests DEPENDS desktopnoteeditorhost_test editorqml_test inlineelementsqml_test
                                             notesmanagerqml_test settingsqml_test)

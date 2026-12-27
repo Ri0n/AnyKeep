@@ -1,11 +1,14 @@
 #include <QElapsedTimer>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QPalette>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickWidget>
+#include <QQuickView>
 #include <QStandardItemModel>
+#include <QStyleHints>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -102,12 +105,12 @@ void NotesManagerQmlTest::recentNoteSwipeClosesEveryDeleteAction()
     QTRY_VERIFY(action->opacity() < 0.01);
 }
 
-void NotesManagerQmlTest::touchNoteCollectionUsesHandleAndSelectionMode()
+void NotesManagerQmlTest::touchNoteCollectionDistinguishesTapScrollAndHold()
 {
-    QQuickWidget quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
-    quick.resize(360, 220);
-    installThemedIconImageProvider(quick.engine());
+    QQuickView view;
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(360, 220);
+    installThemedIconImageProvider(view.engine());
 
     QStandardItemModel notesModel;
     notesModel.setItemRoleNames({
@@ -116,17 +119,18 @@ void NotesManagerQmlTest::touchNoteCollectionUsesHandleAndSelectionMode()
         { Qt::UserRole + 3, "itemType" },
         { Qt::UserRole + 4, "title" },
     });
-    for (const auto &id : { QStringLiteral("first"), QStringLiteral("second") }) {
+    for (int i = 0; i < 24; ++i) {
         auto *item = new QStandardItem;
+        const auto id = QString::number(i);
         item->setData(QStringLiteral("storage"), Qt::UserRole + 1);
         item->setData(id, Qt::UserRole + 2);
         item->setData(1, Qt::UserRole + 3);
         item->setData(id, Qt::UserRole + 4);
         notesModel.appendRow(item);
     }
-    quick.rootContext()->setContextProperty(QStringLiteral("touchSelectionNotesModel"), &notesModel);
+    view.rootContext()->setContextProperty(QStringLiteral("touchSelectionNotesModel"), &notesModel);
 
-    QQmlComponent component(quick.engine());
+    QQmlComponent component(view.engine());
     component.setData(R"QML(
         import QtQuick
         import QtQuick.Controls
@@ -136,6 +140,8 @@ void NotesManagerQmlTest::touchNoteCollectionUsesHandleAndSelectionMode()
             id: harness
             property int activationCount: 0
             property int contextCount: 0
+            property int dropCount: 0
+            property string droppedNoteId: ""
 
             NoteList.NoteCollectionView {
                 id: notes
@@ -147,11 +153,15 @@ void NotesManagerQmlTest::touchNoteCollectionUsesHandleAndSelectionMode()
                 touchActions: true
                 allowNoteDrag: true
                 allowGroupDrag: false
-                rowObjectNameProvider: function(item) {
-                    return "touchSelectionRow-" + item.noteId
-                }
+                swipeDeleteEnabled: true
+                rowObjectNameProvider: function(item) { return "touchSelectionRow-" + item.noteId }
                 noteActivateHandler: function(item) { ++harness.activationCount }
                 noteContextHandler: function(item, position) { ++harness.contextCount }
+                commitHandler: function(payload, boundary, target) {
+                    ++harness.dropCount
+                    harness.droppedNoteId = payload.notes[0].noteId
+                    return true
+                }
             }
         }
     )QML",
@@ -159,80 +169,125 @@ void NotesManagerQmlTest::touchNoteCollectionUsesHandleAndSelectionMode()
     QVERIFY2(component.isReady(), qPrintable(component.errorString()));
     QObject *root = component.create();
     QVERIFY2(root, qPrintable(component.errorString()));
-    quick.setContent(QUrl(QStringLiteral("qrc:/qml/TouchSelectionHarness.qml")), &component, root);
-    quick.show();
+    view.setContent(QUrl(QStringLiteral("qrc:/qml/TouchSelectionHarness.qml")), &component, root);
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
 
     auto       *rootItem   = qobject_cast<QQuickItem *>(root);
     QQuickItem *collection = nullptr;
+    QQuickItem *tree       = nullptr;
     QQuickItem *first      = nullptr;
-    QQuickItem *second     = nullptr;
+    QQuickItem *firstMenu  = nullptr;
     QQuickItem *firstCheck = nullptr;
-    QQuickItem *firstGrip  = nullptr;
     QTRY_VERIFY((collection = quickItemByName(rootItem, QStringLiteral("touchSelectionCollection"))));
-    QTRY_VERIFY((first = quickItemByName(rootItem, QStringLiteral("touchSelectionRow-first"))));
-    QTRY_VERIFY((second = quickItemByName(rootItem, QStringLiteral("touchSelectionRow-second"))));
-    QTRY_VERIFY((firstCheck = quickItemByName(rootItem, QStringLiteral("noteSelectionCheckBox-storage-first"))));
-    QTRY_VERIFY((firstGrip = quickItemByName(rootItem, QStringLiteral("noteReorderHandle-storage-first"))));
-
-    QVERIFY(!collection->property("selectionMode").toBool());
-    QVERIFY(!first->property("selectionCheckBoxVisible").toBool());
+    QTRY_VERIFY((tree = quickItemByName(rootItem, QStringLiteral("noteCollectionView"))));
+    QTRY_VERIFY((first = quickVisibleItemByName(rootItem, QStringLiteral("touchSelectionRow-0"))));
+    QTRY_VERIFY((firstMenu = quickVisibleItemByName(first, QStringLiteral("noteMenuButton-storage-0"))));
+    QTRY_VERIFY((firstCheck = quickItemByName(first, QStringLiteral("noteSelectionCheckBox-storage-0"))));
+    QVERIFY(!quickVisibleItemByName(first, QStringLiteral("noteReorderHandle-storage-0")));
     QVERIFY(!firstCheck->isVisible());
-    QVERIFY(first->property("touchReorderHandleVisible").toBool());
-    QVERIFY(firstGrip->isVisible());
 
-    const auto invokeWithItem = [](QObject *target, const char *method, QObject *item) {
-        return QMetaObject::invokeMethod(target, method,
-                                         Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(item))));
+    auto *device = QTest::createTouchDevice();
+    const auto center = [](QQuickItem *item) {
+        return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+    };
+    const auto tap = [&view, device](const QPoint &position) {
+        QTest::touchEvent(&view, device).press(0, position);
+        QTest::touchEvent(&view, device).release(0, position);
     };
 
-    // A plain touch activation opens the note and does not leave a selected
-    // row (or permanent checkbox column) behind.
-    QVERIFY(invokeWithItem(collection, "activateNote", first));
+    tap(center(first));
     QTRY_COMPARE(root->property("activationCount").toInt(), 1);
     QCOMPARE(collection->property("selectedNotes").toMap().size(), 0);
-    QVERIFY(!collection->property("selectionMode").toBool());
-    QVERIFY(!firstCheck->isVisible());
 
-    // The long-press path selects the context row. Once one note is selected,
-    // all row checkboxes become available and taps toggle the selection.
-    QVERIFY(QMetaObject::invokeMethod(collection, "requestContextMenu",
-                                      Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(first))),
-                                      Q_ARG(QVariant, QVariant())));
+    const auto overflowPosition = center(firstMenu);
+    QTest::touchEvent(&view, device).press(0, overflowPosition);
+    QCOMPARE(root->property("contextCount").toInt(), 0);
+    QTest::touchEvent(&view, device).release(0, overflowPosition);
     QTRY_COMPARE(root->property("contextCount").toInt(), 1);
-    QTRY_VERIFY(collection->property("selectionMode").toBool());
-    QTRY_COMPARE(collection->property("selectedNotes").toMap().size(), 1);
-    QTRY_VERIFY(firstCheck->isVisible());
-    QTRY_VERIFY(second->property("selectionCheckBoxVisible").toBool());
+    QCOMPARE(root->property("activationCount").toInt(), 1);
+    QVERIFY(!collection->property("selectionMode").toBool());
 
-    QVERIFY(invokeWithItem(collection, "activateNote", second));
-    QTRY_COMPARE(collection->property("selectedNotes").toMap().size(), 2);
+    // Swiping from either the old left grip or the new overflow button
+    // must scroll, not start a drag, open a note or open a menu.
+    for (bool fromMenu : { false, true }) {
+        tree->setProperty("contentY", 0);
+        QQuickItem *fourth = nullptr;
+        QTRY_VERIFY((fourth = quickVisibleItemByName(rootItem, QStringLiteral("touchSelectionRow-3"))));
+        auto *menu = quickVisibleItemByName(fourth, QStringLiteral("noteMenuButton-storage-3"));
+        QVERIFY(menu);
+        const auto start = fromMenu ? center(menu) : fourth->mapToScene(QPointF(18, fourth->height() / 2)).toPoint();
+        QVERIFY(start.y() > 100 && start.y() < view.height());
+        QTest::touchEvent(&view, device).press(0, start);
+        for (int step = 1; step <= 8; ++step) {
+            QTest::touchEvent(&view, device).move(0, start - QPoint(0, step * 12));
+            QTest::qWait(15);
+            QVERIFY(!collection->property("dragging").toBool());
+        }
+        QTest::touchEvent(&view, device).release(0, start - QPoint(0, 96));
+        QTRY_VERIFY(tree->property("contentY").toReal() > 20);
+        QTRY_VERIFY_WITH_TIMEOUT(!collection->property("scrolling").toBool(), 3000);
+        QCOMPARE(root->property("activationCount").toInt(), 1);
+        QCOMPARE(root->property("contextCount").toInt(), 1);
+        QCOMPARE(root->property("dropCount").toInt(), 0);
+    }
+
+    tree->setProperty("contentY", 0);
+    QTRY_VERIFY((first = quickVisibleItemByName(rootItem, QStringLiteral("touchSelectionRow-0"))));
+    const auto source = center(first);
+    // A stationary hold lifts the note but releasing without motion cancels.
+    QTest::touchEvent(&view, device).press(0, source);
+    QTRY_VERIFY_WITH_TIMEOUT(collection->property("dragging").toBool(), 2500);
+    QTRY_COMPARE(collection->property("previewCount").toInt(), 1);
+    QTest::touchEvent(&view, device).release(0, source);
+    QTRY_VERIFY(!collection->property("dragging").toBool());
+    QCOMPARE(root->property("dropCount").toInt(), 0);
     QCOMPARE(root->property("activationCount").toInt(), 1);
 
-    QVERIFY(invokeWithItem(collection, "activateNote", first));
-    QTRY_COMPARE(collection->property("selectedNotes").toMap().size(), 1);
-    QVERIFY(invokeWithItem(collection, "activateNote", second));
-    QTRY_COMPARE(collection->property("selectedNotes").toMap().size(), 0);
-    QTRY_VERIFY(!collection->property("selectionMode").toBool());
-    QTRY_VERIFY(!firstCheck->isVisible());
-
-    // Share-target pickers keep tap-to-activate but expose no selection,
-    // context-menu or reorder affordances while a share is being resolved.
-    collection->setProperty("shareTargetMode", true);
-    QTRY_VERIFY(!collection->property("selectionMode").toBool());
-    QTRY_VERIFY(!first->property("selectionCheckBoxVisible").toBool());
-    QTRY_VERIFY(!first->property("touchReorderHandleVisible").toBool());
-    QVERIFY(!firstGrip->isVisible());
-    const int activationBeforeShare = root->property("activationCount").toInt();
-    QVERIFY(invokeWithItem(collection, "activateNote", first));
-    QTRY_COMPARE(root->property("activationCount").toInt(), activationBeforeShare + 1);
-    QCOMPARE(collection->property("selectedNotes").toMap().size(), 0);
-    QVERIFY(QMetaObject::invokeMethod(collection, "requestContextMenu",
-                                      Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(first))),
-                                      Q_ARG(QVariant, QVariant())));
-    QCoreApplication::processEvents();
+    // The next hold/move uses the same reorder controller as desktop. A
+    // release must complete exactly one drag, never navigate to the note.
+    QTest::touchEvent(&view, device).press(0, source);
+    QTRY_VERIFY_WITH_TIMEOUT(collection->property("dragging").toBool(), 2500);
+    const auto destination = source + QPoint(0, 68);
+    QTest::touchEvent(&view, device).move(0, destination);
+    QTRY_VERIFY(collection->property("dragTranslationY").toReal() > 50);
+    QTest::touchEvent(&view, device).release(0, destination);
+    QTRY_COMPARE(root->property("dropCount").toInt(), 1);
+    QTRY_VERIFY(!collection->property("dragging").toBool());
+    QCOMPARE(root->property("droppedNoteId").toString(), QStringLiteral("0"));
+    QCOMPARE(root->property("activationCount").toInt(), 1);
     QCOMPARE(root->property("contextCount").toInt(), 1);
+    tap(center(first));
+    QTRY_COMPARE(root->property("activationCount").toInt(), 2);
+
+    // Explicit selection still lets users tap additional rows to toggle them.
+    QVERIFY(QMetaObject::invokeMethod(collection, "setNoteSelected",
+                                      Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(first))),
+                                      Q_ARG(QVariant, QVariant(true))));
+    QTRY_VERIFY(collection->property("selectionMode").toBool());
+    QTRY_VERIFY((firstCheck = quickVisibleItemByName(first, QStringLiteral("noteSelectionCheckBox-storage-0"))));
+    QQuickItem *second = nullptr;
+    QTRY_VERIFY((second = quickVisibleItemByName(rootItem, QStringLiteral("touchSelectionRow-1"))));
+    tap(center(second));
+    QTRY_COMPARE(collection->property("selectedNotes").toMap().size(), 2);
+    QCOMPARE(root->property("activationCount").toInt(), 2);
+    tap(center(first));
+    tap(center(second));
+    QTRY_VERIFY(!collection->property("selectionMode").toBool());
+
+    // Share-target pickers still only support tap-to-open.
+    collection->setProperty("shareTargetMode", true);
+    QTRY_VERIFY(!first->property("touchMenuVisible").toBool());
+    QVERIFY(!quickVisibleItemByName(first, QStringLiteral("noteReorderHandle-storage-0")));
     QVERIFY(!collection->property("selectionMode").toBool());
-    QCOMPARE(collection->property("selectedNotes").toMap().size(), 0);
+    tap(center(first));
+    QTRY_COMPARE(root->property("activationCount").toInt(), 3);
+    QCOMPARE(root->property("contextCount").toInt(), 1);
+    QTest::touchEvent(&view, device).press(0, source);
+    QTest::qWait(QGuiApplication::styleHints()->mousePressAndHoldInterval() + 100);
+    QVERIFY(!collection->property("dragging").toBool());
+    QTest::touchEvent(&view, device).release(0, source);
+    QCOMPARE(root->property("activationCount").toInt(), 3);
 }
 
 void NotesManagerQmlTest::notesManagerOutsideDropRecyclesOrPermanentlyDeletes()

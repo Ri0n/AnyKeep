@@ -20,7 +20,10 @@
   reorder handle. Its handle geometry (a full-block-height grip at y=0) is
   shared by desktop and touch; only visibility differs. Do not add a fixed
   touch-only height or viewport-relative offset: tall blocks must retain the
-  same full-height handle as desktop.
+  same full-height handle as desktop. Touch and stylus reorder grips require
+  the platform long-press gesture before taking over from vertical scrolling;
+  mouse dragging remains immediate. Keep long-press text selection and short
+  taps on task markers independent of the reorder gesture.
 - `EditorBlockFactories.qml`: creates the reusable `Component` factories once
   per editor instance and supplies them to delegates. Do not create a full
   factory set per delegate.

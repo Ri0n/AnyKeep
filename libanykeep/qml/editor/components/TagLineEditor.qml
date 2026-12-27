@@ -358,7 +358,9 @@ FocusScope {
                     Reorder.ReorderDragHandle {
                         id: gripDragHandle
                         anchors.fill: parent
-                        dragEnabled: root.editingIndex < 0 && root.tags.length > 1
+                        holdBeforeTouchDrag: root.touchMode
+                        touchScrollItem: root.editorView
+                        dragEnabled: dragging || (!tagReorder.dragging && root.editingIndex < 0 && root.tags.length > 1)
                         onTapped: root.editTag(chip.index, true)
                         onDragStarted: {
                             root.editingIndex = -1
@@ -377,6 +379,7 @@ FocusScope {
                         }
                         onDragMoved: function(dx, dy) { tagReorder.moveDrag(dx, dy) }
                         onDragFinished: tagReorder.finishDrag()
+                        onDragCanceled: tagReorder.cancelDrag()
                     }
                 }
 

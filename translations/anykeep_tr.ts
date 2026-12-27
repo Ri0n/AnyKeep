@@ -7856,6 +7856,11 @@ PEP düğümleri: %3
         <source>Copy “%1” to:</source>
         <translation>“%1” notunun kopyalanacağı yer:</translation>
     </message>
+    <message>
+        <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1003"/>
+        <source>Select note</source>
+        <translation>Notu seç</translation>
+    </message>
 </context>
 <context>
     <name>NotesManagerWindow</name>

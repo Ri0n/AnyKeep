@@ -387,6 +387,11 @@ QVariantList MobileApplication::recoverableDrafts() const
     return result;
 }
 
+void MobileApplication::performLongPressHaptic()
+{
+    platformServices_->performLongPressHaptic();
+}
+
 bool MobileApplication::createNote()
 {
     qCInfo(logMobilePersistence) << "Mobile create-note requested";

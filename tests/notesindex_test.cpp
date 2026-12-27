@@ -6,6 +6,7 @@
 #include "notesmodel.h"
 #include "notessearchmodel.h"
 #include "recentnotesmodel.h"
+#include "storageprioritymodel.h"
 
 #include <QAbstractItemModelTester>
 #include <QPointer>
@@ -459,6 +460,50 @@ private slots:
         QTRY_COMPARE(recentModel.rowCount(), 2);
         QCOMPARE(recentModel.index(0, 0).data(NotesModel::NoteIdRole).toString(), QStringLiteral("favorite"));
         QVERIFY(recentModel.index(0, 0).data(NotesModel::FavoriteRole).toBool());
+    }
+
+    void storagePriorityPersistenceDoesNotResetEitherView()
+    {
+        auto *manager = NoteManager::instance();
+        const auto originalPriorities = QSettings().value(QStringLiteral("storage.priority")).toStringList();
+        const QString firstId = QStringLiteral("fake-priority-persist-first");
+        const QString secondId = QStringLiteral("fake-priority-persist-second");
+        auto first = std::make_unique<FakeStorage>(firstId);
+        auto second = std::make_unique<FakeStorage>(secondId);
+        auto *firstStorage = first.get();
+        auto *secondStorage = second.get();
+        manager->registerStorage(std::move(first));
+        manager->registerStorage(std::move(second));
+        const auto cleanup = qScopeGuard([&] {
+            manager->unregisterStorage(firstStorage);
+            manager->unregisterStorage(secondStorage);
+            manager->setPriorities(originalPriorities);
+        });
+        manager->setPriorities({ firstId, secondId });
+
+        StoragePriorityModel model;
+        StoragePriorityModel peer;
+        QCOMPARE(model.priorityList().first(), firstId);
+        QCOMPARE(peer.priorityList().first(), firstId);
+        const QPersistentModelIndex modelFirst(model.index(0, 0));
+        const QPersistentModelIndex peerFirst(peer.index(0, 0));
+        QSignalSpy modelMoves(&model, &QAbstractItemModel::rowsMoved);
+        QSignalSpy peerMoves(&peer, &QAbstractItemModel::rowsMoved);
+        QSignalSpy modelReset(&model, &QAbstractItemModel::modelReset);
+        QSignalSpy peerReset(&peer, &QAbstractItemModel::modelReset);
+
+        QVERIFY(model.moveStorageToRow(firstId, 1));
+        QCOMPARE(modelMoves.count(), 1);
+        QCOMPARE(peerMoves.count(), 1);
+        QCOMPARE(modelReset.count(), 0);
+        QCOMPARE(peerReset.count(), 0);
+        QCOMPARE(modelFirst.row(), 1);
+        QCOMPARE(peerFirst.row(), 1);
+        QCOMPARE(modelFirst.data(StoragePriorityModel::StorageIdRole).toString(), firstId);
+        QCOMPARE(peerFirst.data(StoragePriorityModel::StorageIdRole).toString(), firstId);
+        QCOMPARE(model.priorityList(), peer.priorityList());
+        QCOMPARE(model.priorityList().first(), secondId);
+        QCOMPARE(QSettings().value(QStringLiteral("storage.priority")).toStringList(), model.priorityList());
     }
 
     void storagePriorityChangeKeepsTheGroupedRows()

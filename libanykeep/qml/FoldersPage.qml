@@ -42,7 +42,7 @@ Item {
 
     signal noteActivated(string storageId, string noteId, string title)
     signal noteStandaloneRequested(string storageId, string noteId)
-    signal noteMenuRequested(string storageId, string noteId, string title, point position)
+    signal noteMenuRequested(string storageId, string noteId, string title, point position, var descriptor)
 
     NoteList.NoteSelectionController {
         id: localSelection
@@ -376,6 +376,8 @@ Item {
         const menu = contextFolderSystem ? recycleBinContextMenu : folderContextMenu
         if (mapped === undefined)
             menu.popup()
+        else if (root.touchActions)
+            menu.popupBelowPoint(root, mapped)
         else
             menu.popup(root, mapped)
     }
@@ -547,7 +549,8 @@ Item {
                     const mapped = root.mapMenuPosition(position)
                     root.noteMenuRequested(item.storageId, item.noteId, item.title,
                                            mapped === undefined ? Qt.point(item.width / 2, item.height / 2)
-                                                                : mapped)
+                                                                : mapped,
+                                           root.selectionController.descriptor(item))
                 }
                 groupContextHandler: function(item, position) {
                     if (item.groupKind === "folder")

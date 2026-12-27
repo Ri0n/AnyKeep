@@ -739,6 +739,8 @@ Item {
                         id: columnDragHandle
 
                         anchors.fill: parent
+                        holdBeforeTouchDrag: tableRoot.touchMode
+                        touchScrollItem: tableRoot.editorView
                         dragEnabled: tableRoot.columns > 1
                                      && (!tableColumnReorder.dragging || dragging)
                         onTapped: {
@@ -750,6 +752,7 @@ Item {
                             tableColumnReorder.moveDrag(dx, dy)
                         }
                         onDragFinished: tableColumnReorder.finishDrag()
+                        onDragCanceled: tableColumnReorder.cancelDrag()
                     }
                 }
             }
