@@ -2,10 +2,23 @@
 
 #include <QQmlComponent>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QVariantMap>
 #include <QtTest>
 
 namespace AnyKeep::TestSupport {
+
+// A popup can emit opened() before its actions have their final geometry.
+// Wait for the layout to reach the screen before computing touch coordinates.
+inline bool waitForQuickFrame(QQuickItem *item)
+{
+    auto *window = item->window();
+    if (!window)
+        return false;
+    QSignalSpy frame(window, &QQuickWindow::frameSwapped);
+    window->update();
+    return QTest::qWaitFor([&frame] { return !frame.isEmpty(); });
+}
 
 template <typename View>
 bool loadQuickFixture(View *view, const QUrl &source, const QVariantMap &properties, QString *error)

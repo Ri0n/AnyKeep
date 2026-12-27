@@ -545,6 +545,9 @@ private slots:
         QCOMPARE(settings.count(), 0);
 
         QTRY_VERIFY((first = quickVisibleItemByName(root, QStringLiteral("mobileStorageRow-a"))));
+        // rowsMoved precedes the ListView layout. The old position may
+        // already belong to the next delegate when the touch is delivered.
+        QTRY_VERIFY(qAbs(body(first).y() - to.y()) < first->height() / 2);
         const QPoint tap = body(first);
         QTest::touchEvent(&view, device).press(0, tap);
         QTest::touchEvent(&view, device).release(0, tap);
@@ -567,6 +570,7 @@ private slots:
         QVERIFY(up);
         QVERIFY(up->isEnabled());
         QVERIFY(up->window());
+        QVERIFY(waitForQuickFrame(up));
         const QPoint upPoint = center(up);
         QVERIFY(QRect(QPoint(), up->window()->size()).contains(upPoint));
         QTest::touchEvent(up->window(), device).press(0, upPoint);

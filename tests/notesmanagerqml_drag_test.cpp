@@ -193,6 +193,7 @@ void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
     auto *select = menu->findChild<QQuickItem *>(QStringLiteral("noteContextSelect"));
     QVERIFY(select);
     QVERIFY(select->isVisible());
+    QVERIFY(waitForQuickFrame(select));
     tap(select);
     QTRY_VERIFY(!menu->property("visible").toBool());
     QTRY_VERIFY(page->property("selectionMode").toBool());
@@ -262,6 +263,7 @@ void NotesManagerQmlTest::mobileStorageOverflowOpensContextActions()
         QVERIFY2(item, name);
         QVERIFY(item->isEnabled());
         QVERIFY(item->window());
+        QVERIFY(waitForQuickFrame(item));
         QVERIFY(QRect(QPoint(), item->window()->size()).contains(center(item)));
         QTest::touchEvent(item->window(), device).press(0, center(item));
         QTest::touchEvent(item->window(), device).release(0, center(item));
