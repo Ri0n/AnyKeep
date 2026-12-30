@@ -8,6 +8,7 @@
 #include <QSurfaceFormat>
 #include <QWindow>
 #include <qpa/qplatformnativeinterface.h>
+#include <qpa/qplatformscreen.h>
 #ifdef ANYKEEP_DBUS_AVAILABLE
 #include <QDBusConnection>
 #include <QDBusMessage>
