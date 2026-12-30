@@ -166,8 +166,16 @@ private:
             }
             if (message == callbackMessage) {
                 switch (lp) {
-                case WM_LBUTTONUP: emit self->owner_->activated(DesktopTrayIcon::Trigger); break;
-                case WM_LBUTTONDBLCLK: emit self->owner_->activated(DesktopTrayIcon::DoubleClick); break;
+                case WM_LBUTTONUP:
+                    if (self->suppressRelease_)
+                        self->suppressRelease_ = false;
+                    else
+                        emit self->owner_->activated(DesktopTrayIcon::Trigger);
+                    break;
+                case WM_LBUTTONDBLCLK:
+                    self->suppressRelease_ = true;
+                    emit self->owner_->activated(DesktopTrayIcon::DoubleClick);
+                    break;
                 case WM_RBUTTONUP: emit self->owner_->activated(DesktopTrayIcon::Context); break;
                 case WM_MBUTTONUP: emit self->owner_->activated(DesktopTrayIcon::MiddleClick); break;
                 case NIN_BALLOONUSERCLICK: emit self->owner_->messageClicked(); break;
@@ -186,6 +194,7 @@ private:
     QString toolTip_;
     bool shown_ = false;
     bool registered_ = false;
+    bool suppressRelease_ = false;
 };
 
 } // namespace

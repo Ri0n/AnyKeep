@@ -374,7 +374,7 @@ if(APPLE)
   # Use the osxcross/native C++ driver for Objective-C++ sources as well.
   set_source_files_properties(desktop/printservice_mac.mm desktop/traybackend_mac.mm PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-x;objective-c++")
   target_sources(anykeep PRIVATE desktop/printservice_mac.mm desktop/traybackend_mac.mm)
-  target_link_libraries(anykeep PRIVATE "-framework AppKit" "-framework PDFKit")
+  target_link_libraries(anykeep PRIVATE "-framework AppKit" "-framework PDFKit" "-framework UserNotifications")
 elseif(WIN32)
   target_sources(anykeep PRIVATE desktop/printservice_win.cpp desktop/traybackend_win.cpp)
   target_link_libraries(anykeep PRIVATE comdlg32 gdi32 shell32)

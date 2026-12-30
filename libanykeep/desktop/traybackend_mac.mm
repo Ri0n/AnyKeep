@@ -7,8 +7,10 @@
 #include <QVector>
 
 #import <AppKit/AppKit.h>
+#import <UserNotifications/UserNotifications.h>
+#import <dispatch/dispatch.h>
 
-@interface AnyKeepTrayTarget : NSObject <NSUserNotificationCenterDelegate> {
+@interface AnyKeepTrayTarget : NSObject <UNUserNotificationCenterDelegate> {
 @public
     AnyKeep::DesktopTrayIcon *owner;
     QList<QPointer<QAction>> actions;
@@ -30,17 +32,27 @@
     if (index >= 0 && index < actions.size() && actions[index])
         actions[index]->trigger();
 }
-- (BOOL)userNotificationCenter:(NSUserNotificationCenter *)center shouldPresentNotification:(NSUserNotification *)notification
+- (void)userNotificationCenter:(UNUserNotificationCenter *)center
+       willPresentNotification:(UNNotification *)notification
+         withCompletionHandler:(void (^)(UNNotificationPresentationOptions))completionHandler
 {
     Q_UNUSED(center)
-    return [notification.identifier isEqualToString:notificationId];
+    Q_UNUSED(notification)
+    completionHandler(UNNotificationPresentationOptionBanner | UNNotificationPresentationOptionList);
 }
-- (void)userNotificationCenter:(NSUserNotificationCenter *)center didActivateNotification:(NSUserNotification *)notification
+- (void)userNotificationCenter:(UNUserNotificationCenter *)center
+didReceiveNotificationResponse:(UNNotificationResponse *)response
+         withCompletionHandler:(void (^)(void))completionHandler
 {
-    if ([notification.identifier isEqualToString:notificationId]) {
-        [center removeDeliveredNotification:notification];
-        emit owner->messageClicked();
-    }
+    Q_UNUSED(center)
+    // UserNotifications delegates are not necessarily called on the main
+    // thread. Access the tray and its QAction callbacks only on that thread.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (owner && [response.notification.request.identifier isEqualToString:notificationId]
+            && [response.actionIdentifier isEqualToString:UNNotificationDefaultActionIdentifier])
+            emit owner->messageClicked();
+        completionHandler();
+    });
 }
 - (void)dealloc
 {
@@ -93,7 +105,7 @@ public:
     explicit MacTray(DesktopTrayIcon *owner) : TrayBackend(owner), target_([[AnyKeepTrayTarget alloc] init])
     {
         target_->owner = owner;
-        [[NSUserNotificationCenter defaultUserNotificationCenter] setDelegate:target_];
+        [[UNUserNotificationCenter currentNotificationCenter] setDelegate:target_];
     }
 
     ~MacTray() override
@@ -104,9 +116,12 @@ public:
             [item_ release];
         }
         [menu_ release];
-        auto *center = [NSUserNotificationCenter defaultUserNotificationCenter];
+        target_->owner = nullptr;
+        auto *center = [UNUserNotificationCenter currentNotificationCenter];
         if ([center delegate] == target_)
             [center setDelegate:nil];
+        if (target_->notificationId)
+            [center removePendingNotificationRequestsWithIdentifiers:@[target_->notificationId]];
         [target_ release];
     }
 
@@ -175,17 +190,31 @@ public:
 
     void showMessage(const QString &title, const QString &message, bool, int) override
     {
-        // This AppKit notification API still exists on the supported macOS
-        // versions; legacy tray notification activation works without Qt.
-        auto *center = [NSUserNotificationCenter defaultUserNotificationCenter];
-        auto *notification = [[NSUserNotification alloc] init];
-        notification.title = nativeString(title);
-        notification.informativeText = nativeString(message);
-        notification.identifier = [[NSUUID UUID] UUIDString];
+        auto *center = [UNUserNotificationCenter currentNotificationCenter];
+        if (target_->notificationId)
+            [center removePendingNotificationRequestsWithIdentifiers:@[target_->notificationId]];
+        auto *content = [[UNMutableNotificationContent alloc] init];
+        content.title = nativeString(title);
+        content.body = nativeString(message);
+        auto *identifier = [[NSUUID UUID] UUIDString];
         [target_->notificationId release];
-        target_->notificationId = [notification.identifier copy];
-        [center deliverNotification:notification];
-        [notification release];
+        target_->notificationId = [identifier copy];
+        auto *request = [UNNotificationRequest requestWithIdentifier:identifier content:content trigger:nil];
+        [content release];
+        // Request permission on the first actual notification, not on startup.
+        // The OS owns the permission decision. If the integration is removed
+        // while permission is pending, the request must not be submitted.
+        auto *target = target_;
+        [center requestAuthorizationWithOptions:UNAuthorizationOptionAlert
+                              completionHandler:^(BOOL granted, NSError *error) {
+            Q_UNUSED(error)
+            if (!granted)
+                return;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (target->owner && [target->notificationId isEqualToString:request.identifier])
+                    [center addNotificationRequest:request withCompletionHandler:nil];
+            });
+        }];
     }
 
 private:
