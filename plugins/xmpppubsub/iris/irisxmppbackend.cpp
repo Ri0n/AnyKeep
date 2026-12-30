@@ -100,6 +100,31 @@ namespace {
 
     XMPP::Jid bareJid(const XmppConfig &config) { return XMPP::Jid(config.jid).withResource({}); }
 
+    // Before Iris 1.6.5 the client decrypted incoming IQs internally. Newer
+    // clients delegate session selection to the application.
+    template<typename Client>
+    void installKeySyncDecryption(Client *client, XMPP::OmemoEncryption *omemo, const XMPP::Jid &owner)
+    {
+        if constexpr (requires { typename Client::IncomingEncryptedStanzaHandler; }) {
+            using Purpose = typename Client::EncryptionSessionPurpose;
+            client->setIncomingEncryptedStanzaHandler(
+                [owner, omemo](const QDomElement &xml, const QString &method, const XMPP::EncryptionContext &context,
+                               Purpose purpose) -> XMPP::EncryptionJob * {
+                    const XMPP::Jid from(xml.attribute(QStringLiteral("from")));
+                    if (purpose != Purpose::Protocol || xml.tagName() != QStringLiteral("iq")
+                        || method != XMPP::OmemoEncryption::methodId() || !from.isValid() || from.resource().isEmpty()
+                        || !from.compare(owner, false))
+                        return nullptr;
+                    auto *session = omemo->startSession(XMPP::EncryptionMethod::XmppStanza, context);
+                    if (!session)
+                        return nullptr;
+                    auto *job = session->decrypt(xml);
+                    session->close();
+                    return job;
+                });
+        }
+    }
+
     XMPP::PubSubOptions privateNodeOptions(const QString &payloadType = XmppPayloadXml::payloadNamespace)
     {
         return {
@@ -575,27 +600,7 @@ void IrisXmppBackend::createClient()
                                                   | XMPP::EncryptionTrustLevel::Authenticated);
     omemo_->setNewIdentityTrustLevel(XMPP::EncryptionTrustLevel::Undecided);
     client_->encryptionManager()->registerMethod(omemo_);
-
-    // Key sync uses encrypted IQs between our own resources. Iris delegates
-    // incoming session selection to the application. The key-sync task still
-    // validates the decrypted payload and the sender's OMEMO identity.
-    using Purpose = XMPP::Client::EncryptionSessionPurpose;
-    client_->setIncomingEncryptedStanzaHandler(
-        [owner = bareJid(config_), omemo = omemo_](const QDomElement &xml, const QString &method,
-                                                  const XMPP::EncryptionContext &context,
-                                                  Purpose purpose) -> XMPP::EncryptionJob * {
-            const XMPP::Jid from(xml.attribute(QStringLiteral("from")));
-            if (purpose != Purpose::Protocol || xml.tagName() != QStringLiteral("iq")
-                || method != XMPP::OmemoEncryption::methodId() || !from.isValid() || from.resource().isEmpty()
-                || !from.compare(owner, false))
-                return nullptr;
-            auto *session = omemo->startSession(XMPP::EncryptionMethod::XmppStanza, context);
-            if (!session)
-                return nullptr;
-            auto *job = session->decrypt(xml);
-            session->close();
-            return job;
-        });
+    installKeySyncDecryption(client_, omemo_, bareJid(config_));
 
     jinglePublicationProvider_ = new IrisJinglePublicationProvider(
         this, config_, irisStatePath + QStringLiteral(".jinglepub"), config_.omemoStateKey, client_);
