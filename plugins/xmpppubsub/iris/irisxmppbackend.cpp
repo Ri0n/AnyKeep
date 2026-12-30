@@ -575,6 +575,24 @@ void IrisXmppBackend::createClient()
                                                   | XMPP::EncryptionTrustLevel::Authenticated);
     omemo_->setNewIdentityTrustLevel(XMPP::EncryptionTrustLevel::Undecided);
     client_->encryptionManager()->registerMethod(omemo_);
+    // Iris delegates incoming encrypted stanzas to the application. Only
+    // private-notes protocol IQs between our own resources need a session.
+    client_->setIncomingEncryptedStanzaHandler(
+        [owner = bareJid(config_), omemo = omemo_](const QDomElement &xml, const QString &method,
+                                                   const XMPP::EncryptionContext &context,
+                                                   XMPP::Client::EncryptionSessionPurpose purpose) -> XMPP::EncryptionJob * {
+            const XMPP::Jid from(xml.attribute(QStringLiteral("from")));
+            if (purpose != XMPP::Client::EncryptionSessionPurpose::Protocol || xml.tagName() != QStringLiteral("iq")
+                || method != XMPP::OmemoEncryption::methodId() || !from.isValid() || from.resource().isEmpty()
+                || !from.compare(owner, false))
+                return nullptr;
+            auto *session = omemo->startSession(XMPP::EncryptionMethod::XmppStanza, context);
+            if (!session)
+                return nullptr;
+            auto *job = session->decrypt(xml);
+            session->close();
+            return job;
+        });
 
     jinglePublicationProvider_ = new IrisJinglePublicationProvider(
         this, config_, irisStatePath + QStringLiteral(".jinglepub"), config_.omemoStateKey, client_);
