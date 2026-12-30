@@ -121,6 +121,7 @@ jobs:
         with:
           repository: psi-im/iris
           ref: 21ded8c0818a7c5d7b6f862efeb2b4eb7f13a02c
+          fetch-depth: 0
           path: iris-min
           submodules: recursive
       - name: Configure
@@ -128,7 +129,7 @@ jobs:
           cmake -S . -B "${{ matrix.build_dir }}" -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
-            -DANYKEEP_BUILD_BUNDLED_IRIS=ON -DANYKEEP_IRIS_SOURCE_DIR="$PWD/iris-min" \
+            -DANYKEEP_BUILD_BUNDLED_IRIS=ON -DANYKEEP_IRIS_SOURCE_DIR="$PWD/iris-min" -DIRIS_VERSION=1.6.2 \
             -DANYKEEP_BUILD_BUNDLED_QTKEYCHAIN=OFF \
             -DANYKEEP_BUILD_BUNDLED_QXMPP=OFF \
             -DANYKEEP_BUILD_BUNDLED_QCORO=OFF \
