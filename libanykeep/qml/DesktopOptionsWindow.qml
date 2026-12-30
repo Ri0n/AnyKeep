@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs as QuickDialogs
@@ -12,14 +13,27 @@ ApplicationWindow {
     objectName: "desktopOptionsWindow"
     title: recoveryMode ? qsTranslate("AnyKeep::Main", "Initialization Error")
                         : qsTranslate("OptionsDlg", "AnyKeep Options")
-    width: 780
-    height: 680
-    minimumWidth: recoveryMode ? 420 : 680
-    minimumHeight: recoveryMode ? 280 : 480
+    readonly property int contentMargin: 12
+    minimumWidth: Math.ceil((contentLoader.item ? contentLoader.item.Layout.minimumWidth : 0)
+                            + 2 * contentMargin)
+    minimumHeight: Math.ceil((contentLoader.item ? contentLoader.item.Layout.minimumHeight : 0)
+                             + 2 * contentMargin)
+    // Prefer the natural size of the largest page, but keep the preferred
+    // geometry within the desktop work area when the minimum size fits.
+    readonly property int preferredWidth: Math.ceil((contentLoader.item ? contentLoader.item.implicitWidth : 0)
+                                                     + 2 * contentMargin)
+    readonly property int preferredHeight: Math.ceil((contentLoader.item ? contentLoader.item.implicitHeight : 0)
+                                                      + 2 * contentMargin)
+    width: Math.max(minimumWidth, Screen.desktopAvailableWidth > 0
+                   ? Math.min(preferredWidth, Screen.desktopAvailableWidth) : preferredWidth)
+    height: Math.max(minimumHeight, Screen.desktopAvailableHeight > 0
+                    ? Math.min(preferredHeight, Screen.desktopAvailableHeight) : preferredHeight)
     onClosing: controller.cancel()
 
     Loader {
+        id: contentLoader
         anchors.fill: parent
+        anchors.margins: window.contentMargin
         sourceComponent: window.recoveryMode ? recoveryContent : optionsContent
     }
 
@@ -33,14 +47,18 @@ ApplicationWindow {
                 objectName: "animatedPluginsView"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.minimumWidth: implicitWidth
+                Layout.minimumHeight: 2 * rowHeight
                 pluginMode: true
                 reorderModel: window.controller.pluginModel
                 pluginIconProviderPrefix: "image://anykeep-plugin-icon/"
                 onConfigureRequested: itemId => window.controller.configurePlugin(itemId)
             }
 
-            Flow {
+            RowLayout {
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
+                Layout.minimumHeight: implicitHeight
                 spacing: 8
                 Label {
                     text: qsTranslate("OptionsPlugins", "Legend:")
@@ -61,6 +79,7 @@ ApplicationWindow {
                         tristate: true
                     }
                 }
+                Item { Layout.fillWidth: true }
             }
         }
     }
@@ -69,21 +88,23 @@ ApplicationWindow {
         id: recoveryContent
 
         ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 12
-
             Label {
                 Layout.fillWidth: true
                 text: window.controller.recoveryMessage
+                Layout.minimumHeight: implicitHeight
+                Layout.preferredWidth: 0
                 wrapMode: Text.WordWrap
             }
             Loader {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.minimumWidth: item ? item.Layout.minimumWidth : 0
+                Layout.minimumHeight: item ? item.Layout.minimumHeight : 0
                 sourceComponent: pluginPage
             }
             Button {
                 Layout.alignment: Qt.AlignRight
+                Layout.minimumHeight: implicitHeight
                 text: qsTr("Close")
                 onClicked: window.close()
             }
@@ -94,13 +115,11 @@ ApplicationWindow {
         id: optionsContent
 
         ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 12
             spacing: 10
 
             function acceptOptions() {
                 if (!rulesPage.saveCurrent()) {
-                    tabs.currentIndex = 4
+                    tabs.currentIndex = tabs.count - 1
                     return
                 }
                 const failed = window.controller.apply()
@@ -125,9 +144,12 @@ ApplicationWindow {
                 id: tabs
                 objectName: "optionsTabs"
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
+                Layout.minimumHeight: implicitHeight
                 TabButton { text: qsTranslate("OptionsDlg", "General") }
                 TabButton { text: qsTranslate("OptionsDlg", "Shortcuts") }
                 TabButton { text: qsTranslate("OptionsDlg", "Plugins") }
+                TabButton { text: qsTranslate("OptionsDlg", "Storage Priority") }
                 TabButton { text: qsTranslate("AnyKeep::OptionsDlg", "Media storage") }
                 TabButton { text: qsTranslate("AnyKeep::OptionsDlg", "Rules") }
             }
@@ -137,191 +159,176 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 currentIndex: tabs.currentIndex
 
-                ScrollView {
-                    id: generalScroll
+                ColumnLayout {
                     objectName: "generalOptionsPage"
-                    clip: true
-                    contentWidth: availableWidth
-                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    Layout.minimumWidth: implicitWidth
+                    Layout.minimumHeight: implicitHeight
+                    spacing: 10
 
-                    ColumnLayout {
-                        width: generalScroll.availableWidth
-                        spacing: 10
+                    CheckBox {
+                        text: qsTranslate("OptionsDlg", "Confirm permanent deletion")
+                        checked: window.controller.askOnDelete
+                        onToggled: window.controller.askOnDelete = checked
+                    }
+                    CheckBox {
+                        visible: window.controller.showAutostart
+                        text: qsTranslate("OptionsDlg", "Start with system")
+                        checked: window.controller.autostart
+                        onToggled: window.controller.autostart = checked
+                    }
 
-                        GroupBox {
-                            title: qsTranslate("OptionsDlg", "Storage Priority")
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: priorityList.implicitHeight + topPadding + bottomPadding
-                            AnimatedSettingsList {
-                                id: priorityList
-                                objectName: "animatedStoragePriorityView"
-                                anchors.fill: parent
-                                implicitHeight: 170
-                                reorderModel: window.controller.priorityModel
-                                pluginMode: false
-                                onConfigureRequested: itemId => window.controller.configureStorage(itemId)
-                            }
-                        }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 12
+                        rowSpacing: 8
 
-                        CheckBox {
-                            text: qsTranslate("OptionsDlg", "Confirm permanent deletion")
-                            checked: window.controller.askOnDelete
-                            onToggled: window.controller.askOnDelete = checked
-                        }
-                        CheckBox {
-                            visible: window.controller.showAutostart
-                            text: qsTranslate("OptionsDlg", "Start with system")
-                            checked: window.controller.autostart
-                            onToggled: window.controller.autostart = checked
-                        }
-
-                        GridLayout {
-                            Layout.fillWidth: true
-                            columns: 2
-                            columnSpacing: 12
-                            rowSpacing: 8
-
-                            Label { text: qsTranslate("OptionsDlg", "Title highlight color") }
-                            Button {
-                                id: titleColorButton
-                                objectName: "titleColorButton"
-                                text: qsTr("Choose color")
-                                Accessible.name: qsTranslate("OptionsDlg", "Title highlight color")
-                                contentItem: RowLayout {
+                        Label { text: qsTranslate("OptionsDlg", "Title highlight color") }
+                        Button {
+                            id: titleColorButton
+                            objectName: "titleColorButton"
+                            text: qsTr("Choose color")
+                            Accessible.name: qsTranslate("OptionsDlg", "Title highlight color")
+                            contentItem: RowLayout {
+                                Rectangle {
+                                    Layout.preferredWidth: 24
+                                    Layout.preferredHeight: 18
+                                    color: titleColorButton.palette.text
+                                    border.color: titleColorButton.palette.mid
                                     Rectangle {
-                                        Layout.preferredWidth: 24
-                                        Layout.preferredHeight: 18
-                                        color: titleColorButton.palette.text
-                                        border.color: titleColorButton.palette.mid
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            anchors.margins: 1
-                                            color: window.controller.titleColor
-                                        }
+                                        anchors.fill: parent
+                                        anchors.margins: 1
+                                        color: window.controller.titleColor
                                     }
-                                    Label { text: titleColorButton.text }
                                 }
+                                Label { text: titleColorButton.text }
+                            }
+                            onClicked: {
+                                colorDialog.selectedColor = window.controller.titleColor
+                                colorDialog.open()
+                            }
+                        }
+
+                        Label { text: qsTranslate("OptionsDlg", "Visible note rows in the tray menu") }
+                        SpinBox {
+                            objectName: "menuNotesAmount"
+                            from: 0
+                            to: 99
+                            editable: true
+                            value: window.controller.menuNotesAmount
+                            onValueModified: window.controller.menuNotesAmount = value
+                        }
+
+                        Label { text: qsTranslate("OptionsDlg", "Default font") }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ComboBox {
+                                objectName: "editorFontFamily"
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 100
+                                Layout.preferredWidth: 12 * font.pixelSize
+                                model: window.controller.fontFamilies
+                                currentIndex: find(window.controller.editorFont.family)
+                                displayText: window.controller.editorFont.family
+                                onActivated: window.controller.setFontFamily(currentText)
+                            }
+                            Button {
+                                text: qsTr("Advanced…")
                                 onClicked: {
-                                    colorDialog.selectedColor = window.controller.titleColor
-                                    colorDialog.open()
-                                }
-                            }
-
-                            Label {
-                                text: qsTranslate("OptionsDlg", "Visible note rows in the tray menu")
-                                Layout.maximumWidth: generalScroll.availableWidth * 0.48
-                                wrapMode: Text.WordWrap
-                            }
-                            SpinBox {
-                                objectName: "menuNotesAmount"
-                                from: 0
-                                to: 99
-                                editable: true
-                                value: window.controller.menuNotesAmount
-                                onValueModified: window.controller.menuNotesAmount = value
-                            }
-
-                            Label { text: qsTranslate("OptionsDlg", "Default font") }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                ComboBox {
-                                    objectName: "editorFontFamily"
-                                    Layout.fillWidth: true
-                                    Layout.minimumWidth: 100
-                                    model: window.controller.fontFamilies
-                                    currentIndex: find(window.controller.editorFont.family)
-                                    displayText: window.controller.editorFont.family
-                                    onActivated: window.controller.setFontFamily(currentText)
-                                }
-                                Button {
-                                    text: qsTr("Advanced…")
-                                    onClicked: {
-                                        fontDialog.selectedFont = window.controller.editorFont
-                                        fontDialog.open()
-                                    }
-                                }
-                            }
-
-                            Label { text: qsTranslate("OptionsDlg", "Size") }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                SpinBox {
-                                    id: fontSize
-                                    objectName: "editorFontSize"
-                                    readonly property bool pixels: window.controller.editorFont.pixelSize > 0
-                                    readonly property int factor: pixels ? 1 : 10
-                                    readonly property real sizeValue: pixels ? window.controller.editorFont.pixelSize
-                                                                            : window.controller.editorFont.pointSize
-                                    from: factor
-                                    to: Math.max(99 * factor, Math.round(sizeValue * factor))
-                                    value: Math.round(sizeValue * factor)
-                                    editable: true
-                                    stepSize: factor
-                                    textFromValue: function(value, locale) {
-                                        return Number(value / factor).toLocaleString(locale, "f", pixels ? 0 : 1)
-                                    }
-                                    valueFromText: function(text, locale) {
-                                        return Math.round(Number.fromLocaleString(locale, text) * factor)
-                                    }
-                                    validator: DoubleValidator {
-                                        bottom: fontSize.from / fontSize.factor
-                                        top: fontSize.to / fontSize.factor
-                                        decimals: fontSize.pixels ? 0 : 1
-                                        notation: DoubleValidator.StandardNotation
-                                    }
-                                    onValueModified: window.controller.setFontSize(value / factor)
-                                }
-                                Label { text: fontSize.pixels ? "px" : "pt" }
-                                Slider {
-                                    Layout.fillWidth: true
-                                    from: 8
-                                    to: 30
-                                    stepSize: fontSize.pixels ? 1 : 0.5
-                                    value: fontSize.sizeValue
-                                    onMoved: window.controller.setFontSize(value)
-                                    Accessible.name: qsTranslate("OptionsDlg", "Size")
+                                    fontDialog.selectedFont = window.controller.editorFont
+                                    fontDialog.open()
                                 }
                             }
                         }
 
-                        GroupBox {
+                        Label { text: qsTranslate("OptionsDlg", "Size") }
+                        RowLayout {
                             Layout.fillWidth: true
-                            title: qsTranslate("OptionsDlg", "Updates")
-                            visible: window.controller.showUpdates
-
-                            ColumnLayout {
-                                anchors.fill: parent
-                                CheckBox {
-                                    text: qsTranslate("OptionsDlg", "Automatically check for updates")
-                                    enabled: !!window.controller.updates && window.controller.updates.supported
-                                    checked: window.controller.automaticUpdates
-                                    onToggled: window.controller.automaticUpdates = checked
+                            SpinBox {
+                                id: fontSize
+                                objectName: "editorFontSize"
+                                readonly property bool pixels: window.controller.editorFont.pixelSize > 0
+                                readonly property int factor: pixels ? 1 : 10
+                                readonly property real sizeValue: pixels ? window.controller.editorFont.pixelSize
+                                                                        : window.controller.editorFont.pointSize
+                                from: factor
+                                to: Math.max(99 * factor, Math.round(sizeValue * factor))
+                                value: Math.round(sizeValue * factor)
+                                editable: true
+                                stepSize: factor
+                                textFromValue: function(value, locale) {
+                                    return Number(value / factor).toLocaleString(locale, "f", pixels ? 0 : 1)
                                 }
-                                Button {
-                                    text: qsTranslate("OptionsDlg", "Check for updates")
-                                    enabled: !!window.controller.updates && window.controller.updates.supported
-                                             && !window.controller.updates.busy && !window.controller.updates.updateReady
-                                    onClicked: window.controller.checkForUpdates()
+                                valueFromText: function(text, locale) {
+                                    return Math.round(Number.fromLocaleString(locale, text) * factor)
                                 }
-                                Label {
-                                    Layout.fillWidth: true
-                                    text: window.controller.updates ? window.controller.updates.statusText : ""
-                                    visible: text.length > 0
-                                    wrapMode: Text.WordWrap
+                                validator: DoubleValidator {
+                                    bottom: fontSize.from / fontSize.factor
+                                    top: fontSize.to / fontSize.factor
+                                    decimals: fontSize.pixels ? 0 : 1
+                                    notation: DoubleValidator.StandardNotation
                                 }
+                                onValueModified: window.controller.setFontSize(value / factor)
+                            }
+                            Label { text: fontSize.pixels ? "px" : "pt" }
+                            Slider {
+                                Layout.fillWidth: true
+                                from: 8
+                                to: 30
+                                stepSize: fontSize.pixels ? 1 : 0.5
+                                value: fontSize.sizeValue
+                                onMoved: window.controller.setFontSize(value)
+                                Accessible.name: qsTranslate("OptionsDlg", "Size")
                             }
                         }
                     }
+
+                    GroupBox {
+                        Layout.fillWidth: true
+                        title: qsTranslate("OptionsDlg", "Updates")
+                        visible: window.controller.showUpdates
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            CheckBox {
+                                text: qsTranslate("OptionsDlg", "Automatically check for updates")
+                                enabled: !!window.controller.updates && window.controller.updates.supported
+                                checked: window.controller.automaticUpdates
+                                onToggled: window.controller.automaticUpdates = checked
+                            }
+                            Button {
+                                text: qsTranslate("OptionsDlg", "Check for updates")
+                                enabled: !!window.controller.updates && window.controller.updates.supported
+                                         && !window.controller.updates.busy && !window.controller.updates.updateReady
+                                onClicked: window.controller.checkForUpdates()
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 0
+                                text: window.controller.updates ? window.controller.updates.statusText : ""
+                                visible: text.length > 0
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+
+                    Item { Layout.fillHeight: true }
                 }
 
                 ScrollView {
                     id: shortcutsScroll
                     objectName: "shortcutsOptionsPage"
+                    Layout.minimumWidth: shortcutContent.implicitWidth + shortcutsBar.implicitWidth
+                    Layout.preferredWidth: Layout.minimumWidth
+                    Layout.minimumHeight: 3 * tabs.implicitHeight
+                    Layout.preferredHeight: 6 * tabs.implicitHeight
                     clip: true
                     contentWidth: availableWidth
                     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    ScrollBar.vertical: ScrollBar { id: shortcutsBar }
 
                     ColumnLayout {
+                        id: shortcutContent
                         width: shortcutsScroll.availableWidth
                         Repeater {
                             id: shortcutFields
@@ -364,6 +371,7 @@ ApplicationWindow {
                                     text: field.modelData.error
                                     visible: text.length > 0
                                     font.bold: true
+                                    Layout.preferredWidth: 0
                                     wrapMode: Text.WordWrap
                                 }
                             }
@@ -372,11 +380,24 @@ ApplicationWindow {
                 }
 
                 Loader {
+                    Layout.minimumWidth: item ? item.Layout.minimumWidth : 0
+                    Layout.minimumHeight: item ? item.Layout.minimumHeight : 0
                     sourceComponent: pluginPage
+                }
+
+                AnimatedSettingsList {
+                    objectName: "animatedStoragePriorityView"
+                    Layout.minimumWidth: implicitWidth
+                    Layout.minimumHeight: 2 * rowHeight
+                    reorderModel: window.controller.priorityModel
+                    pluginMode: false
+                    onConfigureRequested: itemId => window.controller.configureStorage(itemId)
                 }
 
                 MediaStorageSettings {
                     objectName: "mediaStorageSettings"
+                    Layout.minimumWidth: implicitWidth
+                    Layout.minimumHeight: implicitHeight
                     cleanup: window.controller.mediaCleanup
                     scheduler: window.controller.mediaScheduler
                     workspace: window.controller.mediaWorkspace
@@ -393,6 +414,8 @@ ApplicationWindow {
 
             RowLayout {
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
+                Layout.minimumHeight: implicitHeight
                 Item { Layout.fillWidth: true }
                 Button {
                     objectName: "cancelOptionsButton"

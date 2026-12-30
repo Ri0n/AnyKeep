@@ -7,6 +7,7 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QQmlProperty>
 #include <QQuickImageProvider>
 #include <QQuickItem>
 #include <QQuickView>
@@ -126,6 +127,30 @@ private slots:
             auto *accept = quickItemByName(root, QStringLiteral("acceptOptionsButton"));
             QVERIFY(tabs);
             QVERIFY(accept);
+
+            auto *content = quickItemByName(root, QStringLiteral("desktopOptionsContent"));
+            auto *general = quickItemByName(root, QStringLiteral("generalOptionsPage"));
+            auto *priority = quickItemByName(root, QStringLiteral("animatedStoragePriorityView"));
+            QVERIFY(content);
+            QVERIFY(general);
+            QVERIFY(priority);
+            QCOMPARE(tabs->property("count").toInt(), 6);
+            QVERIFY(general->isVisible());
+            QVERIFY(!priority->isVisible());
+            const auto minimumWidth =
+                QQmlProperty::read(content, QStringLiteral("Layout.minimumWidth"), qmlContext(content)).toReal();
+            const auto minimumHeight =
+                QQmlProperty::read(content, QStringLiteral("Layout.minimumHeight"), qmlContext(content)).toReal();
+            QVERIFY(minimumWidth > 0);
+            QVERIFY(minimumHeight > 0);
+            QTRY_VERIFY(window->minimumWidth() >= minimumWidth);
+            QTRY_VERIFY(window->minimumHeight() >= minimumHeight);
+            window->resize(window->minimumSize());
+            QTRY_VERIFY(general->height() >= general->implicitHeight() - 1);
+            QVERIFY(accept->mapToItem(root, QPointF(0, accept->height())).y() <= root->height());
+            QVERIFY(tabs->setProperty("currentIndex", 3));
+            QTRY_VERIFY(priority->isVisible());
+            QVERIFY(!general->isVisible());
 
             // A shortcut registration failure keeps the settings window
             // open and switches to the Shortcuts page, allowing retry.

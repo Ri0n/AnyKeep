@@ -187,6 +187,28 @@ void RulesPageTest::conditionValueEditorKeepsFocusWhileTyping()
     }
     QCOMPARE(valueField->property("text").toString(), QStringLiteral("tag"));
 
+    auto *tabs = quickItemByName(root, QStringLiteral("ruleEditorTabs"));
+    auto *conditions = quickItemByName(root, QStringLiteral("ruleConditionsPage"));
+    auto *actions = quickItemByName(root, QStringLiteral("ruleActionsPage"));
+    auto *saveButton = quickItemByName(root, QStringLiteral("saveRuleButton"));
+    QVERIFY(tabs);
+    QVERIFY(conditions);
+    QVERIFY(actions);
+    QVERIFY(saveButton);
+    QVERIFY(conditions->isVisible());
+    QVERIFY(!actions->isVisible());
+    QVERIFY(tabs->setProperty("currentIndex", 1));
+    QTRY_VERIFY(actions->isVisible());
+    QVERIFY(!conditions->isVisible());
+    QVERIFY(saveButton->isVisible());
+    QVERIFY(saveButton->isEnabled());
+    const auto saveBottom = saveButton->mapToItem(root, QPointF(0, saveButton->height())).y();
+    QVERIFY(saveBottom <= root->height());
+    QVERIFY(tabs->setProperty("currentIndex", 0));
+    QTRY_VERIFY(valueField->isVisible());
+    QCOMPARE(valueField->property("text").toString(), QStringLiteral("tag"));
+    QVERIFY(root->property("dirty").toBool());
+
     QVariant saved;
     QVERIFY(QMetaObject::invokeMethod(root, "saveCurrent", Q_RETURN_ARG(QVariant, saved)));
     QVERIFY(saved.toBool());
