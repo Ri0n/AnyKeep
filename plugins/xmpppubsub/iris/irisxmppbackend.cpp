@@ -576,6 +576,27 @@ void IrisXmppBackend::createClient()
     omemo_->setNewIdentityTrustLevel(XMPP::EncryptionTrustLevel::Undecided);
     client_->encryptionManager()->registerMethod(omemo_);
 
+    // Key sync uses encrypted IQs between our own resources. Iris delegates
+    // incoming session selection to the application. The key-sync task still
+    // validates the decrypted payload and the sender's OMEMO identity.
+    using Purpose = XMPP::Client::EncryptionSessionPurpose;
+    client_->setIncomingEncryptedStanzaHandler(
+        [owner = bareJid(config_), omemo = omemo_](const QDomElement &xml, const QString &method,
+                                                  const XMPP::EncryptionContext &context,
+                                                  Purpose purpose) -> XMPP::EncryptionJob * {
+            const XMPP::Jid from(xml.attribute(QStringLiteral("from")));
+            if (purpose != Purpose::Protocol || xml.tagName() != QStringLiteral("iq")
+                || method != XMPP::OmemoEncryption::methodId() || !from.isValid() || from.resource().isEmpty()
+                || !from.compare(owner, false))
+                return nullptr;
+            auto *session = omemo->startSession(XMPP::EncryptionMethod::XmppStanza, context);
+            if (!session)
+                return nullptr;
+            auto *job = session->decrypt(xml);
+            session->close();
+            return job;
+        });
+
     jinglePublicationProvider_ = new IrisJinglePublicationProvider(
         this, config_, irisStatePath + QStringLiteral(".jinglepub"), config_.omemoStateKey, client_);
     connect(client_, &XMPP::Client::xmlIncoming, jinglePublicationProvider_,
@@ -683,7 +704,11 @@ void IrisXmppBackend::createClient()
         qInfo().noquote() << "Iris XMPP authenticated; publishing presence for resource" << stream_->jid().resource();
         const XMPP::Jid jid(config_.jid);
         client_->start(jid.domain(), jid.node(), config_.password, stream_->jid().resource());
-        client_->setPresence(XMPP::Status());
+        // Keep presence for PEP and full-JID key sync without accepting
+        // ordinary chats addressed to the account's bare JID.
+        XMPP::Status presence;
+        presence.setPriority(-1);
+        client_->setPresence(presence);
         connected_ = true;
         prepared_  = false;
         emit connectionChanged(true);
