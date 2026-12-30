@@ -28,7 +28,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 #endif
 
-#include "aboutdlg.h"
+#include "aboutwindow.h"
 #include "actionnotificationinterface.h"
 #include "anykeep.h"
 #include "anykeep_config.h"
@@ -1021,11 +1021,15 @@ void Main::appMessageReceived(const QString &message)
 
 void Main::showAbout()
 {
-    AboutDlg *dialog = new AboutDlg;
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dialog, &AboutDlg::instructionsRequested, this, &Main::showInstructionsNote);
-    dialog->show();
-    activateWidget(dialog);
+    auto *window = new AboutWindow;
+    if (window->status() != QQuickView::Ready) {
+        delete window;
+        notifyError(tr("The About window could not be created"));
+        return;
+    }
+    connect(window, &AboutWindow::instructionsRequested, this, &Main::showInstructionsNote);
+    window->show();
+    activateWindow(window);
 }
 
 void Main::showNoteManager()

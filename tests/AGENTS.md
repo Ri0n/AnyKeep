@@ -3,9 +3,10 @@
 - `noteblockmodel_test`: Markdown codec and structural model operations.
 - `noteeditor_test`: editor operations, history, clipboard, and controller API.
 - `editorqml_test`: structured editor QML behavior and reorder interactions.
-- `desktopnoteeditorhost_test`: the thin desktop host/model bridge.
+- `desktopnoteeditorhost_test`: the embedded-editor compatibility fixture and pure Quick editor/model bridge.
 - `notesmanagerqml_test`: notes manager, folders, collections, and drag/drop.
 - `settingsqml_test`: settings QML, icons, spelling, and palette behavior.
+- `desktoputilitywindows_test`: Qt Quick sticky-note presentation, geometry persistence, and About window.
 - Other `*_test` targets cover the correspondingly named C++ subsystem.
 
 `noteblockmodel_test` remains one executable; implementations are split into

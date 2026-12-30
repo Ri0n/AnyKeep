@@ -17,7 +17,7 @@ without moving those headers.
 | Media list/viewer | `medialistmodel.*`, `mediaviewer.*`, `mediaplaybacksession.*` | `mediaplaybacksuspend_test` |
 | Storage/cache/media | `notestorage.*`, `ptfstorage.*`, `filestorage.*`, `fileremotecachestore.*`, `localmediastore.*` | `ptfstorage_test`, `fileremotecachestore_test`, `localmediastore_test` |
 | Plugin hosting | `pluginhost*`, `pluginmanager.*`, `pluginmetadata.*`, `bundledpluginregistry.*` | `pluginmetadata_test` plus plugin-specific tests |
-| Desktop host | `anykeep.*`, `desktopnoteeditorhost.*`, `desktopnoteactions.*`, window/widget classes | `desktopnoteeditorhost_test` and relevant QML tests |
+| Desktop host | `anykeep.*`, `notedialog.*`, `notesmanagerwindow.*`, `desktopnoteactions.*`, window classes | `desktopnoteeditorhost_test` and relevant QML tests |
 
 ## Boundaries
 

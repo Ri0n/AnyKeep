@@ -235,8 +235,8 @@ bool DesktopNoteEditorHost::eventFilter(QObject *watched, QEvent *event)
             }
         } else if (event->type() == QEvent::WindowActivate) {
             // A sibling manager/standalone window may have checkpointed a newer
-            // revision while this shell was inactive. The NoteWidget connection
-            // is queued and NoteEditor::reloadNewerDraft() still refuses to
+            // revision while this fixture was inactive. NoteEditor::reloadNewerDraft()
+            // still refuses to
             // overwrite local dirty state.
             if (!focusReported_) {
                 focusReported_ = true;

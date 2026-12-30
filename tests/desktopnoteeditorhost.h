@@ -1,8 +1,6 @@
 #ifndef DESKTOPNOTEEDITORHOST_H
 #define DESKTOPNOTEEDITORHOST_H
 
-#include "anykeep_export.h"
-
 #include <QPointer>
 #include <QWidget>
 
@@ -18,7 +16,9 @@ class DesktopEditorPlatformBackend;
 class NoteBlockModel;
 class NoteEditor;
 
-class ANYKEEP_EXPORT DesktopNoteEditorHost final : public QWidget {
+// Compatibility fixture for QML tests which still embed the editor in a
+// QQuickWidget. Production desktop notes use NoteDialog (QQuickView).
+class DesktopNoteEditorHost final : public QWidget {
     Q_OBJECT
 
 public:

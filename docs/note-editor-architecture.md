@@ -28,8 +28,8 @@ flowchart TD
     QB[NoteBlockEditor.qml]
 
     subgraph DesktopStandalone[Desktop standalone shell]
-        NW[NoteWidget]
-        DHOST[DesktopNoteEditorHost]
+        NW[NoteDialog / QQuickView]
+        DHOST[StandaloneNoteWindow.qml]
         DPB[DesktopEditorPlatformBackend]
     end
 
@@ -151,10 +151,11 @@ task, and numbered markers share one fixed-width slot and align with the first
 text line. Markdown continuation lines are normalized by `NoteBlockModel` to
 the CommonMark content column, including six spaces after a task marker.
 
-`DesktopNoteEditorHost` is only a `QQuickWidget` host and a desktop event
-adapter. It owns no document or draft state. The desktop note manager does not
-use this QWidget host: it is a pure Qt Quick top-level window and connects the
-same controller, model, toolbar, and block editor directly.
+Both the standalone note window (`NoteDialog`) and the desktop note manager
+are pure Qt Quick top-level windows connected to the same controller, model,
+toolbar, and block editor. The retired `NoteWidget` shell is no longer built.
+`DesktopNoteEditorHost` remains only as a test fixture for existing embedded
+QML tests; it is not part of the application library.
 
 ## Block boundary navigation
 
@@ -257,7 +258,7 @@ on its existing navigation page.
 | Export and Share | Shared note contents | Native file/print services | Android Share/document intents |
 | Pinning | Shared note identity | Desktop-note plugin and always-on-top flag | Pinned launcher shortcut |
 | Speech input | Provider contract | Desktop provider plugins | Opt-in Android service fallback |
-| Window geometry and temporary standalone chrome | No | `NoteWidget` / `NoteDialog` temporarily | No |
+| Window geometry and standalone chrome | No | `NoteDialog` / `StandaloneNoteWindow.qml` | No |
 | IME/background/system Back handling | No | No | Mobile shell |
 
 ## Current migration status
@@ -269,21 +270,18 @@ renderable desktop document is required; they do not depend on a hidden editor.
 There is no user Save command: `NoteEditor` checkpoints drafts automatically,
 while Export and Share are explicit external-output actions.
 
-`NoteWidget` and `NoteDialog` still form the temporary desktop standalone host.
-They own no canonical document state, but they still adapt desktop print/export,
-speech-provider recording, sticky-note pinning, always-on-top state and window
-geometry around `DesktopNoteEditorHost`.
+`NoteDialog` is now a pure Quick standalone host, with desktop
+print/export, speech input, sticky-note pinning, always-on-top state and window
+geometry adapted around `StandaloneNoteWindow.qml`. The unused widget editor
+has been removed from production.
 
 ## Remaining migration
 
-1. Build the final pure Quick standalone note window and move the remaining
-   desktop service commands behind QML-safe controllers.
-2. Remove `NoteWidget`, `NoteDialog`, their `.ui` files and the embedded
-   `QQuickWidget` standalone host after the pure Quick window owns the same
-   lifecycle and services.
-3. Connect the shared asynchronous `DialogService` to the desktop standalone
-   shell and migrate internal QWidget recovery/error dialogs, especially XMPP.
-4. Complete Android IME, shortcut, process-death, rotation, physical-device and
+1. Migrate the remaining desktop file, print, recovery and error dialogs to
+   QML-safe services without changing note lifecycle semantics.
+2. Remove widget dependencies from desktop integration, especially tray
+   menus, and migrate the remaining embedded-editor test fixtures.
+3. Complete Android IME, shortcut, process-death, rotation, physical-device and
    release-build hardening.
 
 Each migration step must move the existing implementation and immediately make
