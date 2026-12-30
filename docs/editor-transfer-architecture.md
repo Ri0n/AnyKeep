@@ -140,7 +140,7 @@ currently rejected rather than risking reparenting them; that case needs an
 explicit subtree selection DTO. A media-bearing fragment pasted into a
 text/heading block is cloned before insertion and its new references are
 appended to the destination note manifest in the same editor operation.
-Keyboard and context-menu paste share one entry point. The `QQuickWidget`
+Keyboard and context-menu paste share one entry point. The `QQuickView`
 event filter invokes it before `TextArea` sees the key event, preventing Qt's
 native rich-text importer from racing the block-model operation.
 

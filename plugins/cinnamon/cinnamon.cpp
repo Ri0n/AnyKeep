@@ -1,5 +1,5 @@
 #include <QGuiApplication>
-#include <QMessageBox>
+#include "desktopdialogs.h"
 #include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
@@ -164,15 +164,14 @@ void CinnamonPlugin::ensureAppletEnabled()
         return;
     settings.setValue(QLatin1String("appletEnableAsked"), true);
 
-    const auto result = QMessageBox::question(nullptr, tr("Add AnyKeep Cinnamon Applet"),
+    const auto result = DesktopDialogs::question(nullptr, tr("Add AnyKeep Cinnamon Applet"),
                                               tr("AnyKeep can add a native applet to the Cinnamon panel. "
-                                                 "It provides Wayland-friendly access to recent notes."),
-                                              QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
-    if (result == QMessageBox::Yes && !enableApplet()) {
-        QMessageBox::warning(
+                                                 "It provides Wayland-friendly access to recent notes."));
+    if (result && !enableApplet()) {
+        DesktopDialogs::warning(
             nullptr, tr("Add AnyKeep Cinnamon Applet"),
             tr("Failed to add the AnyKeep applet. You can add it manually in Cinnamon Applets settings."));
-    } else if (result == QMessageBox::Yes) {
+    } else if (result) {
         qInfo() << "Cinnamon integration: AnyKeep applet added to the panel";
     }
 }
@@ -182,7 +181,7 @@ void CinnamonPlugin::notifyError(const QString &message)
     if (FreedesktopNotifier::notifyError(tr("Error"), message))
         return;
 
-    QMessageBox::warning(nullptr, tr("Error"), message);
+    DesktopDialogs::warning(nullptr, tr("Error"), message);
 }
 
 void CinnamonPlugin::activateWindow(QWindow *window)

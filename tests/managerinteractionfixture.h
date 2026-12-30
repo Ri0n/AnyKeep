@@ -1,6 +1,6 @@
 #pragma once
 
-#include <QQuickWidget>
+#include <QQuickView>
 #include <QStandardItemModel>
 
 #include <functional>
@@ -25,7 +25,7 @@ public:
     bool        applyRecordedMove();
 
     QStandardItemModel notesModel;
-    QQuickWidget       quick;
+    QQuickView       quick;
     QObject           *root { nullptr };
     QQuickItem        *page { nullptr };
     QQuickItem        *tree { nullptr };

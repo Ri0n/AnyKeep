@@ -1,3 +1,6 @@
+#include <memory>
+
+#include <QGuiApplication>
 #include <QIcon>
 #include <QPainter>
 #include <QPalette>
@@ -9,7 +12,6 @@
 #include <QQuickView>
 #include <QPointer>
 #include <QPersistentModelIndex>
-#include <QQuickWidget>
 #include <QQuickWindow>
 #include <QSettings>
 #include <QtTest>
@@ -46,6 +48,100 @@ class SettingsQmlTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void desktopOptionsWindowModes_data()
+    {
+        QTest::addColumn<bool>("recovery");
+        QTest::newRow("regular") << false;
+        QTest::newRow("startup-recovery") << true;
+    }
+
+    void desktopOptionsWindowModes()
+    {
+        QFETCH(bool, recovery);
+        QQmlEngine engine;
+        installThemedIconImageProvider(&engine);
+        // The recovery window must not depend on the models or preferences
+        // initialized only after desktop integration is successfully loaded.
+        QQmlComponent controllerComponent(&engine);
+        const QByteArray common = R"qml(
+            import QtQuick
+            QtObject {
+                property string recoveryMessage: ""
+                property var pluginModel: null
+                property int canceled: 0
+                signal operationFailed(string message)
+                function cancel() { canceled++ }
+                function configurePlugin(id) {}
+        )qml";
+        const QByteArray regular = R"qml(
+                property var priorityModel: null
+                property var rulesModel: null
+                property var mediaCleanup: null
+                property var mediaScheduler: null
+                property var mediaWorkspace: null
+                property var mediaFileActions: null
+                property var updates: null
+                property bool showUpdates: false
+                property bool showAutostart: false
+                property bool askOnDelete: true
+                property bool autostart: false
+                property bool automaticUpdates: true
+                property int menuNotesAmount: 15
+                property font editorFont: Qt.font({family: "Sans Serif", pointSize: 12})
+                property color titleColor: "#80ff0000"
+                property var fontFamilies: ["Sans Serif"]
+                property var shortcuts: []
+                property string applyResult: "test-conflict"
+                property int applied: 0
+                function apply() { applied++; return applyResult }
+        )qml";
+        controllerComponent.setData(common + (recovery ? QByteArray() : regular) + "}", QUrl());
+        QVERIFY2(controllerComponent.isReady(), qPrintable(controllerComponent.errorString()));
+        std::unique_ptr<QObject> controller(controllerComponent.create());
+        QVERIFY(controller);
+        if (recovery)
+            controller->setProperty("recoveryMessage", "Missing desktop integration");
+
+        QQmlComponent component(&engine, QUrl(QStringLiteral("qrc:/qml/DesktopOptionsWindow.qml")));
+        QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+        std::unique_ptr<QObject> object(component.createWithInitialProperties(
+            { { QStringLiteral("controller"), QVariant::fromValue(controller.get()) } }));
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(object.get());
+        QVERIFY(window);
+        window->show();
+
+        auto *root = window->contentItem();
+        QTRY_VERIFY(quickItemByName(root, QStringLiteral("animatedPluginsView")));
+        if (recovery) {
+            QVERIFY(!quickItemByName(root, QStringLiteral("generalOptionsPage")));
+            QVERIFY(!quickItemByName(root, QStringLiteral("rulesView")));
+            QVERIFY(!quickItemByName(root, QStringLiteral("acceptOptionsButton")));
+            window->close();
+        } else {
+            QVERIFY(quickItemByName(root, QStringLiteral("animatedStoragePriorityView")));
+            QVERIFY(quickItemByName(root, QStringLiteral("mediaStorageSettings")));
+            QVERIFY(quickItemByName(root, QStringLiteral("rulesView")));
+            auto *tabs = quickItemByName(root, QStringLiteral("optionsTabs"));
+            auto *accept = quickItemByName(root, QStringLiteral("acceptOptionsButton"));
+            QVERIFY(tabs);
+            QVERIFY(accept);
+
+            // A shortcut registration failure keeps the settings window
+            // open and switches to the Shortcuts page, allowing retry.
+            QVERIFY(QMetaObject::invokeMethod(accept, "clicked"));
+            QCOMPARE(controller->property("applied").toInt(), 1);
+            QCOMPARE(tabs->property("currentIndex").toInt(), 1);
+            QVERIFY(window->isVisible());
+
+            controller->setProperty("applyResult", QString());
+            QVERIFY(QMetaObject::invokeMethod(accept, "clicked"));
+            QCOMPARE(controller->property("applied").toInt(), 2);
+        }
+        QTRY_VERIFY(!window->isVisible());
+        QCOMPARE(controller->property("canceled").toInt(), 1);
+    }
+
     void restoredWindowGeometryIsConstrainedToAvailableScreens()
     {
         const QList<QRect> screens {
@@ -139,17 +235,17 @@ private slots:
     {
         class PaletteRestorer {
         public:
-            PaletteRestorer() : original(qApp->palette()) {}
+            PaletteRestorer() : original(QGuiApplication::palette()) {}
             ~PaletteRestorer()
             {
-                qApp->setPalette(original);
+                QGuiApplication::setPalette(original);
                 QCoreApplication::processEvents();
             }
 
             QPalette original;
         } restore;
 
-        QQuickWidget quick;
+        QQuickView quick;
         installThemedIconImageProvider(quick.engine());
         QQmlComponent component(quick.engine(), QUrl(QStringLiteral("qrc:/qml/ThemedIcon.qml")));
         QCOMPARE(component.status(), QQmlComponent::Ready);
@@ -166,12 +262,12 @@ private slots:
         const QUrl originalSource = item->property("iconSource").toUrl();
         QVERIFY(originalSource.isValid());
 
-        QPalette changed = qApp->palette();
+        QPalette changed = QGuiApplication::palette();
         changed.setColor(QPalette::Window, QColor(QStringLiteral("#123456")));
         changed.setColor(QPalette::WindowText, QColor(QStringLiteral("#fedcba")));
         changed.setColor(QPalette::Button, QColor(QStringLiteral("#234567")));
         changed.setColor(QPalette::ButtonText, QColor(QStringLiteral("#edcba9")));
-        qApp->setPalette(changed);
+        QGuiApplication::setPalette(changed);
 
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
     }
@@ -191,14 +287,14 @@ private slots:
 
         MediaChunkScheduler scheduler;
         scheduler.setBandwidthLimitBytesPerSecond(123456);
-        QQuickWidget quick;
+        QQuickView quick;
         quick.rootContext()->setContextProperty(QStringLiteral("mediaCleanupController"),
                                                 MediaGarbageCollector::instance());
         quick.rootContext()->setContextProperty(QStringLiteral("mediaDownloadScheduler"), &scheduler);
-        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
         quick.resize(500, 500);
         quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
-        QCOMPARE(quick.status(), QQuickWidget::Ready);
+        QCOMPARE(quick.status(), QQuickView::Ready);
         auto *root = quick.rootObject();
         QVERIFY(root);
         auto *rate = quickItemByName(root, QStringLiteral("mediaDownloadLimit"));
@@ -352,14 +448,14 @@ private slots:
     {
         const auto exercise = [](bool pluginMode) {
             SettingsReorderTestModel model;
-            QQuickWidget             quick;
-            quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+            QQuickView             quick;
+            quick.setResizeMode(QQuickView::SizeRootObjectToView);
             quick.resize(360, 180);
             installThemedIconImageProvider(quick.engine());
             quick.rootContext()->setContextProperty(QStringLiteral("settingsReorderModel"), &model);
             quick.rootContext()->setContextProperty(QStringLiteral("settingsPluginMode"), pluginMode);
             quick.setSource(QUrl(QStringLiteral("qrc:/qml/AnimatedSettingsList.qml")));
-            QCOMPARE(quick.status(), QQuickWidget::Ready);
+            QCOMPARE(quick.status(), QQuickView::Ready);
             quick.show();
             QTest::qWait(30);
 
@@ -426,14 +522,14 @@ private slots:
         // itself during the drop. Keep that real lifecycle covered as well.
         SettingsPluginSource source;
         PluginListModel      model(&source);
-        QQuickWidget         quick;
-        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        QQuickView         quick;
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
         quick.resize(360, 180);
         installThemedIconImageProvider(quick.engine());
         quick.rootContext()->setContextProperty(QStringLiteral("settingsReorderModel"), &model);
         quick.rootContext()->setContextProperty(QStringLiteral("settingsPluginMode"), true);
         quick.setSource(QUrl(QStringLiteral("qrc:/qml/AnimatedSettingsList.qml")));
-        QCOMPARE(quick.status(), QQuickWidget::Ready);
+        QCOMPARE(quick.status(), QQuickView::Ready);
         quick.show();
         QTest::qWait(30);
 
@@ -586,10 +682,10 @@ private slots:
     {
         class PaletteRestorer {
         public:
-            PaletteRestorer() : original(qApp->palette()) {}
+            PaletteRestorer() : original(QGuiApplication::palette()) {}
             ~PaletteRestorer()
             {
-                qApp->setPalette(original);
+                QGuiApplication::setPalette(original);
                 QCoreApplication::processEvents();
             }
 
@@ -609,12 +705,12 @@ private slots:
         host.setPalette(widgetPalette);
 
         const QColor changedBase(QStringLiteral("#f1f3f4"));
-        QPalette     changed = qApp->palette();
+        QPalette     changed = QGuiApplication::palette();
         changed.setColor(QPalette::Base, changedBase);
-        qApp->setPalette(changed);
+        QGuiApplication::setPalette(changed);
 
         QCOMPARE(host.palette().color(QPalette::Base), staleWidgetBase);
-        QTRY_COMPARE(host.quickWidget()->quickWindow()->color(), changedBase);
+        QTRY_COMPARE(host.quickView()->color(), changedBase);
     }
 
     void customSpellingDictionaryPersistsAndCanBeEdited()

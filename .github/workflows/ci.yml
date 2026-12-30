@@ -298,11 +298,13 @@ jobs:
             qml6-module-qtqml-workerscript \
             qml6-module-qtquick \
             qml6-module-qtquick-controls \
+            qml6-module-qtquick-dialogs \
             qml6-module-qtquick-layouts \
             qml6-module-qtmultimedia \
             qml6-module-qtquick-templates \
             qml6-module-qtquick-window \
             qt6-base-dev \
+            qt6-base-private-dev \
             qt6-declarative-dev \
             qt6-l10n-tools \
             qt6-multimedia-dev \
@@ -368,6 +370,21 @@ jobs:
 
       - name: Build
         run: cmake --build "${{ matrix.build_dir }}" --parallel 4
+
+      - name: Verify desktop and test executables do not link Qt Widgets
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' binary; do
+            if readelf -h "$binary" >/dev/null 2>&1; then
+              dependencies="$(ldd "$binary" 2>/dev/null || true)"
+              if grep -E 'libQt6(Widgets|QuickWidgets|PrintSupport)\.so' <<< "$dependencies"; then
+                echo "Unexpected Qt Widgets dependency: $binary" >&2
+                exit 1
+              fi
+            fi
+          done < <(find "${{ matrix.build_dir }}" -type f \
+            \( -name 'anykeep' -o -name 'libanykeep*.so*' -o -name '*_test' -o -path '*/plugins/*.so' \) -print0)
 
       - name: Report Ubuntu ccache statistics
         if: always()

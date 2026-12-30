@@ -8,6 +8,17 @@
 
 namespace AnyKeep::TestSupport {
 
+// QtTest exposes keyClicks(QString) for QWidget only. Send the same
+// individual key events to a real QWindow instead of synthesizing a paste.
+inline void typeKeys(QWindow *window, const QString &text)
+{
+    for (const auto character : text) {
+        Q_ASSERT(character.unicode() <= 0xff);
+        QTest::keyClick(window, character.toLatin1());
+    }
+}
+
+
 // A popup can emit opened() before its actions have their final geometry.
 // Wait for the layout to reach the screen before computing touch coordinates.
 inline bool waitForQuickFrame(QQuickItem *item)

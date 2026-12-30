@@ -22,7 +22,6 @@
 #include <QQuickItem>
 #include <QQuickTextDocument>
 #include <QQuickView>
-#include <QQuickWidget>
 #include <QRegularExpression>
 #include <QScopeGuard>
 #include <QTemporaryDir>
@@ -296,9 +295,9 @@ private slots:
         NoteEditor            editor(plainNote(), drafts);
         DesktopNoteEditorHost host(&editor);
 
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         QVERIFY(quick);
-        QCOMPARE(quick->status(), QQuickWidget::Ready);
+        QCOMPARE(quick->status(), QQuickView::Ready);
         QVERIFY(quick->rootObject());
         QVariant viewState;
         QVERIFY(
@@ -1100,7 +1099,7 @@ private slots:
         QVERIFY(attachmentRow >= 0);
         QCOMPARE(editor.model()->data(editor.model()->index(attachmentRow), NoteBlockModel::AltRole).toString(),
                  QStringLiteral("Specification.pdf"));
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *card = nullptr;
         QTRY_VERIFY((card = quickItemByName(root, QStringLiteral("attachmentBlockEditor-%1").arg(attachmentRow))));
@@ -1163,7 +1162,7 @@ private slots:
             }
         }
         QVERIFY(attachmentRow >= 0);
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *card   = nullptr;
         QQuickItem *open   = nullptr;
@@ -1219,7 +1218,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(700, 480);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *card    = nullptr;
         QQuickItem *preview = nullptr;
@@ -1234,7 +1233,7 @@ private slots:
         QVERIFY(!glyph->isVisible());
         QVERIFY(convert->isVisible());
 
-        clickQuickItem(host.quickWidget(), convert);
+        clickQuickItem(host.quickView(), convert);
         QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Media));
         QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::MediaTypeRole).toString(),
                  QStringLiteral("image/png"));
@@ -1253,7 +1252,7 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(media, "selectAndFocus"));
         QQuickItem *toAttachment = nullptr;
         QTRY_VERIFY((toAttachment = quickVisibleItemByName(root, QStringLiteral("mediaConvertToAttachmentButton-1"))));
-        clickQuickItem(host.quickWidget(), toAttachment);
+        clickQuickItem(host.quickView(), toAttachment);
         QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Attachment));
         QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::AttachmentMediaTypeRole).toString(),
                  QStringLiteral("image/png"));
@@ -1320,7 +1319,7 @@ private slots:
         QVERIFY(host.platformBackend()->canAcceptFileMimeData(&mimeData));
         const QPoint    point(200, 180);
         QDragEnterEvent enterEvent(point, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &enterEvent);
+        QCoreApplication::sendEvent(host.quickView(), &enterEvent);
         QVERIFY(enterEvent.isAccepted());
         QCOMPARE(enterEvent.dropAction(), Qt::CopyAction);
 
@@ -1340,7 +1339,7 @@ private slots:
         DraftManager          drafts(std::make_unique<MemoryDraftStore>());
         NoteEditor            editor(plainNote(), drafts);
         DesktopNoteEditorHost host(&editor);
-        auto                 *quick = host.quickWidget();
+        auto                 *quick = host.quickView();
         QVERIFY(quick);
 
         QQmlComponent component(quick->engine(), QUrl(QStringLiteral("qrc:/qml/editor/blocks/MediaVideoSurface.qml")));
@@ -1437,9 +1436,9 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(700, 500);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
-        host.quickWidget()->engine()->addImageProvider(QStringLiteral("anykeep-media"),
+        host.quickView()->engine()->addImageProvider(QStringLiteral("anykeep-media"),
                                                        new LocalMediaImageProvider(&store));
 
         QVERIFY(editor.insertMedia(imported.value));
@@ -1453,7 +1452,7 @@ private slots:
         QTRY_COMPARE(preview->width(), 120.0);
         QTRY_COMPARE(preview->height(), 60.0);
         const auto renderedColor = [&] {
-            const auto frame = host.quickWidget()->grabFramebuffer();
+            const auto frame = host.quickView()->grabWindow();
             const auto point
                 = preview->mapToScene(QPointF(preview->width() / 2, preview->height() / 2)) * frame.devicePixelRatio();
             return frame.rect().contains(point.toPoint()) ? frame.pixelColor(point.toPoint()) : QColor();
@@ -1481,7 +1480,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(700, 700);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *media        = nullptr;
         QQuickItem *poster       = nullptr;
@@ -1491,7 +1490,7 @@ private slots:
         QTRY_VERIFY((outputLoader = quickItemByName(root, QStringLiteral("mediaVideoOutputLoader-2"))));
         QTRY_COMPARE(poster->property("status").toInt(), 1);
         QVERIFY(poster->isVisible());
-        QQmlComponent component(host.quickWidget()->engine());
+        QQmlComponent component(host.quickView()->engine());
         component.setData(R"(
             import QtQml
             QtObject {
@@ -1520,21 +1519,21 @@ private slots:
         auto *inlineTransport = quickItemByName(media, QStringLiteral("mediaCard-2"));
         QVERIFY(inlineHitArea && inlineTransport);
 
-        clickQuickItem(host.quickWidget(), inlineHitArea);
+        clickQuickItem(host.quickView(), inlineHitArea);
         QTRY_VERIFY(playback->property("playing").toBool());
         QCOMPARE(playback->property("currentSourceUri").toString(), uri);
         QTRY_COMPARE(outputLoader->property("status").toInt(), 1); // Loader.Ready
         QVERIFY(poster->isVisible());
         QVERIFY(playback->setProperty("hasVideoFrame", true));
         QTRY_VERIFY(!poster->isVisible());
-        clickQuickItem(host.quickWidget(), inlineHitArea);
+        clickQuickItem(host.quickView(), inlineHitArea);
         QTRY_VERIFY(!playback->property("playing").toBool());
         QVERIFY(!poster->isVisible());
         QVERIFY(inlineTransport->isVisible());
 
         auto *inlineSlider = quickItemByName(inlineTransport, QStringLiteral("mediaSeekSlider-2"));
         QVERIFY(inlineSlider);
-        clickQuickItem(host.quickWidget(), inlineSlider);
+        clickQuickItem(host.quickView(), inlineSlider);
         QTRY_VERIFY(playback->property("position").toDouble() > 0);
         QVERIFY(!playback->property("playing").toBool());
         QVERIFY(playback->setProperty("position", 0));
@@ -1542,7 +1541,7 @@ private slots:
         auto *enterFullScreen = quickItemByName(inlineTransport, QStringLiteral("mediaFullscreenButton-2"));
         QVERIFY(enterFullScreen);
         QTRY_VERIFY(media->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_F);
+        QTest::keyClick(host.quickView(), Qt::Key_F);
         QQuickWindow *fullScreenWindow = nullptr;
         QTRY_VERIFY(([&] {
             for (auto *window : QGuiApplication::allWindows()) {
@@ -1596,7 +1595,7 @@ private slots:
         QTest::keyClick(fullScreenWindow, Qt::Key_F);
         QTRY_VERIFY(!fullScreenWindow->isVisible());
         QVERIFY(inlineTransport->isVisible());
-        clickQuickItem(host.quickWidget(), enterFullScreen);
+        clickQuickItem(host.quickView(), enterFullScreen);
         QTRY_VERIFY(fullScreenWindow->isVisible());
         QTRY_VERIFY(fullScreenWindow->isActive() && fullScreenWindow->isExposed());
         const QPoint mouseCenter = tapArea->mapToScene(QPointF(tapArea->width() / 2, tapArea->height() / 2)).toPoint();
@@ -1706,14 +1705,14 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(750, 700);
         host.show();
-        auto       *root      = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root      = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *media     = nullptr;
         QQuickItem *title     = nullptr;
         QQuickItem *transport = nullptr;
         QTRY_VERIFY((media = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
         QTRY_VERIFY((title = quickItemByName(root, QStringLiteral("mediaInlineTitle-2"))));
         QTRY_VERIFY((transport = quickItemByName(root, QStringLiteral("mediaCard-2"))));
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         QTest::mouseClick(quick, Qt::LeftButton, Qt::NoModifier, transport->mapToScene(QPointF(3, 3)).toPoint());
         QTRY_VERIFY(media->hasActiveFocus());
         QVERIFY(!quickItemByName(root, QStringLiteral("mediaTitleEditor-2"))->isVisible());
@@ -1723,7 +1722,7 @@ private slots:
         QTRY_VERIFY(title->hasActiveFocus());
         QVERIFY(!title->property("readOnly").toBool());
         QVERIFY(QMetaObject::invokeMethod(title, "selectAll"));
-        QTest::keyClicks(quick, "Edited title");
+        typeKeys(quick, "Edited title");
         QTRY_COMPARE(editor.model()->data(editor.model()->index(2), NoteBlockModel::AltRole).toString(),
                      QStringLiteral("Edited title"));
         QTest::keyClick(quick, Qt::Key_Return);
@@ -1762,7 +1761,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(700, 500);
         host.show();
-        auto       *root  = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root  = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *media = nullptr;
         QTRY_VERIFY((media = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
         auto *view = ancestorWithProperty(media, "currentFindText");
@@ -1789,7 +1788,7 @@ private slots:
         QVERIFY(!contextObject(QStringLiteral("VisualSeparator")));
         QVERIFY(!contextVisible(QStringLiteral("RemoveSeparator")));
         QVERIFY(QMetaObject::invokeMethod(menu, "close"));
-        QQmlComponent component(host.quickWidget()->engine());
+        QQmlComponent component(host.quickView()->engine());
         component.setData(R"(
             import QtQml
             QtObject {
@@ -1848,11 +1847,11 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 620);
         host.show();
-        auto       *root  = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root  = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *image = nullptr;
         QTRY_VERIFY((image = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
         const QPointF imageCenter = image->mapToScene(QPointF(image->width() / 2, image->height() / 2));
-        QTest::mouseClick(host.quickWidget(), Qt::RightButton, Qt::NoModifier, imageCenter.toPoint());
+        QTest::mouseClick(host.quickView(), Qt::RightButton, Qt::NoModifier, imageCenter.toPoint());
 
         auto *menu = image->findChild<QObject *>(QStringLiteral("mediaContextMenu-2"));
         QVERIFY(menu);
@@ -1870,7 +1869,7 @@ private slots:
             items.append(item);
         }
         for (QQuickItem *item : items) {
-            QTest::mouseMove(host.quickWidget(),
+            QTest::mouseMove(host.quickView(),
                              item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint(), 20);
             QTest::qWait(30);
             QVERIFY(menu->property("visible").toBool());
@@ -1878,7 +1877,7 @@ private slots:
                 QVERIFY2(expected->isVisible(), qPrintable(expected->objectName()));
         }
         QGuiApplication::clipboard()->clear();
-        clickQuickItem(host.quickWidget(), items.first());
+        clickQuickItem(host.quickView(), items.first());
         QTRY_VERIFY(QGuiApplication::clipboard()->mimeData()
                     && QGuiApplication::clipboard()->mimeData()->hasFormat(
                         QString::fromLatin1(NoteTransferController::FragmentMimeType)));
@@ -2118,7 +2117,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(750, 750);
         host.show();
-        auto       *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *card = nullptr;
         QTRY_VERIFY((card = quickItemByName(root, QStringLiteral("mediaVideoCard-2"))));
         auto *media = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"));
@@ -2126,7 +2125,7 @@ private slots:
         QVERIFY(view);
         const auto outside      = view->property("documentBackgroundColor").value<QColor>();
         const auto cornersMatch = [&] {
-            const auto frame = host.quickWidget()->grabFramebuffer();
+            const auto frame = host.quickView()->grabWindow();
             for (const auto &point : { QPointF(1, 1), QPointF(card->width() - 2, 1), QPointF(1, card->height() - 2),
                                        QPointF(card->width() - 2, card->height() - 2) }) {
                 const auto pixel = (card->mapToScene(point) * frame.devicePixelRatio()).toPoint();
@@ -2281,7 +2280,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(750, 800);
         host.show();
-        auto       *root       = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root       = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *audio      = nullptr;
         QQuickItem *image      = nullptr;
         QQuickItem *attachment = nullptr;
@@ -2289,19 +2288,19 @@ private slots:
         QTRY_VERIFY((image = quickItemByName(root, QStringLiteral("mediaBlockEditor-3"))));
         QTRY_VERIFY((attachment = quickItemByName(root, QStringLiteral("attachmentBlockEditor-4"))));
         QVERIFY(QMetaObject::invokeMethod(audio, "selectAndFocus"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(image->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Left);
+        QTest::keyClick(host.quickView(), Qt::Key_Left);
         QCOMPARE(editor.model()->data(editor.model()->index(3), NoteBlockModel::MediaAlignmentRole).toString(),
                  QStringLiteral("left"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(attachment->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(textEditorForBlock(root, 5)->hasActiveFocus());
         QVERIFY(QMetaObject::invokeMethod(attachment, "selectAndFocus"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(image->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(audio->hasActiveFocus());
     }
 
@@ -2333,7 +2332,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(750, 700);
         host.show();
-        auto       *root   = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root   = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *before = nullptr;
         QQuickItem *after  = nullptr;
         QQuickItem *media  = nullptr;
@@ -2345,14 +2344,14 @@ private slots:
         after->forceActiveFocus();
         after->setProperty("cursorPosition", 0);
         QTRY_VERIFY(after->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(media->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(before->hasActiveFocus());
         QCOMPARE(before->property("cursorPosition").toInt(), before->property("length").toInt());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(media->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(after->hasActiveFocus());
         QCOMPARE(after->property("cursorPosition").toInt(), 0);
     }
@@ -2381,13 +2380,13 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(750, 700);
         host.show();
-        auto       *root  = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root  = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *media = nullptr;
         QTRY_VERIFY(
             (media = quickItemByName(
                  root, attachment ? QStringLiteral("attachmentBlockEditor-2") : QStringLiteral("mediaBlockEditor-2"))));
         QVERIFY(QMetaObject::invokeMethod(media, "selectAndFocus"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_COMPARE(editor.model()->rowCount(), 4);
         QQuickItem *paragraph = nullptr;
         QTRY_VERIFY((paragraph = textEditorForBlock(root, 3)) && paragraph->hasActiveFocus());
@@ -2395,17 +2394,17 @@ private slots:
 
         // Leaving the empty typing position discards it; another Down creates
         // a fresh position that becomes ordinary content as soon as we type.
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(media->hasActiveFocus());
         QTRY_COMPARE(editor.model()->rowCount(), 3);
         QCOMPARE(editor.text(), originalText);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_COMPARE(editor.model()->rowCount(), 4);
         QTRY_VERIFY((paragraph = textEditorForBlock(root, 3)) && paragraph->hasActiveFocus());
-        QTest::keyClicks(host.quickWidget(), "Kept paragraph");
+        typeKeys(host.quickView(), "Kept paragraph");
         QTRY_COMPARE(editor.model()->blockTextAt(3), QStringLiteral("Kept paragraph"));
         QVERIFY(QMetaObject::invokeMethod(media, "selectAndFocus"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(paragraph->hasActiveFocus());
         QCOMPARE(editor.model()->rowCount(), 4);
         QVERIFY(!editor.model()->isExplicitEmptyTextBlock(3));
@@ -2442,7 +2441,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(750, 700);
         host.show();
-        auto       *root       = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root       = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *audio      = nullptr;
         QQuickItem *attachment = nullptr;
         QTRY_VERIFY((audio = quickItemByName(root, QStringLiteral("mediaBlockEditor-1"))));
@@ -2461,15 +2460,15 @@ private slots:
         auto *first = fields.first();
         auto *last  = fields.last();
         QVERIFY(QMetaObject::invokeMethod(attachment, "selectAndFocus"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(last->hasActiveFocus());
         QCOMPARE(last->property("cursorPosition").toInt(), last->property("length").toInt());
 
         first->forceActiveFocus();
         first->setProperty("cursorPosition", 0);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(audio->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(first->hasActiveFocus());
         QCOMPARE(first->property("cursorPosition").toInt(), 0);
 
@@ -2482,12 +2481,12 @@ private slots:
                                               Q_ARG(int, last->property("length").toInt())));
             QVERIFY(bottom.y() > top.y());
             last->setProperty("cursorPosition", 0);
-            QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+            QTest::keyClick(host.quickView(), Qt::Key_Down);
             QTRY_VERIFY(last->hasActiveFocus());
             QVERIFY(last->property("cursorPosition").toInt() > 0);
         }
         last->setProperty("cursorPosition", last->property("length"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(attachment->hasActiveFocus());
     }
 
@@ -2512,7 +2511,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 360);
         host.show();
-        auto       *root  = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto       *root  = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QQuickItem *media = nullptr;
         QTRY_VERIFY((media = quickItemByName(root, QStringLiteral("mediaBlockEditor-2"))));
         auto *view = ancestorWithProperty(media, "currentFindText");
@@ -2544,7 +2543,7 @@ private slots:
                     unrelatedTextFocused = true;
             });
         }
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QQuickItem *after = nullptr;
         QTRY_VERIFY((after = firstTargetEditor()) && after->hasActiveFocus());
         QVERIFY(!unrelatedTextFocused);
@@ -2568,7 +2567,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(650, 500);
         host.show();
-        auto *root  = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root  = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         auto *title = textEditorForBlock(root, 0);
         QVERIFY(title);
         auto *view = ancestorWithProperty(title, "currentFindText");
@@ -2622,7 +2621,7 @@ private slots:
             DesktopNoteEditorHost host(&editor);
             host.resize(700, 700);
             host.show();
-            auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+            auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
             QVERIFY(root);
 
             QQuickItem *media     = nullptr;
@@ -2677,7 +2676,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(700, 700);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *media     = nullptr;
         QQuickItem *transport = nullptr;
@@ -2712,7 +2711,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(360, 680);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
 
         // The production desktop editor uses the same two-row audio card as
@@ -2761,7 +2760,7 @@ private slots:
 
         // The inherited title field stays editable and restores its filename
         // fallback only when an empty editing transaction has finished.
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         QTest::mouseClick(quick, Qt::LeftButton, Qt::NoModifier,
                           title->mapToScene(QPointF(title->width() / 2, title->height() / 2)).toPoint());
         QTRY_VERIFY(title->hasActiveFocus());
@@ -2803,8 +2802,8 @@ private slots:
         QFETCH(bool, canTranscribe);
         QFETCH(bool, syncAvailable);
         QFETCH(bool, touchMode);
-        QQuickWidget quick;
-        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        QQuickView quick;
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
         quick.resize(viewportWidth, 200);
         installThemedIconImageProvider(quick.engine());
 
@@ -2935,8 +2934,8 @@ private slots:
         QFETCH(bool, touchMode);
         QFETCH(bool, detachedAvailable);
         QFETCH(int, viewportWidth);
-        QQuickWidget quick;
-        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        QQuickView quick;
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
         quick.resize(viewportWidth, 200);
         installThemedIconImageProvider(quick.engine());
         const QString fixture = QFINDTESTDATA("qml/MediaTransportHarness.qml");
@@ -3005,7 +3004,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(670, 700);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QTRY_VERIFY(quickItemByName(root, QStringLiteral("mediaBlockEditor-2")));
 
@@ -3048,7 +3047,7 @@ private slots:
         DraftManager          drafts(std::make_unique<MemoryDraftStore>());
         NoteEditor            editor(plainNote(), drafts);
         DesktopNoteEditorHost host(&editor);
-        auto                 *quick = host.quickWidget();
+        auto                 *quick = host.quickView();
         QVERIFY(quick);
         QQmlComponent component(quick->engine(), QUrl(QStringLiteral("qrc:/qml/editor/MediaSyncIndicator.qml")));
         QTRY_COMPARE(component.status(), QQmlComponent::Ready);
@@ -3098,7 +3097,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(700, 700);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QTRY_VERIFY(quickItemByName(root, QStringLiteral("noteMediaSyncDesktop")));
         QTRY_VERIFY(quickItemByName(root, QStringLiteral("mediaVisualSync-2")));
@@ -3130,19 +3129,19 @@ private slots:
         host.resize(620, 420);
         host.show();
         auto *button
-            = host.quickWidget()->rootObject()->findChild<QQuickItem *>(QStringLiteral("editorFavoriteButton"));
+            = host.quickView()->rootObject()->findChild<QQuickItem *>(QStringLiteral("editorFavoriteButton"));
         QVERIFY(button);
         QTRY_VERIFY(button->isVisible());
         QTRY_VERIFY(button->property("enabled").toBool());
         QVERIFY(!button->property("checked").toBool());
 
         const auto center = button->mapToScene(QPointF(button->width() / 2.0, button->height() / 2.0)).toPoint();
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier, center);
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, center);
         QTRY_VERIFY(editor.isFavorite());
         QTRY_VERIFY(button->property("checked").toBool());
         QVERIFY(editor.isDirty());
 
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier, center);
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, center);
         QTRY_VERIFY(!editor.isFavorite());
         QTRY_VERIFY(!button->property("checked").toBool());
         QVERIFY(!editor.isDirty());
@@ -3159,7 +3158,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title   = nullptr;
         QQuickItem *heading = nullptr;
@@ -3218,7 +3217,7 @@ private slots:
         host.resize(620, 420);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Table));
         QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::CodeBlock));
@@ -3253,7 +3252,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *heading = nullptr;
         QTRY_VERIFY((heading = textEditorForBlock(root, 2)));
@@ -3294,7 +3293,7 @@ private slots:
             preview.setPointSizeF(12.0);
             host.platformBackend()->setEditorFont(preview);
 
-            auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+            auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
             QVERIFY(root);
             QQuickItem *body = nullptr;
             QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -3348,7 +3347,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -3398,7 +3397,7 @@ private slots:
             host.resize(520, 360);
             host.show();
 
-            auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+            auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
             QVERIFY(root);
             QCOMPARE(editor.model()->rowCount(), 3);
             QQuickItem *existing = nullptr;
@@ -3457,7 +3456,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(620, 540);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *previous = nullptr;
         QTRY_VERIFY((previous = textEditorForBlock(root, 1)));
@@ -3481,14 +3480,14 @@ private slots:
         QVERIFY(body->setProperty("androidImeWorkaround", inputMode != 0));
 
         if (inputMode != 3) {
-            QTest::keyClicks(host.quickWidget(), QStringLiteral("``"));
+            typeKeys(host.quickView(), QStringLiteral("``"));
             QTRY_VERIFY(!editor.model()->blockTextAt(2).isEmpty());
         }
         QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Text));
         const QString beforeFence = editor.model()->contents();
 
         if (inputMode == 0) {
-            QTest::keyClick(host.quickWidget(), Qt::Key_QuoteLeft);
+            QTest::keyClick(host.quickView(), Qt::Key_QuoteLeft);
         } else {
             if (inputMode == 2) {
                 QInputMethodEvent preedit(QStringLiteral("`"), {});
@@ -3531,7 +3530,7 @@ private slots:
         QTRY_COMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::CodeBlock));
         QTRY_VERIFY((code = textEditorForBlock(root, 2)) && code->property("codeDocument").toBool()
                     && code->hasActiveFocus());
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("```"));
+        typeKeys(host.quickView(), QStringLiteral("```"));
         QTRY_COMPARE(editor.model()->blockTextAt(2), QStringLiteral("```"));
         QCOMPARE(editor.model()->rowCount(), 4);
         QCOMPARE(resets.count(), 0);
@@ -3549,7 +3548,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -3558,7 +3557,7 @@ private slots:
         body->setProperty("cursorPosition", body->property("length"));
         const int  oldLength = body->property("length").toInt();
         QSignalSpy resets(editor.model(), &QAbstractItemModel::modelReset);
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("```"));
+        typeKeys(host.quickView(), QStringLiteral("```"));
         QTRY_COMPARE(body->property("length").toInt(), oldLength + 3);
         QCOMPARE(editor.model()->rowCount(), 2);
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Text));
@@ -3575,7 +3574,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QCOMPARE(editor.model()->rowCount(), 1);
         QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::CodeBlock));
@@ -3585,7 +3584,7 @@ private slots:
         code->setProperty("cursorPosition", 0);
         QTRY_VERIFY(code->hasActiveFocus());
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
 
         QTRY_COMPARE(editor.model()->rowCount(), 2);
         QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::Text));
@@ -3661,11 +3660,11 @@ private slots:
         NoteEditor            editor(plainNote(), drafts);
         DesktopNoteEditorHost host(&editor);
 
-        auto *layer = host.quickWidget()->rootObject()->findChild<QQuickItem *>(QStringLiteral("interBlockHitLayer"));
+        auto *layer = host.quickView()->rootObject()->findChild<QQuickItem *>(QStringLiteral("interBlockHitLayer"));
         QVERIFY(layer);
         QVERIFY(!layer->property("formatEnabled").toBool());
         auto *copyMarkdown
-            = host.quickWidget()->rootObject()->findChild<QObject *>(QStringLiteral("copyMarkdownMenuItem"));
+            = host.quickView()->rootObject()->findChild<QObject *>(QStringLiteral("copyMarkdownMenuItem"));
         QVERIFY(copyMarkdown);
         QVERIFY(!copyMarkdown->property("formatEnabled").toBool());
 
@@ -3689,7 +3688,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QCOMPARE(editor.model()->rowCount(), 81);
         QQuickItem *title = nullptr;
@@ -3708,7 +3707,7 @@ private slots:
             = previousDelegate
                   ->mapToItem(root, QPointF(previousDelegate->width() / 2, previousDelegate->height() + spacing / 2))
                   .toPoint();
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier, gapPoint);
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, gapPoint);
         QTRY_COMPARE(editor.model()->rowCount(), 82);
         QVERIFY(editor.model()->isExplicitEmptyTextBlock(previousRow + 1));
         QQuickItem *placeholder = nullptr;
@@ -3722,7 +3721,7 @@ private slots:
         const qreal          previousTop    = previous->mapToItem(root, QPointF()).y();
         const QPointF        localClick(qMin<qreal>(30, previous->width() / 2), previous->height() / 2);
         QPointer<QQuickItem> clicked(previous);
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier,
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier,
                           previous->mapToItem(root, localClick).toPoint());
         QTRY_COMPARE(editor.model()->rowCount(), 81);
         QTest::qWait(100);
@@ -3753,7 +3752,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QTRY_VERIFY((title = textEditorForBlock(root, 0)));
@@ -3765,7 +3764,7 @@ private slots:
         QPointer<QQuickItem> above(textEditorForBlock(root, row - 2));
         QVERIFY(above);
 
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier,
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier,
                           paragraph->mapToItem(root, QPointF(30, paragraph->height() / 2)).toPoint());
         QTRY_VERIFY(paragraph->hasActiveFocus());
         QTest::qWait(50);
@@ -3791,15 +3790,15 @@ private slots:
             QVERIFY(qAbs(above->mapToItem(blockEditor, QPointF()).y() - aboveTop) < 1);
         };
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_2, Qt::ControlModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_2, Qt::ControlModifier);
         QTRY_COMPARE(editor.model()->blockTypeAt(row), int(NoteBlockModel::Heading));
         verifyKept("Heading conversion", int(NoteBlockModel::Heading));
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Z, Qt::ControlModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Z, Qt::ControlModifier);
         QTRY_COMPARE(editor.model()->blockTypeAt(row), int(NoteBlockModel::Text));
         verifyKept("Undo", int(NoteBlockModel::Text));
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Z, Qt::ControlModifier | Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Z, Qt::ControlModifier | Qt::ShiftModifier);
         QTRY_COMPARE(editor.model()->blockTypeAt(row), int(NoteBlockModel::Heading));
         verifyKept("Redo", int(NoteBlockModel::Heading));
     }
@@ -3820,7 +3819,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QQuickItem *tall  = nullptr;
@@ -3834,16 +3833,16 @@ private slots:
         const qreal tallBottom
             = tall->mapToItem(blockEditor, QPointF(0, tall->height())).y() + blockEditor->property("contentY").toReal();
         blockEditor->setProperty("contentY", tallBottom - blockEditor->height() + 60);
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier,
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier,
                           tall->mapToItem(root, QPointF(tall->width() - 5, tall->height() - 5)).toPoint());
         QTRY_VERIFY(tall->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_End, Qt::ControlModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_End, Qt::ControlModifier);
         QTest::qWait(100);
         {
             ContentYRecorder recorder(blockEditor);
-            QTest::keyClicks(host.quickWidget(), QStringLiteral("x"));
+            typeKeys(host.quickView(), QStringLiteral("x"));
             QTRY_VERIFY(editor.model()->blockTextAt(4).endsWith(QLatin1Char('x')));
-            QTest::keyClick(host.quickWidget(), Qt::Key_Z, Qt::ControlModifier);
+            QTest::keyClick(host.quickView(), Qt::Key_Z, Qt::ControlModifier);
             QTRY_VERIFY(!editor.model()->blockTextAt(4).endsWith(QLatin1Char('x')));
             QTRY_VERIFY(tall->hasActiveFocus());
             QTest::qWait(150);
@@ -3895,7 +3894,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QQuickItem *first = nullptr;
@@ -3905,16 +3904,16 @@ private slots:
         QVERIFY(blockEditor);
         const auto reactivateWindow = [&host]() {
             QFocusEvent focusOut(QEvent::FocusOut, Qt::ActiveWindowFocusReason);
-            QCoreApplication::sendEvent(host.quickWidget(), &focusOut);
+            QCoreApplication::sendEvent(host.quickView(), &focusOut);
             QTest::qWait(30);
             QFocusEvent focusIn(QEvent::FocusIn, Qt::ActiveWindowFocusReason);
-            QCoreApplication::sendEvent(host.quickWidget(), &focusIn);
+            QCoreApplication::sendEvent(host.quickView(), &focusIn);
             QTest::qWait(150);
         };
 
         // Scrolling away from the caret and switching windows must not bring
         // the document back to the caret.
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier,
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier,
                           first->mapToItem(root, QPointF(20, first->height() / 2)).toPoint());
         QTRY_VERIFY(first->hasActiveFocus());
         QTest::qWait(100);
@@ -3945,13 +3944,13 @@ private slots:
         QVERIFY(!title->hasActiveFocus());
         QVERIFY2(recorder.values.isEmpty(), "Window activation scrolled away from the selected image");
         const qreal imageViewportY = blockEditor->property("contentY").toReal();
-        QTest::keyClick(host.quickWidget(), Qt::Key_Down);
+        QTest::keyClick(host.quickView(), Qt::Key_Down);
         QTRY_VERIFY(textEditorForBlock(root, 51) && textEditorForBlock(root, 51)->hasActiveFocus());
         QVERIFY(QMetaObject::invokeMethod(blockEditor, "focusMediaBlock", Q_RETURN_ARG(QVariant, handled),
                                           Q_ARG(QVariant, 50)));
         QTRY_COMPARE(blockEditor->property("selectedMediaIndex").toInt(), 50);
         QTRY_VERIFY(quickItemByName(root, QStringLiteral("mediaBlockEditor-50"))->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up);
+        QTest::keyClick(host.quickView(), Qt::Key_Up);
         QTRY_VERIFY(textEditorForBlock(root, 49) && textEditorForBlock(root, 49)->hasActiveFocus());
         QTest::qWait(100);
         for (const qreal value : std::as_const(recorder.values))
@@ -4036,7 +4035,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(sectioned ? 700 : 520, sectioned ? 700 : 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         const auto listEditor = [root, listBlock](int item) -> QQuickItem * {
             for (auto *candidate : textEditors(root))
@@ -4116,7 +4115,7 @@ private slots:
                 QMetaObject::invokeMethod(cell, "select", Q_ARG(int, 0), Q_ARG(int, cell->property("length").toInt())));
             QVERIFY(
                 QMetaObject::invokeMethod(next, "select", Q_ARG(int, 0), Q_ARG(int, next->property("length").toInt())));
-            QTest::keyClick(host.quickWidget(), Qt::Key_Delete);
+            QTest::keyClick(host.quickView(), Qt::Key_Delete);
         } else if (operation == QLatin1String("ime-return")) {
             QVERIFY(cell->setProperty("androidImeWorkaround", true));
             QInputMethodEvent enter;
@@ -4139,7 +4138,7 @@ private slots:
             QVERIFY(QMetaObject::invokeMethod(controller, "finishListDrag"));
             QTRY_VERIFY(!controller->property("dragging").toBool());
         } else {
-            QTest::keyClick(host.quickWidget(),
+            QTest::keyClick(host.quickView(),
                             inserting                                  ? Qt::Key_Return
                                 : operation == QLatin1String("delete") ? Qt::Key_Delete
                                                                        : Qt::Key_Backspace);
@@ -4479,7 +4478,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(600, 520);
         host.show();
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         auto *root  = quick->rootObject();
         QVERIFY(root);
         auto *controller = root->findChild<QObject *>(QStringLiteral("editorReorderController"));
@@ -4632,7 +4631,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(600, 520);
         host.show();
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         auto *root  = qobject_cast<QQuickItem *>(quick->rootObject());
         QVERIFY(root);
         auto *controller = root->findChild<QObject *>(QStringLiteral("editorReorderController"));
@@ -4676,7 +4675,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title  = nullptr;
         QQuickItem *nested = nullptr;
@@ -4690,13 +4689,13 @@ private slots:
 
         // Outdenting restores the viewport it captured; at the very top that
         // position lies inside ListView's top margin and must not be clamped.
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier,
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier,
                           nested->mapToItem(root, QPointF(2, nested->height() / 2)).toPoint());
         QTRY_VERIFY(nested->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Home);
+        QTest::keyClick(host.quickView(), Qt::Key_Home);
         QTest::qWait(50);
         ContentYRecorder recorder(blockEditor);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Backspace);
+        QTest::keyClick(host.quickView(), Qt::Key_Backspace);
         QTRY_COMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::IndentsRole).toList(),
                      QVariantList({ 0, 0, 0 }));
         QTest::qWait(100);
@@ -4716,7 +4715,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QCOMPARE(editor.model()->rowCount(), 4);
         const auto listItemEditor = [root](int item) -> QQuickItem * {
@@ -4737,9 +4736,9 @@ private slots:
         separator->forceActiveFocus(Qt::MouseFocusReason);
         separator->setProperty("cursorPosition", 1);
         QTRY_VERIFY(separator->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Backspace);
+        QTest::keyClick(host.quickView(), Qt::Key_Backspace);
         QTRY_COMPARE(editor.model()->blockTextAt(2), QString());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Backspace);
+        QTest::keyClick(host.quickView(), Qt::Key_Backspace);
 
         QTRY_COMPARE(editor.model()->rowCount(), 2);
         QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::ItemsRole).toStringList(),
@@ -4769,7 +4768,7 @@ private slots:
         QList<QQuickItem *> tableCells;
         QTRY_VERIFY(([&]() {
             tableCells.clear();
-            QList<QQuickItem *> pending { qobject_cast<QQuickItem *>(host.quickWidget()->rootObject()) };
+            QList<QQuickItem *> pending { qobject_cast<QQuickItem *>(host.quickView()->rootObject()) };
             while (!pending.isEmpty()) {
                 QQuickItem *candidate = pending.takeLast();
                 if (!candidate)
@@ -4825,7 +4824,7 @@ private slots:
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Table));
         host.resize(620, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
 
         QList<QQuickItem *> cells;
@@ -4893,7 +4892,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(900, 1400);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QTRY_VERIFY_WITH_TIMEOUT(tableCellEditors(root, 2).size() == 176, 30000);
         const qint64 created = timer.elapsed();
@@ -4915,7 +4914,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(420, 320);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -4957,7 +4956,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(620, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QList<QQuickItem *> cells;
         QTRY_VERIFY(([&]() {
@@ -5001,7 +5000,7 @@ private slots:
         host.platformBackend()->setEditorFont(font);
         host.resize(620, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem         *body  = nullptr;
         QQuickItem         *quote = nullptr;
@@ -5062,7 +5061,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(620, 520);
         host.show();
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         auto *root  = qobject_cast<QQuickItem *>(quick->rootObject());
         QVERIFY(root);
 
@@ -5106,7 +5105,7 @@ private slots:
 
         QQuickItem *codeBlock = nullptr;
         QTRY_VERIFY(([&]() {
-            QList<QQuickItem *> pending { qobject_cast<QQuickItem *>(host.quickWidget()->rootObject()) };
+            QList<QQuickItem *> pending { qobject_cast<QQuickItem *>(host.quickView()->rootObject()) };
             while (!pending.isEmpty()) {
                 QQuickItem *candidate = pending.takeLast();
                 if (!candidate)
@@ -5129,7 +5128,7 @@ private slots:
         QVERIFY(qAbs(border.alphaF() - 0.28) < 0.01);
 
         auto *wrapButton = quickItemByName(codeBlock, QStringLiteral("wrapCodeButton"));
-        auto *codeEditor = textEditorForBlock(qobject_cast<QQuickItem *>(host.quickWidget()->rootObject()), 1);
+        auto *codeEditor = textEditorForBlock(qobject_cast<QQuickItem *>(host.quickView()->rootObject()), 1);
         QVERIFY(wrapButton);
         QVERIFY(codeEditor);
         QVERIFY(wrapButton->property("checkable").toBool());
@@ -5142,11 +5141,11 @@ private slots:
         const QString contentsBeforeWrap = editor.model()->contents();
         const auto    wrapButtonCenter
             = wrapButton->mapToScene(QPointF(wrapButton->width() / 2.0, wrapButton->height() / 2.0)).toPoint();
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier, wrapButtonCenter);
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, wrapButtonCenter);
         QTRY_VERIFY(codeBlock->property("lineWrapEnabled").toBool());
         QTRY_VERIFY(codeEditor->property("wrapMode").toInt() != noWrapMode);
         QCOMPARE(editor.model()->contents(), contentsBeforeWrap);
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier, wrapButtonCenter);
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, wrapButtonCenter);
         QTRY_VERIFY(!codeBlock->property("lineWrapEnabled").toBool());
         QTRY_COMPARE(codeEditor->property("wrapMode").toInt(), noWrapMode);
         QCOMPARE(editor.model()->contents(), contentsBeforeWrap);
@@ -5162,7 +5161,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *codeBlock       = nullptr;
         QQuickItem *copyButton      = nullptr;
@@ -5174,7 +5173,7 @@ private slots:
         QTRY_VERIFY((languageControl = quickItemByName(codeBlock, QStringLiteral("codeLanguageSelector"))));
         auto *codeActions = wrapButton->parentItem() ? wrapButton->parentItem()->parentItem() : nullptr;
         QVERIFY(codeActions);
-        QTest::mouseMove(host.quickWidget(), QPoint(2, 2), 10);
+        QTest::mouseMove(host.quickView(), QPoint(2, 2), 10);
         QTRY_VERIFY(!codeActions->property("revealRequested").toBool());
         QTRY_VERIFY(!codeActions->isVisible());
         QVERIFY(copyButton->isVisible());
@@ -5182,16 +5181,16 @@ private slots:
         QVERIFY(!languageControl->isVisible());
 
         QGuiApplication::clipboard()->clear();
-        clickQuickItem(host.quickWidget(), copyButton);
+        clickQuickItem(host.quickView(), copyButton);
         QTRY_COMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("int main() {}"));
 
         const QPoint hoverPoint
             = codeBlock->mapToScene(QPointF(codeBlock->width() / 2.0, codeBlock->height() / 2.0)).toPoint();
-        QTest::mouseMove(host.quickWidget(), hoverPoint, 10);
+        QTest::mouseMove(host.quickView(), hoverPoint, 10);
         QTRY_VERIFY(codeActions->property("revealRequested").toBool());
         QTRY_VERIFY(wrapButton->isVisible());
         QTRY_VERIFY(languageControl->isVisible());
-        QTest::mouseMove(host.quickWidget(), QPoint(2, 2), 10);
+        QTest::mouseMove(host.quickView(), QPoint(2, 2), 10);
         QTRY_VERIFY(!codeActions->isVisible());
         QVERIFY(copyButton->isVisible());
     }
@@ -5300,7 +5299,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *code = nullptr;
         QTRY_VERIFY((code = textEditorForBlock(root, 1)) && code->property("codeDocument").toBool());
@@ -5308,11 +5307,11 @@ private slots:
         QTRY_VERIFY(code->hasActiveFocus());
         QVERIFY(QMetaObject::invokeMethod(code, "select", Q_ARG(int, 0), Q_ARG(int, code->property("length").toInt())));
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Tab, Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Tab, Qt::ShiftModifier);
         QTRY_COMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::TextRole).toString(),
                      QStringLiteral("Item {\n    width: 10\n}"));
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Tab);
+        QTest::keyClick(host.quickView(), Qt::Key_Tab);
         QTRY_COMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::TextRole).toString(),
                      QStringLiteral("    Item {\n        width: 10\n    }"));
     }
@@ -5342,7 +5341,7 @@ private slots:
         host.resize(620, 420);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *first  = nullptr;
         QQuickItem *second = nullptr;
@@ -5419,7 +5418,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(620, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QList<QQuickItem *>    items;
         QList<QTextDocument *> documents;
@@ -5557,7 +5556,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(1000, 520);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *first = nullptr;
         QQuickItem *last  = nullptr;
@@ -5609,7 +5608,7 @@ private slots:
         QVERIFY(button->isVisible());
         auto *menu = root->findChild<QObject *>(QStringLiteral("editorListMenu"));
         QVERIFY(menu);
-        clickQuickItem(host.quickWidget(), button);
+        clickQuickItem(host.quickView(), button);
         QTRY_VERIFY(menu->property("visible").toBool());
         if (scenario == QLatin1String("native-selection-cleared")) {
             // An Android focus/IME handoff may invalidate the native selection
@@ -5619,7 +5618,7 @@ private slots:
         }
         auto *action = root->findChild<QQuickItem *>(actionName);
         QVERIFY(action);
-        clickQuickItem(host.quickWidget(), action);
+        clickQuickItem(host.quickView(), action);
         QCOMPARE(editor.model()->rowCount(), 4);
         QCOMPARE(editor.model()->blockTypeAt(2), listType);
         const QStringList expected = singleLine ? QStringList { QStringLiteral("second selected") }
@@ -5666,7 +5665,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(1000, 500);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *first = nullptr;
         QQuickItem *last  = nullptr;
@@ -5687,9 +5686,9 @@ private slots:
         QVERIFY(button);
         QVERIFY(menu);
         QVERIFY(action);
-        clickQuickItem(host.quickWidget(), button);
+        clickQuickItem(host.quickView(), button);
         QTRY_VERIFY(menu->property("visible").toBool());
-        clickQuickItem(host.quickWidget(), action);
+        clickQuickItem(host.quickView(), action);
         QCOMPARE(editor.model()->rowCount(), 2);
         QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::ItemTypesRole).toList(),
                  QVariantList({ int(NoteBlockModel::CheckList), int(NoteBlockModel::NumberedList),
@@ -5719,7 +5718,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(1000, 500);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         auto *button = quickItemByName(root, QStringLiteral("editorInsertListButton"));
         auto *menu   = root->findChild<QObject *>(QStringLiteral("editorListMenu"));
@@ -5735,21 +5734,21 @@ private slots:
                          QStringLiteral("before\nfirst\nsecond\nafter"));
             body->forceActiveFocus(Qt::MouseFocusReason);
             QVERIFY(QMetaObject::invokeMethod(body, "select", Q_ARG(int, 7), Q_ARG(int, 19)));
-            clickQuickItem(host.quickWidget(), button);
+            clickQuickItem(host.quickView(), button);
             QTRY_VERIFY(menu->property("visible").toBool());
             QVERIFY(QMetaObject::invokeMethod(menu, "close"));
             QTRY_VERIFY(!menu->property("visible").toBool());
             body->forceActiveFocus(Qt::MouseFocusReason);
             const bool oneLine = repeat % 2;
             QVERIFY(QMetaObject::invokeMethod(body, "select", Q_ARG(int, oneLine ? 13 : 7), Q_ARG(int, 19)));
-            clickQuickItem(host.quickWidget(), button);
+            clickQuickItem(host.quickView(), button);
             QTRY_VERIFY(menu->property("visible").toBool());
             if (repeat % 3 == 0) {
                 auto *view = ancestorWithProperty(body, "currentFindText");
                 QVERIFY(view);
                 QVERIFY(QMetaObject::invokeMethod(view, "clearDocumentSelection"));
             }
-            clickQuickItem(host.quickWidget(), action);
+            clickQuickItem(host.quickView(), action);
             QCOMPARE(editor.model()->rowCount(), 4);
             const QStringList expected = oneLine ? QStringList { QStringLiteral("second") }
                                                  : QStringList { QStringLiteral("first"), QStringLiteral("second") };
@@ -5773,7 +5772,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(1000, 500);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -5785,12 +5784,12 @@ private slots:
         QVERIFY(button);
         QVERIFY(menu);
         QVERIFY(action);
-        clickQuickItem(host.quickWidget(), button);
+        clickQuickItem(host.quickView(), button);
         QTRY_VERIFY(menu->property("visible").toBool());
         editor.model()->setBlockText(1, QStringLiteral("A different document revision"));
         const QString changed  = editor.model()->contents();
         const QString undoText = editor.undoText();
-        clickQuickItem(host.quickWidget(), action);
+        clickQuickItem(host.quickView(), action);
         QCOMPARE(editor.model()->rowCount(), 2);
         QCOMPARE(editor.model()->contents(), changed);
         QCOMPARE(editor.undoText(), undoText);
@@ -5808,7 +5807,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(1000, 500);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -5826,12 +5825,12 @@ private slots:
         QPointer<QQuickItem>        retired(body);
         const QPersistentModelIndex codeIndex(editor.model()->index(2));
         QSignalSpy                  resets(editor.model(), &QAbstractItemModel::modelReset);
-        clickQuickItem(host.quickWidget(), button);
+        clickQuickItem(host.quickView(), button);
         QTRY_VERIFY(menu->property("visible").toBool());
         view->setProperty("contentY", view->property("contentHeight").toReal() - view->height());
         QVERIFY(QMetaObject::invokeMethod(view, "forceLayout"));
         QTRY_VERIFY(retired.isNull());
-        clickQuickItem(host.quickWidget(), action);
+        clickQuickItem(host.quickView(), action);
         QCOMPARE(editor.model()->rowCount(), 6);
         QCOMPARE(editor.model()->data(editor.model()->index(2), NoteBlockModel::ItemsRole).toStringList(),
                  QStringList({ QStringLiteral("first"), QStringLiteral("second") }));
@@ -5855,7 +5854,7 @@ private slots:
         host.resize(560, 400);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -5867,7 +5866,7 @@ private slots:
         QVERIFY(start >= 0);
         body->forceActiveFocus(Qt::MouseFocusReason);
         QVERIFY(QMetaObject::invokeMethod(body, "select", Q_ARG(int, start), Q_ARG(int, end)));
-        QTest::keyClick(host.quickWidget(), Qt::Key_8, Qt::ControlModifier | Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_8, Qt::ControlModifier | Qt::ShiftModifier);
         QTRY_COMPARE(editor.model()->rowCount(), 4);
         QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::BulletList));
         QCOMPARE(editor.model()->data(editor.model()->index(2), NoteBlockModel::ItemsRole).toStringList(),
@@ -5902,7 +5901,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *item = nullptr;
         QTRY_VERIFY(([&] {
@@ -5920,7 +5919,7 @@ private slots:
         QTRY_VERIFY(item->hasActiveFocus());
         auto *blockEditor = ancestorWithProperty(item, "currentFindText");
         QVERIFY(blockEditor);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Backspace);
+        QTest::keyClick(host.quickView(), Qt::Key_Backspace);
 
         // Unlisting replaces both the preceding paragraph row and the list
         // row with one merged paragraph. The focus request must resolve to the
@@ -5940,7 +5939,7 @@ private slots:
         QTRY_COMPARE(text->property("cursorPosition").toInt(), plain.toString().indexOf(QStringLiteral("item")));
         QVERIFY(text->hasActiveFocus());
         // Typing must reach the merged paragraph immediately.
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("X"));
+        typeKeys(host.quickView(), QStringLiteral("X"));
         QTRY_VERIFY(editor.model()->blockTextAt(1).contains(QStringLiteral("Xitem")));
         QVERIFY(text->hasActiveFocus());
     }
@@ -5957,7 +5956,7 @@ private:
 
         host.resize(560, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -6023,7 +6022,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -6044,7 +6043,7 @@ private:
         QTRY_VERIFY(body->property("selectedText").toString().contains(QStringLiteral("selected first")));
         QTRY_VERIFY(body->property("selectedText").toString().contains(QStringLiteral("selected second")));
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_QuoteLeft, Qt::ControlModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_QuoteLeft, Qt::ControlModifier);
 
         QTRY_COMPARE(editor.model()->rowCount(), 4);
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Text));
@@ -6107,7 +6106,7 @@ private:
 
         host.resize(620, 460);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *first = nullptr;
         QQuickItem *last  = nullptr;
@@ -6129,7 +6128,7 @@ private:
         QTRY_VERIFY(first->property("selectionStart").toInt() != first->property("selectionEnd").toInt());
         QTRY_VERIFY(last->property("selectionStart").toInt() != last->property("selectionEnd").toInt());
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Delete);
+        QTest::keyClick(host.quickView(), Qt::Key_Delete);
 
         QTRY_COMPARE(editor.model()->rowCount(), 3);
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::CodeBlock));
@@ -6159,7 +6158,7 @@ private:
 
         host.resize(620, 420);
         host.show();
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         auto *root  = qobject_cast<QQuickItem *>(quick->rootObject());
         QVERIFY(root);
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::BulletList));
@@ -6190,7 +6189,7 @@ private:
                     != items.constFirst()->property("selectionEnd").toInt());
         QTRY_VERIFY(items.constLast()->hasActiveFocus());
 
-        QTest::keyClicks(quick, QStringLiteral("x"));
+        typeKeys(quick, QStringLiteral("x"));
 
         QTRY_COMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::ItemsRole).toStringList(),
                      QStringList({ QStringLiteral("fixird") }));
@@ -6239,7 +6238,7 @@ private:
             Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(items.constFirst()))), Q_ARG(QVariant, 0),
             Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(items.constLast()))),
             Q_ARG(QVariant, items.constLast()->property("length").toInt()), Q_ARG(QVariant, false)));
-        QTest::keyClicks(quick, QStringLiteral("z"));
+        typeKeys(quick, QStringLiteral("z"));
         QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Text));
         QTRY_COMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::TextRole).toString(),
                      QStringLiteral("z"));
@@ -6319,7 +6318,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         auto *root  = qobject_cast<QQuickItem *>(quick->rootObject());
         QVERIFY(root);
         QQuickItem *body  = nullptr;
@@ -6356,7 +6355,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         auto *root  = qobject_cast<QQuickItem *>(quick->rootObject());
         QVERIFY(root);
         QQuickItem *body       = nullptr;
@@ -6435,7 +6434,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *quick = host.quickWidget();
+        auto *quick = host.quickView();
         auto *root  = qobject_cast<QQuickItem *>(quick->rootObject());
         QVERIFY(root);
         QQuickItem *body    = nullptr;
@@ -6512,7 +6511,7 @@ private:
 
         host.resize(520, 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -6526,11 +6525,11 @@ private:
                          (firstLogLine + QLatin1Char('\n') + secondLogLine).toUtf8());
         const QPointF   dragPoint = body->mapToItem(root, QPointF(body->width() / 2, body->height() / 2));
         QDragEnterEvent enterEvent(dragPoint.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &enterEvent);
+        QCoreApplication::sendEvent(host.quickView(), &enterEvent);
         QVERIFY(enterEvent.isAccepted());
         QCOMPARE(enterEvent.dropAction(), Qt::CopyAction);
         QDropEvent dropEvent(dragPoint, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &dropEvent);
+        QCoreApplication::sendEvent(host.quickView(), &dropEvent);
         QVERIFY(dropEvent.isAccepted());
         QCOMPARE(dropEvent.dropAction(), Qt::CopyAction);
         QTRY_VERIFY(editor.model()->contents().contains(QStringLiteral("Qt Creator log one")));
@@ -6570,14 +6569,14 @@ private:
 
         host.resize(560, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QVERIFY(QMetaObject::invokeMethod(root, "openFind"));
         QQuickItem *field = nullptr;
         QTRY_VERIFY((field = quickVisibleItemByName(root, QStringLiteral("noteFindField"))));
         field->forceActiveFocus(Qt::ShortcutFocusReason);
         QTRY_VERIFY(field->hasActiveFocus());
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("needle"));
+        typeKeys(host.quickView(), QStringLiteral("needle"));
 
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -6600,7 +6599,7 @@ private:
 
         host.resize(560, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
 
         QQuickItem *title  = nullptr;
@@ -6643,7 +6642,7 @@ private:
 
         host.resize(620, 520);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QList<QQuickItem *> cells;
         QTRY_VERIFY(([&]() {
@@ -6683,7 +6682,7 @@ private:
         host.platformBackend()->setEditorFont(font);
         host.resize(620, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QList<QQuickItem *> cells;
         QTRY_VERIFY(([&]() {
@@ -6740,7 +6739,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
 
         QList<QQuickItem *> cells;
@@ -6784,7 +6783,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QList<QQuickItem *> cells;
         QTRY_VERIFY(([&]() {
@@ -6796,7 +6795,7 @@ private:
         lowerRight->forceActiveFocus(Qt::MouseFocusReason);
         lowerRight->setProperty("cursorPosition", lowerRight->property("length"));
         QTRY_VERIFY(lowerRight->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Up, Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Up, Qt::ShiftModifier);
 
         QTRY_COMPARE(cells.at(2)->property("selectionStart").toInt(), 0);
         QCOMPARE(cells.at(2)->property("selectionEnd").toInt(), cells.at(2)->property("length").toInt());
@@ -6805,7 +6804,7 @@ private:
         QTRY_VERIFY(cells.at(1)->hasActiveFocus());
         QCOMPARE(cells.at(1)->property("cursorPosition").toInt(), cells.at(1)->property("length").toInt());
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Delete);
+        QTest::keyClick(host.quickView(), Qt::Key_Delete);
         QTRY_VERIFY(([&]() {
             const QStringList values = editor.model()
                                            ->data(editor.model()->index(1), NoteBlockModel::CellsRole)
@@ -6828,7 +6827,7 @@ private:
 
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -6851,7 +6850,7 @@ private:
 
         host.resize(520, 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -6859,8 +6858,8 @@ private:
         body->forceActiveFocus(Qt::MouseFocusReason);
         body->setProperty("cursorPosition", body->property("length"));
         QTRY_VERIFY(body->hasActiveFocus());
-        QTest::keyClick(host.quickWidget(), Qt::Key_Return);
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("plain"));
+        QTest::keyClick(host.quickView(), Qt::Key_Return);
+        typeKeys(host.quickView(), QStringLiteral("plain"));
 
         QTRY_VERIFY(editor.model()->contents().contains(QStringLiteral("plain")));
         const QString markdown = editor.model()->contents();
@@ -6887,7 +6886,7 @@ private:
 
         host.resize(520, 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -6895,20 +6894,20 @@ private:
         body->forceActiveFocus(Qt::MouseFocusReason);
         QTRY_VERIFY(body->hasActiveFocus());
         QVERIFY(QMetaObject::invokeMethod(body, "select", Q_ARG(int, 0), Q_ARG(int, body->property("length").toInt())));
-        QTest::keyClicks(host.quickWidget(), complete ? QStringLiteral("*wo") : QStringLiteral("#work"));
+        typeKeys(host.quickView(), complete ? QStringLiteral("*wo") : QStringLiteral("#work"));
         if (complete) {
             auto *popup = root->findChild<QObject *>(QStringLiteral("tagCompletionPopup"));
             QVERIFY(popup);
             QTRY_VERIFY(popup->property("opened").toBool());
-            QTest::keyClick(host.quickWidget(), Qt::Key_Down);
-            QTest::keyClick(host.quickWidget(), Qt::Key_Return);
+            QTest::keyClick(host.quickView(), Qt::Key_Down);
+            QTest::keyClick(host.quickView(), Qt::Key_Return);
             QTRY_COMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::TagLine));
             QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::TagsRole).toStringList(),
                      QStringList({ QStringLiteral("work") }));
             QTRY_VERIFY(!popup->property("opened").toBool());
             return;
         }
-        QTest::keyClick(host.quickWidget(), Qt::Key_Return);
+        QTest::keyClick(host.quickView(), Qt::Key_Return);
 
         QTRY_COMPARE(editor.model()->rowCount(), 3);
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::TagLine));
@@ -6932,7 +6931,7 @@ private:
 
         host.resize(520, 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QTRY_VERIFY(!textEditors(root).isEmpty());
         QQuickItem *target = textEditors(root).constFirst();
@@ -6941,10 +6940,10 @@ private:
         mimeData.setText(QStringLiteral("plain one\nplain two"));
         const QPointF   point = target->mapToItem(root, QPointF(target->width() / 2, target->height() / 2));
         QDragEnterEvent enterEvent(point.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &enterEvent);
+        QCoreApplication::sendEvent(host.quickView(), &enterEvent);
         QVERIFY(enterEvent.isAccepted());
         QDropEvent dropEvent(point, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &dropEvent);
+        QCoreApplication::sendEvent(host.quickView(), &dropEvent);
         QVERIFY(dropEvent.isAccepted());
 
         QTRY_VERIFY(editor.model()->contents().contains(QStringLiteral("plain one\nplain two")));
@@ -6961,7 +6960,7 @@ private:
 
         host.resize(520, 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QTRY_VERIFY((title = textEditorForBlock(root, 0)));
@@ -6971,7 +6970,7 @@ private:
         auto *mime = new QMimeData;
         mime->setText(QStringLiteral("\n\t\u200B\n  Pasted title\nbody"));
         QGuiApplication::clipboard()->setMimeData(mime);
-        QTest::keyClick(host.quickWidget(), Qt::Key_V, Qt::ControlModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_V, Qt::ControlModifier);
 
         QTRY_COMPARE(editor.model()->data(editor.model()->index(0), NoteBlockModel::TextRole).toString(),
                      QStringLiteral("Pasted title"));
@@ -6989,7 +6988,7 @@ private:
 
         host.resize(520, 360);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QTRY_VERIFY((title = textEditorForBlock(root, 0)));
@@ -6998,10 +6997,10 @@ private:
         mimeData.setText(QStringLiteral("Dropped title\nbody line one\nbody line two"));
         const QPointF   point = title->mapToItem(root, QPointF(title->width() / 2, title->height() / 2));
         QDragEnterEvent enterEvent(point.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &enterEvent);
+        QCoreApplication::sendEvent(host.quickView(), &enterEvent);
         QVERIFY(enterEvent.isAccepted());
         QDropEvent dropEvent(point, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &dropEvent);
+        QCoreApplication::sendEvent(host.quickView(), &dropEvent);
         QVERIFY(dropEvent.isAccepted());
 
         QTRY_COMPARE(editor.model()->rowCount(), 2);
@@ -7027,7 +7026,7 @@ private:
 
         host.resize(560, 400);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -7037,10 +7036,10 @@ private:
         mimeData.setData(QStringLiteral("text/x-c++src"), QByteArrayLiteral("code metadata"));
         const QPointF   point = body->mapToItem(root, QPointF(body->width() / 2, body->height() / 2));
         QDragEnterEvent enterEvent(point.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &enterEvent);
+        QCoreApplication::sendEvent(host.quickView(), &enterEvent);
         QVERIFY(enterEvent.isAccepted());
         QDropEvent dropEvent(point, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &dropEvent);
+        QCoreApplication::sendEvent(host.quickView(), &dropEvent);
         QVERIFY(dropEvent.isAccepted());
 
         int codeRow = -1;
@@ -7075,10 +7074,10 @@ private:
         const QPointF nestedPoint
             = codeEditor->mapToItem(root, QPointF(codeEditor->width() / 2, codeEditor->height() / 2));
         QDragEnterEvent nestedEnter(nestedPoint.toPoint(), Qt::CopyAction, &nestedMime, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &nestedEnter);
+        QCoreApplication::sendEvent(host.quickView(), &nestedEnter);
         QVERIFY(nestedEnter.isAccepted());
         QDropEvent nestedDrop(nestedPoint, Qt::CopyAction, &nestedMime, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &nestedDrop);
+        QCoreApplication::sendEvent(host.quickView(), &nestedDrop);
         QVERIFY(nestedDrop.isAccepted());
 
         int codeBlocks = 0;
@@ -7134,7 +7133,7 @@ private:
             DesktopNoteEditorHost host(&editor);
             host.resize(560, 400);
             host.show();
-            auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+            auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
             QVERIFY(root);
             QQuickItem *body = nullptr;
             QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -7143,10 +7142,10 @@ private:
             mimeData.setText(source);
             const QPointF   point = body->mapToItem(root, QPointF(body->width() / 2, body->height() / 2));
             QDragEnterEvent enterEvent(point.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-            QCoreApplication::sendEvent(host.quickWidget(), &enterEvent);
+            QCoreApplication::sendEvent(host.quickView(), &enterEvent);
             QVERIFY(enterEvent.isAccepted());
             QDropEvent dropEvent(point, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-            QCoreApplication::sendEvent(host.quickWidget(), &dropEvent);
+            QCoreApplication::sendEvent(host.quickView(), &dropEvent);
             QVERIFY(dropEvent.isAccepted());
             verifyCodeBlock(editor);
         }
@@ -7160,7 +7159,7 @@ private:
             DesktopNoteEditorHost host(&editor);
             host.resize(560, 400);
             host.show();
-            auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+            auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
             QVERIFY(root);
             QQuickItem *body = nullptr;
             QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -7195,7 +7194,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -7205,10 +7204,10 @@ private:
         mimeData.setText(source);
         const QPointF   point = body->mapToItem(root, QPointF(body->width() / 2, body->height() / 2));
         QDragEnterEvent enterEvent(point.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &enterEvent);
+        QCoreApplication::sendEvent(host.quickView(), &enterEvent);
         QVERIFY(enterEvent.isAccepted());
         QDropEvent dropEvent(point, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(host.quickWidget(), &dropEvent);
+        QCoreApplication::sendEvent(host.quickView(), &dropEvent);
         QVERIFY(dropEvent.isAccepted());
 
         int codeRow = -1;
@@ -7280,7 +7279,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -7337,7 +7336,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *itemEditor = nullptr;
         QTRY_VERIFY(([&] {
@@ -7396,7 +7395,7 @@ private:
 
         host.resize(620, 440);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -7453,8 +7452,8 @@ private slots:
         QCOMPARE(model.blockTypeAt(2), int(NoteBlockModel::Text));
         QCOMPARE(model.blockTypeAt(3), int(NoteBlockModel::NumberedList));
 
-        QQuickWidget quick;
-        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        QQuickView quick;
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
         quick.resize(520, 420);
         quick.rootContext()->setContextProperty(QStringLiteral("noteBlockModel"), &model);
         QQmlComponent component(quick.engine());
@@ -7577,7 +7576,7 @@ private slots:
                  "The paragraph moved before the dragged list reached the item-level list target");
 
         // The controller chooses a target in the post-removal structural geometry, while
-        // QTest drives an integer mouse position through a QQuickWidget.  Font metrics and
+        // QTest drives an integer mouse position through a QQuickView.  Font metrics and
         // layout rounding can therefore put the visual midpoint at a different pointer
         // coordinate on a headless runner.  Find the first real block -> list transition
         // instead of assuming a fixed visual probe is on the list side of that transition.
@@ -7702,8 +7701,8 @@ private slots:
         QCOMPARE(model.rowCount(), 3);
         QCOMPARE(model.blockTypeAt(2), int(NoteBlockModel::BulletList));
 
-        QQuickWidget quick;
-        quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+        QQuickView quick;
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
         quick.resize(520, 420);
         quick.rootContext()->setContextProperty(QStringLiteral("noteBlockModel"), &model);
         QQmlComponent component(quick.engine());
@@ -7930,15 +7929,15 @@ private slots:
         std::unique_ptr<NoteEditor>            editor;
         std::unique_ptr<DesktopNoteEditorHost> host;
         makeHost(note, drafts, editor, host);
-        auto *root = qobject_cast<QQuickItem *>(host->quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host->quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *quote = nullptr;
         QTRY_VERIFY((quote = textEditorForBlock(root, 1)));
         quote->forceActiveFocus();
         quote->setProperty("cursorPosition", quote->property("length"));
-        QTest::keyClick(host->quickWidget(), Qt::Key_Return);
+        QTest::keyClick(host->quickView(), Qt::Key_Return);
         QTRY_COMPARE(editor->model()->blockTypeAt(1), int(NoteBlockModel::BlockQuote));
-        QTest::keyClick(host->quickWidget(), Qt::Key_Return);
+        QTest::keyClick(host->quickView(), Qt::Key_Return);
         QTRY_VERIFY(editor->model()->rowCount() >= 3);
         QCOMPARE(editor->model()->blockTypeAt(2), int(NoteBlockModel::Text));
 
@@ -7946,14 +7945,14 @@ private slots:
         editor.reset();
         drafts.reset();
         makeHost(note, drafts, editor, host);
-        root = qobject_cast<QQuickItem *>(host->quickWidget()->rootObject());
+        root = qobject_cast<QQuickItem *>(host->quickView()->rootObject());
         QVERIFY(root);
         quote = nullptr;
         QTRY_VERIFY((quote = textEditorForBlock(root, 1)));
         quote->forceActiveFocus();
         quote->setProperty("cursorPosition", quote->property("length"));
-        QTest::keyClick(host->quickWidget(), Qt::Key_Return);
-        QTest::keyClick(host->quickWidget(), Qt::Key_Return, Qt::ShiftModifier);
+        QTest::keyClick(host->quickView(), Qt::Key_Return);
+        QTest::keyClick(host->quickView(), Qt::Key_Return, Qt::ShiftModifier);
         QTRY_COMPARE(editor->model()->blockTypeAt(1), int(NoteBlockModel::BlockQuote));
     }
 
@@ -7967,7 +7966,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -8013,14 +8012,14 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QTRY_VERIFY((title = textEditorForBlock(root, 0)));
         title->forceActiveFocus();
         QTRY_VERIFY(title->hasActiveFocus());
         title->setProperty("cursorPosition", title->property("length"));
-        QTest::keyClick(host.quickWidget(), Qt::Key_Return);
+        QTest::keyClick(host.quickView(), Qt::Key_Return);
 
         QTRY_COMPARE(editor.model()->rowCount(), 2);
         QCOMPARE(editor.model()->blockTypeAt(0), int(NoteBlockModel::Text));
@@ -8031,10 +8030,10 @@ private slots:
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
         QTRY_VERIFY2(body->hasActiveFocus(), "Enter at the end of the title must focus the new body block");
 
-        clickQuickItem(host.quickWidget(), title);
+        clickQuickItem(host.quickView(), title);
         QTRY_VERIFY2(title->hasActiveFocus(), "The title must remain clickable after splitting it");
         const QPoint below = body->mapToScene(QPointF(body->width() / 2.0, body->height() + 80)).toPoint();
-        QTest::mouseClick(host.quickWidget(), Qt::LeftButton, Qt::NoModifier, below);
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, below);
         QTest::qWait(50);
         QCOMPARE(editor.model()->rowCount(), 2);
         QTRY_VERIFY(body->hasActiveFocus());
@@ -8127,7 +8126,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QTRY_VERIFY((title = textEditorForBlock(root, 0)));
@@ -8159,7 +8158,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
 
         const auto listEditor = [root](int item) -> QQuickItem * {
@@ -8251,7 +8250,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(650, 600);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *cell  = nullptr;
         QQuickItem *media = nullptr;
@@ -8266,7 +8265,7 @@ private slots:
         QTRY_VERIFY(cell->hasActiveFocus());
         QCOMPARE(cell->property("blockIndex").toInt(), 2);
         QCOMPARE(cell->property("length").toInt(), 0);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Backspace);
+        QTest::keyClick(host.quickView(), Qt::Key_Backspace);
         QCOMPARE(editor.model()->rowCount(), 3);
         QCOMPARE(editor.model()->blockTypeAt(1), mediaBlockType);
         QCOMPARE(editor.model()->data(editor.model()->index(1), NoteBlockModel::UrlRole).toString(), uri);
@@ -8317,7 +8316,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(650, 600);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *cell = nullptr;
         QTRY_VERIFY(
@@ -8326,7 +8325,7 @@ private slots:
         cell->forceActiveFocus();
         QTRY_VERIFY(cell->hasActiveFocus());
         QCOMPARE(cell->property("length").toInt(), 0);
-        QTest::keyClick(host.quickWidget(), backwards ? Qt::Key_Backspace : Qt::Key_Delete);
+        QTest::keyClick(host.quickView(), backwards ? Qt::Key_Backspace : Qt::Key_Delete);
         QCOMPARE(editor.model()->rowCount(), 3);
         QCOMPARE(editor.model()->blockTypeAt(attachmentRow), int(NoteBlockModel::Attachment));
         QCOMPARE(editor.model()->data(editor.model()->index(attachmentRow), NoteBlockModel::UrlRole).toString(), uri);
@@ -8358,7 +8357,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *row    = nullptr;
         QQuickItem *marker = nullptr;
@@ -8434,7 +8433,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *row = nullptr;
         QTRY_VERIFY((row = quickItemByName(root, QStringLiteral("listRow-1-0"))));
@@ -8457,7 +8456,7 @@ private slots:
             // paragraph during dispatch. Observe our deferred structural split.
             changes.clear();
         } else {
-            QTest::keyClick(host.quickWidget(), Qt::Key_Return);
+            QTest::keyClick(host.quickView(), Qt::Key_Return);
         }
         QTRY_COMPARE(editor.model()->listItemCountAt(1), 2);
         QQuickItem *nextRow = nullptr;
@@ -8505,7 +8504,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 500);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *first  = nullptr;
         QQuickItem *middle = nullptr;
@@ -8548,7 +8547,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *first     = nullptr;
         QQuickItem *following = nullptr;
@@ -8593,7 +8592,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         const int   keptItem  = item == 0 ? 1 : 0;
         const int   keptBlock = item == 0 ? 2 : 1;
@@ -8610,7 +8609,7 @@ private slots:
         QTRY_VERIFY(targetEditor->hasActiveFocus());
         QSignalSpy reset(editor.model(), &QAbstractItemModel::modelReset);
         QSignalSpy removed(editor.model(), &QAbstractItemModel::rowsRemoved);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Backspace);
+        QTest::keyClick(host.quickView(), Qt::Key_Backspace);
         QTRY_COMPARE(editor.model()->rowCount(), item == 1 ? 4 : 3);
         const int paragraphRow = item == 0 ? 1 : 2;
         QCOMPARE(editor.model()->blockTextAt(paragraphRow), paragraphText);
@@ -8641,7 +8640,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 500);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *before = nullptr;
         QQuickItem *after  = nullptr;
@@ -8690,7 +8689,7 @@ private slots:
         DesktopNoteEditorHost host(&editor);
         host.resize(520, 420);
         host.show();
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QTRY_VERIFY((title = textEditorForBlock(root, 0)));
@@ -8718,12 +8717,12 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *title = nullptr;
         QTRY_VERIFY((title = textEditorForBlock(root, 0)));
         title->forceActiveFocus();
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("Live title"));
+        typeKeys(host.quickView(), QStringLiteral("Live title"));
         QTRY_COMPARE(editor.displayTitle(), QStringLiteral("Live title"));
         QCOMPARE(editor.note().title(), QStringLiteral("Live title"));
     }

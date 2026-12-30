@@ -28,8 +28,8 @@ flowchart TD
     QB[NoteBlockEditor.qml]
 
     subgraph DesktopStandalone[Desktop standalone shell]
-        NW[NoteWidget]
-        DHOST[DesktopNoteEditorHost]
+        NW[NoteDialog / QQuickView]
+        DHOST[StandaloneNoteWindow.qml]
         DPB[DesktopEditorPlatformBackend]
     end
 
@@ -84,7 +84,7 @@ services for Share, Export, launcher shortcuts, and opt-in speech recognition.
 
 `Ctrl+Shift+7/8/9` selects numbered, bullet, and task lists using the physical
 number row. `NoteEditor` filters key events on the Quick windows of its
-registered document views, including the internal window of `QQuickWidget`.
+registered document views, including the window of the Qt Quick fixture.
 Only the focused document view handles the command. Native key codes identify
 the key independently of layout and Shift-produced punctuation; digit key
 values are a fallback for events without native information. `ShortcutOverride`
@@ -151,10 +151,11 @@ task, and numbered markers share one fixed-width slot and align with the first
 text line. Markdown continuation lines are normalized by `NoteBlockModel` to
 the CommonMark content column, including six spaces after a task marker.
 
-`DesktopNoteEditorHost` is only a `QQuickWidget` host and a desktop event
-adapter. It owns no document or draft state. The desktop note manager does not
-use this QWidget host: it is a pure Qt Quick top-level window and connects the
-same controller, model, toolbar, and block editor directly.
+Both the standalone note window (`NoteDialog`) and the desktop note manager
+are pure Qt Quick top-level windows connected to the same controller, model,
+toolbar, and block editor. The retired `NoteWidget` shell is no longer built.
+`DesktopNoteEditorHost` remains only as a test fixture for existing embedded
+QML tests; it is not part of the application library.
 
 ## Block boundary navigation
 
@@ -257,7 +258,7 @@ on its existing navigation page.
 | Export and Share | Shared note contents | Native file/print services | Android Share/document intents |
 | Pinning | Shared note identity | Desktop-note plugin and always-on-top flag | Pinned launcher shortcut |
 | Speech input | Provider contract | Desktop provider plugins | Opt-in Android service fallback |
-| Window geometry and temporary standalone chrome | No | `NoteWidget` / `NoteDialog` temporarily | No |
+| Window geometry and standalone chrome | No | `NoteDialog` / `StandaloneNoteWindow.qml` | No |
 | IME/background/system Back handling | No | No | Mobile shell |
 
 ## Current migration status
@@ -269,22 +270,24 @@ renderable desktop document is required; they do not depend on a hidden editor.
 There is no user Save command: `NoteEditor` checkpoints drafts automatically,
 while Export and Share are explicit external-output actions.
 
-`NoteWidget` and `NoteDialog` still form the temporary desktop standalone host.
-They own no canonical document state, but they still adapt desktop print/export,
-speech-provider recording, sticky-note pinning, always-on-top state and window
-geometry around `DesktopNoteEditorHost`.
+`NoteDialog` is now a pure Quick standalone host, with desktop
+print/export, speech input, sticky-note pinning, always-on-top state and window
+geometry adapted around `StandaloneNoteWindow.qml`. The unused widget editor
+has been removed from production.
+
+## Desktop presentation
+
+Desktop file and directory pickers use Qt Quick Dialogs. Confirmation and error
+prompts use the same Qt Quick stack. Printing renders a PDF in Qt Gui and opens
+the platform PDF viewer (or saves a PDF). The native tray adapter uses Qt Gui's
+QPA interface and XEmbed raster windows; the searchable tray popup is Qt Quick.
+The editor test fixtures also use QQuickView, so Widgets, QuickWidgets and
+PrintSupport are no longer required for the application or its tests.
 
 ## Remaining migration
 
-1. Build the final pure Quick standalone note window and move the remaining
-   desktop service commands behind QML-safe controllers.
-2. Remove `NoteWidget`, `NoteDialog`, their `.ui` files and the embedded
-   `QQuickWidget` standalone host after the pure Quick window owns the same
-   lifecycle and services.
-3. Connect the shared asynchronous `DialogService` to the desktop standalone
-   shell and migrate internal QWidget recovery/error dialogs, especially XMPP.
-4. Complete Android IME, shortcut, process-death, rotation, physical-device and
-   release-build hardening.
+Complete Android IME, shortcut, process-death, rotation, physical-device and
+release-build hardening.
 
 Each migration step must move the existing implementation and immediately make
 both platforms use it. A parallel mobile editor or lifecycle implementation is

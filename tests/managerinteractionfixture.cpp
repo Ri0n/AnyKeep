@@ -13,7 +13,7 @@ using namespace AnyKeep;
 
 ManagerInteractionFixture::ManagerInteractionFixture(QAbstractItemModel *grouped, QAbstractItemModel *recent)
 {
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(620, 480);
     notesModel.setItemRoleNames({
         { Qt::UserRole + 1, "storageId" },

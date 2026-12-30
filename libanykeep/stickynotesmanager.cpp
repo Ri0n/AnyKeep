@@ -3,7 +3,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QMessageBox>
+#include "desktopdialogs.h"
 #include <QSettings>
 
 #include "anykeep.h"
@@ -89,11 +89,10 @@ QUuid StickyNotesManager::pinPublished(const Note &note, const QRect &preferredG
 
     if (requiresApplicationAutostart_ && !autostartPromptShown_ && !Utils::isAutostartEnabled()) {
         autostartPromptShown_ = true;
-        const auto answer = QMessageBox::question(nullptr, tr("Start AnyKeep automatically?"),
+        const auto answer = DesktopDialogs::question(nullptr, tr("Start AnyKeep automatically?"),
                                                   tr("AnyKeep must be running to restore sticky notes after sign-in. "
-                                                     "Start it automatically with the system?"),
-                                                  QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
-        if (answer == QMessageBox::Yes && !Utils::setAutostartEnabled(true))
+                                                     "Start it automatically with the system?"));
+        if (answer && !Utils::setAutostartEnabled(true))
             main_->notifyError(tr("Failed to enable automatic startup."));
     }
 

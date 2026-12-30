@@ -9,7 +9,7 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQuickItem>
-#include <QQuickWidget>
+#include <QQuickView>
 #include <QScopeGuard>
 #include <QSettings>
 #include <QStandardItemModel>
@@ -486,8 +486,8 @@ void NotesManagerQmlTest::groupedRowsRetainUniqueIdentityAcrossPages()
 void NotesManagerQmlTest::notesManagerFoldersTabInstantiatesInOwnerContext()
 {
     FolderPageTestModel foldersModel;
-    QQuickWidget        quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView        quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(420, 430);
     installThemedIconImageProvider(quick.engine());
     quick.rootContext()->setContextProperty(QStringLiteral("testFoldersModel"), &foldersModel);
@@ -816,7 +816,7 @@ void NotesManagerQmlTest::notesManagerFoldersTabInstantiatesInOwnerContext()
     click(more);
     QTRY_VERIFY(menu->property("opened").toBool());
     // Polish the newly visible menu row before sending pointer input.
-    QVERIFY(!quick.grabFramebuffer().isNull());
+    QVERIFY(!quick.grabWindow().isNull());
     auto       *menuContent = menu->property("contentItem").value<QQuickItem *>();
     QQuickItem *restore     = nullptr;
     QTRY_VERIFY((restore = quickVisibleItemByName(menuContent, QStringLiteral("mobileSelectionRestore"))));

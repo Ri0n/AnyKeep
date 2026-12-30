@@ -39,7 +39,7 @@ private:
     }
 };
 
-// QTEST_MAIN constructs QApplication before the test object exists. A static
+// QTEST_MAIN constructs QGuiApplication before the test object exists. A static
 // initializer is therefore required for direct IDE/executable launches; CTest
 // environment properties alone are too late outside the CTest runner.
 const HeadlessTestEnvironment headlessTestEnvironment;

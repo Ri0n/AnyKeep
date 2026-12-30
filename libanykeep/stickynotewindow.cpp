@@ -1,15 +1,12 @@
 #include "stickynotewindow.h"
 
 #include <QGuiApplication>
-#include <QHBoxLayout>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QLabel>
-#include <QMouseEvent>
-#include <QPainter>
-#include <QToolButton>
-#include <QVBoxLayout>
-#include <QWindow>
+#include <QStyleHints>
+#include <QSurfaceFormat>
+#include <QVariant>
+#include <QUrl>
 
 #include "stickynotesintegrationinterface.h"
 
@@ -18,173 +15,140 @@ namespace AnyKeep {
 namespace {
     constexpr int MinimumWidth  = 220;
     constexpr int MinimumHeight = 140;
-    constexpr int GripSize      = 18;
-    constexpr int CornerRadius  = 7;
 
-    Qt::WindowFlags stickyWindowFlags()
+    Qt::WindowFlags stickyWindowFlags(bool restoring)
     {
         const auto type = QGuiApplication::platformName() == QLatin1String("xcb") ? Qt::Window : Qt::Tool;
-        return type | Qt::FramelessWindowHint;
+        auto flags = type | Qt::FramelessWindowHint;
+        // QWindow has no WA_ShowWithoutActivating. Restored sticky
+        // presentations are passive; their double-click still opens a note.
+        if (restoring)
+            flags |= Qt::WindowDoesNotAcceptFocus;
+        return flags;
     }
 }
 
-StickyNoteWindow::StickyNoteWindow(const QUuid &stickyId, StickyNotesServiceInterface *service, QWidget *parent) :
-    QWidget(parent, stickyWindowFlags()), stickyId_(stickyId), service_(service)
+StickyNoteWindow::StickyNoteWindow(const QUuid &stickyId, StickyNotesServiceInterface *service, bool restoring) :
+    stickyId_(stickyId), service_(service)
 {
-    setAttribute(Qt::WA_TranslucentBackground);
-    setMinimumSize(MinimumWidth, MinimumHeight);
-    setMouseTracking(true);
-    setWindowTitle(tr("AnyKeep Sticky Note"));
+    setFlags(stickyWindowFlags(restoring));
+    auto surfaceFormat = format();
+    surfaceFormat.setAlphaBufferSize(8);
+    setFormat(surfaceFormat);
+    setColor(Qt::transparent);
+    setMinimumSize(QSize(MinimumWidth, MinimumHeight));
+    setTitle(tr("AnyKeep Sticky Note"));
+    setResizeMode(QQuickView::SizeRootObjectToView);
+
     geometryCommitTimer_.setSingleShot(true);
     geometryCommitTimer_.setInterval(250);
-    connect(&geometryCommitTimer_, &QTimer::timeout, this, [this] { emit geometryCommitted(geometry()); });
-    setStyleSheet(
-        QStringLiteral("QLabel { color: #3d361f; background: transparent; }"
-                       "QToolButton { color: #3d361f; background: transparent; border: none; border-radius: 11px; "
-                       "font-size: 18px; font-weight: bold; padding: 0px; }"
-                       "QToolButton:hover { background: rgba(80,60,10,38); }"));
-
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(12, 12, 12, 24);
-    layout->setSpacing(8);
-    auto *header = new QHBoxLayout;
-    header->setSpacing(6);
-    title_         = new QLabel(this);
-    auto titleFont = title_->font();
-    titleFont.setBold(true);
-    titleFont.setPointSizeF(titleFont.pointSizeF() * 1.1);
-    title_->setFont(titleFont);
-    title_->setTextInteractionFlags(Qt::NoTextInteraction);
-    title_->setAttribute(Qt::WA_TransparentForMouseEvents);
-    header->addWidget(title_, 1);
-    auto *closeButton = new QToolButton(this);
-    closeButton->setText(QStringLiteral("✕"));
-    closeButton->setFixedSize(24, 24);
-    closeButton->setAutoRaise(true);
-    closeButton->setToolTip(tr("Unpin"));
-    header->addWidget(closeButton);
-    layout->addLayout(header);
-
-    body_ = new QLabel(this);
-    body_->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    body_->setWordWrap(true);
-    body_->setTextInteractionFlags(Qt::NoTextInteraction);
-    body_->setAttribute(Qt::WA_TransparentForMouseEvents);
-    layout->addWidget(body_, 1);
-
-    connect(closeButton, &QToolButton::clicked, this, [this] {
-        if (service_)
-            service_->unpin(stickyId_);
+    connect(&geometryCommitTimer_, &QTimer::timeout, this, &StickyNoteWindow::commitGeometry);
+    const auto geometryChanged = [this] {
+        if (isVisible())
+            geometryCommitTimer_.start();
+    };
+    connect(this, &QWindow::xChanged, this, geometryChanged);
+    connect(this, &QWindow::yChanged, this, geometryChanged);
+    connect(this, &QWindow::widthChanged, this, geometryChanged);
+    connect(this, &QWindow::heightChanged, this, geometryChanged);
+    connect(this, &QWindow::visibleChanged, this, [this](bool visible) {
+        // Flush a pending save before hiding. Dismissal then removes the
+        // geometry entry synchronously, so no delayed write can recreate it.
+        if (!visible && geometryCommitTimer_.isActive())
+            commitGeometry();
     });
+
     if (service_ && service_->notifier())
         connect(service_->notifier(), SIGNAL(notesChanged()), this, SLOT(refresh()));
     refresh();
+    setInitialProperties({ { QStringLiteral("stickyWindow"), QVariant::fromValue(static_cast<QObject *>(this)) } });
+    setSource(QUrl(QStringLiteral("qrc:/qml/StickyNote.qml")));
+}
+
+StickyNoteWindow::~StickyNoteWindow()
+{
+    setSource(QUrl());
+    if (geometryCommitTimer_.isActive())
+        commitGeometry();
 }
 
 void StickyNoteWindow::refresh()
 {
     const auto document = QJsonDocument::fromJson(service_ ? service_->noteJson(stickyId_).toUtf8() : QByteArray {});
     const auto object   = document.object();
-    title_->setText(object.value(QStringLiteral("title")).toString(tr("[No Title]")));
-    body_->setText(object.value(QStringLiteral("body")).toString());
-}
-
-bool StickyNoteWindow::inResizeGrip(const QPoint &position) const
-{
-    return position.x() >= width() - GripSize && position.y() >= height() - GripSize;
-}
-
-void StickyNoteWindow::mousePressEvent(QMouseEvent *event)
-{
-    if (event->button() != Qt::LeftButton) {
-        QWidget::mousePressEvent(event);
+    const auto title    = object.value(QStringLiteral("title")).toString(tr("[No Title]"));
+    const auto body     = object.value(QStringLiteral("body")).toString();
+    const bool html     = object.value(QStringLiteral("format")).toString() == QLatin1String("html");
+    if (title_ == title && body_ == body && html_ == html)
         return;
-    }
-    pressGlobalPosition_ = event->globalPosition().toPoint();
+    title_ = title;
+    body_  = body;
+    html_  = html;
+    emit noteChanged();
+}
+
+void StickyNoteWindow::openNote()
+{
+    if (service_)
+        service_->open(stickyId_);
+}
+
+void StickyNoteWindow::unpinNote()
+{
+    if (service_)
+        service_->unpin(stickyId_);
+}
+
+void StickyNoteWindow::beginGesture(const QPointF &globalPosition, bool resize)
+{
+    pressGlobalPosition_ = globalPosition.toPoint();
     pressGeometry_       = geometry();
-    resizing_            = inResizeGrip(event->pos());
-    dragging_            = !resizing_;
-    if (windowHandle()) {
-        const bool started = resizing_ ? windowHandle()->startSystemResize(Qt::RightEdge | Qt::BottomEdge)
-                                       : windowHandle()->startSystemMove();
-        if (started) {
-            resizing_ = false;
-            dragging_ = false;
-        }
-    }
-    event->accept();
+    gesturePressed_      = true;
+    resizeGesture_       = resize;
+    moving_              = false;
+    nativeGesture_       = false;
 }
 
-void StickyNoteWindow::mouseMoveEvent(QMouseEvent *event)
+void StickyNoteWindow::updateGesture(const QPointF &globalPosition)
 {
-    if (!dragging_ && !resizing_) {
-        setCursor(inResizeGrip(event->pos()) ? Qt::SizeFDiagCursor : Qt::ArrowCursor);
-        QWidget::mouseMoveEvent(event);
+    if (!gesturePressed_ || nativeGesture_)
         return;
+
+    const QPoint delta = globalPosition.toPoint() - pressGlobalPosition_;
+    if (!moving_) {
+        // A click (including either click of a double-click) must not start a
+        // native window move. Wait until the ordinary desktop drag threshold.
+        if (delta.manhattanLength() < qMax(1, QGuiApplication::styleHints()->startDragDistance()))
+            return;
+        moving_ = true;
+        nativeGesture_ = resizeGesture_ ? startSystemResize(Qt::RightEdge | Qt::BottomEdge) : startSystemMove();
+        if (nativeGesture_)
+            return;
     }
-    const QPoint delta = event->globalPosition().toPoint() - pressGlobalPosition_;
-    if (resizing_)
+
+    // Fall back to direct geometry changes on platforms without the native
+    // interactive operation. Wayland compositors normally take the path above.
+    if (resizeGesture_)
         resize(qMax(MinimumWidth, pressGeometry_.width() + delta.x()),
                qMax(MinimumHeight, pressGeometry_.height() + delta.y()));
     else
-        move(pressGeometry_.topLeft() + delta);
-    event->accept();
+        setPosition(pressGeometry_.topLeft() + delta);
 }
 
-void StickyNoteWindow::mouseReleaseEvent(QMouseEvent *event)
+void StickyNoteWindow::endGesture()
 {
-    if (event->button() == Qt::LeftButton && (dragging_ || resizing_)) {
-        dragging_ = false;
-        resizing_ = false;
-        emit geometryCommitted(geometry());
-        event->accept();
-        return;
-    }
-    QWidget::mouseReleaseEvent(event);
+    const bool manualMove = gesturePressed_ && moving_ && !nativeGesture_;
+    gesturePressed_ = false;
+    moving_         = false;
+    nativeGesture_  = false;
+    if (manualMove)
+        commitGeometry();
 }
 
-void StickyNoteWindow::mouseDoubleClickEvent(QMouseEvent *event)
+void StickyNoteWindow::commitGeometry()
 {
-    if (event->button() == Qt::LeftButton && service_) {
-        service_->open(stickyId_);
-        event->accept();
-        return;
-    }
-    QWidget::mouseDoubleClickEvent(event);
-}
-
-void StickyNoteWindow::moveEvent(QMoveEvent *event)
-{
-    QWidget::moveEvent(event);
-    if (isVisible())
-        geometryCommitTimer_.start();
-}
-
-void StickyNoteWindow::resizeEvent(QResizeEvent *event)
-{
-    QWidget::resizeEvent(event);
-    if (isVisible())
-        geometryCommitTimer_.start();
-}
-
-void StickyNoteWindow::paintEvent(QPaintEvent *event)
-{
-    Q_UNUSED(event)
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-
-    const QRectF backgroundRect = QRectF(rect()).adjusted(0.75, 0.75, -0.75, -0.75);
-    painter.setPen(QPen(QColor(90, 75, 20, 140), 1.5));
-    painter.setBrush(QColor(QStringLiteral("#fff2a8")));
-    painter.drawRoundedRect(backgroundRect, CornerRadius, CornerRadius);
-
-    const QPointF gripCenter(width() - 4.0, height() - 4.0);
-    painter.setBrush(Qt::NoBrush);
-    painter.setPen(QPen(QColor(61, 54, 31, 140), 1.5));
-    for (const int radius : { 4, 8, 12 }) {
-        const QRectF arcRect(gripCenter.x() - radius, gripCenter.y() - radius, radius * 2.0, radius * 2.0);
-        painter.drawArc(arcRect, 90 * 16, 90 * 16);
-    }
+    geometryCommitTimer_.stop();
+    emit geometryCommitted(geometry());
 }
 
 } // namespace AnyKeep

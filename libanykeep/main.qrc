@@ -95,6 +95,8 @@
         <file alias="DialogHost.qml">qml/DialogHost.qml</file>
         <file alias="DesktopNoteEditor.qml">qml/DesktopNoteEditor.qml</file>
         <file alias="StandaloneNoteWindow.qml">qml/StandaloneNoteWindow.qml</file>
+        <file alias="StickyNote.qml">qml/StickyNote.qml</file>
+        <file alias="AboutWindow.qml">qml/AboutWindow.qml</file>
         <file alias="NotesManagerPage.qml">qml/NotesManagerPage.qml</file>
         <file alias="notesmanager/NotesManagerActionController.qml">qml/notesmanager/NotesManagerActionController.qml</file>
         <file alias="notesmanager/NotesManagerDragController.qml">qml/notesmanager/NotesManagerDragController.qml</file>
@@ -104,6 +106,11 @@
         <file alias="BackupDialog.qml">qml/BackupDialog.qml</file>
         <file alias="MediaStorageSettings.qml">qml/MediaStorageSettings.qml</file>
         <file alias="SettingsWindow.qml">qml/SettingsWindow.qml</file>
+        <file alias="DesktopOptionsWindow.qml">qml/DesktopOptionsWindow.qml</file>
+        <file alias="DesktopTrayPopup.qml">qml/DesktopTrayPopup.qml</file>
+        <file alias="DesktopChoiceDialog.qml">qml/DesktopChoiceDialog.qml</file>
+        <file alias="DesktopFileDialog.qml">qml/DesktopFileDialog.qml</file>
+        <file alias="DesktopFolderDialog.qml">qml/DesktopFolderDialog.qml</file>
         <file alias="AnimatedSettingsList.qml">qml/AnimatedSettingsList.qml</file>
         <file alias="RulesPage.qml">qml/RulesPage.qml</file>
     </qresource>

@@ -20,9 +20,8 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 */
 
 #include <QProcess>
-#include <QSystemTrayIcon>
+#include "desktoptrayicon.h"
 #include <QTimer>
-#include <QWidget>
 #include <QtPlugin>
 
 #include "macosx.h"
@@ -45,7 +44,7 @@ TrayImpl *MacOSXPlugin::initTray(Main *anykeep)
 void MacOSXPlugin::notifyError(const QString &msg)
 {
     if (_tray) {
-        _tray->sti->showMessage(tr("Error"), msg, QSystemTrayIcon::Warning);
+        _tray->sti->showMessage(tr("Error"), msg, true);
     }
 }
 

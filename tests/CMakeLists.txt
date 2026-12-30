@@ -58,14 +58,19 @@ add_anykeep_test(notetransfercontroller_test notetransfercontroller_test.cpp)
 
 add_anykeep_test(notefragmentmediatransfer_test notefragmentmediatransfer_test.cpp)
 
+# Shared Qt Quick editor fixture for the desktop QML tests.
+add_library(anykeep_editor_test_host STATIC desktopnoteeditorhost.cpp desktopnoteeditorhost.h)
+target_link_libraries(anykeep_editor_test_host PUBLIC anykeep Qt6::Quick)
+set_target_properties(anykeep_editor_test_host PROPERTIES AUTOMOC ON)
+
 add_anykeep_test(desktopnoteeditorhost_test desktopnoteeditorhost_test.cpp)
-target_link_libraries(desktopnoteeditorhost_test PRIVATE Qt6::QuickWidgets)
+target_link_libraries(desktopnoteeditorhost_test PRIVATE anykeep_editor_test_host)
 
 add_anykeep_test(editorqml_test editorqml_test.cpp)
-target_link_libraries(editorqml_test PRIVATE Qt6::QuickWidgets)
+target_link_libraries(editorqml_test PRIVATE Qt6::Quick anykeep_editor_test_host)
 
 add_anykeep_test(inlineelementsqml_test inlineelementsqml_test.cpp)
-target_link_libraries(inlineelementsqml_test PRIVATE Qt6::QuickWidgets)
+target_link_libraries(inlineelementsqml_test PRIVATE Qt6::Quick anykeep_editor_test_host)
 
 add_anykeep_test(
   notesmanagerqml_test
@@ -79,18 +84,23 @@ add_anykeep_test(
   foldersqml_test.cpp
   desktopqmltestsupport.h
   notesmanagerqml_test.qrc)
-target_link_libraries(notesmanagerqml_test PRIVATE Qt6::QuickWidgets)
+target_link_libraries(notesmanagerqml_test PRIVATE Qt6::Quick anykeep_editor_test_host)
 set_target_properties(notesmanagerqml_test PROPERTIES AUTORCC ON)
 
 add_anykeep_test(settingsqml_test settingsqml_test.cpp desktopqmltestsupport.h)
-target_link_libraries(settingsqml_test PRIVATE Qt6::QuickWidgets)
+target_link_libraries(settingsqml_test PRIVATE Qt6::Quick anykeep_editor_test_host)
 qt_add_resources(settingsqml_test "mobile_storage_settings"
                  PREFIX "/qml"
                  BASE "${CMAKE_SOURCE_DIR}/src/mobile"
                  FILES "${CMAKE_SOURCE_DIR}/src/mobile/StoragesPage.qml")
 
-add_custom_target(desktop_qml_tests DEPENDS desktopnoteeditorhost_test editorqml_test inlineelementsqml_test
-                                            notesmanagerqml_test settingsqml_test)
+add_anykeep_test(desktoputilitywindows_test desktoputilitywindows_test.cpp)
+target_include_directories(desktoputilitywindows_test PRIVATE ../plugins)
+target_link_libraries(desktoputilitywindows_test PRIVATE Qt6::Quick)
+set_tests_properties(desktoputilitywindows_test PROPERTIES LABELS "desktop;qml")
+
+add_custom_target(desktop_qml_tests DEPENDS desktoputilitywindows_test desktopnoteeditorhost_test editorqml_test
+                                            inlineelementsqml_test notesmanagerqml_test settingsqml_test)
 
 # One stable entry point for structured-editor work.  The target builds the model/controller/QML layers together, while
 # the matching CTest label runs exactly the same focused set without maintaining a regular expression in contributor
@@ -131,7 +141,7 @@ add_anykeep_test(noteruleapplicationcontroller_test noteruleapplicationcontrolle
 add_anykeep_test(rulescontroller_test rulescontroller_test.cpp)
 
 add_anykeep_test(rulespage_test rulespage_test.cpp)
-target_link_libraries(rulespage_test PRIVATE Qt6::QuickWidgets)
+target_link_libraries(rulespage_test PRIVATE Qt6::Quick)
 
 add_anykeep_test(foldernotesmodel_test foldernotesmodel_test.cpp)
 
@@ -371,7 +381,7 @@ endif()
 
 # Qt Creator commonly launches the selected test executable directly and does not apply CTest's ENVIRONMENT property.
 # Link an early initializer into every test executable so QTEST_MAIN chooses the offscreen platform before creating
-# QApplication. Explicit environment values still override these defaults.
+# QGuiApplication. Explicit environment values still override these defaults.
 get_property(
   anykeep_test_targets
   DIRECTORY

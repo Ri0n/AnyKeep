@@ -1,26 +1,20 @@
-#include <QAbstractButton>
 #include <QAction>
-#include <QApplication>
+#include <QGuiApplication>
 #include <QClipboard>
 #include <QDataStream>
-#include <QDialog>
 #include <QDir>
 #include <QGuiApplication>
-#include <QHBoxLayout>
+#include <QEventLoop>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QLoggingCategory>
-#include <QMenu>
-#include <QMessageBox>
+#include "desktopdialogs.h"
 #include <QPluginLoader>
 #include <QPointer>
 #include <QProcess>
-#include <QPushButton>
 #include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
-#include <QStyle>
-#include <QSystemTrayIcon>
 #include <QTimer>
 #include <QTranslator>
 #include <QWindow>
@@ -28,7 +22,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 #endif
 
-#include "aboutdlg.h"
+#include "aboutwindow.h"
 #include "actionnotificationinterface.h"
 #include "anykeep.h"
 #include "anykeep_config.h"
@@ -37,6 +31,7 @@
 #include "defaults.h"
 #include "deintegrationinterface.h"
 #include "desktopeditorplatformbackend.h"
+#include "desktopoptionswindow.h"
 #include "draftmanager.h"
 #include "foldercatalogmanager.h"
 #include "globalshortcutsinterface.h"
@@ -50,8 +45,6 @@
 #include "notesmanagerwindow.h"
 #include "notewindowgeometrystore.h"
 #include "notificationinterface.h"
-#include "optionsdlg.h"
-#include "optionsplugins.h"
 #include "pluginmanager.h"
 #ifdef ANYKEEP_DBUS_AVAILABLE
 #include "anykeepdbus.h"
@@ -114,7 +107,7 @@ public:
     StickyNotesManager          *stickyNotes;
     QSet<QUuid>                  recoveredDraftIds;
     QPointer<NotesManagerWindow> notesManagerWindow;
-    QPointer<OptionsDlg>         optionsDialog;
+    QPointer<DesktopOptionsWindow> optionsDialog;
     QPointer<NoteDialog>         instructionsWindow;
     QFont                        editorFont;
     QColor                       titleHighlightColor;
@@ -179,7 +172,7 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
 #endif
     const QString serializedEditorFont = settings.value(QStringLiteral("ui.default-font")).toString();
     if (serializedEditorFont.isEmpty() || !d->editorFont.fromString(serializedEditorFont))
-        d->editorFont = qApp->font();
+        d->editorFont = QGuiApplication::font();
     d->titleHighlightColor
         = settings.value(QStringLiteral("ui.title-color"), Defaults::firstLineHighlightColor()).value<QColor>();
     QString forcedLangName = settings.value(QLatin1String("language")).toString();
@@ -223,18 +216,14 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
     auto   *draftManager = DraftManager::instance();
     QString draftStoreError;
     while (!draftManager->initialize(&draftStoreError)) {
-        QMessageBox recoveryDialog(QMessageBox::Critical, tr("Draft Recovery Needed"),
+        const auto choice = DesktopDialogs::choose(tr("Draft Recovery Needed"),
                                    tr("AnyKeep could not read its encrypted crash-recovery drafts. Existing drafts "
                                       "have not been deleted.\n\n"
                                       "You can quit and investigate the problem, or start with a new empty draft "
                                       "store. Recreating it keeps the unreadable drafts in a backup folder, but "
-                                      "they will not be available in AnyKeep.\n\n%1")
-                                       .arg(draftStoreError),
-                                   QMessageBox::NoButton);
-        auto       *recreateButton = recoveryDialog.addButton(tr("Recreate Draft Store"), QMessageBox::DestructiveRole);
-        recoveryDialog.addButton(tr("Quit AnyKeep"), QMessageBox::RejectRole);
-        recoveryDialog.exec();
-        if (recoveryDialog.clickedButton() != static_cast<QAbstractButton *>(recreateButton))
+                                      "they will not be available in AnyKeep.\n\n%1").arg(draftStoreError),
+                                   {tr("Recreate Draft Store"), tr("Quit AnyKeep")}, 1);
+        if (choice != 0)
             return;
         if (draftManager->recreateStore(&draftStoreError))
             break;
@@ -356,13 +345,18 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
     }
 
     if (!pluginError.isEmpty()) {
-        QMessageBox::critical(0, tr("Initialization Error"),
-                              pluginError + "\n"
-                                  + tr("Enable a plugin with required functionality and restart AnyKeep"));
-        QDialog dlg;
-        dlg.setLayout(new QHBoxLayout);
-        dlg.layout()->addWidget(new OptionsPlugins(this));
-        dlg.exec();
+        const QString message = pluginError + QLatin1Char('\n')
+            + tr("Enable a plugin with required functionality and restart AnyKeep");
+        DesktopOptionsWindow recovery(this, message);
+        if (recovery.isReady()) {
+            QEventLoop loop;
+            connect(&recovery, &DesktopOptionsWindow::closed, &loop, &QEventLoop::quit);
+            recovery.show();
+            if (recovery.isVisible())
+                loop.exec();
+        } else {
+            DesktopDialogs::warning(nullptr, tr("Initialization Error"), message);
+        }
         return;
     }
 
@@ -370,7 +364,7 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
 
     _inited = NoteManager::instance()->loadAll();
     if (!NoteManager::instance()->loadAll()) {
-        QMessageBox::critical(0, "AnyKeep",
+        DesktopDialogs::warning(0, "AnyKeep",
                               QObject::tr("no one of note "
                                           "storages is accessible. can't continue.."));
         return; // TODO review removing this
@@ -501,6 +495,8 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
 #endif
 
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this]() {
+        if (d->optionsDialog)
+            d->optionsDialog->close();
         DraftManager::instance()->prepareForShutdown();
         // Covers SIGTERM/session shutdown paths which bypass Main::exitAnyKeep().
         // Each shell performs its final synchronous checkpoint before closing.
@@ -515,7 +511,7 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
     MediaGarbageCollector::instance()->start();
 }
 
-Main::~Main() {}
+Main::~Main() { delete d->optionsDialog.data(); }
 
 void Main::parseAppArguments(const QStringList &args)
 {
@@ -554,6 +550,10 @@ void Main::parseAppArguments(const QStringList &args)
     }
 
     QSettings settings;
+    if (!argsHandled && d->tray && !d->tray->isAvailable() && !d->externalTrayAvailable) {
+        showNoteManager();
+        argsHandled = true;
+    }
     if (!argsHandled && !settings.value(QStringLiteral("first-start")).toBool()) {
         showInstructionsNote();
         settings.setValue(QStringLiteral("first-start"), true);
@@ -611,7 +611,7 @@ void Main::exitAnyKeep()
     }
 
     auto *drafts = DraftManager::instance();
-    connect(drafts, &DraftManager::publishingIdle, qApp, &QApplication::quit);
+    connect(drafts, &DraftManager::publishingIdle, qApp, &QGuiApplication::quit);
     QTimer::singleShot(5000, this, [drafts] {
         drafts->prepareForShutdown();
         qApp->quit();
@@ -926,7 +926,7 @@ void Main::maybeFinishUpdateSessionRestore()
             d->optionsDialog->setGeometry(WindowGeometryUtils::constrainToCurrentScreens(
                 d->pendingUpdateSession->optionsGeometry, d->optionsDialog->minimumSize()));
         }
-        activateWidget(d->optionsDialog);
+        activateWindow(d->optionsDialog->window());
         d->restoredSessionOptions = true;
     }
 
@@ -1021,11 +1021,15 @@ void Main::appMessageReceived(const QString &message)
 
 void Main::showAbout()
 {
-    AboutDlg *dialog = new AboutDlg;
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dialog, &AboutDlg::instructionsRequested, this, &Main::showInstructionsNote);
-    dialog->show();
-    activateWidget(dialog);
+    auto *window = new AboutWindow;
+    if (window->status() != QQuickView::Ready) {
+        delete window;
+        notifyError(tr("The About window could not be created"));
+        return;
+    }
+    connect(window, &AboutWindow::instructionsRequested, this, &Main::showInstructionsNote);
+    window->show();
+    activateWindow(window);
 }
 
 void Main::showNoteManager()
@@ -1073,16 +1077,23 @@ void Main::showOptions()
 {
     if (d->optionsDialog) {
         d->optionsDialog->show();
-        activateWidget(d->optionsDialog);
+        activateWindow(d->optionsDialog->window());
         return;
     }
 
-    auto *dialog     = new OptionsDlg(this);
+    auto *dialog = new DesktopOptionsWindow(this);
+    if (!dialog->isReady()) {
+        delete dialog;
+        return;
+    }
     d->optionsDialog = dialog;
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dialog, SIGNAL(accepted()), SIGNAL(settingsUpdated()));
+    connect(dialog, &DesktopOptionsWindow::closed, this, [this, dialog] {
+        if (d->optionsDialog == dialog)
+            d->optionsDialog.clear();
+        dialog->deleteLater();
+    });
     dialog->show();
-    activateWidget(dialog);
+    activateWindow(dialog->window());
 }
 
 UpdateController *Main::updateController() const { return d->updates; }
@@ -1217,37 +1228,15 @@ void Main::notify(const QString &title, const QString &message, const QString &a
         d->notifier->notifyError(message);
 }
 
-namespace {
-    QWindow *windowForWidget(QWidget *widget)
-    {
-        if (!widget)
-            return nullptr;
-        widget->winId();
-        return widget->windowHandle();
-    }
-} // namespace
-
-void Main::activateWidget(QWidget *widget) const { activateWindow(windowForWidget(widget)); }
-
 void Main::activateWindow(QWindow *window) const
 {
     if (window)
         d->de->activateWindow(window);
 }
 
-WindowGeometryRestoreResult Main::restoreWindowGeometry(QWidget *widget, const QString &key) const
-{
-    return restoreWindowGeometry(windowForWidget(widget), key);
-}
-
 WindowGeometryRestoreResult Main::restoreWindowGeometry(QWindow *window, const QString &key) const
 {
     return window ? d->de->restoreWindowGeometry(window, key) : WindowGeometryRestoreResult::Unsupported;
-}
-
-bool Main::saveWindowGeometry(QWidget *widget, const QString &key) const
-{
-    return saveWindowGeometry(windowForWidget(widget), key);
 }
 
 bool Main::saveWindowGeometry(QWindow *window, const QString &key) const
@@ -1313,7 +1302,7 @@ void Main::createNewNoteFromSelection()
         const QString wlPaste = QStandardPaths::findExecutable(QStringLiteral("wl-paste"));
         if (wlPaste.isEmpty()) {
             qCWarning(logMain) << "wl-paste not found, falling back to QClipboard::Selection";
-            contents = QApplication::clipboard()->text(QClipboard::Selection);
+            contents = QGuiApplication::clipboard()->text(QClipboard::Selection);
         } else {
             QProcess proc;
             proc.start(wlPaste, { QStringLiteral("-p") });
@@ -1331,7 +1320,7 @@ void Main::createNewNoteFromSelection()
             }
         }
     } else {
-        contents = QApplication::clipboard()->text(QClipboard::Selection);
+        contents = QGuiApplication::clipboard()->text(QClipboard::Selection);
     }
 #endif
 #ifdef Q_OS_WIN
@@ -1375,7 +1364,7 @@ void Main::createNewNoteFromSelection()
         Sleep(30);
     }
     if (sent) {
-        contents = QApplication::clipboard()->text();
+        contents = QGuiApplication::clipboard()->text();
     }
 #endif
 #ifdef Q_OS_MAC
@@ -1393,7 +1382,7 @@ void Main::createNewNoteFromSelection()
     CFRelease(saveCommandDown);
     CFRelease(source);
 
-    contents = QApplication::clipboard()->text();
+    contents = QGuiApplication::clipboard()->text();
 #endif
     if (contents.isEmpty()) {
         qCWarning(logMain) << "createNewNoteFromSelection: empty selection, nothing to create";

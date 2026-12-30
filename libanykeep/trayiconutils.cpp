@@ -11,7 +11,7 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QStringList>
-#include <QSystemTrayIcon>
+#include "desktoptrayicon.h"
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 #include <QStyleHints>
@@ -78,7 +78,7 @@ QString TrayIconUtils::connectionSummary()
     return lines.join(QLatin1Char('\n'));
 }
 
-void TrayIconUtils::setupSystemTrayIcon(QSystemTrayIcon *trayIcon, QAction *statusAction)
+void TrayIconUtils::setupSystemTrayIcon(DesktopTrayIcon *trayIcon, QAction *statusAction)
 {
     if (!trayIcon)
         return;

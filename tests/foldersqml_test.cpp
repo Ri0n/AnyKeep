@@ -5,7 +5,6 @@
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickView>
-#include <QQuickWidget>
 #include <QStandardItemModel>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -27,8 +26,8 @@ using namespace AnyKeep::TestSupport;
 void NotesManagerQmlTest::foldersPageUsesInlineRenameAndSharedDragLifecycle()
 {
     FolderPageTestModel foldersModel;
-    QQuickWidget        quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView        quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(420, 430);
     installThemedIconImageProvider(quick.engine());
     quick.rootContext()->setContextProperty(QStringLiteral("testFoldersModel"), &foldersModel);
@@ -371,8 +370,8 @@ void NotesManagerQmlTest::folderInlineRenameSurvivesDelegateReuseInQuickWindow()
 
 void NotesManagerQmlTest::foldersPageOffersEmptyRecycleBinAction()
 {
-    QQuickWidget quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(360, 240);
     installThemedIconImageProvider(quick.engine());
 
@@ -458,8 +457,8 @@ void NotesManagerQmlTest::foldersPageOffersEmptyRecycleBinAction()
 void NotesManagerQmlTest::folderPickerMenuBuildsTheCompleteFolderTree()
 {
     FolderPageTestModel foldersModel;
-    QQuickWidget        quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView        quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(360, 240);
     quick.rootContext()->setContextProperty(QStringLiteral("testFoldersModel"), &foldersModel);
 
@@ -504,8 +503,8 @@ void NotesManagerQmlTest::folderPickerMenuBuildsTheCompleteFolderTree()
 void NotesManagerQmlTest::editorToolbarFolderPickerAssignsTheActiveNote()
 {
     FolderPageTestModel foldersModel;
-    QQuickWidget        quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView        quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(420, 56);
     installThemedIconImageProvider(quick.engine());
     quick.rootContext()->setContextProperty(QStringLiteral("testFoldersModel"), &foldersModel);

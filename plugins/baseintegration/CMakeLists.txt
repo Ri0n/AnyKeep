@@ -46,7 +46,7 @@ add_anykeep_plugin(
   baseintegration.qrc)
 
 target_include_directories(baseintegration PRIVATE 3rdparty/qxt)
-target_link_libraries(baseintegration ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui Qt6::Widgets)
+target_link_libraries(baseintegration ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
 if(UNIX)
   if(APPLE)
     target_link_libraries(baseintegration "-framework Carbon")

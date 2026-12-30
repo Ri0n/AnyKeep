@@ -7,9 +7,10 @@
 
 class QIcon;
 class QAction;
-class QSystemTrayIcon;
 
 namespace AnyKeep {
+
+class DesktopTrayIcon;
 
 class ANYKEEP_EXPORT TrayIconUtils {
 public:
@@ -17,7 +18,7 @@ public:
     static QIcon   themedTrayIcon();
     // Empty when there are no remote/network storages.
     static QString connectionSummary();
-    static void    setupSystemTrayIcon(QSystemTrayIcon *trayIcon, QAction *statusAction = nullptr);
+    static void    setupSystemTrayIcon(DesktopTrayIcon *trayIcon, QAction *statusAction = nullptr);
 };
 
 } // namespace AnyKeep

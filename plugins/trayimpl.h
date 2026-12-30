@@ -12,6 +12,7 @@ class TrayImpl : public QObject {
 
 public:
     TrayImpl(QObject *parent = 0) : QObject(parent) {}
+    virtual bool isAvailable() const { return true; }
 
 signals:
     void exitTriggered();

@@ -9,7 +9,7 @@
 
 class QMimeData;
 class QTemporaryDir;
-class QWidget;
+class QWindow;
 
 namespace AnyKeep {
 
@@ -21,7 +21,7 @@ public:
     DesktopEditorPlatformBackend(NoteEditor *editor, QObject *parent = nullptr);
     ~DesktopEditorPlatformBackend() override;
 
-    void setDialogParent(QWidget *parent);
+    void setDialogParent(QWindow *parent);
     void setDragSource(QObject *source) { dragSource_ = source; }
 
     Q_INVOKABLE bool startImageDrag(int row) override;
@@ -59,7 +59,7 @@ private:
     void    exportRemoteAttachment(const MediaReference &reference, const QString &path, bool openAfter);
     QString materializeDragImage(const MediaReference &reference, const QByteArray &data);
 
-    QPointer<QWidget>              dialogParent_;
+    QPointer<QWindow>              dialogParent_;
     QPointer<QObject>              dragSource_;
     std::unique_ptr<QTemporaryDir> dragExportDirectory_;
 };

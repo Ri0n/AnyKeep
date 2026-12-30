@@ -55,7 +55,7 @@ Per view:
 - scroll/viewport;
 - transient popup state.
 
-Only `NoteBlockEditorImpl` registers as an editor view. Window roots and QWidget
+Only `NoteBlockEditorImpl` registers as an editor view. Window roots and Qt Quick
 hosts are shells and must not participate in history view selection.
 
 ## Leases

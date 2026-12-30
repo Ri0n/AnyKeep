@@ -1,3 +1,4 @@
+#include "quicktestsupport.h"
 #include "filefoldercatalogstore.h"
 #include "filenoterulestore.h"
 #include "foldercatalogmanager.h"
@@ -7,7 +8,7 @@
 
 #include <QQmlContext>
 #include <QQuickItem>
-#include <QQuickWidget>
+#include <QQuickView>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -61,12 +62,12 @@ QQuickItem *quickItemByName(QQuickItem *root, const QString &objectName)
 
 void verifyPageLoads(RulesController *controller)
 {
-    QQuickWidget view;
+    QQuickView view;
     view.resize(760, 520);
-    view.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.rootContext()->setContextProperty(QStringLiteral("rulesController"), controller);
     view.setSource(QUrl(QStringLiteral("qrc:/qml/RulesPage.qml")));
-    QCOMPARE(view.status(), QQuickWidget::Ready);
+    QCOMPARE(view.status(), QQuickView::Ready);
     QVERIFY(view.rootObject());
     QCOMPARE(view.rootObject()->objectName(), QStringLiteral("rulesPage"));
 }
@@ -102,12 +103,12 @@ void RulesPageTest::savesPendingEditsThroughPublicMethod()
     const auto      ruleId = controller.createRule();
     QVERIFY(!ruleId.isEmpty());
 
-    QQuickWidget view;
+    QQuickView view;
     view.resize(760, 520);
-    view.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.rootContext()->setContextProperty(QStringLiteral("rulesController"), &controller);
     view.setSource(QUrl(QStringLiteral("qrc:/qml/RulesPage.qml")));
-    QCOMPARE(view.status(), QQuickWidget::Ready);
+    QCOMPARE(view.status(), QQuickView::Ready);
     auto *root = view.rootObject();
     QVERIFY(root);
 
@@ -151,12 +152,12 @@ void RulesPageTest::conditionValueEditorKeepsFocusWhileTyping()
     const auto      ruleId = controller.createRule();
     QVERIFY(!ruleId.isEmpty());
 
-    QQuickWidget view;
+    QQuickView view;
     view.resize(760, 520);
-    view.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.rootContext()->setContextProperty(QStringLiteral("rulesController"), &controller);
     view.setSource(QUrl(QStringLiteral("qrc:/qml/RulesPage.qml")));
-    QCOMPARE(view.status(), QQuickWidget::Ready);
+    QCOMPARE(view.status(), QQuickView::Ready);
     view.show();
 
     auto *root = qobject_cast<QQuickItem *>(view.rootObject());
@@ -177,7 +178,7 @@ void RulesPageTest::conditionValueEditorKeepsFocusWhileTyping()
     QTRY_VERIFY(valueField->hasActiveFocus());
     QTest::keyClick(&view, Qt::Key_A, Qt::ControlModifier);
     for (const QChar character : QStringLiteral("tag")) {
-        QTest::keyClicks(&view, QString(character));
+        AnyKeep::TestSupport::typeKeys(&view, QString(character));
         QCoreApplication::processEvents();
         QVERIFY(valueField->hasActiveFocus());
     }
@@ -203,12 +204,12 @@ void RulesPageTest::reordersRulesWithSharedAnimation()
     QVERIFY(!secondId.isEmpty());
     QVERIFY(!thirdId.isEmpty());
 
-    QQuickWidget view;
+    QQuickView view;
     view.resize(760, 520);
-    view.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.rootContext()->setContextProperty(QStringLiteral("rulesController"), &controller);
     view.setSource(QUrl(QStringLiteral("qrc:/qml/RulesPage.qml")));
-    QCOMPARE(view.status(), QQuickWidget::Ready);
+    QCOMPARE(view.status(), QQuickView::Ready);
     view.show();
 
     auto *root = qobject_cast<QQuickItem *>(view.rootObject());

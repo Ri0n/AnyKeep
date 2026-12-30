@@ -23,7 +23,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QMessageBox>
+#include "desktopdialogs.h"
 #include <QPointer>
 #include <QProcess>
 #include <QProcessEnvironment>
@@ -89,7 +89,7 @@ void GnomePlugin::notifyError(const QString &msg)
     if (FreedesktopNotifier::notifyError(tr("Error"), msg))
         return;
 
-    QMessageBox::warning(nullptr, tr("Error"), msg);
+    DesktopDialogs::warning(nullptr, tr("Error"), msg);
 }
 
 void GnomePlugin::askEnableShellExtension()
@@ -106,14 +106,13 @@ void GnomePlugin::askEnableShellExtension()
         return;
     settings.setValue(QLatin1String("shellExtensionEnableAsked"), true);
 
-    auto result = QMessageBox::question(nullptr, tr("Enable AnyKeep GNOME Extension"),
+    auto result = DesktopDialogs::question(nullptr, tr("Enable AnyKeep GNOME Extension"),
                                         tr("AnyKeep can enable a native GNOME Shell indicator. "
-                                           "It provides Wayland-friendly access to recent notes."),
-                                        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
-    if (result == QMessageBox::Yes) {
+                                           "It provides Wayland-friendly access to recent notes."));
+    if (result) {
         shellExtensionEnabled = enableShellExtension();
         if (!shellExtensionEnabled) {
-            QMessageBox::warning(nullptr, tr("Enable AnyKeep GNOME Extension"),
+            DesktopDialogs::warning(nullptr, tr("Enable AnyKeep GNOME Extension"),
                                  tr("Failed to enable the AnyKeep GNOME Shell extension. "
                                     "You may need to log out and log back in before enabling it."));
         }

@@ -5,7 +5,6 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQuickItem>
-#include <QQuickWidget>
 #include <QQuickView>
 #include <QStandardItemModel>
 #include <QStyleHints>
@@ -28,8 +27,8 @@ using namespace AnyKeep::TestSupport;
 
 void NotesManagerQmlTest::recentNoteSwipeClosesEveryDeleteAction()
 {
-    QQuickWidget quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(360, 220);
     installThemedIconImageProvider(quick.engine());
 
@@ -292,8 +291,8 @@ void NotesManagerQmlTest::touchNoteCollectionDistinguishesTapScrollAndHold()
 
 void NotesManagerQmlTest::notesManagerOutsideDropRecyclesOrPermanentlyDeletes()
 {
-    QQuickWidget quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(420, 300);
     installThemedIconImageProvider(quick.engine());
 
@@ -415,8 +414,8 @@ void NotesManagerQmlTest::notesManagerOutsideDropRecyclesOrPermanentlyDeletes()
 
 void NotesManagerQmlTest::flatNoteCollectionUsesSharedTreeDragAnimation()
 {
-    QQuickWidget quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(360, 220);
     installThemedIconImageProvider(quick.engine());
 
@@ -555,8 +554,8 @@ void NotesManagerQmlTest::flatNoteCollectionUsesSharedTreeDragAnimation()
 
 void NotesManagerQmlTest::genericReorderUsesOutsideDropHandler()
 {
-    QQuickWidget quick;
-    quick.setResizeMode(QQuickWidget::SizeRootObjectToView);
+    QQuickView quick;
+    quick.setResizeMode(QQuickView::SizeRootObjectToView);
     quick.resize(180, 120);
 
     QQmlComponent component(quick.engine());

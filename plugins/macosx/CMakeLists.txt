@@ -15,6 +15,6 @@ add_anykeep_plugin(
   macosx.qrc
   macosxtray.cpp
   macosxtray.h)
-target_link_libraries(macosx ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui Qt6::Widgets)
+target_link_libraries(macosx ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
 
 install_anykeep_plugin(macosx)

@@ -19,29 +19,19 @@ Contacts:
 E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 */
 
-#ifndef ABOUTDLG_H
-#define ABOUTDLG_H
+#ifndef ABOUTWINDOW_H
+#define ABOUTWINDOW_H
 
-#include <QDialog>
+#include <QQuickView>
 
-namespace Ui {
-class AboutDlg;
-}
-
-class AboutDlg : public QDialog {
+class AboutWindow final : public QQuickView {
     Q_OBJECT
+
 public:
-    AboutDlg(QWidget *parent = nullptr);
-    ~AboutDlg();
+    AboutWindow();
 
 signals:
     void instructionsRequested();
-
-protected:
-    void changeEvent(QEvent *e);
-
-private:
-    Ui::AboutDlg *ui;
 };
 
-#endif // ABOUTDLG_H
+#endif // ABOUTWINDOW_H

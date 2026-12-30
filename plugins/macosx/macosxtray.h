@@ -2,15 +2,15 @@
 #define MACOSXTRAY_H
 
 #include "trayimpl.h"
+#include <QList>
 
 class QAction;
-class QSystemTrayIcon;
 class QTimer;
-class QMenu;
 
 namespace AnyKeep {
 
 class Main;
+class DesktopTrayIcon;
 class PluginHostInterface;
 
 class MacOSXTray : public TrayImpl {
@@ -18,6 +18,7 @@ class MacOSXTray : public TrayImpl {
 public:
     explicit MacOSXTray(Main *anykeep, PluginHostInterface *host, QObject *parent);
     ~MacOSXTray();
+    bool isAvailable() const override;
 
 signals:
 
@@ -31,12 +32,10 @@ private:
     friend class MacOSXPlugin;
     Main                *anykeep;
     PluginHostInterface *host;
-    QSystemTrayIcon     *sti;
+    DesktopTrayIcon     *sti;
     QAction             *actQuit, *actNew, *actAbout, *actOptions, *actManager, *actNetworkStatus;
     QTimer              *menuUpdateTimer;
-    QMenu               *contextMenu;
-    QMenu               *advancedMenu;
-    uint                 menuUpdateHash;
+    QList<QAction *>     noteActions;
 };
 
 }
