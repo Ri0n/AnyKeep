@@ -46,7 +46,7 @@ add_anykeep_plugin(
   baseintegration.qrc)
 
 target_include_directories(baseintegration PRIVATE 3rdparty/qxt)
-target_link_libraries(baseintegration ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
+target_link_libraries(baseintegration PRIVATE ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../commontray/native-tray.cmake")
 anykeep_add_native_tray(baseintegration)
 qt_add_resources(baseintegration "baseintegration_tray_popup"
@@ -55,10 +55,10 @@ qt_add_resources(baseintegration "baseintegration_tray_popup"
                  FILES "${CMAKE_CURRENT_SOURCE_DIR}/tray/DesktopTrayPopup.qml")
 if(UNIX)
   if(APPLE)
-    target_link_libraries(baseintegration "-framework Carbon")
+    target_link_libraries(baseintegration PRIVATE "-framework Carbon")
   elseif(ANYKEEP_ENABLE_X11)
     target_compile_definitions(baseintegration PRIVATE ANYKEEP_ENABLE_X11)
-    target_link_libraries(baseintegration X11::X11)
+    target_link_libraries(baseintegration PRIVATE X11::X11)
   endif()
 endif()
 

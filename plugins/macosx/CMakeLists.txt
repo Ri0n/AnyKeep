@@ -15,7 +15,7 @@ add_anykeep_plugin(
   macosx.qrc
   macosxtray.cpp
   macosxtray.h)
-target_link_libraries(macosx ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
+target_link_libraries(macosx PRIVATE ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../commontray/native-tray.cmake")
 anykeep_add_native_tray(macosx)
 
