@@ -22,6 +22,7 @@
 #include <QDBusPendingReply>
 #include <QDBusServiceWatcher>
 #include <QDBusVariant>
+#include <QUuid>
 #endif
 #ifdef ANYKEEP_TRAY_XCB
 #include <xcb/xcb.h>
@@ -39,6 +40,19 @@ struct IconPixmap {
     QByteArray pixels;
 };
 using IconPixmaps = QList<IconPixmap>;
+struct ToolTip {
+    QString iconName;
+    IconPixmaps icon;
+    QString title;
+    QString description;
+};
+struct MenuEvent {
+    int id = 0;
+    QString name;
+    QDBusVariant data;
+    uint timestamp = 0;
+};
+using MenuEvents = QList<MenuEvent>;
 struct MenuLayout {
     int id = 0;
     QVariantMap properties;
@@ -61,6 +75,34 @@ const QDBusArgument &operator>>(const QDBusArgument &a, IconPixmap &p)
 {
     a.beginStructure();
     a >> p.width >> p.height >> p.pixels;
+    a.endStructure();
+    return a;
+}
+QDBusArgument &operator<<(QDBusArgument &a, const ToolTip &p)
+{
+    a.beginStructure();
+    a << p.iconName << p.icon << p.title << p.description;
+    a.endStructure();
+    return a;
+}
+const QDBusArgument &operator>>(const QDBusArgument &a, ToolTip &p)
+{
+    a.beginStructure();
+    a >> p.iconName >> p.icon >> p.title >> p.description;
+    a.endStructure();
+    return a;
+}
+QDBusArgument &operator<<(QDBusArgument &a, const MenuEvent &p)
+{
+    a.beginStructure();
+    a << p.id << p.name << p.data << p.timestamp;
+    a.endStructure();
+    return a;
+}
+const QDBusArgument &operator>>(const QDBusArgument &a, MenuEvent &p)
+{
+    a.beginStructure();
+    a >> p.id >> p.name >> p.data >> p.timestamp;
     a.endStructure();
     return a;
 }
@@ -98,6 +140,9 @@ const QDBusArgument &operator>>(const QDBusArgument &a, MenuProperties &p)
 
 Q_DECLARE_METATYPE(AnyKeep::TrayDBus::IconPixmap)
 Q_DECLARE_METATYPE(AnyKeep::TrayDBus::IconPixmaps)
+Q_DECLARE_METATYPE(AnyKeep::TrayDBus::ToolTip)
+Q_DECLARE_METATYPE(AnyKeep::TrayDBus::MenuEvent)
+Q_DECLARE_METATYPE(AnyKeep::TrayDBus::MenuEvents)
 Q_DECLARE_METATYPE(AnyKeep::TrayDBus::MenuLayout)
 Q_DECLARE_METATYPE(AnyKeep::TrayDBus::MenuProperties)
 Q_DECLARE_METATYPE(AnyKeep::TrayDBus::MenuPropertyList)
@@ -197,7 +242,27 @@ public slots:
             && actions_[id - 1] && actions_[id - 1]->isEnabled())
             actions_[id - 1]->trigger();
     }
+    QList<int> EventGroup(const AnyKeep::TrayDBus::MenuEvents &events)
+    {
+        QList<int> errors;
+        for (const auto &event : events) {
+            if (event.id > 0 && event.id <= actions_.size())
+                Event(event.id, event.name, event.data, event.timestamp);
+            else
+                errors.append(event.id);
+        }
+        return errors;
+    }
     bool AboutToShow(int) const { return false; }
+    void AboutToShowGroup(const QList<int> &ids, QList<int> &updates, QList<int> &errors) const
+    {
+        updates.clear();
+        errors.clear();
+        for (int id : ids) {
+            if (id < 0 || id > actions_.size())
+                errors.append(id);
+        }
+    }
 
 signals:
     void LayoutUpdated(uint revision, int parent);
@@ -256,6 +321,9 @@ class SniItem final : public QObject {
     Q_PROPERTY(AnyKeep::TrayDBus::IconPixmaps IconPixmap READ pixmaps)
     Q_PROPERTY(QString AttentionIconName READ iconName CONSTANT)
     Q_PROPERTY(QString OverlayIconName READ iconName CONSTANT)
+    Q_PROPERTY(AnyKeep::TrayDBus::IconPixmaps OverlayIconPixmap READ emptyPixmaps CONSTANT)
+    Q_PROPERTY(AnyKeep::TrayDBus::IconPixmaps AttentionIconPixmap READ emptyPixmaps CONSTANT)
+    Q_PROPERTY(AnyKeep::TrayDBus::ToolTip ToolTip READ toolTip)
     Q_PROPERTY(QDBusObjectPath Menu READ menu CONSTANT)
     Q_PROPERTY(bool ItemIsMenu READ itemIsMenu CONSTANT)
 public:
@@ -267,10 +335,12 @@ public:
     int windowId() const { return 0; }
     QString iconName() const { return {}; }
     IconPixmaps pixmaps() const { return pixmaps_; }
+    IconPixmaps emptyPixmaps() const { return {}; }
+    TrayDBus::ToolTip toolTip() const { return {{}, pixmaps_, title_, {}}; }
     QDBusObjectPath menu() const { return QDBusObjectPath(QLatin1String(menuPath)); }
     bool itemIsMenu() const { return false; }
-    void setIcon(const QIcon &icon) { pixmaps_ = iconPixmaps(icon); emit NewIcon(); }
-    void setTitle(const QString &text) { title_ = text; emit NewTitle(); }
+    void setIcon(const QIcon &icon) { pixmaps_ = iconPixmaps(icon); emit NewIcon(); emit NewToolTip(); }
+    void setTitle(const QString &text) { title_ = text; emit NewTitle(); emit NewToolTip(); }
 
 public slots:
     void Activate(int, int) { emit owner_->activated(DesktopTrayIcon::Trigger); }
@@ -281,6 +351,7 @@ public slots:
 signals:
     void NewIcon();
     void NewTitle();
+    void NewToolTip();
 
 private:
     DesktopTrayIcon *owner_;
@@ -465,6 +536,9 @@ public:
 #ifdef ANYKEEP_DBUS_AVAILABLE
         qDBusRegisterMetaType<TrayDBus::IconPixmap>();
         qDBusRegisterMetaType<TrayDBus::IconPixmaps>();
+        qDBusRegisterMetaType<TrayDBus::ToolTip>();
+        qDBusRegisterMetaType<TrayDBus::MenuEvent>();
+        qDBusRegisterMetaType<TrayDBus::MenuEvents>();
         qDBusRegisterMetaType<TrayDBus::MenuLayout>();
         qDBusRegisterMetaType<TrayDBus::MenuProperties>();
         qDBusRegisterMetaType<TrayDBus::MenuPropertyList>();
@@ -503,6 +577,9 @@ public:
             bus_.unregisterObject(QLatin1String(itemPath));
             bus_.unregisterObject(QLatin1String(menuPath));
         }
+        // This tray has its own bus connection. Closing it also removes the
+        // registered SNI service from hosts when the integration is switched.
+        QDBusConnection::disconnectFromBus(connectionName_);
 #endif
     }
 
@@ -653,7 +730,8 @@ private:
         refreshXembed();
     }
 
-    QDBusConnection bus_ = QDBusConnection::sessionBus();
+    const QString connectionName_ = QStringLiteral("anykeep-tray-") + QUuid::createUuid().toString(QUuid::Id128);
+    QDBusConnection bus_ = QDBusConnection::connectToBus(QDBusConnection::SessionBus, connectionName_);
     SniItem item_;
     DBusMenu menu_;
     bool exported_ = false;
