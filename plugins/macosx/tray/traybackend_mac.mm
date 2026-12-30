@@ -10,7 +10,7 @@
 #import <UserNotifications/UserNotifications.h>
 #import <dispatch/dispatch.h>
 
-@interface AnyKeepTrayTarget : NSObject <UNUserNotificationCenterDelegate> {
+@interface ANYKEEP_TRAY_OBJC_CLASS : NSObject <UNUserNotificationCenterDelegate> {
 @public
     AnyKeep::DesktopTrayIcon *owner;
     QList<QPointer<QAction>> actions;
@@ -20,7 +20,7 @@
 - (void)menuAction:(NSMenuItem *)sender;
 @end
 
-@implementation AnyKeepTrayTarget
+@implementation ANYKEEP_TRAY_OBJC_CLASS
 - (void)activate:(id)sender
 {
     Q_UNUSED(sender)
@@ -102,7 +102,7 @@ QString menuText(QString title)
 
 class MacTray final : public TrayBackend {
 public:
-    explicit MacTray(DesktopTrayIcon *owner) : TrayBackend(owner), target_([[AnyKeepTrayTarget alloc] init])
+    explicit MacTray(DesktopTrayIcon *owner) : TrayBackend(owner), target_([[ANYKEEP_TRAY_OBJC_CLASS alloc] init])
     {
         target_->owner = owner;
         [[UNUserNotificationCenter currentNotificationCenter] setDelegate:target_];
@@ -225,7 +225,7 @@ private:
         connections_.clear();
     }
 
-    AnyKeepTrayTarget *target_;
+    ANYKEEP_TRAY_OBJC_CLASS *target_;
     NSStatusItem *item_ = nil;
     NSMenu *menu_ = nil;
     QVector<QMetaObject::Connection> connections_;

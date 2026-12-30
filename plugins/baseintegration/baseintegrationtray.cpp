@@ -22,7 +22,7 @@
 #include "notemanager.h"
 #include "notetitleresolver.h"
 #include "pluginhostinterface.h"
-#include "trayiconutils.h"
+#include "trayiconsetup.h"
 #include "utils.h"
 
 namespace AnyKeep {
@@ -357,7 +357,7 @@ BaseIntegrationTray::BaseIntegrationTray(Main *anykeep, PluginHostInterface *hos
     actNetworkStatus->setEnabled(false);
 
     tray = new DesktopTrayIcon(this);
-    TrayIconUtils::setupSystemTrayIcon(tray, actNetworkStatus);
+    setupNativeTrayIcon(tray, actNetworkStatus);
     auto *searchAction = new QAction(tr("Search notes"), this);
     connect(searchAction, &QAction::triggered, this, [this] { showNoteList(DesktopTrayIcon::Trigger); });
     nativeMenu = tray->setMenuActions({actNetworkStatus, nullptr, searchAction, actNew, nullptr, actManager, actOptions, actAbout,

@@ -4,7 +4,7 @@
 
 namespace AnyKeep {
 
-class TrayBackend {
+class Q_DECL_HIDDEN TrayBackend {
 public:
     explicit TrayBackend(DesktopTrayIcon *owner) : owner_(owner) {}
     virtual ~TrayBackend() = default;
@@ -20,6 +20,6 @@ protected:
     DesktopTrayIcon *const owner_;
 };
 
-std::unique_ptr<TrayBackend> createTrayBackend(DesktopTrayIcon *owner);
+Q_DECL_HIDDEN std::unique_ptr<TrayBackend> createTrayBackend(DesktopTrayIcon *owner);
 
 } // namespace AnyKeep

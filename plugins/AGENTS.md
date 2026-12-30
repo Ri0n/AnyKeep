@@ -38,8 +38,14 @@ availability follows optional Qt/provider dependencies in CMake.
 
 ## XMPP connection indicators across tray implementations
 
-The default and macOS system-tray implementations call
-`TrayIconUtils::setupSystemTrayIcon`, which subscribes to
+The default and macOS system-tray implementations are private to the
+integration plugins. The shared wrapper and status binding are in
+`plugins/commontray/`; Linux and Windows native backends are in
+`plugins/baseintegration/tray/` and the AppKit backend in
+`plugins/macosx/tray/`. Compile the selected backend into the consuming
+plugin via `anykeep_add_native_tray`, never into `libanykeep`.
+
+Both implementations call `setupNativeTrayIcon`, which subscribes to
 `NoteManager::storageChanged` and projects the storage's transport
 connectivity into the tray icon badge, tooltip and read-only menu action.
 A local cache that remains accessible offline must never produce a green

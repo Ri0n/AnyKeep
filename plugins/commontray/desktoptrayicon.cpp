@@ -1,5 +1,5 @@
 #include "desktoptrayicon.h"
-#include "desktop/traybackend.h"
+#include "traybackend.h"
 
 namespace AnyKeep {
 

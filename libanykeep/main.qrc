@@ -107,7 +107,6 @@
         <file alias="MediaStorageSettings.qml">qml/MediaStorageSettings.qml</file>
         <file alias="SettingsWindow.qml">qml/SettingsWindow.qml</file>
         <file alias="DesktopOptionsWindow.qml">qml/DesktopOptionsWindow.qml</file>
-        <file alias="DesktopTrayPopup.qml">qml/DesktopTrayPopup.qml</file>
         <file alias="DesktopChoiceDialog.qml">qml/DesktopChoiceDialog.qml</file>
         <file alias="DesktopFileDialog.qml">qml/DesktopFileDialog.qml</file>
         <file alias="DesktopFolderDialog.qml">qml/DesktopFolderDialog.qml</file>

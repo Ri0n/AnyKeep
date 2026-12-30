@@ -30,7 +30,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include "macosxtray.h"
 #include "notemanager.h"
 #include "pluginhostinterface.h"
-#include "trayiconutils.h"
+#include "trayiconsetup.h"
 #include "utils.h"
 
 typedef QPair<QString, QString> NoteIdent;
@@ -55,7 +55,7 @@ MacOSXTray::MacOSXTray(Main *anykeep, PluginHostInterface *host, QObject *parent
     actManager       = new QAction(QIcon(":/icons/manager"), tr("&Note Manager"), this);
     actNetworkStatus = new QAction(this);
     actNetworkStatus->setEnabled(false);
-    TrayIconUtils::setupSystemTrayIcon(sti, actNetworkStatus);
+    setupNativeTrayIcon(sti, actNetworkStatus);
 
     connect(actQuit, SIGNAL(triggered()), SIGNAL(exitTriggered()));
     connect(actNew, SIGNAL(triggered()), SIGNAL(newNoteTriggered()));

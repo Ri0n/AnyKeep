@@ -1,8 +1,6 @@
 #ifndef ANYKEEP_DESKTOPTRAYICON_H
 #define ANYKEEP_DESKTOPTRAYICON_H
 
-#include "anykeep_export.h"
-
 #include <QIcon>
 #include <QList>
 #include <QObject>
@@ -15,7 +13,7 @@ namespace AnyKeep {
 
 // Platform adapters use stable OS interfaces, not Qt private platform APIs.
 class TrayBackend;
-class ANYKEEP_EXPORT DesktopTrayIcon final : public QObject {
+class Q_DECL_HIDDEN DesktopTrayIcon final : public QObject {
     Q_OBJECT
 public:
     enum ActivationReason { Unknown, Context, DoubleClick, Trigger, MiddleClick };

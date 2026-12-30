@@ -97,6 +97,11 @@ qt_add_resources(settingsqml_test "mobile_storage_settings"
 add_anykeep_test(desktoputilitywindows_test desktoputilitywindows_test.cpp)
 target_include_directories(desktoputilitywindows_test PRIVATE ../plugins)
 target_link_libraries(desktoputilitywindows_test PRIVATE Qt6::Quick)
+# Exercise the plugin-owned popup even when the fallback integration is disabled.
+qt_add_resources(desktoputilitywindows_test "baseintegration_tray_popup_test"
+                 PREFIX "/qml"
+                 BASE "${CMAKE_SOURCE_DIR}/plugins/baseintegration/tray"
+                 FILES "${CMAKE_SOURCE_DIR}/plugins/baseintegration/tray/DesktopTrayPopup.qml")
 set_tests_properties(desktoputilitywindows_test PROPERTIES LABELS "desktop;qml")
 
 add_custom_target(desktop_qml_tests DEPENDS desktoputilitywindows_test desktopnoteeditorhost_test editorqml_test

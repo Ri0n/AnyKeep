@@ -284,9 +284,12 @@ Windows (one rasterized page at a time). PDF rendering is provided by Qt Gui;
 opening or saving a PDF is the fallback when the platform print API is absent.
 Cancellation never triggers the fallback.
 
-The tray adapter uses StatusNotifierItem and DBusMenu on Linux with an XCB
-XEmbed implementation for legacy X11 panels, NSStatusItem on macOS, and
-Shell_NotifyIcon on Windows. The searchable tray popup uses Qt Quick. The
+The native tray adapters live in the integration plugins rather than
+`libanykeep`. BaseIntegration owns StatusNotifierItem and DBusMenu with an XCB
+XEmbed fallback on Linux and Shell_NotifyIcon on Windows. The macOS integration
+owns NSStatusItem; BaseIntegration compiles the same adapter for its macOS
+fallback. A private shared wrapper in `plugins/commontray` is compiled directly
+into each consuming plugin. The searchable tray popup uses Qt Quick. The
 desktop shell does not use QPA or Qt Gui private headers. Widgets,
 QuickWidgets and PrintSupport are no longer required by the application,
 packages or tests.
