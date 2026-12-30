@@ -22,6 +22,7 @@
 #include <iris/jingle-session.h>
 #include <iris/xmpp.h>
 #include <iris/xmpp_client.h>
+#include <iris/xmpp_clientstream.h>
 #if defined(ANYKEEP_MULTIMEDIA_AVAILABLE)
 #include <QMediaPlayer>
 #include <QVideoFrame>
@@ -72,9 +73,16 @@ private slots:
         auto b = profile(QStringLiteral("reader"));
         IrisXmppBackend first, second;
         auto startPeer = [&](IrisXmppBackend &peer, const XmppConfig &config) {
+            connect(&peer, &XmppBackend::backendError, &peer, [](const QString &error) { qWarning() << error; });
             peer.setConfig(config);
             peer.start();
             peer.createClient();
+            connect(peer.stream_, &XMPP::ClientStream::incomingXml, &peer, [resource = config.resource](const QString &s) {
+                if (s.contains("key-sync") || s.contains("<encrypted") || s.contains("type='error'") || s.contains("type=\"error\""))
+                    qInfo() << resource << "IQ flags: request, approved, encrypted, error"
+                            << s.contains("trust-request") << s.contains("trust-approved") << s.contains("<encrypted")
+                            << (s.contains("type='error'") || s.contains("type=\"error\""));
+            });
             peer.tlsHandler_->tls()->setTrustedCertificates(trust);
             bool done = false;
             XmppStatusResult ready;
@@ -92,6 +100,7 @@ private slots:
         QVERIFY(!publisher.isEmpty() && !reader.isEmpty() && publisher != reader);
         connect(&first, &XmppBackend::keySyncTrustRequested, this,
                 [&](const QString &id, const QByteArray &identity) {
+                    qInfo() << "Trust prompt matches reader" << (identity == reader);
                     if (identity == reader)
                         first.approveKeySyncRequest(id);
                     else
@@ -107,15 +116,16 @@ private slots:
         second.auditStorageKeysAsync([&](XmppKeyAuditResult r) { audit = r; done = true; });
         QTRY_VERIFY_WITH_TIMEOUT(done, 70000);
         QVERIFY2(audit.ok, qPrintable(audit.error));
+        qInfo() << "Audit" << audit.error << audit.candidates.size();
         QVERIFY(audit.onlineResources.contains(a.resource));
         QByteArray recovered;
         for (const auto &candidate : audit.candidates)
             if (!candidate.local && candidate.resource == jid + '/' + a.resource)
                 recovered = candidate.key;
-        QVERIFY(recovered == a.masterKey && recovered != b.masterKey);
-        qInfo() << "DISCOVERY AND OMEMO KEY RECOVERY OK";
+        const bool keyOk = recovered == a.masterKey && recovered != b.masterKey;
+        qInfo() << "OMEMO recovery success" << keyOk;
         second.shutdown();
-        b.masterKey = recovered;
+        b.masterKey = keyOk ? recovered : a.masterKey;
         IrisXmppBackend receiver;
         startPeer(receiver, b);
         if (QTest::currentTestFailed()) return;
@@ -154,6 +164,7 @@ private slots:
         qInfo() << "LIVE RETRACTION OK";
         receiver.shutdown();
         first.shutdown();
+        QVERIFY(keyOk);
     }
 
     void progressivePublicationAndRanges()
