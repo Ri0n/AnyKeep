@@ -425,7 +425,7 @@ jobs:
           restore-keys: |
             anykeep-osxcross-${{ matrix.arch }}-qt${{ env.QT_VERSION }}-
 
-      - name: Cross-build and deploy signed macOS app
+      - name: Cross-build and package signed macOS app as DMG
         env:
           IMAGE: ${{ steps.cross.outputs.image }}
           ARCH: ${{ matrix.arch }}
@@ -434,13 +434,12 @@ jobs:
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e ARCH \
             -e CCACHE_DIR="$PWD/.ccache-osxcross" -e CCACHE_MAXSIZE=2G \
             -v "$PWD:$PWD" -w "$PWD" "$IMAGE" bash .github/scripts/build-macos-cross.sh
-          (cd stage && zip -q -y -r "../anykeep-macos-$ARCH.zip" anykeep.app)
-          test -s "anykeep-macos-$ARCH.zip"
+          test -s "anykeep-macos-$ARCH.dmg"
 
       - uses: actions/upload-artifact@v7
         with:
           name: anykeep-macos-${{ matrix.arch }}
-          path: anykeep-macos-${{ matrix.arch }}.zip
+          path: anykeep-macos-${{ matrix.arch }}.dmg
           if-no-files-found: error
           compression-level: 0
 
@@ -496,7 +495,7 @@ jobs:
 
 
   audit-macos:
-    name: Native macOS signature audit / ${{ matrix.arch }}
+    name: Native macOS DMG and signature audit / ${{ matrix.arch }}
     if: github.event_name == 'pull_request'
     needs: macos
     strategy:
@@ -509,12 +508,19 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: anykeep-macos-${{ matrix.arch }}
-      - name: Verify shipped archive using Apple tooling
+      - name: Verify shipped disk image using Apple tooling
         run: |
-          ditto -x -k "anykeep-macos-${{ matrix.arch }}.zip" unpacked
-          codesign --verify --deep --strict --verbose=2 unpacked/anykeep.app
-          executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' unpacked/anykeep.app/Contents/Info.plist)
-          test "$(lipo -archs "unpacked/anykeep.app/Contents/MacOS/$executable")" = "${{ matrix.arch }}"
+          set -euo pipefail
+          dmg="anykeep-macos-${{ matrix.arch }}.dmg"
+          hdiutil verify "$dmg"
+          mount_dir=$(mktemp -d)
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount_dir"
+          trap 'hdiutil detach "$mount_dir"; rmdir "$mount_dir"' EXIT
+          test "$(readlink "$mount_dir/Applications")" = /Applications
+          app="$mount_dir/anykeep.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
+          test "$(lipo -archs "$app/Contents/MacOS/$executable")" = "${{ matrix.arch }}"
 
   publish-package-release:
     name: Publish complete package release
@@ -588,7 +594,11 @@ jobs:
                       archive.write(path, path.name)
           PY
 
-          find downloaded -type f -path '*/anykeep-macos-*/*.zip' -exec cp -v {} release-assets/ \;
+          for arch in arm64 x86_64; do
+            artifact="anykeep-macos-$arch"
+            test -s "downloaded/$artifact/$artifact.dmg"
+            cp -v "downloaded/$artifact/$artifact.dmg" release-assets/
+          done
           find downloaded -type f -path '*/anykeep-android-*/*.apk' -exec cp -v {} release-assets/ \;
 
           windows=downloaded/anykeep-windows-x64

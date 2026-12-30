@@ -42,7 +42,7 @@ These PPAs are for Ubuntu; on Debian, use the Debian release packages instead.
 
 - **Debian 13:** DEB package archive; check the release notes for required dependencies.
 - **Windows:** MSI and interactive EXE installer; MSIX is also available in the release assets.
-- **macOS:** packages for Intel and Apple Silicon.
+- **macOS:** DMG disk images for Intel and Apple Silicon.
 - **Android:** APKs for arm64-v8a and x86_64 (Android 9 or newer).
 
 ## Screenshots
