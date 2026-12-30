@@ -1,0 +1,145 @@
+name: Iris minimum compatibility
+on:
+  push:
+    branches: [test/iris-minimum-298]
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: Linux / ${{ matrix.label }} / system Qt
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache-${{ matrix.ubuntu-version }}
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_MAXSIZE: 750M
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-26.04
+            ubuntu-version: "26.04"
+            label: Ubuntu 26.04
+            build_dir: build/linux-26.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Load dependency versions
+        uses: ./.github/actions/load-dependencies
+
+      - name: Download and install QCA packages
+        uses: ./.github/actions/install-qca-iris-linux
+        with:
+          distribution: ubuntu
+          distribution-version: ${{ matrix.ubuntu-version }}
+          qca-tag: ${{ env.QCA_TAG }}
+          github-token: ${{ github.token }}
+
+      - name: Install system dependencies
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/ubuntu_apt_ci.py install -y --no-install-recommends \
+            build-essential \
+            gettext \
+            gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good \
+            gstreamer1.0-tools \
+            libgl1-mesa-dev \
+            libhunspell-dev \
+            libarchive-dev \
+            libssl-dev \
+            libusrsctp-dev \
+            zlib1g-dev \
+            libx11-dev libxcb1-dev \
+            ninja-build \
+            pkg-config \
+            qml6-module-qtqml-workerscript \
+            qml6-module-qtquick \
+            qml6-module-qtquick-controls \
+            qml6-module-qtquick-dialogs \
+            qml6-module-qtquick-layouts \
+            qml6-module-qtmultimedia \
+            qml6-module-qtquick-templates \
+            qml6-module-qtquick-window \
+            qt6-base-dev \
+            qt6-declarative-dev \
+            qt6-l10n-tools \
+            qt6-multimedia-dev \
+            qt6-svg-dev \
+            qt6-tools-dev \
+            qt6-tools-dev-tools \
+            qtkeychain-qt6-dev \
+            ccache
+
+          # Qt 6.4 on Ubuntu 24.04 uses GStreamer for WAV playback. With
+          # --no-install-recommends, libqt6multimedia6 alone does not bring
+          # the runtime elements required by the real player/suspend tests.
+          for element in audioconvert audioresample wavparse; do
+            gst-inspect-1.0 "$element" >/dev/null
+          done
+
+          # Starting with Ubuntu 26.04, the SVG icon/image plugins are split out
+          # of libqt6svg6. Noble still ships them in libqt6svg6 itself.
+          if apt-cache show qt6-svg-plugins >/dev/null 2>&1; then
+            python3 .github/scripts/ubuntu_apt_ci.py install -y --no-install-recommends qt6-svg-plugins
+          fi
+
+      - name: Restore ccache for Ubuntu ${{ matrix.ubuntu-version }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: anykeep-ccache-ubuntu-${{ matrix.ubuntu-version }}-systemqt-release-v1-${{ github.run_id }}
+          restore-keys: |
+            anykeep-ccache-ubuntu-${{ matrix.ubuntu-version }}-systemqt-release-v1-
+
+      - name: Reset ccache statistics
+        run: |
+          ccache --version
+          ccache --zero-stats
+
+      - name: Report system Qt and compilers
+        run: |
+          qmake6 -query QT_VERSION
+          cc --version
+          c++ --version
+          cmake --version
+
+      - name: Verify desktop Linux rejects bundled QCA
+        run: |
+          if cmake -S . -B build/reject-bundled-qca -DANYKEEP_BUILD_BUNDLED_QCA=ON > build-reject-qca.log 2>&1; then
+            echo 'Desktop Linux unexpectedly accepted a private QCA build' >&2
+            exit 1
+          fi
+          grep -F 'Desktop Linux requires installed QCA' build-reject-qca.log
+
+      - name: Check out Iris v1.6.2
+        uses: actions/checkout@v7
+        with:
+          repository: psi-im/iris
+          ref: 21ded8c0818a7c5d7b6f862efeb2b4eb7f13a02c
+          path: iris-min
+          submodules: recursive
+      - name: Configure
+        run: |
+          cmake -S . -B "${{ matrix.build_dir }}" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DANYKEEP_BUILD_BUNDLED_QCA=OFF \
+            -DANYKEEP_BUILD_BUNDLED_IRIS=ON -DANYKEEP_IRIS_SOURCE_DIR="$PWD/iris-min" \
+            -DANYKEEP_BUILD_BUNDLED_QTKEYCHAIN=OFF \
+            -DANYKEEP_BUILD_BUNDLED_QXMPP=OFF \
+            -DANYKEEP_BUILD_BUNDLED_QCORO=OFF \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DBUILD_TESTING=ON
+
+      - name: Compile XMPP tests
+        run: cmake --build "${{ matrix.build_dir }}" --target irisprosody_test iriskeysync_test --parallel 4
+      - name: Check key sync and live PEP
+        run: |
+          python3 .github/scripts/ubuntu_apt_ci.py install -y --no-install-recommends prosody lua-sec lua-event
+          ctest --test-dir "${{ matrix.build_dir }}" -R '^iriskeysync_test$' --output-on-failure
+          bash tests/run-iris-prosody.sh "${{ matrix.build_dir }}/tests/irisprosody_test"
