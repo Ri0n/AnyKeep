@@ -416,6 +416,6 @@ Still required before calling the feature platform-complete:
 - checkpoint/focus hand-off tests with two live editors of one draft;
 - profiling on large notes with wide tables and deeply nested lists.
 
-QML tests must activate exactly one `QQuickWidget` per interaction and use the
+QML tests must activate exactly one `QQuickView` per interaction and use the
 offscreen clipboard backend in CI. Otherwise asynchronous focus restoration or
 a desktop clipboard manager can masquerade as a history failure.

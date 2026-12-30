@@ -441,18 +441,17 @@ QtObject {
             suppressCursorVisibility = false
             revealBlock(Number(address.blockIndex), address)
         }
-        if (!tryPendingEditorFocus())
-            pendingFocusRetry.restart()
+        if (tryPendingEditorFocus())
+            return true
+        pendingFocusRetry.restart()
         Qt.callLater(function() {
-            if (generation !== editorView.focusRequestGeneration)
+            // A registered delegate may already have fulfilled this request.
+            // Reapplying its original caret after input would move the cursor
+            // back and could reload the live document from the model.
+            if (generation !== editorView.focusRequestGeneration || !editorView.pendingFocusAddress)
                 return
-            const editor = editorView.editorForAddress(address)
-            if (editor)
-                editorView.applyEditorAddress(editor, address)
-            else {
-                editorView.pendingFocusAddress = address
+            if (!editorView.tryPendingEditorFocus())
                 pendingFocusRetry.restart()
-            }
         })
         return true
     }

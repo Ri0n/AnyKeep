@@ -2,16 +2,16 @@
 #define BASEINTEGRATIONTRAY_H
 
 #include <QPointer>
+#include <QSet>
 
-#include <QSystemTrayIcon>
+#include "desktoptrayicon.h"
 #include <functional>
 
 #include "anykeep.h"
 #include "trayimpl.h"
 
-class QMenu;
 class QAction;
-class QWidget;
+class QQuickView;
 
 namespace AnyKeep {
 
@@ -24,15 +24,17 @@ class BaseIntegrationTray : public TrayImpl {
 
     Main                 *anykeep;
     PluginHostInterface  *host;
-    QSystemTrayIcon      *tray;
-    QMenu                *contextMenu;
+    DesktopTrayIcon      *tray;
+    bool                  nativeMenu = false;
     QAction              *actQuit, *actNew, *actAbout, *actOptions, *actManager, *actNetworkStatus;
-    QPointer<QWidget>     currentPopup;
+    QPointer<QQuickView>     currentPopup;
+    QSet<QQuickView *>       popupWindows;
     std::function<void()> notificationAction;
 
 public:
     explicit BaseIntegrationTray(Main *anykeep, PluginHostInterface *host, QObject *parent = 0);
     ~BaseIntegrationTray();
+    bool isAvailable() const override { return tray->isAvailable(); }
     void showNotification(const QString &title, const QString &message, const QString &actionText,
                           std::function<void()> action, bool error);
 
@@ -41,7 +43,7 @@ signals:
 public slots:
 
 private slots:
-    void showNoteList(QSystemTrayIcon::ActivationReason reason);
+    void showNoteList(DesktopTrayIcon::ActivationReason reason);
 };
 
 } // namespace AnyKeep

@@ -6,9 +6,7 @@ project(
   LANGUAGES CXX)
 
 if(NOT DEFINED ANYKEEP_ABI_VERSION)
-  set(ANYKEEP_ABI_VERSION
-      4
-      CACHE STRING "libanykeep ABI version")
+  set(ANYKEEP_ABI_VERSION 5)
 endif()
 
 set(CMAKE_AUTOMOC ON)
@@ -371,6 +369,16 @@ target_compile_definitions(anykeep_core PRIVATE anykeep_EXPORTS)
 add_library(anykeep SHARED ${libanykeep_HDRS} ${libanykeep_PRIVATE_HDRS} ${libanykeep_SRCS} ${libanykeep_UIS}
                            $<TARGET_OBJECTS:anykeep_core> main.qrc)
 generate_export_header(anykeep)
+target_sources(anykeep PRIVATE desktop/printservice.cpp desktop/printservice.h)
+if(APPLE)
+  # Use the osxcross/native C++ driver for Objective-C++ sources as well.
+  set_source_files_properties(desktop/printservice_mac.mm PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-x;objective-c++")
+  target_sources(anykeep PRIVATE desktop/printservice_mac.mm)
+  target_link_libraries(anykeep PRIVATE "-framework AppKit" "-framework PDFKit")
+elseif(WIN32)
+  target_sources(anykeep PRIVATE desktop/printservice_win.cpp)
+  target_link_libraries(anykeep PRIVATE comdlg32 gdi32)
+endif()
 
 set(anykeep_lib
     anykeep
@@ -405,8 +413,8 @@ else()
   set_target_properties(anykeep PROPERTIES PUBLIC_HEADER
                                            "${anykeep_PUBLIC_HDRS};${PROJECT_BINARY_DIR}/anykeep_export.h")
 endif()
-target_link_libraries(anykeep PUBLIC anykeep_core Qt6::Core Qt6::Gui Qt6::Widgets Qt6::PrintSupport)
-target_link_libraries(anykeep PRIVATE Qt6::Network Qt6::Quick Qt6::QuickWidgets Qt6::Qml Qt6::QuickControls2)
+target_link_libraries(anykeep PUBLIC anykeep_core Qt6::Core Qt6::Gui)
+target_link_libraries(anykeep PRIVATE Qt6::Network Qt6::Quick Qt6::Qml Qt6::QuickControls2)
 target_link_libraries(anykeep PRIVATE ${ANYKEEP_QCA_TARGET})
 if(TARGET Qt6::DBus)
   target_link_libraries(anykeep PUBLIC Qt6::DBus)

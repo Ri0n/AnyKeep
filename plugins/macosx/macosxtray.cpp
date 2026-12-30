@@ -20,19 +20,17 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 */
 
 #include <QAction>
-#include <QApplication>
-#include <QMenu>
+#include <QtAlgorithms>
 #include <QMetaType>
 #include <QSettings>
-#include <QStyle>
-#include <QSystemTrayIcon>
 #include <QTimer>
 
 #include "anykeep.h"
+#include "desktoptrayicon.h"
 #include "macosxtray.h"
 #include "notemanager.h"
 #include "pluginhostinterface.h"
-#include "trayiconutils.h"
+#include "trayiconsetup.h"
 #include "utils.h"
 
 typedef QPair<QString, QString> NoteIdent;
@@ -41,14 +39,18 @@ Q_DECLARE_METATYPE(NoteIdent)
 namespace AnyKeep {
 
 MacOSXTray::MacOSXTray(Main *anykeep, PluginHostInterface *host, QObject *parent) :
-    TrayImpl(parent), anykeep(anykeep), host(host), contextMenu(0)
+    TrayImpl(parent), anykeep(anykeep), host(host)
 {
     menuUpdateTimer = new QTimer(this);
     menuUpdateTimer->setInterval(1000);
     menuUpdateTimer->setSingleShot(true);
     connect(menuUpdateTimer, SIGNAL(timeout()), SLOT(rebuildMenu()));
 
-    sti = new QSystemTrayIcon(QIcon::fromTheme("anykeep", QIcon(":/icons/trayicon")), this);
+    sti = new DesktopTrayIcon(this);
+    connect(sti, &DesktopTrayIcon::menuClosed, this, [this] {
+        if (pendingMenuRebuild)
+            rebuildMenu();
+    }, Qt::QueuedConnection);
 
     actQuit          = new QAction(QIcon(":/icons/exit"), tr("&Quit"), this);
     actNew           = new QAction(QIcon(":/icons/new"), tr("&New"), this);
@@ -57,7 +59,7 @@ MacOSXTray::MacOSXTray(Main *anykeep, PluginHostInterface *host, QObject *parent
     actManager       = new QAction(QIcon(":/icons/manager"), tr("&Note Manager"), this);
     actNetworkStatus = new QAction(this);
     actNetworkStatus->setEnabled(false);
-    TrayIconUtils::setupSystemTrayIcon(sti, actNetworkStatus);
+    setupNativeTrayIcon(sti, actNetworkStatus);
 
     connect(actQuit, SIGNAL(triggered()), SIGNAL(exitTriggered()));
     connect(actNew, SIGNAL(triggered()), SIGNAL(newNoteTriggered()));
@@ -65,61 +67,49 @@ MacOSXTray::MacOSXTray(Main *anykeep, PluginHostInterface *host, QObject *parent
     connect(actOptions, SIGNAL(triggered()), SIGNAL(optionsTriggered()));
     connect(actAbout, SIGNAL(triggered()), SIGNAL(aboutTriggered()));
 
-    advancedMenu = new QMenu;
-    advancedMenu->addAction(actNetworkStatus);
-    advancedMenu->addSeparator();
-    advancedMenu->addAction(actOptions);
-    advancedMenu->addAction(actManager);
-    advancedMenu->addAction(actAbout);
-    advancedMenu->addSeparator();
-    advancedMenu->addAction(actQuit);
-    advancedMenu->setTitle(tr("More.."));
-
     connect(host->noteManager(), SIGNAL(storageAdded(NoteStorage::Ptr)), menuUpdateTimer, SLOT(start()));
     connect(host->noteManager(), SIGNAL(storageRemoved(NoteStorage::Ptr)), menuUpdateTimer, SLOT(start()));
     connect(host->noteManager(), SIGNAL(storageChanged(NoteStorage::Ptr)), menuUpdateTimer, SLOT(start()));
-    menuUpdateTimer->start();
+    rebuildMenu();
 }
 
 MacOSXTray::~MacOSXTray()
 {
-    delete contextMenu;
-    delete advancedMenu;
+    delete sti;
 }
+
+bool MacOSXTray::isAvailable() const { return sti->isAvailable(); }
 
 void MacOSXTray::rebuildMenu()
 {
-    uint h = 0;
-    // Native menus provide scrolling when they exceed the available screen.
-    // Do not truncate the data to the preferred number of visible rows.
-    QList<Note> notes = host->noteManager()->noteList();
-    for (int i = 0; i < notes.count(); i++) {
-        h ^= qHash(notes[i].displayTitle());
+    if (sti->isMenuTracking()) {
+        pendingMenuRebuild = true;
+        return;
     }
-
-    if (h == menuUpdateHash) {
-        return; // menu is not changed;
+    pendingMenuRebuild = false;
+    // Native menus scroll and retain every note. Build new actions before
+    // swapping the platform menu so no native item references a deleted action.
+    QList<QAction *> replacement;
+    QList<QAction *> menu {actNew, nullptr};
+    const auto notes = host->noteManager()->noteList();
+    for (const auto &note : notes) {
+        auto *action = new QAction(note.storage() ? note.storage()->noteIcon() : QIcon(),
+                                  host->utilsCuttedDots(note.displayTitle(), 48).replace('&', "&&"), this);
+        action->setData(QVariant::fromValue(NoteIdent(note.storageId(), note.id())));
+        connect(action, &QAction::triggered, this, &MacOSXTray::noteSelected);
+        replacement.append(action);
+        menu.append(action);
     }
-
-    delete sti->contextMenu();
-    QMenu *contextMenu = new QMenu(tr("Notes"));
-    contextMenu->addAction(actNew);
-    contextMenu->addSeparator();
-    for (int i = 0; i < notes.count(); i++) {
-        QAction *act = contextMenu->addAction(notes[i].storage()->noteIcon(),
-                                              host->utilsCuttedDots(notes[i].displayTitle(), 48).replace('&', "&&"));
-        QVariant v;
-        v.setValue<NoteIdent>(NoteIdent(notes[i].storageId(), notes[i].id()));
-        act->setData(v);
-        connect(act, SIGNAL(triggered()), SLOT(noteSelected()));
+    menu += QList<QAction *>{nullptr, actNetworkStatus, actOptions, actManager, actAbout, nullptr, actQuit};
+    if (sti->setMenuActions(menu)) {
+        qDeleteAll(noteActions);
+        noteActions = replacement;
+        sti->show();
+    } else {
+        qDeleteAll(replacement);
+        sti->show();
+        connect(sti, &DesktopTrayIcon::activated, actManager, &QAction::trigger, Qt::UniqueConnection);
     }
-    if (notes.count()) {
-        contextMenu->addSeparator();
-    }
-    contextMenu->addMenu(advancedMenu);
-
-    sti->setContextMenu(contextMenu);
-    sti->show();
 }
 
 void MacOSXTray::noteSelected()

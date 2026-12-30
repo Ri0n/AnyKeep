@@ -324,6 +324,20 @@ macro(windeployqt name)
                     \"windeployqt failed for ${name}: \${_anykeep_windeployqt_result}\n\"
                     \"\${_anykeep_windeployqt_stdout}\n\${_anykeep_windeployqt_stderr}\")
             endif()
+            # windeployqt may include optional widget-backed styles even though
+            # the application explicitly chooses FluentWinUI3 with Fusion fallback.
+            file(REMOVE_RECURSE \"\${CMAKE_INSTALL_PREFIX}/styles\")
+            foreach(_qml_root IN ITEMS qml .)
+                foreach(_style IN ITEMS Controls/Native Controls/Windows Controls/macOS NativeStyle)
+                    file(REMOVE_RECURSE \"\${CMAKE_INSTALL_PREFIX}/\${_qml_root}/QtQuick/\${_style}\")
+                endforeach()
+            endforeach()
+            foreach(_module IN ITEMS Widgets QuickWidgets PrintSupport QuickControls2Native
+                                     QuickControls2Windows QuickControls2WindowsStyleImpl
+                                     QuickControls2Macos QuickControls2MacOSStyleImpl QuickNativeStyle)
+                file(REMOVE \"\${CMAKE_INSTALL_PREFIX}/Qt6\${_module}.dll\"
+                            \"\${CMAKE_INSTALL_PREFIX}/Qt6\${_module}d.dll\")
+            endforeach()
         "
       COMPONENT Runtime)
   endif()

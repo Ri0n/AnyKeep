@@ -18,7 +18,7 @@
 #include "windowgeometryutils.h"
 
 #include <QDebug>
-#include <QFileDialog>
+#include "desktopdialogs.h"
 #include <QJSValue>
 #include <QStandardPaths>
 #include <QDragEnterEvent>
@@ -107,6 +107,7 @@ NotesManagerWindow::NotesManagerWindow(UpdateController *updates, QObject *paren
     }
 
     platformBackend_->setDragSource(window_.data());
+    platformBackend_->setDialogParent(window_.data());
 }
 
 NotesManagerWindow::~NotesManagerWindow()
@@ -249,18 +250,16 @@ bool NotesManagerWindow::requestWorkspaceClose()
 
 QUrl NotesManagerWindow::chooseBackupDirectory(bool destination)
 {
-    return QFileDialog::getExistingDirectoryUrl(
-        nullptr, destination ? tr("Choose backup destination folder") : tr("Choose backup directory"),
-        QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)),
-        QFileDialog::ShowDirsOnly, { QStringLiteral("file") });
+    return DesktopDialogs::chooseDirectory(window_.data(),
+        destination ? tr("Choose backup destination folder") : tr("Choose backup directory"),
+        QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)));
 }
 
 QUrl NotesManagerWindow::chooseBackupArchive()
 {
-    return QFileDialog::getOpenFileUrl(
-        nullptr, tr("Choose backup archive"),
-        QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)),
-        tr("Backup archives (*.zip *.akbackup);;All files (*)"), nullptr, {}, { QStringLiteral("file") });
+    return QUrl::fromLocalFile(DesktopDialogs::getOpenFileName(window_.data(), tr("Choose backup archive"),
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
+        tr("Backup archives (*.zip *.akbackup);;All files (*)")));
 }
 
 void NotesManagerWindow::flushEditorChanges()

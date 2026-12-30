@@ -18,7 +18,7 @@ add_anykeep_plugin(
   cinnamon.h
   cinnamon.qrc)
 
-target_link_libraries(cinnamon ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui Qt6::Widgets)
+target_link_libraries(cinnamon ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
 
 install(
   DIRECTORY applet/${anykeep_cinnamon_applet_uuid}/

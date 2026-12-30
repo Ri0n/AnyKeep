@@ -19,19 +19,16 @@ Contacts:
 E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 */
 
-#include <QApplication>
 #include <QBuffer>
 #include <QColor>
 #include <QDataStream>
 #include <QGuiApplication>
 #include <QLoggingCategory>
 #include <QPalette>
-#ifdef Q_OS_WIN
 #include <QQuickStyle>
-#endif
 #include <QSocketNotifier>
 #include <QStringList>
-#include <QtSingleApplication>
+#include <qtlocalpeer.h>
 #include <csignal>
 #include <cstring>
 #include <iostream>
@@ -100,7 +97,7 @@ QSocketNotifier *installUnixSignalHandlers(QObject *parent)
         char buffer[16];
         while (::read(signalPipe[0], buffer, sizeof(buffer)) > 0) {}
 
-        QApplication::quit();
+        QGuiApplication::quit();
     });
     return notifier;
 }
@@ -135,7 +132,7 @@ void applyNeutralWindowsPalette()
         palette.setColor(group, QPalette::AlternateBase, blendColors(base, text, dark ? 0.06 : 0.035));
     }
 
-    QApplication::setPalette(palette);
+    QGuiApplication::setPalette(palette);
 }
 
 }
@@ -149,6 +146,11 @@ int main(int argc, char *argv[])
     // FluentWinUI3 follows Windows' light/dark appearance. Its unsupported
     // controls automatically fall back to Fusion.
     QQuickStyle::setStyle(QStringLiteral("FluentWinUI3"));
+    QQuickStyle::setFallbackStyle(QStringLiteral("Fusion"));
+#else
+    // The native platform controls can load Qt Widgets through QtQuick.NativeStyle.
+    // Fusion is implemented in Qt Quick and follows the application palette.
+    QQuickStyle::setStyle(QStringLiteral("Fusion"));
 #endif
 
     bool safeMode = false;
@@ -186,19 +188,21 @@ int main(int argc, char *argv[])
         }
     }
 
-    QtSingleApplication a(argc, argv); //, true, SingleApplication::Mode::User, 1000, "xxx");
+    QGuiApplication a(argc, argv);
+    QtLocalPeer peer(&a);
 #ifdef Q_OS_WIN
     applyNeutralWindowsPalette();
 #endif
-    if (a.isRunning()) {
+    if (peer.isClient()) {
         if (safeMode) {
             std::cerr << "AnyKeep is already running. Stop it before starting with --safe-mode.\n";
             return 1;
         }
         QStringList args = a.arguments();
         args.pop_front();
-        if (!args.isEmpty())
-            a.sendMessage(args.join("!anykeep_argdelim!").toUtf8());
+        if (args.isEmpty())
+            args.append(QStringLiteral("--note-manager"));
+        peer.sendMessage(args.join("!anykeep_argdelim!"), 5000);
         return 0;
     }
 
@@ -212,7 +216,7 @@ int main(int argc, char *argv[])
     }
     qca.configureProviders();
 
-    QApplication::setQuitOnLastWindowClosed(false);
+    QGuiApplication::setQuitOnLastWindowClosed(false);
     a.setProperty("anykeepSafeMode", safeMode);
 
 #ifdef Q_OS_UNIX
@@ -224,7 +228,7 @@ int main(int argc, char *argv[])
 #ifdef Q_OS_WIN
         AnyKeep::WindowsTaskbarIntegration taskbarIntegration;
 #endif
-        a.connect(&a, &QtSingleApplication::messageReceived, &anykeep, &AnyKeep::Main::appMessageReceived);
+        a.connect(&peer, &QtLocalPeer::messageReceived, &anykeep, &AnyKeep::Main::appMessageReceived);
         anykeep.parseAppArguments(a.arguments().mid(1));
         return a.exec();
     }

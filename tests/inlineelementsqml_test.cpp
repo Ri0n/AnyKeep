@@ -1,7 +1,8 @@
+#include "quicktestsupport.h"
 #include <QDate>
 #include <QJSValue>
 #include <QQuickItem>
-#include <QQuickWidget>
+#include <QQuickView>
 #include <QtTest>
 
 #include <algorithm>
@@ -111,7 +112,7 @@ private slots:
         host.resize(700, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -136,7 +137,7 @@ private slots:
         host.resize(520, 320);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -172,7 +173,7 @@ private slots:
         host.resize(520, 320);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -188,10 +189,10 @@ private slots:
         QTRY_VERIFY(body->hasActiveFocus());
 
         body->setProperty("cursorPosition", start);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Right);
+        QTest::keyClick(host.quickView(), Qt::Key_Right);
         QTRY_COMPARE(body->property("cursorPosition").toInt(), end);
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Left);
+        QTest::keyClick(host.quickView(), Qt::Key_Left);
         QTRY_COMPARE(body->property("cursorPosition").toInt(), start);
 
         // Cursor placement from the left cannot leave the caret in the source
@@ -217,7 +218,7 @@ private slots:
         host.resize(520, 320);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -233,25 +234,25 @@ private slots:
         QTRY_VERIFY(body->hasActiveFocus());
 
         body->setProperty("cursorPosition", start);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Right, Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Right, Qt::ShiftModifier);
         QTRY_COMPARE(body->property("selectionStart").toInt(), start);
         QTRY_COMPARE(body->property("selectionEnd").toInt(), end);
         QTRY_COMPARE(body->property("cursorPosition").toInt(), end);
 
         // Contracting the selection back into the widget drops it as one
         // atomic unit instead of selecting nine of its ten source characters.
-        QTest::keyClick(host.quickWidget(), Qt::Key_Left, Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Left, Qt::ShiftModifier);
         QTRY_COMPARE(body->property("selectionStart").toInt(), start);
         QTRY_COMPARE(body->property("selectionEnd").toInt(), start);
         QTRY_COMPARE(body->property("cursorPosition").toInt(), start);
 
         body->setProperty("cursorPosition", end);
-        QTest::keyClick(host.quickWidget(), Qt::Key_Left, Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Left, Qt::ShiftModifier);
         QTRY_COMPARE(body->property("selectionStart").toInt(), start);
         QTRY_COMPARE(body->property("selectionEnd").toInt(), end);
         QTRY_COMPARE(body->property("cursorPosition").toInt(), start);
 
-        QTest::keyClick(host.quickWidget(), Qt::Key_Right, Qt::ShiftModifier);
+        QTest::keyClick(host.quickView(), Qt::Key_Right, Qt::ShiftModifier);
         QTRY_COMPARE(body->property("selectionStart").toInt(), end);
         QTRY_COMPARE(body->property("selectionEnd").toInt(), end);
         QTRY_COMPARE(body->property("cursorPosition").toInt(), end);
@@ -269,7 +270,7 @@ private slots:
         host.resize(520, 320);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -324,7 +325,7 @@ private slots:
         host.resize(520, 320);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -358,7 +359,7 @@ private slots:
         // The first ordinary character is intercepted before TextArea inserts
         // it. Separator + character are inserted atomically, so the date never
         // turns into the invalid token "2030-12-31x".
-        QTest::keyClicks(host.quickWidget(), QStringLiteral("x"));
+        typeKeys(host.quickView(), QStringLiteral("x"));
         QTRY_COMPARE(currentPlainText(body), QStringLiteral("before 2030-12-31 x"));
         QTRY_VERIFY(editor.text().contains(QStringLiteral("before 2030-12-31 x")));
         refreshInlineLayer(layer);
@@ -376,7 +377,7 @@ private slots:
         host.resize(520, 420);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -421,7 +422,7 @@ private slots:
         host.resize(520, 320);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -434,7 +435,7 @@ private slots:
         QTRY_VERIFY(body->hasActiveFocus());
         body->setProperty("cursorPosition", currentPlainText(body).size());
 
-        QTest::keyClicks(host.quickWidget(), QStringLiteral(","));
+        typeKeys(host.quickView(), QStringLiteral(","));
         QTRY_COMPARE(currentPlainText(body), QStringLiteral("before 2030-12-31,"));
         QTRY_VERIFY(editor.text().contains(QStringLiteral("before 2030-12-31,")));
         refreshInlineLayer(layer);
@@ -453,7 +454,7 @@ private slots:
         host.resize(520, 320);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QQuickItem *body = nullptr;
         QTRY_VERIFY((body = textEditorForBlock(root, 1)));
@@ -493,7 +494,7 @@ private slots:
         host.resize(520, 360);
         host.show();
 
-        auto *root = qobject_cast<QQuickItem *>(host.quickWidget()->rootObject());
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
         QVERIFY(root);
         QCOMPARE(editor.model()->blockTypeAt(1), int(NoteBlockModel::Table));
         QList<QQuickItem *> cells;

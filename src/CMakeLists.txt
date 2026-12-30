@@ -33,14 +33,11 @@ if(WIN32)
   set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${EXECUTABLE_OUTPUT_PATH}")
 endif()
 
-target_link_libraries(${PROJECT_NAME} ${anykeep_lib} QtSingleApplication)
+target_link_libraries(${PROJECT_NAME} ${anykeep_lib} QtSingleApplication Qt6::QuickControls2)
 if(WIN32)
   target_link_libraries(${PROJECT_NAME} shell32 ole32)
 endif()
 
-if(WIN32)
-  target_link_libraries(${PROJECT_NAME} Qt6::QuickControls2)
-endif()
 
 if(WIN32)
   install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "." COMPONENT Executable)

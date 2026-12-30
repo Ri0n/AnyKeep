@@ -4,7 +4,6 @@
 #include <QKeyEvent>
 #include <QQmlContext>
 #include <QQuickView>
-#include <QQuickWidget>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -69,37 +68,37 @@ private slots:
 
     void listKeysReachFocusedDocument_data()
     {
-        QTest::addColumn<bool>("embedded");
+        QTest::addColumn<bool>("fixture");
         QTest::addColumn<int>("key");
         QTest::addColumn<quint32>("scan");
         QTest::addColumn<quint32>("virtualKey");
         QTest::addColumn<int>("listType");
         QTest::addColumn<QString>("paragraph");
         const int types[] = { NoteBlockModel::NumberedList, NoteBlockModel::BulletList, NoteBlockModel::CheckList };
-        for (bool embedded : { true, false }) {
+        for (bool fixture : { true, false }) {
             for (int i = 0; i < 3; ++i) {
-                const auto name = QByteArray(embedded ? "widget-" : "window-") + QByteArray::number(7 + i);
+                const auto name = QByteArray(fixture ? "fixture-" : "window-") + QByteArray::number(7 + i);
                 QTest::newRow(name.constData())
-                    << embedded << int(Qt::Key_7 + i) << quint32(0) << quint32(0) << types[i] << QString();
+                    << fixture << int(Qt::Key_7 + i) << quint32(0) << quint32(0) << types[i] << QString();
                 QTest::newRow((name + "-paragraph").constData())
-                    << embedded << int(Qt::Key_7 + i) << quint32(0) << quint32(0) << types[i]
+                    << fixture << int(Qt::Key_7 + i) << quint32(0) << quint32(0) << types[i]
                     << QStringLiteral("Paragraph");
 #if defined(Q_OS_WIN)
                 const int us[] = { Qt::Key_Ampersand, Qt::Key_Asterisk, Qt::Key_ParenLeft };
                 const int ru[] = { Qt::Key_Question, Qt::Key_Asterisk, Qt::Key_ParenLeft };
                 QTest::newRow((name + "-us-native").constData())
-                    << embedded << us[i] << quint32(0x08 + i) << quint32(0x37 + i) << types[i] << QString();
+                    << fixture << us[i] << quint32(0x08 + i) << quint32(0x37 + i) << types[i] << QString();
                 QTest::newRow((name + "-ru-native").constData())
-                    << embedded << ru[i] << quint32(0x08 + i) << quint32(0x37 + i) << types[i] << QString();
+                    << fixture << ru[i] << quint32(0x08 + i) << quint32(0x37 + i) << types[i] << QString();
 #elif defined(Q_OS_MACOS)
                 const quint32 codes[] = { 0x1a, 0x1c, 0x19 };
                 QTest::newRow((name + "-native").constData())
-                    << embedded << int(Qt::Key_unknown) << quint32(0) << codes[i] << types[i] << QString();
+                    << fixture << int(Qt::Key_unknown) << quint32(0) << codes[i] << types[i] << QString();
 #elif defined(Q_OS_LINUX)
                 if (QGuiApplication::platformName() == QLatin1String("xcb")
                     || QGuiApplication::platformName().startsWith(QLatin1String("wayland")))
                     QTest::newRow((name + "-native").constData())
-                        << embedded << int(Qt::Key_unknown) << quint32(16 + i) << quint32(0) << types[i] << QString();
+                        << fixture << int(Qt::Key_unknown) << quint32(16 + i) << quint32(0) << types[i] << QString();
 #endif
             }
         }
@@ -107,7 +106,7 @@ private slots:
 
     void listKeysReachFocusedDocument()
     {
-        QFETCH(bool, embedded);
+        QFETCH(bool, fixture);
         QFETCH(int, key);
         QFETCH(quint32, scan);
         QFETCH(quint32, virtualKey);
@@ -122,22 +121,21 @@ private slots:
         if (!paragraph.isEmpty())
             editor.model()->setBlockText(1, paragraph);
 
-        // Also exercise a pure Quick window: production manager/standalone
-        // windows do not instantiate DesktopNoteEditorHost at all.
+        // Exercise the keyboard path through both the editor fixture and a raw Quick window.
         std::unique_ptr<DesktopNoteEditorHost> host;
         std::unique_ptr<QQuickView>            window;
         DesktopEditorPlatformBackend           platform(&editor);
         QQuickItem                            *root;
         QQuickWindow                          *quickWindow;
         QObject                               *receiver;
-        if (embedded) {
+        if (fixture) {
             host = std::make_unique<DesktopNoteEditorHost>(&editor);
             host->resize(640, 480);
             host->show();
-            QCOMPARE(host->quickWidget()->status(), QQuickWidget::Ready);
-            root        = host->quickWidget()->rootObject();
-            quickWindow = host->quickWidget()->quickWindow();
-            receiver    = host->quickWidget();
+            QCOMPARE(host->quickView()->status(), QQuickView::Ready);
+            root        = host->quickView()->rootObject();
+            quickWindow = host->quickView();
+            receiver    = host->quickView();
         } else {
             window = std::make_unique<QQuickView>();
             window->setResizeMode(QQuickView::SizeRootObjectToView);
@@ -162,7 +160,7 @@ private slots:
         };
         QTRY_VERIFY(findBody());
         if (host)
-            host->quickWidget()->setFocus();
+            host->quickView()->requestActivate();
         const auto modifiers = Qt::ControlModifier | Qt::ShiftModifier;
         QQuickItem outsideDocument(root);
         outsideDocument.forceActiveFocus();
@@ -263,11 +261,11 @@ private slots:
         QSignalSpy            lost(&host, &DesktopNoteEditorHost::focusLost);
 
         QFocusEvent focusIn(QEvent::FocusIn, Qt::OtherFocusReason);
-        QCoreApplication::sendEvent(host.quickWidget(), &focusIn);
+        QCoreApplication::sendEvent(host.quickView(), &focusIn);
         QCOMPARE(received.size(), 1);
 
         QFocusEvent focusOut(QEvent::FocusOut, Qt::OtherFocusReason);
-        QCoreApplication::sendEvent(host.quickWidget(), &focusOut);
+        QCoreApplication::sendEvent(host.quickView(), &focusOut);
         QCOMPARE(lost.size(), 1);
     }
 };

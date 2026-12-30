@@ -37,8 +37,17 @@ Item {
                                        ? localError : (ruleModel ? String(ruleModel.errorString || "") : "")
 
     objectName: "rulesPage"
-    implicitWidth: 680
-    implicitHeight: 400
+    // The preferred size leaves space for the rule list and editor side by side.
+    // Keep both panes usable at the window's minimum size, too.
+    implicitWidth: Math.max(680, ruleListPane.SplitView.preferredWidth
+                            + editorPane.SplitView.minimumWidth + 3 * split.anchors.margins)
+    implicitHeight: Math.max(ruleListPane.SplitView.preferredHeight,
+                             editorStack.implicitHeight + 2 * editorStack.anchors.margins)
+                    + 2 * split.anchors.margins
+    Layout.minimumWidth: Math.max(680, ruleListPane.SplitView.minimumWidth
+                                  + editorPane.SplitView.minimumWidth + 3 * split.anchors.margins)
+    Layout.minimumHeight: Math.max(ruleListPane.SplitView.minimumHeight, editorPane.SplitView.minimumHeight)
+                          + 2 * split.anchors.margins
 
     SystemPalette {
         id: applicationPalette
@@ -247,9 +256,10 @@ Item {
     }
 
     SplitView {
+        id: split
         anchors.fill: parent
         anchors.margins: 8
-        orientation: width >= 680 ? Qt.Horizontal : Qt.Vertical
+        orientation: root.width >= 680 ? Qt.Horizontal : Qt.Vertical
 
         Frame {
             id: ruleListPane
@@ -383,8 +393,10 @@ Item {
 
                                 Label {
                                     anchors.centerIn: parent
+                                    objectName: "ruleDragHandleIcon-" + rowDelegate.itemId
                                     text: "☰"
-                                    color: rowDelegate.palette.mid
+                                    color: rowDelegate.highlighted ? rowDelegate.palette.highlightedText
+                                                                   : rowDelegate.palette.text
                                     font.pixelSize: 16
                                 }
                                 Reorder.ReorderDragHandle {
@@ -451,269 +463,329 @@ Item {
         Frame {
             id: editorPane
 
-            // SplitView owns this pane's width. Deriving an implicit width
-            // from the ScrollView would feed its availableWidth back into the
-            // Frame's implicitWidth calculation.
+            // The editor's hints are independent of its assigned SplitView width.
             implicitWidth: 0
+            SplitView.minimumWidth: editorStack.implicitWidth + 2 * editorStack.anchors.margins
+            SplitView.minimumHeight: editorStack.Layout.minimumHeight + 2 * editorStack.anchors.margins
             SplitView.fillWidth: true
             SplitView.fillHeight: true
             padding: 0
 
-            ScrollView {
-                id: editorScroll
-
+            StackLayout {
+                id: editorStack
                 anchors.fill: parent
-                clip: true
-                contentWidth: availableWidth
+                anchors.margins: 12
+                currentIndex: root.selectedRuleId.length === 0 ? 0 : 1
+
+                Label {
+                    Layout.alignment: Qt.AlignTop
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
+                    text: qsTr("Select a rule, or add a new one.")
+                    horizontalAlignment: Text.AlignHCenter
+                    color: applicationPalette.placeholderText
+                    wrapMode: Text.WordWrap
+                }
 
                 ColumnLayout {
-                    width: editorScroll.availableWidth
                     spacing: 10
 
-                    Label {
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.margins: 16
-                        visible: root.selectedRuleId.length === 0
-                        text: qsTr("Select a rule, or add a new one.")
-                        horizontalAlignment: Text.AlignHCenter
-                        color: applicationPalette.placeholderText
+                        Layout.minimumHeight: implicitHeight
+
+                        Label { text: qsTr("Name") }
+                        TextField {
+                            id: nameField
+
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 12 * font.pixelSize
+                            text: root.editedName
+                            placeholderText: qsTr("Rule name")
+                            onTextEdited: {
+                                root.editedName = text
+                                root.dirty = true
+                            }
+                        }
                     }
 
-                    ColumnLayout {
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.margins: 12
-                        visible: root.selectedRuleId.length > 0
-                        spacing: 10
+                        Layout.minimumHeight: implicitHeight
 
-                        RowLayout {
-                            Layout.fillWidth: true
+                        Label { text: qsTr("Match") }
+                        ComboBox {
+                            id: combinerBox
 
-                            Label { text: qsTr("Name") }
-                            TextField {
-                                id: nameField
+                            implicitContentWidthPolicy: ComboBox.WidestText
+                            Layout.preferredWidth: Math.max(150, implicitWidth)
+                            model: [
+                                { value: 0, label: qsTr("All conditions") },
+                                { value: 1, label: qsTr("Any condition") }
+                            ]
+                            textRole: "label"
+                            valueRole: "value"
+                            currentIndex: root.indexForValue(model, root.editedCombiner)
+                            onActivated: function(index) {
+                                root.editedCombiner = Number(model[index].value)
+                                root.dirty = true
+                            }
+                        }
+                        Item { Layout.fillWidth: true }
+                        CheckBox {
+                            id: stopProcessingCheck
 
+                            text: qsTr("Stop after this rule")
+                            checked: root.editedStopProcessing
+                            onToggled: {
+                                root.editedStopProcessing = checked
+                                root.dirty = true
+                            }
+                        }
+                    }
+
+                    TabBar {
+                        id: ruleEditorTabs
+                        objectName: "ruleEditorTabs"
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: implicitWidth
+                        Layout.minimumHeight: implicitHeight
+
+                        TabButton { text: qsTr("Conditions") }
+                        TabButton { text: qsTr("Actions") }
+                    }
+
+                    StackLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        currentIndex: ruleEditorTabs.currentIndex
+
+                        ColumnLayout {
+                            objectName: "ruleConditionsPage"
+
+                            // Only the variable-length list scrolls. Editing and
+                            // adding conditions never hides the rule's buttons.
+                            ScrollView {
+                                id: conditionScroll
                                 Layout.fillWidth: true
-                                text: root.editedName
-                                placeholderText: qsTr("Rule name")
-                                onTextEdited: {
-                                    root.editedName = text
-                                    root.dirty = true
-                                }
-                            }
-                        }
+                                Layout.fillHeight: true
+                                Layout.preferredWidth: conditionsList.implicitWidth + conditionBar.implicitWidth
+                                Layout.minimumHeight: conditionRows.count > 0 && conditionRows.itemAt(0)
+                                    ? conditionRows.itemAt(0).implicitHeight : addConditionButton.implicitHeight
+                                Layout.preferredHeight: 3 * Layout.minimumHeight + 2 * conditionsList.spacing
+                                clip: true
+                                contentWidth: availableWidth
+                                contentHeight: conditionsList.implicitHeight
+                                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                                ScrollBar.vertical: ScrollBar { id: conditionBar }
 
-                        RowLayout {
-                            Layout.fillWidth: true
+                                ColumnLayout {
+                                    id: conditionsList
+                                    width: conditionScroll.availableWidth
+                                    spacing: 6
 
-                            Label { text: qsTr("Match") }
-                            ComboBox {
-                                id: combinerBox
+                                    Repeater {
+                                        id: conditionRows
+                                        model: root.editedConditions
 
-                                Layout.preferredWidth: 150
-                                model: [
-                                    { value: 0, label: qsTr("All conditions") },
-                                    { value: 1, label: qsTr("Any condition") }
-                                ]
-                                textRole: "label"
-                                valueRole: "value"
-                                currentIndex: root.indexForValue(model, root.editedCombiner)
-                                onActivated: function(index) {
-                                    root.editedCombiner = Number(model[index].value)
-                                    root.dirty = true
-                                }
-                            }
-                            Item { Layout.fillWidth: true }
-                            CheckBox {
-                                id: stopProcessingCheck
+                                        delegate: RowLayout {
+                                            id: conditionRow
 
-                                text: qsTr("Stop after this rule")
-                                checked: root.editedStopProcessing
-                                onToggled: {
-                                    root.editedStopProcessing = checked
-                                    root.dirty = true
-                                }
-                            }
-                        }
+                                            required property int index
+                                            required property var modelData
+                                            readonly property var condition: modelData
 
-                        GroupBox {
-                            title: qsTr("Conditions")
-                            Layout.fillWidth: true
-
-                            ColumnLayout {
-                                anchors.fill: parent
-                                spacing: 6
-
-                                Repeater {
-                                    model: root.editedConditions
-
-                                    delegate: RowLayout {
-                                        id: conditionRow
-
-                                        required property int index
-                                        required property var modelData
-                                        readonly property var condition: modelData
-
-                                        Layout.fillWidth: true
-
-                                        ComboBox {
-                                            Layout.preferredWidth: 170
-                                            model: root.conditionKinds
-                                            textRole: "label"
-                                            valueRole: "value"
-                                            currentIndex: root.indexForValue(root.conditionKinds,
-                                                                             Number(condition.kind))
-                                            onActivated: function(index) {
-                                                root.replaceCondition(parent.index,
-                                                                      { kind: Number(model[index].value) })
-                                            }
-                                        }
-                                        TextField {
-                                            objectName: "ruleConditionValue-" + conditionRow.index
-                                            Layout.fillWidth: true
-                                            text: String(condition.value || "")
-                                            placeholderText: qsTr("Value")
-                                            onTextEdited: root.editConditionValue(conditionRow.index, text)
-                                        }
-                                        CheckBox {
-                                            //: Negates this rule condition (boolean NOT).
-                                            text: qsTr("Not")
-                                            checked: Boolean(condition.negated)
-                                            onToggled: root.replaceCondition(parent.index, { negated: checked })
-                                        }
-                                        ToolButton {
-                                            text: "−"
-                                            enabled: root.editedConditions.length > 1
-                                            Accessible.name: qsTr("Remove condition")
-                                            onClicked: root.removeCondition(parent.index)
-                                        }
-                                    }
-                                }
-
-                                Button {
-                                    text: qsTr("Add condition")
-                                    onClicked: root.addCondition()
-                                }
-                            }
-                        }
-
-                        GroupBox {
-                            title: qsTr("Actions")
-                            Layout.fillWidth: true
-
-                            ColumnLayout {
-                                anchors.fill: parent
-                                spacing: 6
-
-                                Repeater {
-                                    model: root.editedActions
-
-                                    delegate: ColumnLayout {
-                                        required property int index
-                                        required property var modelData
-                                        readonly property var action: modelData
-
-                                        Layout.fillWidth: true
-                                        spacing: 4
-
-                                        RowLayout {
                                             Layout.fillWidth: true
 
                                             ComboBox {
-                                                Layout.preferredWidth: 190
-                                                model: root.actionKinds
+                                                implicitContentWidthPolicy: ComboBox.WidestText
+                                                Layout.preferredWidth: Math.max(170, implicitWidth)
+                                                model: root.conditionKinds
                                                 textRole: "label"
                                                 valueRole: "value"
-                                                currentIndex: root.indexForValue(root.actionKinds,
-                                                                                 Number(action.kind))
+                                                currentIndex: root.indexForValue(root.conditionKinds,
+                                                                                 Number(condition.kind))
                                                 onActivated: function(index) {
-                                                    root.replaceAction(parent.parent.index,
-                                                                       root.defaultAction(model[index].value))
+                                                    root.replaceCondition(parent.index,
+                                                                          { kind: Number(model[index].value) })
                                                 }
                                             }
-                                            Item { Layout.fillWidth: true }
+                                            TextField {
+                                                objectName: "ruleConditionValue-" + conditionRow.index
+                                                Layout.fillWidth: true
+                                                Layout.preferredWidth: 10 * font.pixelSize
+                                                text: String(condition.value || "")
+                                                placeholderText: qsTr("Value")
+                                                onTextEdited: root.editConditionValue(conditionRow.index, text)
+                                            }
+                                            CheckBox {
+                                                //: Negates this rule condition (boolean NOT).
+                                                text: qsTr("Not")
+                                                checked: Boolean(condition.negated)
+                                                onToggled: root.replaceCondition(parent.index, { negated: checked })
+                                            }
                                             ToolButton {
                                                 text: "−"
-                                                enabled: root.editedActions.length > 1
-                                                Accessible.name: qsTr("Remove action")
-                                                onClicked: root.removeAction(parent.parent.index)
+                                                enabled: root.editedConditions.length > 1
+                                                Accessible.name: qsTr("Remove condition")
+                                                onClicked: root.removeCondition(parent.index)
                                             }
-                                        }
-
-                                        ComboBox {
-                                            Layout.fillWidth: true
-                                            visible: Number(action.kind) === 0
-                                            model: root.ruleModel ? root.ruleModel.folderChoices : []
-                                            textRole: "label"
-                                            valueRole: "id"
-                                            currentIndex: root.indexForValue(root.ruleModel
-                                                                             ? root.ruleModel.folderChoices : [],
-                                                                             String(action.folderId || ""), "id")
-                                            onActivated: function(index) {
-                                                root.replaceAction(parent.index,
-                                                                   { folderId: String(model[index].id || "") })
-                                            }
-                                        }
-
-                                        ComboBox {
-                                            Layout.fillWidth: true
-                                            visible: Number(action.kind) === 1
-                                            model: root.ruleModel ? root.ruleModel.storageChoices : []
-                                            textRole: "label"
-                                            valueRole: "id"
-                                            currentIndex: root.indexForValue(root.ruleModel
-                                                                             ? root.ruleModel.storageChoices : [],
-                                                                             String(action.storageId || ""), "id")
-                                            onActivated: function(index) {
-                                                root.replaceAction(parent.index,
-                                                                   { storageId: String(model[index].id || "") })
-                                            }
-                                        }
-
-                                        Label {
-                                            Layout.fillWidth: true
-                                            visible: Number(action.kind) === 2
-                                            text: qsTr("Encryption enforcement will be added with the encryption policy.")
-                                            color: applicationPalette.placeholderText
-                                            wrapMode: Text.Wrap
                                         }
                                     }
                                 }
+                            }
 
-                                Button {
-                                    text: qsTr("Add action")
-                                    onClicked: root.addAction()
+                            Button {
+                                id: addConditionButton
+                                Layout.minimumHeight: implicitHeight
+                                text: qsTr("Add condition")
+                                onClicked: root.addCondition()
+                            }
+                        }
+
+                        ColumnLayout {
+                            objectName: "ruleActionsPage"
+
+                            ScrollView {
+                                id: actionScroll
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Layout.preferredWidth: actionsList.implicitWidth + actionBar.implicitWidth
+                                Layout.minimumHeight: Math.max(2 * addActionButton.implicitHeight + actionsList.spacing,
+                                    actionRows.count > 0 && actionRows.itemAt(0) ? actionRows.itemAt(0).implicitHeight : 0)
+                                Layout.preferredHeight: Layout.minimumHeight + addActionButton.implicitHeight + actionsList.spacing
+                                clip: true
+                                contentWidth: availableWidth
+                                contentHeight: actionsList.implicitHeight
+                                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                                ScrollBar.vertical: ScrollBar { id: actionBar }
+
+                                ColumnLayout {
+                                    id: actionsList
+                                    width: actionScroll.availableWidth
+                                    spacing: 6
+
+                                    Repeater {
+                                        id: actionRows
+                                        model: root.editedActions
+
+                                        delegate: ColumnLayout {
+                                            required property int index
+                                            required property var modelData
+                                            readonly property var action: modelData
+
+                                            Layout.fillWidth: true
+                                            spacing: 4
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+
+                                                ComboBox {
+                                                    implicitContentWidthPolicy: ComboBox.WidestText
+                                                    Layout.preferredWidth: Math.max(190, implicitWidth)
+                                                    model: root.actionKinds
+                                                    textRole: "label"
+                                                    valueRole: "value"
+                                                    currentIndex: root.indexForValue(root.actionKinds,
+                                                                                     Number(action.kind))
+                                                    onActivated: function(index) {
+                                                        root.replaceAction(parent.parent.index,
+                                                                           root.defaultAction(model[index].value))
+                                                    }
+                                                }
+                                                Item { Layout.fillWidth: true }
+                                                ToolButton {
+                                                    text: "−"
+                                                    enabled: root.editedActions.length > 1
+                                                    Accessible.name: qsTr("Remove action")
+                                                    onClicked: root.removeAction(parent.parent.index)
+                                                }
+                                            }
+
+                                            ComboBox {
+                                                Layout.fillWidth: true
+                                                Layout.preferredWidth: 0
+                                                visible: Number(action.kind) === 0
+                                                model: root.ruleModel ? root.ruleModel.folderChoices : []
+                                                textRole: "label"
+                                                valueRole: "id"
+                                                currentIndex: root.indexForValue(root.ruleModel
+                                                                                 ? root.ruleModel.folderChoices : [],
+                                                                                 String(action.folderId || ""), "id")
+                                                onActivated: function(index) {
+                                                    root.replaceAction(parent.index,
+                                                                       { folderId: String(model[index].id || "") })
+                                                }
+                                            }
+
+                                            ComboBox {
+                                                Layout.fillWidth: true
+                                                Layout.preferredWidth: 0
+                                                visible: Number(action.kind) === 1
+                                                model: root.ruleModel ? root.ruleModel.storageChoices : []
+                                                textRole: "label"
+                                                valueRole: "id"
+                                                currentIndex: root.indexForValue(root.ruleModel
+                                                                                 ? root.ruleModel.storageChoices : [],
+                                                                                 String(action.storageId || ""), "id")
+                                                onActivated: function(index) {
+                                                    root.replaceAction(parent.index,
+                                                                       { storageId: String(model[index].id || "") })
+                                                }
+                                            }
+
+                                            Label {
+                                                Layout.fillWidth: true
+                                                Layout.preferredWidth: 0
+                                                visible: Number(action.kind) === 2
+                                                text: qsTr("Encryption enforcement will be added with the encryption policy.")
+                                                color: applicationPalette.placeholderText
+                                                wrapMode: Text.Wrap
+                                            }
+                                        }
+                                    }
                                 }
                             }
+
+                            Button {
+                                id: addActionButton
+                                Layout.minimumHeight: implicitHeight
+                                text: qsTr("Add action")
+                                onClicked: root.addAction()
+                            }
                         }
+                    }
 
-                        Label {
-                            Layout.fillWidth: true
-                            visible: root.visibleError.length > 0
-                            text: root.visibleError
-                            color: applicationPalette.text
-                            wrapMode: Text.Wrap
+                    Label {
+                        Layout.fillWidth: true
+                        Layout.minimumHeight: implicitHeight
+                        Layout.preferredWidth: 0
+                        visible: root.visibleError.length > 0
+                        text: root.visibleError
+                        color: applicationPalette.text
+                        wrapMode: Text.Wrap
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumHeight: implicitHeight
+
+                        Button {
+                            objectName: "saveRuleButton"
+                            text: qsTr("Save rule")
+                            enabled: root.dirty
+                            onClicked: root.saveCurrent()
                         }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-
-                            Button {
-                                objectName: "saveRuleButton"
-                                text: qsTr("Save rule")
-                                enabled: root.dirty
-                                onClicked: root.saveCurrent()
-                            }
-                            Button {
-                                text: qsTr("Revert")
-                                enabled: root.dirty
-                                onClicked: root.loadRule(root.selectedRuleId)
-                            }
-                            Item { Layout.fillWidth: true }
-                            Button {
-                                objectName: "removeRuleButton"
-                                text: qsTr("Remove rule")
-                                onClicked: root.removeSelectedRule()
-                            }
+                        Button {
+                            text: qsTr("Revert")
+                            enabled: root.dirty
+                            onClicked: root.loadRule(root.selectedRuleId)
+                        }
+                        Item { Layout.fillWidth: true }
+                        Button {
+                            objectName: "removeRuleButton"
+                            text: qsTr("Remove rule")
+                            onClicked: root.removeSelectedRule()
                         }
                     }
                 }

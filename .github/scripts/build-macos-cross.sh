@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and stage the application with target libraries only.
+# Build, deploy and package the application with target libraries only.
 set -euo pipefail
 target=$(cat macos-target.txt)
 case "$ARCH" in arm64|x86_64) ;; *) exit 2 ;; esac
@@ -85,7 +85,7 @@ test -d "$app"
 frameworks="$app/Contents/Frameworks"
 # Use the same canonical PlugIns directory as Qt and QCA. A separate
 # lowercase plugins directory would collide on case-insensitive APFS,
-# changing the signed resource paths when the ZIP is unpacked.
+# changing the signed resource paths when the DMG is mounted.
 app_plugins="$app/Contents/PlugIns/anykeep"
 providers="$app/Contents/PlugIns/qca3-qt6/crypto"
 mkdir -p "$frameworks" "$app_plugins" "$providers" "$app/Contents/Resources/licenses"
@@ -108,8 +108,24 @@ args=("$app" /opt/qt-target/current "$ARCH" "$target" "$install_name_tool"
       --qt-host /opt/qt-host/current --qml-root "$PWD/libanykeep/qml"
       --qml-module QtQuick.Controls --sqlite)
 python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}"
+# The toolkit stages the entire QtQuick import tree, including unused styles
+# which depend on Qt Widgets. The desktop explicitly selects Fusion instead.
+# Remove the unused widget-backed style modules and their frameworks before
+# signing; the toolkit's final audit rejects any unresolved Mach-O imports.
+qml="$app/Contents/Resources/qml/QtQuick"
+rm -rf "$app/Contents/PlugIns/styles"
+rm -rf "$qml/Controls/Native" "$qml/Controls/macOS" "$qml/Controls/Windows" "$qml/NativeStyle"
+for module in QtQuickControls2Native QtQuickControls2Macos QtQuickControls2MacOSStyleImpl \
+              QtQuickControls2Windows QtQuickControls2WindowsStyleImpl QtQuickNativeStyle \
+              QtWidgets QtQuickWidgets QtPrintSupport; do
+  rm -rf "$frameworks/$module.framework"
+done
+if find "$app/Contents" -name 'QtWidgets.framework' -o -name 'QtQuickWidgets.framework' -o -name 'QtPrintSupport.framework' | grep -q .; then
+  echo "Unexpected Qt Widgets framework in app bundle" >&2
+  exit 1
+fi
 # Reject collisions before signing: a case-sensitive Linux staging tree
-# must survive extraction onto the default macOS filesystem unchanged.
+# must survive packaging into a macOS disk image unchanged.
 python3 - "$app" <<'PY'
 import os
 import sys
@@ -125,3 +141,23 @@ for directory, dirs, files in os.walk(sys.argv[1]):
 PY
 rcodesign sign "$app"
 python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}" --verify-only
+
+# Use the DMG writer provided by the pinned ci-toolkit osxcross image.
+# It generates a compressed read-only HFS+ image with an Applications link,
+# without mounting anything or requiring a privileged container.
+dmg="$PWD/anykeep-macos-$ARCH.dmg"
+zapp dmg --no-config --app "$app" --title AnyKeep --format udzo --out "$dmg"
+test -s "$dmg"
+# Check the UDIF trailer on Linux. The PR packaging workflow also mounts
+# the shipped image on macOS and verifies its contents with Apple tooling.
+python3 - "$dmg" <<'PYDMG'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+with path.open("rb") as stream:
+    stream.seek(-512, 2)
+    if stream.read(4) != b"koly":
+        raise SystemExit(f"Missing UDIF trailer: {path}")
+print(path, path.stat().st_size, "bytes")
+PYDMG

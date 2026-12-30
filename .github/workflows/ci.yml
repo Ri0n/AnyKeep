@@ -189,6 +189,24 @@ jobs:
       - name: Test
         run: ctest --test-dir build/windows --output-on-failure --timeout 180
 
+      - name: Verify Windows package does not depend on Qt Widgets
+        run: |
+          $prefix = "$pwd/build/windows-widget-free-check"
+          cmake --install build/windows --prefix $prefix
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binaries = Get-ChildItem $prefix -Recurse -File |
+            Where-Object { $_.Extension -in '.exe', '.dll' }
+          foreach ($binary in $binaries) {
+            if ($binary.Name -match '^Qt6(Widgets|QuickWidgets|PrintSupport)d?\.dll$') {
+              throw "Unexpected Qt Widgets runtime: $($binary.FullName)"
+            }
+            $imports = & dumpbin /NOLOGO /DEPENDENTS $binary.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Unable to inspect $($binary.FullName)" }
+            if ($imports -match '^\s+Qt6(Widgets|QuickWidgets|PrintSupport)d?\.dll\s*$') {
+              throw "Unexpected Qt Widgets dependency: $($binary.FullName)"
+            }
+          }
+
       - name: Verify packaged Windows crypto providers
         run: |
           $runtimePrefix = "$pwd/build/windows-runtime-check"
@@ -292,12 +310,13 @@ jobs:
             libssl-dev \
             libusrsctp-dev \
             zlib1g-dev \
-            libx11-dev \
+            libx11-dev libxcb1-dev \
             ninja-build \
             pkg-config \
             qml6-module-qtqml-workerscript \
             qml6-module-qtquick \
             qml6-module-qtquick-controls \
+            qml6-module-qtquick-dialogs \
             qml6-module-qtquick-layouts \
             qml6-module-qtmultimedia \
             qml6-module-qtquick-templates \
@@ -368,6 +387,21 @@ jobs:
 
       - name: Build
         run: cmake --build "${{ matrix.build_dir }}" --parallel 4
+
+      - name: Verify desktop and test executables do not link Qt Widgets
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' binary; do
+            if readelf -h "$binary" >/dev/null 2>&1; then
+              dependencies="$(ldd "$binary" 2>/dev/null || true)"
+              if grep -E 'libQt6(Widgets|QuickWidgets|PrintSupport)\.so' <<< "$dependencies"; then
+                echo "Unexpected Qt Widgets dependency: $binary" >&2
+                exit 1
+              fi
+            fi
+          done < <(find "${{ matrix.build_dir }}" -type f \
+            \( -name 'anykeep' -o -name 'libanykeep*.so*' -o -name '*_test' -o -path '*/plugins/*.so' \) -print0)
 
       - name: Report Ubuntu ccache statistics
         if: always()

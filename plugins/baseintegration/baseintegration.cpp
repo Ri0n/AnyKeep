@@ -3,7 +3,6 @@
 #include <QScreen>
 #include <QSettings>
 #include <QTimer>
-#include <QWidget>
 #include <QWindow>
 #include <QtPlugin>
 #include <utility>
@@ -23,7 +22,7 @@ namespace AnyKeep {
 static const QLatin1String stickyGeometryGroup("baseintegration/stickyPresentations");
 
 #ifdef ANYKEEP_ENABLE_X11
-static void prepareX11StickyWindowHints(QWidget *window)
+static void prepareX11StickyWindowHints(QWindow *window)
 {
     if (!window || QGuiApplication::platformName() != QLatin1String("xcb"))
         return;
@@ -47,7 +46,7 @@ static void prepareX11StickyWindowHints(QWidget *window)
     XCloseDisplay(display);
 }
 
-static void applyX11StickyWindowHints(QWidget *window)
+static void applyX11StickyWindowHints(QWindow *window)
 {
     if (!window || QGuiApplication::platformName() != QLatin1String("xcb"))
         return;
@@ -88,7 +87,9 @@ BaseIntegration::BaseIntegration(QObject *parent) :
 
 BaseIntegration::~BaseIntegration()
 {
-    for (auto window : std::as_const(stickyWindows))
+    // Destruction also invokes each window's destroyed handler.
+    const auto windows = std::exchange(stickyWindows, {});
+    for (auto window : windows)
         delete window;
 }
 
@@ -164,16 +165,23 @@ bool BaseIntegration::presentStickyNote(const QUuid &stickyId, const QRect &pref
     }
 
     const bool restoring = !preferredGeometry.isValid();
-    auto      *window    = new StickyNoteWindow(stickyId, stickyNotes);
-    if (restoring)
-        window->setAttribute(Qt::WA_ShowWithoutActivating);
+    auto      *window    = new StickyNoteWindow(stickyId, stickyNotes, restoring);
+    if (window->status() != QQuickView::Ready) {
+        delete window;
+        return false;
+    }
     window->setGeometry(geometry);
     connect(window, &StickyNoteWindow::geometryCommitted, this, [stickyId](const QRect &rect) {
         QSettings settings;
         settings.beginGroup(stickyGeometryGroup);
         settings.setValue(stickyId.toString(QUuid::WithoutBraces), rect);
     });
-    connect(window, &QObject::destroyed, this, [this, stickyId] { stickyWindows.remove(stickyId); });
+    connect(window, &QObject::destroyed, this, [this, stickyId] {
+        // A replacement may have been inserted before the deferred deletion
+        // of the previous presentation completed.
+        if (stickyWindows.value(stickyId).isNull())
+            stickyWindows.remove(stickyId);
+    });
     stickyWindows.insert(stickyId, window);
 #ifdef ANYKEEP_ENABLE_X11
     prepareX11StickyWindowHints(window);

@@ -15,6 +15,6 @@ public:
 
 } // namespace AnyKeep
 
-Q_DECLARE_INTERFACE(AnyKeep::TrayInterface, "com.rion-soft.AnyKeep.TrayInterface/1.1")
+Q_DECLARE_INTERFACE(AnyKeep::TrayInterface, "com.rion-soft.AnyKeep.TrayInterface/1.2")
 
 #endif // TRAYINTERFACE_H

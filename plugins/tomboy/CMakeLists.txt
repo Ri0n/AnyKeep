@@ -25,6 +25,6 @@ add_anykeep_plugin(
   tomboynoteformat.h
   tomboystorage.cpp
   tomboystorage.h)
-target_link_libraries(tomboy ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Xml)
+target_link_libraries(tomboy ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui Qt6::Xml)
 
 install_anykeep_plugin(tomboy)

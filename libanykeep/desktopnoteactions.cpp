@@ -2,17 +2,20 @@
 
 #include "noteeditor.h"
 
-#include <QDialog>
+#include "desktopdialogs.h"
+#include "desktop/printservice.h"
+
+#include <QGuiApplication>
 #include <QFile>
-#include <QFileDialog>
-#include <QPrintDialog>
-#include <QPrinter>
 #include <QStandardPaths>
 #include <QTextDocument>
 
 namespace AnyKeep {
 
-DesktopNoteActions::DesktopNoteActions(QObject *parent) : QObject(parent) {}
+DesktopNoteActions::DesktopNoteActions(QObject *parent) : QObject(parent), printService_(new PrintService(this))
+{
+    connect(printService_, &PrintService::failed, this, &DesktopNoteActions::operationFailed);
+}
 
 void DesktopNoteActions::setEditor(NoteEditor *editor) { editor_ = editor; }
 
@@ -21,29 +24,12 @@ bool DesktopNoteActions::printNote()
     if (!editor_ || editor_->text().isEmpty())
         return false;
 
-    static QPrinter::OutputFormat lastFormat = QPrinter::NativeFormat;
-    static QString                lastOutputFileName;
-    static QString                lastPrinterName;
-    QPrinter                      printer;
-    if (!lastPrinterName.isEmpty())
-        printer.setPrinterName(lastPrinterName);
-    printer.setOutputFileName(lastOutputFileName);
-    printer.setOutputFormat(lastFormat);
-
-    QPrintDialog dialog(&printer);
-    if (dialog.exec() != QDialog::Accepted)
-        return false;
-
     QTextDocument document;
     if (editor_->isMarkdown())
         document.setMarkdown(editor_->text(), QTextDocument::MarkdownDialectGitHub);
     else
         document.setPlainText(editor_->text());
-    document.print(&printer);
-    lastOutputFileName = printer.outputFileName();
-    lastFormat         = printer.outputFormat();
-    lastPrinterName    = printer.printerName();
-    return true;
+    return printService_->print(document, QGuiApplication::focusWindow());
 }
 
 bool DesktopNoteActions::exportNote()
@@ -55,7 +41,7 @@ bool DesktopNoteActions::exportNote()
     const QString htmlFilter = tr("HTML files (*.html)");
     QStringList   filters { textFilter, htmlFilter };
     if (exportFileName_.isEmpty() || !QFile::exists(exportFileName_)) {
-        exportFileName_ = QFileDialog::getSaveFileName(
+        exportFileName_ = DesktopDialogs::getSaveFileName(
             nullptr, tr("Export Note"), QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
             filters.join(QStringLiteral(";;")), &exportFilter_);
     }

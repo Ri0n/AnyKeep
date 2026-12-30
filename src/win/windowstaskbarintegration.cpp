@@ -6,7 +6,7 @@
 #include "notesindex.h"
 #include "utils.h"
 
-#include <QApplication>
+#include <QGuiApplication>
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QCryptographicHash>

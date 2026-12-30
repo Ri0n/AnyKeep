@@ -48,7 +48,7 @@ private:
  *
  * Android uses the application's active Qt Quick window. Desktop presents
  * recovery and trust requests in a standalone Quick window, including when
- * AnyKeep is currently represented only by its tray or QWidget shell.
+ * AnyKeep is currently represented only by its tray or desktop window.
  */
 class XmppDialogPresenter final : public QObject {
     Q_OBJECT

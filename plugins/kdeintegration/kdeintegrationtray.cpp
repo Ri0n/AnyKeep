@@ -18,7 +18,6 @@
 #include "anykeep.h"
 #include "kdeintegrationtray.h"
 #include "notemanager.h"
-#include "trayiconutils.h"
 
 namespace AnyKeep {
 

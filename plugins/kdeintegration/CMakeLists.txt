@@ -211,7 +211,6 @@ target_link_libraries(
   anykeep
   Qt6::Core
   Qt6::Gui
-  Qt6::Widgets
   Qt6::DBus
   KF6::ConfigGui
   KF6::GlobalAccel

@@ -17,7 +17,7 @@ without moving those headers.
 | Media list/viewer | `medialistmodel.*`, `mediaviewer.*`, `mediaplaybacksession.*` | `mediaplaybacksuspend_test` |
 | Storage/cache/media | `notestorage.*`, `ptfstorage.*`, `filestorage.*`, `fileremotecachestore.*`, `localmediastore.*` | `ptfstorage_test`, `fileremotecachestore_test`, `localmediastore_test` |
 | Plugin hosting | `pluginhost*`, `pluginmanager.*`, `pluginmetadata.*`, `bundledpluginregistry.*` | `pluginmetadata_test` plus plugin-specific tests |
-| Desktop host | `anykeep.*`, `desktopnoteeditorhost.*`, `desktopnoteactions.*`, window/widget classes | `desktopnoteeditorhost_test` and relevant QML tests |
+| Desktop host | `anykeep.*`, `notedialog.*`, `notesmanagerwindow.*`, `desktopnoteactions.*`, window classes | `desktopnoteeditorhost_test` and relevant QML tests |
 
 ## Boundaries
 
@@ -32,7 +32,7 @@ without moving those headers.
   Production shells must obtain it through `DraftManager::acquireEditor()`;
   do not create a parallel editor and synchronize it through DraftStore.
 - Only `NoteBlockEditorImpl` is an editor view for cursor/history state.
-  Window/QWidget/QML shell roots must not register as document views.
+  Window/QML shell roots must not register as document views.
 - Retargeting changes persistence route only. It must not change the draft UUID
   or destructively convert the canonical document; target-format conversion is
   a publication-boundary operation.

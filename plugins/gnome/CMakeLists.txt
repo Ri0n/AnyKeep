@@ -29,7 +29,7 @@ add_anykeep_plugin(
   SOURCES
   ${_gnome_sources})
 
-target_link_libraries(gnome ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui Qt6::Widgets)
+target_link_libraries(gnome ${EXTRA_LINK_TARGET} Qt6::Core Qt6::Gui)
 if(ANYKEEP_ENABLE_X11 AND UNIXLIKE)
   target_compile_definitions(gnome PRIVATE ANYKEEP_ENABLE_X11)
   target_link_libraries(gnome X11::X11)

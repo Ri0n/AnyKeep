@@ -14,10 +14,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
 include(AnyKeepMacro)
 set(APP_NAME anykeep)
-# Shared media references now carry an in-process lifetime lease.
-set(ANYKEEP_ABI_VERSION
-    4
-    CACHE STRING "libanykeep ABI version")
+# The Qt Widgets-free desktop removes legacy public methods and changes the tray ABI.
+set(ANYKEEP_ABI_VERSION 5)
 message(STATUS "Version: ${APP_NAME}-${ANYKEEP_VERSION}")
 message(STATUS "libanykeep ABI version: ${ANYKEEP_ABI_VERSION}")
 project(
@@ -164,13 +162,10 @@ set(QT_COMPONENTS
     Quick
     QuickControls2
     Svg)
-if(QT_SINGLE_APPLICATION_WIDGET)
-  list(APPEND QT_COMPONENTS Widgets)
-endif()
 if(ANYKEEP_BUILD_MOBILE)
   find_package(Qt6 ${ANYKEEP_DEP_QT_MINIMUM_MOBILE} REQUIRED ${QT_COMPONENTS} COMPONENTS Xml)
 else()
-  find_package(Qt6 ${ANYKEEP_DEP_QT_MINIMUM_DESKTOP} REQUIRED COMPONENTS ${QT_COMPONENTS} Widgets PrintSupport QuickWidgets)
+  find_package(Qt6 ${ANYKEEP_DEP_QT_MINIMUM_DESKTOP} REQUIRED COMPONENTS ${QT_COMPONENTS})
 endif()
 include(GNUInstallDirs)
 
@@ -458,7 +453,7 @@ function(anykeep_configure_iris_target target)
 endfunction()
 
 # Android uses the shared editor, models, storage contracts and settings controllers, but links only anykeep_core.
-# Desktop-only window, tray and native integration shells stay in the shared Widgets library.
+# Desktop-only window, tray and native integration shells stay in the shared Qt Quick desktop library.
 if(ANYKEEP_BUILD_MOBILE)
   qt_standard_project_setup()
   set(PLUGINSDIR "plugins")

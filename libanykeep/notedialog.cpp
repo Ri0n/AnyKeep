@@ -162,6 +162,7 @@ NoteDialog::NoteDialog(const Note &note, Main *main, const QUuid &draftId, Mode 
     speechController_->setProvider(main_->pluginManager()->speechRecognitionProvider());
     main_->pluginManager()->attachEditorPlatformBackend(platformBackend_);
     platformBackend_->setDragSource(this);
+    platformBackend_->setDialogParent(this);
     platformBackend_->setEditorFont(main_->editorFont());
     platformBackend_->setTitleHighlightColor(main_->titleHighlightColor());
     connect(main_, &Main::editorFontChanged, platformBackend_, &EditorPlatformBackend::setEditorFont);

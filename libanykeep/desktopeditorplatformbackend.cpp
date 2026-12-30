@@ -14,16 +14,15 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QDrag>
-#include <QFileDialog>
+#include "desktopdialogs.h"
 #include <QFileInfo>
 #include <QImage>
-#include <QMessageBox>
+
 #include <QMetaObject>
 #include <QMimeData>
 #include <QPair>
 #include <QPixmap>
 #include <QProcess>
-#include <QPushButton>
 #include <QRunnable>
 #include <QSaveFile>
 #include <QSettings>
@@ -32,7 +31,8 @@
 #include <QThreadPool>
 #include <QTimer>
 #include <QUrl>
-#include <QWidget>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QWindow>
 
 #include <algorithm>
@@ -173,8 +173,8 @@ namespace {
     bool cursorIsOutsideWindow(QObject *source)
     {
         const QPoint cursor = QCursor::pos();
-        if (auto *widget = qobject_cast<QWidget *>(source)) {
-            const QWidget *window = widget->window();
+        if (auto *item = qobject_cast<QQuickItem *>(source)) {
+            const QWindow *window = item->window();
             return window && !window->frameGeometry().contains(cursor);
         }
         if (auto *window = qobject_cast<QWindow *>(source))
@@ -284,7 +284,7 @@ DesktopEditorPlatformBackend::DesktopEditorPlatformBackend(NoteEditor *editor, Q
 
 DesktopEditorPlatformBackend::~DesktopEditorPlatformBackend() = default;
 
-void DesktopEditorPlatformBackend::setDialogParent(QWidget *parent) { dialogParent_ = parent; }
+void DesktopEditorPlatformBackend::setDialogParent(QWindow *parent) { dialogParent_ = parent; }
 
 bool DesktopEditorPlatformBackend::chooseFileImportMode(const QString &fileName, MediaFileImportMode *mode)
 {
@@ -292,18 +292,13 @@ bool DesktopEditorPlatformBackend::chooseFileImportMode(const QString &fileName,
         return false;
 
     const auto choice = fileImportChoice(QFileInfo(fileName).fileName());
-    QMessageBox dialog(QMessageBox::Question, choice.title, choice.question, QMessageBox::NoButton, dialogParent_);
-    dialog.setInformativeText(choice.explanation);
-    auto *copyButton = dialog.addButton(choice.copy, QMessageBox::AcceptRole);
-    auto *keepButton = dialog.addButton(choice.keep, QMessageBox::ActionRole);
-    dialog.addButton(QMessageBox::Cancel);
-    dialog.exec();
-
-    if (dialog.clickedButton() == copyButton) {
+    const auto selected = DesktopDialogs::choose(choice.title, choice.question + QStringLiteral("\n\n") + choice.explanation,
+                                                {choice.copy, choice.keep, tr("Cancel")}, 0, dialogParent_);
+    if (selected == 0) {
         *mode = MediaFileImportMode::CopyIntoStore;
         return true;
     }
-    if (dialog.clickedButton() == keepButton) {
+    if (selected == 1) {
         *mode = MediaFileImportMode::KeepInPlace;
         return true;
     }
@@ -317,21 +312,17 @@ bool DesktopEditorPlatformBackend::chooseSaveMode(const QString &fileName, bool 
     if (!keepOnlySavedFile)
         return false;
 
-    QMessageBox dialog(QMessageBox::Question, tr("Save file"),
-                       tr("Keep %1 only at the new location?").arg(QFileInfo(fileName).fileName()),
-                       QMessageBox::NoButton, dialogParent_);
-    dialog.setInformativeText(tr("AnyKeep can keep its encrypted copy as well. Without it, notes use the saved file, "
-                                 "which then has to remain available and unchanged."));
-    auto *copyButton = dialog.addButton(tr("Keep encrypted copy too"), QMessageBox::AcceptRole);
-    auto *moveButton = dialog.addButton(tr("Keep only the saved file"), QMessageBox::ActionRole);
-    dialog.addButton(QMessageBox::Cancel);
-    dialog.exec();
-
-    if (dialog.clickedButton() == copyButton) {
+    const auto selected = DesktopDialogs::choose(tr("Save file"),
+                       tr("Keep %1 only at the new location?").arg(QFileInfo(fileName).fileName())
+                       + QStringLiteral("\n\n")
+                       + tr("AnyKeep can keep its encrypted copy as well. Without it, notes use the saved file, "
+                            "which then has to remain available and unchanged."),
+                       {tr("Keep encrypted copy too"), tr("Keep only the saved file"), tr("Cancel")}, 0, dialogParent_);
+    if (selected == 0) {
         *keepOnlySavedFile = false;
         return true;
     }
-    if (dialog.clickedButton() == moveButton) {
+    if (selected == 1) {
         *keepOnlySavedFile = true;
         return true;
     }
@@ -477,7 +468,7 @@ bool DesktopEditorPlatformBackend::insertMedia(int row)
     if (!canInsertMedia())
         return false;
     const QString fileName
-        = QFileDialog::getOpenFileName(dialogParent_, tr("Insert media"), QString(),
+        = DesktopDialogs::getOpenFileName(dialogParent_, tr("Insert media"), QString(),
                                        tr("Media files (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg *.mp3 *.wav *.ogg "
                                           "*.flac *.m4a *.aac *.mp4 *.m4v *.webm *.mov *.mkv *.avi);;All files (*)"));
     if (fileName.isEmpty())
@@ -492,7 +483,7 @@ bool DesktopEditorPlatformBackend::insertAttachment(int row)
 {
     if (!canInsertAttachments() || !editor())
         return false;
-    const QString fileName = QFileDialog::getOpenFileName(dialogParent_, tr("Attach file"));
+    const QString fileName = DesktopDialogs::getOpenFileName(dialogParent_, tr("Attach file"));
     if (fileName.isEmpty())
         return false;
     MediaFileImportMode mode;
@@ -629,7 +620,7 @@ void DesktopEditorPlatformBackend::saveAttachmentAs(const QString &url)
     const QString         name      = MediaListModel::fileName(*reference);
     const QString         initialPath
         = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(name);
-    const QString fileName = QFileDialog::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
+    const QString fileName = DesktopDialogs::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
     if (fileName.isEmpty())
         return;
     if (!LocalMediaStore::instance()->contains(*reference)) {
@@ -673,7 +664,7 @@ void DesktopEditorPlatformBackend::saveMediaAs(QObject *modelObject, const QStri
     auto factory = model->sourceFactory(row);
     const auto initialPath = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
                                  .filePath(MediaListModel::fileName(item.reference));
-    const auto path = QFileDialog::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
+    const auto path = DesktopDialogs::getSaveFileName(dialogParent_, tr("Save Attached File As"), initialPath);
     if (!path.isEmpty())
         exportMediaCopy(item.reference, std::move(factory), QUrl::fromLocalFile(path));
 }
@@ -705,7 +696,7 @@ void DesktopEditorPlatformBackend::moveAttachmentOutOfStore(const QString &url)
     const auto initialPath
         = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(MediaListModel::fileName(reference));
     const auto path
-        = QFileDialog::getSaveFileName(dialogParent_, tr("Move File out of Encrypted Storage"), initialPath);
+        = DesktopDialogs::getSaveFileName(dialogParent_, tr("Move File out of Encrypted Storage"), initialPath);
     if (!path.isEmpty())
         moveAttachmentToFileAsync(reference, path, url);
 }
