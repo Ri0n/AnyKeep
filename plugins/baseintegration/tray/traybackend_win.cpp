@@ -3,6 +3,7 @@
 #include <QImage>
 #include <QPixmap>
 #include <cstring>
+#include <string>
 
 #include <windows.h>
 #include <shellapi.h>
@@ -16,15 +17,22 @@ class WindowsTray final : public TrayBackend {
 public:
     explicit WindowsTray(DesktopTrayIcon *owner) : TrayBackend(owner)
     {
-        instance_ = GetModuleHandleW(nullptr);
+        // The window procedure lives in the integration module, not the
+        // executable. Register a class owned by this tray's actual module.
+        if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               reinterpret_cast<LPCWSTR>(&WindowsTray::windowProc), &instance_))
+            return;
+        windowClass_ = L"AnyKeepNativeTrayWindow-" + std::to_wstring(reinterpret_cast<quintptr>(this));
         WNDCLASSW wc {};
         wc.hInstance = instance_;
         wc.lpfnWndProc = &WindowsTray::windowProc;
-        wc.lpszClassName = windowClass;
-        RegisterClassW(&wc);
-        window_ = CreateWindowExW(WS_EX_TOOLWINDOW, windowClass, L"", WS_POPUP, 0, 0, 0, 0,
-                                  nullptr, nullptr, instance_, this);
+        wc.lpszClassName = windowClass_.c_str();
+        classAtom_ = RegisterClassW(&wc);
+        if (!classAtom_)
+            return;
         taskbarCreated_ = RegisterWindowMessageW(L"TaskbarCreated");
+        window_ = CreateWindowExW(WS_EX_TOOLWINDOW, windowClass_.c_str(), L"", WS_POPUP, 0, 0, 0, 0,
+                                  nullptr, nullptr, instance_, this);
     }
 
     ~WindowsTray() override
@@ -37,6 +45,8 @@ public:
             DestroyIcon(icon_);
         if (window_)
             DestroyWindow(window_);
+        if (classAtom_)
+            UnregisterClassW(windowClass_.c_str(), instance_);
     }
 
     void show() override
@@ -108,7 +118,6 @@ public:
     }
 
 private:
-    static constexpr auto windowClass = L"AnyKeepNativeTrayWindow";
     static constexpr UINT callbackMessage = WM_APP + 1;
 
     template<size_t N>
@@ -161,6 +170,7 @@ private:
         if (self) {
             if (self->taskbarCreated_ && message == self->taskbarCreated_) {
                 self->registered_ = false;
+                self->suppressRelease_ = false;
                 self->registerIcon();
                 return 0;
             }
@@ -188,6 +198,8 @@ private:
     }
 
     HINSTANCE instance_ = nullptr;
+    std::wstring windowClass_;
+    ATOM classAtom_ = 0;
     HWND window_ = nullptr;
     HICON icon_ = nullptr;
     UINT taskbarCreated_ = 0;

@@ -47,6 +47,10 @@ MacOSXTray::MacOSXTray(Main *anykeep, PluginHostInterface *host, QObject *parent
     connect(menuUpdateTimer, SIGNAL(timeout()), SLOT(rebuildMenu()));
 
     sti = new DesktopTrayIcon(this);
+    connect(sti, &DesktopTrayIcon::menuClosed, this, [this] {
+        if (pendingMenuRebuild)
+            rebuildMenu();
+    }, Qt::QueuedConnection);
 
     actQuit          = new QAction(QIcon(":/icons/exit"), tr("&Quit"), this);
     actNew           = new QAction(QIcon(":/icons/new"), tr("&New"), this);
@@ -78,6 +82,11 @@ bool MacOSXTray::isAvailable() const { return sti->isAvailable(); }
 
 void MacOSXTray::rebuildMenu()
 {
+    if (sti->isMenuTracking()) {
+        pendingMenuRebuild = true;
+        return;
+    }
+    pendingMenuRebuild = false;
     // Native menus scroll and retain every note. Build new actions before
     // swapping the platform menu so no native item references a deleted action.
     QList<QAction *> replacement;

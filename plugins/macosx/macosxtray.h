@@ -36,6 +36,7 @@ private:
     QAction             *actQuit, *actNew, *actAbout, *actOptions, *actManager, *actNetworkStatus;
     QTimer              *menuUpdateTimer;
     QList<QAction *>     noteActions;
+    bool                 pendingMenuRebuild = false;
 };
 
 }

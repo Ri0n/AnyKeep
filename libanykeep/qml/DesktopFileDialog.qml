@@ -7,6 +7,7 @@ FileDialog {
     fileMode: saving ? FileDialog.SaveFile : FileDialog.OpenFile
     selectedNameFilter.index: filterIndex
     defaultSuffix: saving && selectedNameFilter.extensions.length > 0
+                   && !/[*?]/.test(selectedNameFilter.extensions[0])
                    ? selectedNameFilter.extensions[0] : ""
     onAccepted: desktopDialogRequest.completeFile(selectedFile, selectedNameFilter.index)
     onRejected: desktopDialogRequest.completeChoice(-1)

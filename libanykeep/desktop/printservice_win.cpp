@@ -115,9 +115,10 @@ PrintOutcome printNativeDocument(QTextDocument &document, QWindow *parent)
         if (StartPage(pd.hDC) <= 0)
             return false;
         SetStretchBltMode(pd.hDC, HALFTONE);
-        if (StretchDIBits(pd.hDC, (width - targetWidth) / 2, (height - targetHeight) / 2,
-                          targetWidth, targetHeight, 0, 0, image.width(), image.height(), image.constBits(),
-                          &bitmap, DIB_RGB_COLORS, SRCCOPY) == GDI_ERROR)
+        const int drawn = StretchDIBits(pd.hDC, (width - targetWidth) / 2, (height - targetHeight) / 2,
+                                       targetWidth, targetHeight, 0, 0, image.width(), image.height(), image.constBits(),
+                                       &bitmap, DIB_RGB_COLORS, SRCCOPY);
+        if (drawn == 0 || drawn == GDI_ERROR)
             return false;
         return EndPage(pd.hDC) > 0;
     };

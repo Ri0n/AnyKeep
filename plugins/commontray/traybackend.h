@@ -13,6 +13,7 @@ public:
     virtual void setIcon(const QIcon &icon) = 0;
     virtual void setToolTip(const QString &text) = 0;
     virtual QRect geometry() const { return {}; }
+    virtual bool isMenuTracking() const { return false; }
     virtual bool setMenuActions(const QList<QAction *> &) { return false; }
     virtual void showMessage(const QString &, const QString &, bool, int) = 0;
 

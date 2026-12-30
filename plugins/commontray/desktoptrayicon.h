@@ -26,12 +26,14 @@ public:
     void setIcon(const QIcon &icon);
     void setToolTip(const QString &text);
     QRect geometry() const;
+    bool isMenuTracking() const;
     bool setMenuActions(const QList<QAction *> &actions);
     void showMessage(const QString &title, const QString &message, bool error, int timeout = 10000);
 
 signals:
     void activated(ActivationReason reason);
     void messageClicked();
+    void menuClosed();
 
 private:
     std::unique_ptr<TrayBackend> backend_;

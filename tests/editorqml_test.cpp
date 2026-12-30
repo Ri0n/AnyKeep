@@ -3491,8 +3491,18 @@ private slots:
             // next input action operates on (including IME replacement).
             QTest::keyClick(host.quickView(), Qt::Key_QuoteLeft);
             QTRY_COMPARE(editor.model()->blockTextAt(2), QStringLiteral("`"));
+            QVERIFY(body->hasActiveFocus());
+            QCOMPARE(body->property("cursorPosition").toInt(), 1);
             QTest::keyClick(host.quickView(), Qt::Key_QuoteLeft);
             QTRY_COMPARE(editor.model()->blockTextAt(2), QStringLiteral("``"));
+            QVERIFY(body->hasActiveFocus());
+            QCOMPARE(body->property("cursorPosition").toInt(), 2);
+            QCOMPARE(body->property("selectionStart").toInt(), 2);
+            QCOMPARE(body->property("selectionEnd").toInt(), 2);
+            QVariant candidate;
+            QVERIFY(QMetaObject::invokeMethod(body, "canAcceptCodeFenceCommit", Q_RETURN_ARG(QVariant, candidate),
+                                              Q_ARG(QVariant, 1)));
+            QVERIFY(candidate.toBool());
         }
         QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Text));
         const QString beforeFence = editor.model()->contents();
@@ -6482,7 +6492,6 @@ private:
             = temporaryParagraph
                   ->mapToScene(QPointF(temporaryParagraph->width() * 0.5, temporaryParagraph->height() + 20))
                   .toPoint();
-        const QPoint imagePoint = image->mapToScene(QPointF(image->width() * 0.5, image->height() - 2)).toPoint();
         QTest::mousePress(quick, Qt::LeftButton, Qt::NoModifier, selectionStart);
         QTRY_COMPARE(blockEditor->property("blankSelectionBoundary").toInt(), 4);
         QVERIFY(!blockEditor->property("mouseSelectionActive").toBool());
@@ -6493,6 +6502,10 @@ private:
             Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(temporaryParagraph)))));
         QTest::qWait(50);
         QCOMPARE(editor.model()->rowCount(), 4);
+        // Changing focus can scroll the scene. Target the image at its
+        // current coordinates, not those from before the focus change.
+        const QPoint imagePoint = image->mapToScene(QPointF(image->width() * 0.5, image->height() - 2)).toPoint();
+        QVERIFY(QRect(QPoint(), quick->size()).contains(imagePoint));
         QTest::mouseMove(quick, imagePoint, 50);
         QTRY_VERIFY(image->property("selected").toBool());
         QTRY_VERIFY(outline->isVisible());

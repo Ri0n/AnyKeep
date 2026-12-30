@@ -379,9 +379,13 @@ BaseIntegrationTray::BaseIntegrationTray(Main *anykeep, PluginHostInterface *hos
 
 BaseIntegrationTray::~BaseIntegrationTray()
 {
-    if (currentPopup) {
-        currentPopup->disconnect(this);
-        delete currentPopup.data();
+    // Closed popups are deleted later, so currentPopup alone does not
+    // cover every live QML engine that references the plugin and its host.
+    while (!popupWindows.isEmpty()) {
+        auto *popup = *popupWindows.begin();
+        popupWindows.remove(popup);
+        popup->disconnect(this);
+        delete popup;
     }
     delete tray;
 }
@@ -458,6 +462,8 @@ void BaseIntegrationTray::showNoteList(DesktopTrayIcon::ActivationReason reason)
     popup->setScreen(screen);
     popup->setGeometry(position);
     currentPopup = popup;
+    popupWindows.insert(popup);
+    connect(popup, &QObject::destroyed, this, [this, popup] { popupWindows.remove(popup); });
 
     connect(popup, &QWindow::visibleChanged, this, [this, popup, model](bool visible) {
         if (!visible) {

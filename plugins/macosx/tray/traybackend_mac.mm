@@ -2,6 +2,7 @@
 
 #include <QAction>
 #include <QBuffer>
+#include <QHash>
 #include <QPixmap>
 #include <QPointer>
 #include <QVector>
@@ -10,10 +11,11 @@
 #import <UserNotifications/UserNotifications.h>
 #import <dispatch/dispatch.h>
 
-@interface ANYKEEP_TRAY_OBJC_CLASS : NSObject <UNUserNotificationCenterDelegate> {
+@interface ANYKEEP_TRAY_OBJC_CLASS : NSObject <NSMenuDelegate, UNUserNotificationCenterDelegate> {
 @public
     AnyKeep::DesktopTrayIcon *owner;
-    QList<QPointer<QAction>> actions;
+    QHash<NSMenuItem *, QPointer<QAction>> actions;
+    BOOL menuTracking;
     NSString *notificationId;
 }
 - (void)activate:(id)sender;
@@ -24,13 +26,28 @@
 - (void)activate:(id)sender
 {
     Q_UNUSED(sender)
-    emit owner->activated(AnyKeep::DesktopTrayIcon::Trigger);
+    if (owner)
+        emit owner->activated(AnyKeep::DesktopTrayIcon::Trigger);
 }
 - (void)menuAction:(NSMenuItem *)sender
 {
-    const auto index = qsizetype(sender.tag);
-    if (index >= 0 && index < actions.size() && actions[index])
-        actions[index]->trigger();
+    // A native menu item can outlive the menu assigned to the status item.
+    // Never resolve it by an index into a newer set of actions.
+    const auto action = actions.value(sender);
+    if (owner && action && action->isEnabled() && action->isVisible())
+        action->trigger();
+}
+- (void)menuWillOpen:(NSMenu *)menu
+{
+    Q_UNUSED(menu)
+    menuTracking = YES;
+}
+- (void)menuDidClose:(NSMenu *)menu
+{
+    Q_UNUSED(menu)
+    menuTracking = NO;
+    if (owner)
+        emit owner->menuClosed();
 }
 - (void)userNotificationCenter:(UNUserNotificationCenter *)center
        willPresentNotification:(UNNotification *)notification
@@ -111,12 +128,13 @@ public:
     ~MacTray() override
     {
         clearConnections();
+        target_->owner = nullptr;
+        [menu_ setDelegate:nil];
         if (item_) {
             [[NSStatusBar systemStatusBar] removeStatusItem:item_];
             [item_ release];
         }
         [menu_ release];
-        target_->owner = nullptr;
         auto *center = [UNUserNotificationCenter currentNotificationCenter];
         if ([center delegate] == target_)
             [center setDelegate:nil];
@@ -154,12 +172,17 @@ public:
             [[item_ button] setToolTip:nativeString(text)];
     }
 
+    bool isMenuTracking() const override { return target_->menuTracking; }
+
     bool setMenuActions(const QList<QAction *> &actions) override
     {
+        if (isMenuTracking())
+            return false;
         clearConnections();
-        target_->actions.clear();
+        QHash<NSMenuItem *, QPointer<QAction>> replacement;
         NSMenu *menu = [[NSMenu alloc] initWithTitle:@""];
         [menu setAutoenablesItems:NO];
+        [menu setDelegate:target_];
         for (auto *action : actions) {
             if (!action) {
                 [menu addItem:[NSMenuItem separatorItem]];
@@ -167,8 +190,7 @@ public:
             }
             NSMenuItem *entry = [[NSMenuItem alloc] initWithTitle:@"" action:@selector(menuAction:) keyEquivalent:@""];
             entry.target = target_;
-            entry.tag = NSInteger(target_->actions.size());
-            target_->actions.append(action);
+            replacement.insert(entry, action);
             const auto sync = [action, entry] {
                 entry.title = nativeString(menuText(action->text()));
                 entry.enabled = action->isEnabled();
@@ -181,6 +203,8 @@ public:
             [menu addItem:entry];
             [entry release];
         }
+        target_->actions = std::move(replacement);
+        [menu_ setDelegate:nil];
         if (item_)
             [item_ setMenu:menu];
         [menu_ release];

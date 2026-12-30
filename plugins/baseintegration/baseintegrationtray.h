@@ -2,6 +2,7 @@
 #define BASEINTEGRATIONTRAY_H
 
 #include <QPointer>
+#include <QSet>
 
 #include "desktoptrayicon.h"
 #include <functional>
@@ -27,6 +28,7 @@ class BaseIntegrationTray : public TrayImpl {
     bool                  nativeMenu = false;
     QAction              *actQuit, *actNew, *actAbout, *actOptions, *actManager, *actNetworkStatus;
     QPointer<QQuickView>     currentPopup;
+    QSet<QQuickView *>       popupWindows;
     std::function<void()> notificationAction;
 
 public:
