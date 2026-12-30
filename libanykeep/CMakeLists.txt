@@ -6,9 +6,7 @@ project(
   LANGUAGES CXX)
 
 if(NOT DEFINED ANYKEEP_ABI_VERSION)
-  set(ANYKEEP_ABI_VERSION
-      4
-      CACHE STRING "libanykeep ABI version")
+  set(ANYKEEP_ABI_VERSION 5)
 endif()
 
 set(CMAKE_AUTOMOC ON)

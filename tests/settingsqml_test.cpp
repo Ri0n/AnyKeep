@@ -678,7 +678,7 @@ private slots:
         QCOMPARE(reset.count(), 0);
     }
 
-    void quickWidgetClearColorTracksApplicationPalette()
+    void quickWindowClearColorTracksApplicationPalette()
     {
         class PaletteRestorer {
         public:
@@ -692,24 +692,21 @@ private slots:
             QPalette original;
         } restore;
 
+        const QColor initialBase(QStringLiteral("#334455"));
+        QPalette     initial = QGuiApplication::palette();
+        initial.setColor(QPalette::Base, initialBase);
+        QGuiApplication::setPalette(initial);
+
         DraftManager          drafts(std::make_unique<MemoryDraftStore>());
         NoteEditor            editor(plainNote(), drafts);
         DesktopNoteEditorHost host(&editor);
-
-        // A parent widget may retain an explicit palette while the desktop
-        // application palette changes. The Quick scene background must still
-        // follow the application palette.
-        const QColor staleWidgetBase(QStringLiteral("#334455"));
-        QPalette     widgetPalette = host.palette();
-        widgetPalette.setColor(QPalette::Base, staleWidgetBase);
-        host.setPalette(widgetPalette);
+        QCOMPARE(host.quickView()->color(), initialBase);
 
         const QColor changedBase(QStringLiteral("#f1f3f4"));
         QPalette     changed = QGuiApplication::palette();
         changed.setColor(QPalette::Base, changedBase);
         QGuiApplication::setPalette(changed);
 
-        QCOMPARE(host.palette().color(QPalette::Base), staleWidgetBase);
         QTRY_COMPARE(host.quickView()->color(), changedBase);
     }
 

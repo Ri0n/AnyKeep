@@ -258,10 +258,12 @@ namespace {
         void reload()
         {
             const auto updated = activeNotes(host_, query_.trimmed(), searchInText_, bodySearch_->matches);
+            QSet<QPair<QString, QString>> updatedIdentities;
+            for (const auto &note : updated)
+                updatedIdentities.insert({note.storageId, note.noteId});
             for (int row = notes_.size() - 1; row >= 0; --row) {
-                if (std::none_of(updated.cbegin(), updated.cend(), [&](const TrayNote &entry) {
-                        return sameNote(entry, notes_.at(row));
-                    })) {
+                const auto &note = notes_.at(row);
+                if (!updatedIdentities.contains({note.storageId, note.noteId})) {
                     beginRemoveRows({}, row, row);
                     notes_.removeAt(row);
                     endRemoveRows();

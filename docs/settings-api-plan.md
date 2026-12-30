@@ -55,4 +55,7 @@ desktop and Android; the XMPP sources no longer contain a QWidget workflow or di
 
 Removing the old widget-returning storage/plugin settings methods and changing
 desktop integration to `QWindow *` are ABI-breaking changes. The libanykeep
-SONAME is therefore `ANYKEEP_ABI_VERSION=3`. External plugins must be rebuilt.
+SONAME was bumped for that transition. Removal of the remaining legacy desktop
+widget adapters and the new tray interface in 4.1 raise the library SONAME to
+`ANYKEEP_ABI_VERSION=5` and the plugin IID to `PluginInterface/4.2`. External
+plugins must be rebuilt against the new headers.

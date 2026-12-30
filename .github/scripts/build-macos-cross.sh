@@ -108,6 +108,21 @@ args=("$app" /opt/qt-target/current "$ARCH" "$target" "$install_name_tool"
       --qt-host /opt/qt-host/current --qml-root "$PWD/libanykeep/qml"
       --qml-module QtQuick.Controls --sqlite)
 python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}"
+# The toolkit stages the entire QtQuick import tree, including unused styles
+# which depend on Qt Widgets. The desktop explicitly selects Fusion instead.
+# Remove the unused widget-backed style modules and their frameworks before
+# signing; the toolkit's final audit rejects any unresolved Mach-O imports.
+qml="$app/Contents/Resources/qml/QtQuick"
+rm -rf "$qml/Controls/Native" "$qml/Controls/macOS" "$qml/Controls/Windows" "$qml/NativeStyle"
+for module in QtQuickControls2Native QtQuickControls2Macos QtQuickControls2MacOSStyleImpl \
+              QtQuickControls2Windows QtQuickControls2WindowsStyleImpl QtQuickNativeStyle \
+              QtWidgets QtQuickWidgets QtPrintSupport; do
+  rm -rf "$frameworks/$module.framework"
+done
+if find "$app/Contents" -name 'QtWidgets.framework' -o -name 'QtQuickWidgets.framework' -o -name 'QtPrintSupport.framework' | grep -q .; then
+  echo "Unexpected Qt Widgets framework in app bundle" >&2
+  exit 1
+fi
 # Reject collisions before signing: a case-sensitive Linux staging tree
 # must survive extraction onto the default macOS filesystem unchanged.
 python3 - "$app" <<'PY'

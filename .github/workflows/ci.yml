@@ -189,6 +189,24 @@ jobs:
       - name: Test
         run: ctest --test-dir build/windows --output-on-failure --timeout 180
 
+      - name: Verify Windows package does not depend on Qt Widgets
+        run: |
+          $prefix = "$pwd/build/windows-widget-free-check"
+          cmake --install build/windows --prefix $prefix
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binaries = Get-ChildItem $prefix -Recurse -File |
+            Where-Object { $_.Extension -in '.exe', '.dll' }
+          foreach ($binary in $binaries) {
+            if ($binary.Name -match '^Qt6(Widgets|QuickWidgets|PrintSupport)d?\.dll$') {
+              throw "Unexpected Qt Widgets runtime: $($binary.FullName)"
+            }
+            $imports = & dumpbin /NOLOGO /DEPENDENTS $binary.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Unable to inspect $($binary.FullName)" }
+            if ($imports -match '^\s+Qt6(Widgets|QuickWidgets|PrintSupport)d?\.dll\s*$') {
+              throw "Unexpected Qt Widgets dependency: $($binary.FullName)"
+            }
+          }
+
       - name: Verify packaged Windows crypto providers
         run: |
           $runtimePrefix = "$pwd/build/windows-runtime-check"

@@ -25,9 +25,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QGuiApplication>
 #include <QLoggingCategory>
 #include <QPalette>
-#ifdef Q_OS_WIN
 #include <QQuickStyle>
-#endif
 #include <QSocketNotifier>
 #include <QStringList>
 #include <qtlocalpeer.h>
@@ -148,6 +146,11 @@ int main(int argc, char *argv[])
     // FluentWinUI3 follows Windows' light/dark appearance. Its unsupported
     // controls automatically fall back to Fusion.
     QQuickStyle::setStyle(QStringLiteral("FluentWinUI3"));
+    QQuickStyle::setFallbackStyle(QStringLiteral("Fusion"));
+#else
+    // The native platform controls can load Qt Widgets through QtQuick.NativeStyle.
+    // Fusion is implemented in Qt Quick and follows the application palette.
+    QQuickStyle::setStyle(QStringLiteral("Fusion"));
 #endif
 
     bool safeMode = false;

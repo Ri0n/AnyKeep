@@ -3,7 +3,6 @@
 #include <QClipboard>
 #include <QDataStream>
 #include <QDir>
-#include <QGuiApplication>
 #include <QEventLoop>
 #include <QLibraryInfo>
 #include <QLocale>

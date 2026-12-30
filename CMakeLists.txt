@@ -14,10 +14,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
 include(AnyKeepMacro)
 set(APP_NAME anykeep)
-# Shared media references now carry an in-process lifetime lease.
-set(ANYKEEP_ABI_VERSION
-    4
-    CACHE STRING "libanykeep ABI version")
+# The Qt Widgets-free desktop removes legacy public methods and changes the tray ABI.
+set(ANYKEEP_ABI_VERSION 5)
 message(STATUS "Version: ${APP_NAME}-${ANYKEEP_VERSION}")
 message(STATUS "libanykeep ABI version: ${ANYKEEP_ABI_VERSION}")
 project(
