@@ -22,7 +22,7 @@
 #include <iris/jingle-session.h>
 #include <iris/xmpp.h>
 #include <iris/xmpp_client.h>
-#include <iris/xmpp_clientstream.h>
+#include "iris/iriskeysynctask.h"
 #if defined(ANYKEEP_MULTIMEDIA_AVAILABLE)
 #include <QMediaPlayer>
 #include <QVideoFrame>
@@ -66,7 +66,7 @@ private slots:
             c.omemoStatePath = dir.path() + '/' + resource;
             c.omemoStateKey = SecureEnvelope::generateMasterKey();
             c.masterKey = SecureEnvelope::generateMasterKey();
-            c.timeoutMs = 20000;
+            c.timeoutMs = 12000;
             return c;
         };
         auto a = profile(QStringLiteral("publisher"));
@@ -77,12 +77,19 @@ private slots:
             peer.setConfig(config);
             peer.start();
             peer.createClient();
-            connect(peer.stream_, &XMPP::ClientStream::incomingXml, &peer, [resource = config.resource](const QString &s) {
+            auto trace = [resource = config.resource](const QString &s, bool incoming) {
                 if (s.contains("key-sync") || s.contains("<encrypted") || s.contains("type='error'") || s.contains("type=\"error\""))
-                    qInfo() << resource << "IQ flags: request, approved, encrypted, error"
+                    qInfo() << resource << (incoming ? "IN" : "OUT") << "request, approved, encrypted, error"
                             << s.contains("trust-request") << s.contains("trust-approved") << s.contains("<encrypted")
                             << (s.contains("type='error'") || s.contains("type=\"error\""));
+            };
+            connect(peer.client_, &XMPP::Client::xmlIncoming, &peer, [trace](const QString &s) { trace(s, true); });
+            connect(peer.client_, &XMPP::Client::xmlOutgoing, &peer, [trace](const QString &s) { trace(s, false); });
+            connect(peer.client_, &XMPP::Client::debugText, &peer, [](const QString &s) {
+                if (s.startsWith("Client: ") && s.contains("cryption failed:") && !s.contains('<'))
+                    qWarning() << s;
             });
+            connect(peer.keySyncTask_, &IrisKeySyncTask::requestReceived, &peer, [] { qInfo() << "Received storage key request"; });
             peer.tlsHandler_->tls()->setTrustedCertificates(trust);
             bool done = false;
             XmppStatusResult ready;
