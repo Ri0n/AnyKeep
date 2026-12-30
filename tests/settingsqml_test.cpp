@@ -509,6 +509,14 @@ private slots:
                 QTest::mouseMove(&quick, (from + (to - from) * (qreal(step) / 8)).toPoint(), 15);
             QTRY_VERIFY(root->property("dragging").toBool());
             QTRY_COMPARE(root->property("previewCount").toInt(), 1);
+            QQuickItem *preview = nullptr;
+            QTRY_VERIFY(preview = quickItemByName(root, QStringLiteral("settingsDragPreviewItem-0")));
+            QVERIFY(preview->isVisible());
+            QVERIFY(preview->width() > 0 && preview->height() > 0);
+            auto *previewBranch = quickChildBranch(root, preview);
+            auto *listBranch = quickChildBranch(root, first);
+            QVERIFY(previewBranch && listBranch && previewBranch != listBranch);
+            QVERIFY(previewBranch->z() > listBranch->z());
             QTRY_VERIFY(second->property("reorderOffset").toReal() < -1);
 
             QTest::mouseRelease(&quick, Qt::LeftButton, Qt::NoModifier, to.toPoint());

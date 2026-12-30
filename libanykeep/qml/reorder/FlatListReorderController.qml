@@ -44,6 +44,10 @@ Item {
     readonly property real draggedExtent: genericController.draggedExtent
     readonly property int previewCount: genericController.previewCount
 
+    // The controller is a sibling of the list (or its containing pane).
+    // The nested GenericReorderController's z only orders its own siblings.
+    // Put this overlay above the list before its source row is hidden.
+    z: 1
     enabled: false
 
     function keyOf(item) {

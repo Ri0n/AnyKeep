@@ -383,8 +383,10 @@ Item {
 
                                 Label {
                                     anchors.centerIn: parent
+                                    objectName: "ruleDragHandleIcon-" + rowDelegate.itemId
                                     text: "☰"
-                                    color: rowDelegate.palette.mid
+                                    color: rowDelegate.highlighted ? rowDelegate.palette.highlightedText
+                                                                   : rowDelegate.palette.text
                                     font.pixelSize: 16
                                 }
                                 Reorder.ReorderDragHandle {

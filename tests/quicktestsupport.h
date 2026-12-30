@@ -87,6 +87,15 @@ inline QQuickItem *quickItemByNameAndProperty(QQuickItem *root, const QString &n
     return nullptr;
 }
 
+// A child's z value cannot raise it above a sibling of its visual parent.
+inline QQuickItem *quickChildBranch(QQuickItem *root, QQuickItem *descendant)
+{
+    for (auto *item = descendant; item && item != root; item = item->parentItem())
+        if (item->parentItem() == root)
+            return item;
+    return nullptr;
+}
+
 inline QQuickItem *ancestorWithProperty(QQuickItem *item, const char *propertyName)
 {
     for (auto *candidate = item; candidate; candidate = candidate->parentItem())
