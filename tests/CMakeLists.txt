@@ -291,6 +291,7 @@ if(TARGET QXmpp::QXmpp)
 endif()
 
 add_anykeep_test(pluginmetadata_test pluginmetadata_test.cpp)
+add_anykeep_test(printservice_test printservice_test.cpp)
 
 add_anykeep_test(cryptoproviders_test cryptoproviders_test.cpp)
 # This test includes QCA headers directly; anykeep deliberately links QCA privately.

@@ -316,6 +316,7 @@ private slots:
         QVERIFY(root->setProperty("panel", QStringLiteral("log")));
         QTRY_VERIFY(root->implicitHeight() > closedHeight);
         quick.resize(900, 550);
+        QTRY_COMPARE(root->width(), qreal(900));
         auto *log = quickItemByName(root, QStringLiteral("mediaCleanupLog"));
         QVERIFY(log && log->property("readOnly").toBool());
         auto *viewer = log->parentItem();
@@ -330,9 +331,11 @@ private slots:
         QCOMPARE(viewport->width() + scrollBar->width(), viewport->parentItem()->width());
         QVERIFY(viewer->setProperty("logText", QString(3000, QLatin1Char('x'))));
         QTRY_VERIFY(viewport->height() > 100);
+        QVERIFY(waitForQuickFrame(viewport));
         const auto oldViewportWidth = viewport->width();
         const auto oldContentHeight = viewport->property("contentHeight").toReal();
         quick.resize(700, 650);
+        QTRY_COMPARE(root->width(), qreal(700));
         QTRY_VERIFY(viewport->width() < oldViewportWidth);
         QTRY_VERIFY(viewport->property("contentHeight").toReal() > oldContentHeight);
         QTRY_VERIFY(viewport->height() > 100);

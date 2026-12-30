@@ -278,11 +278,18 @@ has been removed from production.
 ## Desktop presentation
 
 Desktop file and directory pickers use Qt Quick Dialogs. Confirmation and error
-prompts use the same Qt Quick stack. Printing renders a PDF in Qt Gui and opens
-the platform PDF viewer (or saves a PDF). The native tray adapter uses Qt Gui's
-QPA interface and XEmbed raster windows; the searchable tray popup is Qt Quick.
-The editor test fixtures also use QQuickView, so Widgets, QuickWidgets and
-PrintSupport are no longer required for the application or its tests.
+prompts use the same Qt Quick stack. The desktop PrintService uses the XDG
+Print portal on Linux, PDFKit and AppKit on macOS, and PrintDlgEx with GDI on
+Windows (one rasterized page at a time). PDF rendering is provided by Qt Gui;
+opening or saving a PDF is the fallback when the platform print API is absent.
+Cancellation never triggers the fallback.
+
+The tray adapter uses StatusNotifierItem and DBusMenu on Linux with an XCB
+XEmbed implementation for legacy X11 panels, NSStatusItem on macOS, and
+Shell_NotifyIcon on Windows. The searchable tray popup uses Qt Quick. The
+desktop shell does not use QPA or Qt Gui private headers. Widgets,
+QuickWidgets and PrintSupport are no longer required by the application,
+packages or tests.
 
 ## Remaining migration
 

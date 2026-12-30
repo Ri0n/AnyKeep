@@ -598,7 +598,9 @@ void NotesManagerQmlTest::notesManagerFoldersTabInstantiatesInOwnerContext()
     std::unique_ptr<QObject> root(component.create());
     QVERIFY2(root, qPrintable(component.errorString()));
     quick.setContent(QUrl(QStringLiteral("qrc:/qml/ManagerFoldersHarness.qml")), &component, root.release());
+    quick.resize(420, 430);
     quick.show();
+    QTRY_COMPARE(quick.rootObject()->width(), qreal(420));
 
     auto *page = quick.rootObject()->findChild<QQuickItem *>(QStringLiteral("managerFoldersPage"));
     QVERIFY(page);
@@ -620,12 +622,13 @@ void NotesManagerQmlTest::notesManagerFoldersTabInstantiatesInOwnerContext()
     QCOMPARE(workspace->property("createdNoteFolderId").toString(), QStringLiteral("inbox"));
 
     auto *searchField = quickVisibleItemByName(page, QStringLiteral("notesSearchField"));
-    auto *inbox       = quickVisibleItemByName(page, QStringLiteral("foldersRow-folder-inbox"));
+    QQuickItem *inbox = nullptr;
     QVERIFY(searchField);
-    QVERIFY(inbox);
+    QTRY_VERIFY((inbox = quickVisibleItemByName(page, QStringLiteral("foldersRow-folder-inbox"))));
+    QVERIFY(waitForQuickFrame(inbox));
     searchField->forceActiveFocus(Qt::MouseFocusReason);
     QTRY_VERIFY(searchField->hasActiveFocus());
-    const QPointF inboxPoint = inbox->mapToItem(quick.rootObject(), QPointF(inbox->width() / 2, inbox->height() / 2));
+    const QPointF inboxPoint = inbox->mapToScene(QPointF(inbox->width() / 2, inbox->height() / 2));
     QTest::mouseClick(&quick, Qt::LeftButton, Qt::NoModifier, inboxPoint.toPoint());
     QTRY_VERIFY(!searchField->hasActiveFocus());
     QTRY_VERIFY(inbox->hasActiveFocus());

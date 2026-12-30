@@ -113,6 +113,7 @@ python3 /opt/ci-toolkit/osxcross/deploy.py "${args[@]}"
 # Remove the unused widget-backed style modules and their frameworks before
 # signing; the toolkit's final audit rejects any unresolved Mach-O imports.
 qml="$app/Contents/Resources/qml/QtQuick"
+rm -rf "$app/Contents/PlugIns/styles"
 rm -rf "$qml/Controls/Native" "$qml/Controls/macOS" "$qml/Controls/Windows" "$qml/NativeStyle"
 for module in QtQuickControls2Native QtQuickControls2Macos QtQuickControls2MacOSStyleImpl \
               QtQuickControls2Windows QtQuickControls2WindowsStyleImpl QtQuickNativeStyle \

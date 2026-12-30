@@ -24,6 +24,7 @@
 #include <QQuickView>
 #include <QRegularExpression>
 #include <QScopeGuard>
+#include <QStyleHints>
 #include <QTemporaryDir>
 #include <QTextCursor>
 #include <QTextDocument>
@@ -2568,8 +2569,9 @@ private slots:
         host.resize(650, 500);
         host.show();
         auto *root  = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
-        auto *title = textEditorForBlock(root, 0);
-        QVERIFY(title);
+        QVERIFY(root);
+        QQuickItem *title = nullptr;
+        QTRY_VERIFY((title = textEditorForBlock(root, 0)));
         auto *view = ancestorWithProperty(title, "currentFindText");
         QVERIFY(view);
         QVariant registeredFields;
@@ -3135,13 +3137,18 @@ private slots:
         QTRY_VERIFY(button->property("enabled").toBool());
         QVERIFY(!button->property("checked").toBool());
 
-        const auto center = button->mapToScene(QPointF(button->width() / 2.0, button->height() / 2.0)).toPoint();
-        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, center);
+        const auto center = [button] {
+            return button->mapToScene(QPointF(button->width() / 2.0, button->height() / 2.0)).toPoint();
+        };
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, center());
         QTRY_VERIFY(editor.isFavorite());
         QTRY_VERIFY(button->property("checked").toBool());
         QVERIFY(editor.isDirty());
 
-        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, center);
+        // An independent second click, not the platform double-click gesture.
+        QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 1);
+        QVERIFY(waitForQuickFrame(button));
+        QTest::mouseClick(host.quickView(), Qt::LeftButton, Qt::NoModifier, center());
         QTRY_VERIFY(!editor.isFavorite());
         QTRY_VERIFY(!button->property("checked").toBool());
         QVERIFY(!editor.isDirty());
@@ -3480,8 +3487,12 @@ private slots:
         QVERIFY(body->setProperty("androidImeWorkaround", inputMode != 0));
 
         if (inputMode != 3) {
-            typeKeys(host.quickView(), QStringLiteral("``"));
-            QTRY_VERIFY(!editor.model()->blockTextAt(2).isEmpty());
+            // Verify each hardware key and wait for the same model state the
+            // next input action operates on (including IME replacement).
+            QTest::keyClick(host.quickView(), Qt::Key_QuoteLeft);
+            QTRY_COMPARE(editor.model()->blockTextAt(2), QStringLiteral("`"));
+            QTest::keyClick(host.quickView(), Qt::Key_QuoteLeft);
+            QTRY_COMPARE(editor.model()->blockTextAt(2), QStringLiteral("``"));
         }
         QCOMPARE(editor.model()->blockTypeAt(2), int(NoteBlockModel::Text));
         const QString beforeFence = editor.model()->contents();

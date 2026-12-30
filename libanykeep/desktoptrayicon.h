@@ -13,8 +13,8 @@ class QAction;
 
 namespace AnyKeep {
 
-// The native QtGui platform tray; no Qt Widgets or Qt.labs.platform fallback.
-// Keep the QPA implementation private to this translation unit.
+// Platform adapters use stable OS interfaces, not Qt private platform APIs.
+class TrayBackend;
 class ANYKEEP_EXPORT DesktopTrayIcon final : public QObject {
     Q_OBJECT
 public:
@@ -35,13 +35,8 @@ signals:
     void activated(ActivationReason reason);
     void messageClicked();
 
-private slots:
-    void refreshXembed();
-    void notificationInvoked(uint id, const QString &action);
-
 private:
-    struct Private;
-    std::unique_ptr<Private> d;
+    std::unique_ptr<TrayBackend> backend_;
 };
 
 }

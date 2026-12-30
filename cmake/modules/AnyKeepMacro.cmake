@@ -326,6 +326,7 @@ macro(windeployqt name)
             endif()
             # windeployqt may include optional widget-backed styles even though
             # the application explicitly chooses FluentWinUI3 with Fusion fallback.
+            file(REMOVE_RECURSE \"\${CMAKE_INSTALL_PREFIX}/styles\")
             foreach(_qml_root IN ITEMS qml .)
                 foreach(_style IN ITEMS Controls/Native Controls/Windows Controls/macOS NativeStyle)
                     file(REMOVE_RECURSE \"\${CMAKE_INSTALL_PREFIX}/\${_qml_root}/QtQuick/\${_style}\")

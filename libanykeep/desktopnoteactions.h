@@ -9,6 +9,7 @@
 namespace AnyKeep {
 
 class NoteEditor;
+class PrintService;
 
 class ANYKEEP_EXPORT DesktopNoteActions final : public QObject {
     Q_OBJECT
@@ -27,6 +28,7 @@ signals:
 
 private:
     QPointer<NoteEditor> editor_;
+    PrintService        *printService_;
     QString              exportFileName_;
     QString              exportFilter_;
 };

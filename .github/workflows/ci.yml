@@ -310,7 +310,7 @@ jobs:
             libssl-dev \
             libusrsctp-dev \
             zlib1g-dev \
-            libx11-dev \
+            libx11-dev libxcb1-dev \
             ninja-build \
             pkg-config \
             qml6-module-qtqml-workerscript \
@@ -322,7 +322,6 @@ jobs:
             qml6-module-qtquick-templates \
             qml6-module-qtquick-window \
             qt6-base-dev \
-            qt6-base-private-dev \
             qt6-declarative-dev \
             qt6-l10n-tools \
             qt6-multimedia-dev \
