@@ -45,6 +45,117 @@ Q_LOGGING_CATEGORY(lcProgressiveLive, "anykeep.live")
 class IrisProgressiveMediaLiveTest : public QObject {
     Q_OBJECT
 private slots:
+    void prosodyPriority()
+    {
+        if (!qEnvironmentVariableIsSet("ANYKEEP_TEST_PRIORITY"))
+            QSKIP("Opt-in isolated Prosody test");
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto trust = QCA::CertificateCollection::fromFlatTextFile(qEnvironmentVariable("ANYKEEP_LIVE_CA"));
+        QVERIFY(!trust.certificates().isEmpty());
+        const auto priority = qEnvironmentVariableIntValue("ANYKEEP_TEST_PRIORITY");
+        const auto jid = priority == 0 ? QStringLiteral("zero@local.test") : QStringLiteral("negative@local.test");
+        auto profile = [&](QString resource) {
+            XmppConfig c;
+            c.jid = jid;
+            c.host = QStringLiteral("127.0.0.1");
+            c.port = 15222;
+            c.password = qEnvironmentVariable("ANYKEEP_LIVE_PASSWORD");
+            c.instanceId = c.resource = c.originId = resource;
+            c.omemoStatePath = dir.path() + '/' + resource;
+            c.omemoStateKey = SecureEnvelope::generateMasterKey();
+            c.masterKey = SecureEnvelope::generateMasterKey();
+            c.timeoutMs = 20000;
+            return c;
+        };
+        auto a = profile(QStringLiteral("publisher"));
+        auto b = profile(QStringLiteral("reader"));
+        IrisXmppBackend first, second;
+        auto startPeer = [&](IrisXmppBackend &peer, const XmppConfig &config) {
+            peer.setConfig(config);
+            peer.start();
+            peer.createClient();
+            peer.tlsHandler_->tls()->setTrustedCertificates(trust);
+            bool done = false;
+            XmppStatusResult ready;
+            peer.probeAsync([&](XmppStatusResult status) { ready = status; done = true; });
+            QTRY_VERIFY_WITH_TIMEOUT(done, 60000);
+            QVERIFY2(ready.ok, qPrintable(ready.error));
+            qInfo() << "PROBE OK" << config.resource;
+        };
+        startPeer(first, a);
+        if (QTest::currentTestFailed()) return;
+        startPeer(second, b);
+        if (QTest::currentTestFailed()) return;
+        auto publisher = first.ownOmemoDevice().keyId;
+        auto reader = second.ownOmemoDevice().keyId;
+        QVERIFY(!publisher.isEmpty() && !reader.isEmpty() && publisher != reader);
+        connect(&first, &XmppBackend::keySyncTrustRequested, this,
+                [&](const QString &id, const QByteArray &identity) {
+                    if (identity == reader)
+                        first.approveKeySyncRequest(id);
+                    else
+                        first.rejectKeySyncRequest(id);
+                });
+        bool done = false;
+        XmppStatusResult trusted;
+        second.trustOwnOmemoDeviceAsync(publisher, [&](XmppStatusResult r) { trusted = r; done = true; });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 45000);
+        QVERIFY2(trusted.ok, qPrintable(trusted.error));
+        done = false;
+        XmppKeyAuditResult audit;
+        second.auditStorageKeysAsync([&](XmppKeyAuditResult r) { audit = r; done = true; });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 70000);
+        QVERIFY2(audit.ok, qPrintable(audit.error));
+        QVERIFY(audit.onlineResources.contains(a.resource));
+        QByteArray recovered;
+        for (const auto &candidate : audit.candidates)
+            if (!candidate.local && candidate.resource == jid + '/' + a.resource)
+                recovered = candidate.key;
+        QVERIFY(recovered == a.masterKey && recovered != b.masterKey);
+        qInfo() << "DISCOVERY AND OMEMO KEY RECOVERY OK";
+        second.shutdown();
+        b.masterKey = recovered;
+        IrisXmppBackend receiver;
+        startPeer(receiver, b);
+        if (QTest::currentTestFailed()) return;
+        QStringList events, retractions;
+        connect(&receiver, &XmppBackend::remoteNotePublished, this,
+                [&](const XmppRemoteNote &note) { events.append(note.id); });
+        connect(&receiver, &XmppBackend::remoteNoteRetracted, this,
+                [&](const QString &id) { retractions.append(id); });
+        XmppRemoteNote note;
+        for (int i = 0; i < 2; ++i) {
+            note.title = QStringLiteral("Fixture");
+            note.content = QUuid::createUuid().toString();
+            note.modified = QDateTime::currentDateTimeUtc().addSecs(i);
+            events.clear();
+            done = false;
+            XmppNoteResult saved;
+            first.saveNoteAsync(note, [&](XmppNoteResult r) { saved = r; done = true; });
+            QTRY_VERIFY_WITH_TIMEOUT(done, 45000);
+            QVERIFY2(saved.ok, qPrintable(saved.error));
+            QTRY_VERIFY_WITH_TIMEOUT(events.contains(saved.note.id), 15000);
+            done = false;
+            XmppNoteResult loaded;
+            receiver.getNoteAsync(saved.note.id, [&](XmppNoteResult r) { loaded = r; done = true; });
+            QTRY_VERIFY_WITH_TIMEOUT(done, 45000);
+            QVERIFY2(loaded.ok, qPrintable(loaded.error));
+            QVERIFY(loaded.note.content == note.content);
+            note = saved.note;
+            qInfo() << "LIVE PEP AND DECRYPT OK" << i;
+        }
+        done = false;
+        XmppStatusResult removed;
+        first.deleteNoteAsync(note.id, [&](XmppStatusResult r) { removed = r; done = true; });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 45000);
+        QVERIFY2(removed.ok, qPrintable(removed.error));
+        QTRY_VERIFY_WITH_TIMEOUT(retractions.contains(note.id), 15000);
+        qInfo() << "LIVE RETRACTION OK";
+        receiver.shutdown();
+        first.shutdown();
+    }
+
     void progressivePublicationAndRanges()
     {
         if (!qEnvironmentVariableIsSet("ANYKEEP_LIVE_ROLE"))
