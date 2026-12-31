@@ -110,6 +110,71 @@ class LocalMediaStoreTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void inventoryRechecksSelectedFiles()
+    {
+        QTemporaryDir profile;
+        QVERIFY(profile.isValid());
+        const auto root = profile.filePath(QStringLiteral("media"));
+        LocalMediaStore store(root, SecureEnvelope::generateMasterKey());
+        const auto add = [&](const QByteArray &data) {
+            return store.importData(data, QStringLiteral("file.bin"), {}).value.blobId;
+        };
+        const auto bad = add("broken");
+        const auto good = add("good");
+        const auto fresh = add("recent");
+        const auto path = managedPath(root, bad);
+        const auto id = QString::fromLatin1(bad.toHex());
+        QVERIFY(ageFile(managedPath(root, good)));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.seek(file.size() - 1));
+        const auto last = file.read(1);
+        QCOMPARE(last.size(), 1);
+        QVERIFY(file.seek(file.size() - 1));
+        QCOMPARE(file.write(QByteArray(1, char(last.at(0) ^ 1))), 1);
+        file.close();
+        QVERIFY(ageFile(path));
+
+        MediaInventoryRequest request;
+        request.verifyAll = true;
+        bool used = false;
+        const auto scan = [&] {
+            return store.collectGarbage([&](LocalMediaReachability &marked) {
+                MediaReference ref;
+                ref.id = QUuid::createUuid();
+                ref.portableName = QStringLiteral("file.bin");
+                ref.blobId = bad;
+                return !used || marked.add(ref) ? QString() : QStringLiteral("mark failed");
+            }, LocalMediaStore::GarbageGracePeriod, {}, {}, [](QVariantList) {}, &request);
+        };
+        const auto before = scan();
+        QVERIFY2(before.error.isEmpty(), qPrintable(before.error));
+        QCOMPARE(before.files.size(), 3);
+        QCOMPARE(before.candidates.size(), 2);
+        QVERIFY(before.candidates.contains(id));
+        QCOMPARE(before.removed, 0);
+        int problems = 0;
+        for (const auto &value : before.files) {
+            const auto card = value.toMap();
+            if (card.value("problem").toBool()) {
+                QCOMPARE(card.value("id").toString(), id);
+                ++problems;
+            }
+        }
+        QCOMPARE(problems, 1);
+        request.selected.insert(id, QByteArrayLiteral("stale"));
+        QCOMPARE(scan().removed, 0);
+        request.selected[id] = before.candidates.value(id);
+        used = true;
+        QCOMPARE(scan().removed, 0);
+        QVERIFY(QFileInfo::exists(path));
+        used = false;
+        QCOMPARE(scan().removed, 1);
+        QVERIFY(!QFileInfo::exists(path));
+        QVERIFY(store.containsManagedBlob(good));
+        QVERIFY(store.containsManagedBlob(fresh));
+    }
+
     void encryptedRoundTripAndDeduplication();
     void concurrentReadsUseTheCachedKey();
     void garbageCollectionKeepsDraftsAndOfflineRecycledNotes();
