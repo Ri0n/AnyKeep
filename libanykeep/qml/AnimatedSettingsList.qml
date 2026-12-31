@@ -286,11 +286,18 @@ Item {
                 ToolButton {
                     objectName: "disconnectStorage-" + rowDelegate.itemId
                     visible: !root.pluginMode && Boolean(rowDelegate.model.extraInstance)
-                    text: "−"
-                    Accessible.name: qsTr("Disconnect %1").arg(String(rowDelegate.model.name || ""))
+                    readonly property bool pending: !root.pluginMode && Boolean(rowDelegate.model.pendingInstance)
+                    text: pending ? "×" : "−"
+                    Accessible.name: (pending ? qsTr("Undo adding %1") : qsTr("Disconnect %1"))
+                                     .arg(String(rowDelegate.model.name || ""))
                     ToolTip.visible: hovered
                     ToolTip.text: Accessible.name
-                    onClicked: root.detachRequested(rowDelegate.itemId, rowDelegate.model.name)
+                    onClicked: {
+                        if (pending)
+                            root.reorderModel.detachInstance(rowDelegate.itemId, false)
+                        else
+                            root.detachRequested(rowDelegate.itemId, rowDelegate.model.name)
+                    }
                 }
 
                 CheckBox {

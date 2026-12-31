@@ -1,4 +1,5 @@
 #include "storageprioritymodel.h"
+#include "settingscontroller.h"
 
 #include "draftmanager.h"
 #include "filestorage.h"
@@ -137,6 +138,8 @@ QVariant StoragePriorityModel::data(const QModelIndex &index, int role) const
             color.setAlpha(128);
         return color;
     }
+    case PendingRole:
+        return !storage;
     case ExtraInstanceRole:
         return !storage || NoteManager::instance()->storageType(item.storageId) != item.storageId;
     case DirectoryRole:
@@ -174,7 +177,7 @@ QVariant StoragePriorityModel::data(const QModelIndex &index, int role) const
         return QString();
     }
     case ConfigurableRole:
-        return storage ? storage->isConfigurable() : false;
+        return storage ? storage->isConfigurable() : pendingSetups_.contains(item.storageId);
     default:
         return {};
     }
@@ -195,7 +198,7 @@ QHash<int, QByteArray> StoragePriorityModel::roleNames() const
         { ConfigurableRole, "configurable" }, { TooltipRole, "tooltip" }, { IconRole, "icon" },
         { IconSourceRole, "iconSource" }, { ConnectivityRole, "connectivityState" },
         { ConnectivityTextRole, "connectivityText" }, { ExtraInstanceRole, "extraInstance" },
-        { DirectoryRole, "storageDirectory" },
+        { DirectoryRole, "storageDirectory" }, { PendingRole, "pendingInstance" },
     };
 }
 
@@ -319,16 +322,42 @@ QVariantList StoragePriorityModel::storageTypes() const
         if (!primary)
             continue;
         result.append(QVariantMap { { "id", type }, { "name", primary->name() },
+                                    { "iconSource", storageIconSource(type) },
                                     { "local", qobject_cast<FileStorage *>(primary.data()) != nullptr } });
     }
     const auto saved = StorageInstance::configured(true);
     for (const auto &item : saved) {
         if (!item.connected && types.contains(item.type) && rowForStorage(item.id) < 0) {
             result.append(QVariantMap { { "id", item.id }, { "name", tr("Reconnect %1").arg(item.label) },
+                                        { "iconSource", storageIconSource(item.type) },
                                         { "local", false }, { "reconnect", true } });
         }
     }
     return result;
+}
+
+QObject *StoragePriorityModel::beginSetup(const QString &type)
+{
+    cancelSetup();
+    const auto primary = NoteManager::instance()->storage(type);
+    if (!primary || !NoteManager::instance()->storageTypes().contains(type))
+        return nullptr;
+    setupType_ = type;
+    setup_ = primary->createInstanceSetup(this);
+    return setup_.controller;
+}
+
+QObject *StoragePriorityModel::pendingSetup(const QString &id) const
+{
+    return pendingSetups_.value(id).controller;
+}
+
+void StoragePriorityModel::cancelSetup()
+{
+    if (setup_.controller)
+        setup_.controller->deleteLater();
+    setup_ = {};
+    setupType_.clear();
 }
 
 QString StoragePriorityModel::validateDirectory(const QString &path) const
@@ -395,6 +424,16 @@ QString StoragePriorityModel::addInstance(const QString &type, const QString &la
         if (existing.name.compare(item.label, Qt::CaseInsensitive) == 0)
             return tr("Choose a different storage name.");
     }
+    if (type == item.type && !qobject_cast<FileStorage *>(primary.data())) {
+        if (setupType_ != type)
+            beginSetup(type);
+        if (setup_.controller) {
+            if (!setup_.controller->apply())
+                return setup_.controller->errorString();
+            pendingSetups_.insert(item.id, std::exchange(setup_, NoteStorage::InstanceSetup {}));
+            setupType_.clear();
+        }
+    }
     const int row = rowCount();
     beginInsertRows({}, row, row);
     additions_.append(item);
@@ -402,6 +441,8 @@ QString StoragePriorityModel::addInstance(const QString &type, const QString &la
     endInsertRows();
     if (immediate) {
         if (const auto error = applyInstances(); !error.isEmpty()) {
+            setup_ = pendingSetups_.take(item.id);
+            setupType_ = type;
             detachInstance(item.id, false);
             return error;
         }
@@ -429,9 +470,11 @@ QString StoragePriorityModel::detachInstance(const QString &id, bool immediate)
         return {};
     }
     beginRemoveRows({}, row, row);
-    if (pending != additions_.end())
+    if (pending != additions_.end()) {
+        if (auto *controller = pendingSetups_.take(id).controller)
+            controller->deleteLater();
         additions_.erase(pending);
-    else
+    } else
         removals_.append(id);
     items_.removeAt(row);
     endRemoveRows();
@@ -476,6 +519,13 @@ QString StoragePriorityModel::applyInstances()
     }
     if (!StorageInstance::save(instances))
         return tr("Cannot save storage settings.");
+    for (const auto &item : std::as_const(additions_)) {
+        const auto setup = pendingSetups_.take(item.id);
+        if (setup.controller) {
+            setup.save(item);
+            setup.controller->deleteLater();
+        }
+    }
     const auto removed = std::exchange(removals_, QStringList());
     for (const auto &id : removed)
         manager->unregisterStorage(manager->storage(id));

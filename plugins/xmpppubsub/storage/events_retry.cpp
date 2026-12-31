@@ -286,28 +286,17 @@ void XmppStorage::resetRetryBackoff()
     retryDelaySeconds_ = MinimumRetryDelaySeconds;
 }
 
-void XmppStorage::applyConfig(const XmppConfig &config)
+static void writeAccountSettings(const StorageInstance &instance, const XmppConfig &config, bool endpointChanged)
 {
-    abortKeyResolution();
-    cancelRefreshAttempt();
-    folderPathUpdateQueue_.clear();
-    folderPathUpdateQueued_.clear();
-    folderPathUpdateInFlight_.clear();
-    folderPathUpdateRunning_   = false;
-    folderPathUpdateScheduled_ = false;
-    ++configEpoch_;
-    cancelInitJobs();
-    shuttingDown_ = false;
     QSettings settings;
-    instance_.selectSettings(settings);
-    const bool endpointChanged = config_.jid != config.jid || config_.nodeName != config.nodeName;
+    instance.selectSettings(settings);
     const auto instanceId      = endpointChanged || config.instanceId.isEmpty()
         ? QUuid::createUuid().toString(QUuid::WithoutBraces)
         : config.instanceId;
     settings.setValue(QStringLiteral("storage.xmpppubsub.instanceId"), instanceId);
     settings.setValue(QStringLiteral("storage.xmpppubsub.jid"), config.jid);
     const auto passwordError
-        = SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance_, config.jid)), config.password);
+        = SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance, config.jid)), config.password);
     if (passwordError) {
         // Preserve compatibility on systems without a usable keychain. The
         // validation path will continue to report an empty password normally.
@@ -322,6 +311,33 @@ void XmppStorage::applyConfig(const XmppConfig &config)
     settings.setValue(QStringLiteral("storage.xmpppubsub.node"), config.nodeName);
     settings.setValue(QStringLiteral("storage.xmpppubsub.timeoutMs"), config.timeoutMs);
     settings.setValue(QStringLiteral("storage.xmpppubsub.originId"), config.originId);
+}
+
+NoteStorage::InstanceSetup XmppStorage::createInstanceSetup(QObject *parent)
+{
+    XmppConfig initial;
+    initial.originId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    initial.resource = QStringLiteral("private-notes-") + initial.originId.left(8);
+    // No applyConfigRequested connection to the primary storage.
+    auto *form = new XmppSettingsController(this, initial, parent);
+    return { form, [form](const StorageInstance &instance) {
+        writeAccountSettings(instance, form->config(), true);
+    } };
+}
+
+void XmppStorage::applyConfig(const XmppConfig &config)
+{
+    abortKeyResolution();
+    cancelRefreshAttempt();
+    folderPathUpdateQueue_.clear();
+    folderPathUpdateQueued_.clear();
+    folderPathUpdateInFlight_.clear();
+    folderPathUpdateRunning_   = false;
+    folderPathUpdateScheduled_ = false;
+    ++configEpoch_;
+    cancelInitJobs();
+    shuttingDown_ = false;
+    writeAccountSettings(instance_, config, config_.jid != config.jid || config_.nodeName != config.nodeName);
 
     clearErrorState();
     resetRetryBackoff();

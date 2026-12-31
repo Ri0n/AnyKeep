@@ -166,11 +166,21 @@ private slots:
         QVERIFY(manager->registerStorageType(type, factory));
         QVERIFY(!manager->registerStorageType(type, factory));
         StoragePriorityModel peer;
+        const auto types = peer.storageTypes();
+        const auto provider = std::find_if(types.cbegin(), types.cend(), [&](const QVariant &entry) {
+            return entry.toMap().value("id").toString() == type;
+        });
+        QVERIFY(provider != types.cend());
+        QVERIFY(provider->toMap().value("iconSource").toString().endsWith("/" + type));
         QSignalSpy resets(&peer, &QAbstractItemModel::modelReset);
         {
             StoragePriorityModel cancelled;
             QVERIFY(cancelled.addInstance(type, QStringLiteral("Cancelled"), {}, false).isEmpty());
             QCOMPARE(cancelled.rowCount(), peer.rowCount() + 1);
+            const auto row = cancelled.index(cancelled.rowCount() - 1);
+            QVERIFY(row.data(StoragePriorityModel::PendingRole).toBool());
+            QVERIFY(cancelled.detachInstance(cancelled.storageId(row), false).isEmpty());
+            QCOMPARE(cancelled.rowCount(), peer.rowCount());
         }
         QCOMPARE(StorageInstance::configured(true).size(), previous.size());
         StoragePriorityModel options;

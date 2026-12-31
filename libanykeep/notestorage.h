@@ -22,6 +22,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #ifndef NOTESTORAGE_H
 #define NOTESTORAGE_H
 
+#include <functional>
 #include <QDateTime>
 #include <QIcon>
 #include <QObject> // just for compatibility with qt<4.6
@@ -133,6 +134,14 @@ public:
     }
     virtual bool saveNote(const Note &note)        = 0;
     virtual void removeNote(const QString &noteId) = 0;
+
+    // A new account is validated without mutating the provider's existing
+    // account. Persist only when the storage list itself is committed.
+    struct InstanceSetup {
+        SettingsController *controller = nullptr;
+        std::function<void(const StorageInstance &)> save;
+    };
+    virtual InstanceSetup createInstanceSetup(QObject *) { return {}; }
 
     virtual bool                isConfigurable() const { return false; }
     virtual QUrl                settingsComponent() const { return {}; }

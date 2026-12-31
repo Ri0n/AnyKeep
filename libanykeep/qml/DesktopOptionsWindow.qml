@@ -401,7 +401,10 @@ ApplicationWindow {
                         Layout.minimumHeight: 2 * rowHeight
                         reorderModel: window.controller.priorityModel
                         pluginMode: false
-                        onConfigureRequested: itemId => window.controller.configureStorage(itemId)
+                        onConfigureRequested: itemId => {
+                            if (!instanceDialog.configurePending(itemId))
+                                window.controller.configureStorage(itemId)
+                        }
                         onDetachRequested: (itemId, name) => instanceDialog.detach(itemId, name)
                     }
                     Button {

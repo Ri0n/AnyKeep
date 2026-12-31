@@ -1,6 +1,7 @@
 #include "filefoldercatalogstore.h"
 #include "foldercatalogmanager.h"
 #include "nextcloudstorage.h"
+#include "settingscontroller.h"
 #include "mediarangeservice.h"
 #include "localmediastore.h"
 #include "secureenvelope.h"
@@ -181,6 +182,31 @@ class NextcloudStorageTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void setupSavesOnlyToNewAccount()
+    {
+        NextcloudStorage primary;
+        const StorageInstance item { "nextcloud", QUuid::createUuid().toString(QUuid::WithoutBraces), "New", {} };
+        const auto key = QStringLiteral("storage.nextcloud.username");
+        const auto previous = QSettings().value(key);
+        const auto setup = primary.createInstanceSetup(&primary);
+        auto *form = setup.controller;
+        QVERIFY(form && setup.save);
+        QVERIFY(form->value(QStringLiteral("userName")).toString().isEmpty());
+        QVERIFY(!form->apply());
+        QVERIFY(form->setValue(0, QStringLiteral("https://cloud.example.org")));
+        QVERIFY(form->setValue(1, QStringLiteral("second")));
+        QVERIFY(form->setValue(2, QStringLiteral("test-password")));
+        QVERIFY(form->apply());
+        QSettings settings;
+        item.selectSettings(settings);
+        QVERIFY(!settings.contains(key));
+        setup.save(item);
+        const auto saved = settings.value(key);
+        settings.remove(QString());
+        QCOMPARE(saved.toString(), QStringLiteral("second"));
+        QCOMPARE(QSettings().value(key), previous);
+    }
+
     void independentInstances()
     {
         const StorageInstance a { "nextcloud", QUuid::createUuid().toString(QUuid::WithoutBraces), "First", {} };

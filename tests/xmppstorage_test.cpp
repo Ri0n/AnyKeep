@@ -199,6 +199,30 @@ class XmppStorageTest : public QObject {
 
 private slots:
     void init();
+    void newAccountSetupDoesNotReconfigurePrimary()
+    {
+        auto *backend = new FakeXmppBackend;
+        XmppStorage storage(nullptr, backend);
+        const auto jidKey = QStringLiteral("storage.xmpppubsub.jid");
+        const auto before = QSettings().value(jidKey);
+        const auto setup = storage.createInstanceSetup(&storage);
+        auto *form = qobject_cast<XmppSettingsController *>(setup.controller);
+        QVERIFY(form && setup.save);
+        QVERIFY(form->config().jid.isEmpty());
+        QVERIFY(form->config().password.isEmpty());
+        QVERIFY(!form->apply());
+        QVERIFY(form->setValue(0, QStringLiteral("second@example.test")));
+        QVERIFY(form->setValue(1, QStringLiteral("test-password")));
+        QVERIFY(form->apply());
+        const auto other = storage.createInstanceSetup(&storage);
+        auto *second = qobject_cast<XmppSettingsController *>(other.controller);
+        QVERIFY(second);
+        QVERIFY(second->config().resource != form->config().resource);
+        QVERIFY(second->config().password.isEmpty());
+        QCOMPARE(QSettings().value(jidKey), before);
+        QCOMPARE(backend->startCalls, 0);
+    }
+
     void independentInstances()
     {
         const StorageInstance a { "xmpp-pubsub", QUuid::createUuid().toString(QUuid::WithoutBraces), "First", {} };

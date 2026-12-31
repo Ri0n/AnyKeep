@@ -39,10 +39,10 @@ class NextcloudSettingsController final : public SettingsController {
     Q_DECLARE_TR_FUNCTIONS(AnyKeep::NextcloudSettingsController)
 
 public:
-    explicit NextcloudSettingsController(NextcloudStorage *storage, QObject *parent = nullptr) :
-        SettingsController(parent), storage_(storage)
+    explicit NextcloudSettingsController(NextcloudStorage *storage, QObject *parent = nullptr, bool setup = false) :
+        SettingsController(parent), storage_(storage), setup_(setup)
     {
-        const auto   config = storage_->readConfig();
+        const auto   config = setup ? NextcloudConfig {} : storage->readConfig();
         QList<Field> fields;
         Field        server;
         server.key         = QStringLiteral("serverUrl");
@@ -85,14 +85,20 @@ protected:
         config.userName    = values.value(QStringLiteral("userName")).toString().trimmed();
         config.appPassword = values.value(QStringLiteral("appPassword")).toString();
         config.timeoutMs   = values.value(QStringLiteral("timeoutSeconds"), 15).toInt() * 1000;
-        if (!storage_->configIsValid(config, error))
+        if (!storage_ || !storage_->configIsValid(config, error))
             return false;
-        storage_->applyConfig(config);
+        if (setup_)
+            pending_ = config;
+        else
+            storage_->applyConfig(config);
         return true;
     }
 
 private:
-    NextcloudStorage *storage_;
+    QPointer<NextcloudStorage> storage_;
+    bool setup_;
+    NextcloudConfig pending_;
+    friend class NextcloudStorage;
 };
 
 namespace {
@@ -2224,16 +2230,28 @@ void NextcloudStorage::reportError(const QString &error, bool invalidate)
     }
 }
 
-void NextcloudStorage::applyConfig(const NextcloudConfig &config)
+static void writeAccountSettings(const StorageInstance &instance, const NextcloudConfig &config)
 {
     QSettings settings;
-    instance_.selectSettings(settings);
+    instance.selectSettings(settings);
     settings.setValue(QStringLiteral("storage.nextcloud.url"),
                       config.serverUrl.toString(QUrl::RemoveQuery | QUrl::RemoveFragment));
     settings.setValue(QStringLiteral("storage.nextcloud.username"), config.userName);
     settings.setValue(QStringLiteral("storage.nextcloud.appPassword"), config.appPassword);
     settings.setValue(QStringLiteral("storage.nextcloud.timeoutMs"), config.timeoutMs);
+}
 
+NoteStorage::InstanceSetup NextcloudStorage::createInstanceSetup(QObject *parent)
+{
+    auto *form = new NextcloudSettingsController(this, parent, true);
+    return { form, [form](const StorageInstance &instance) {
+        writeAccountSettings(instance, form->pending_);
+    } };
+}
+
+void NextcloudStorage::applyConfig(const NextcloudConfig &config)
+{
+    writeAccountSettings(instance_, config);
     cache_.clear();
     locallySaved_.clear();
     locallyRemoved_.clear();

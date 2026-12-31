@@ -77,6 +77,7 @@ public:
     NoteFolderChangeJob *changeNoteFolderAsync(const Note &note, QObject *owner = nullptr) override;
 
     bool                isConfigurable() const override { return true; }
+    InstanceSetup       createInstanceSetup(QObject *parent) override;
     QUrl                settingsComponent() const override;
     SettingsController *createSettingsController(QObject *parent = nullptr) override;
     QString             tooltip() override;
