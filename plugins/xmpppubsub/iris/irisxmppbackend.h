@@ -84,6 +84,7 @@ public:
 private:
     friend class IrisJinglePublicationProvider;
     friend class IrisProgressiveMediaLiveTest;
+    friend class IrisProsodyTest;
     struct ConnectionAttempt;
     struct ReadyAttempt;
 

@@ -230,6 +230,11 @@ if(TARGET xmpppubsub_test_support)
     target_include_directories(irismediasync_test PRIVATE ../plugins/xmpppubsub)
     target_link_libraries(irismediasync_test PRIVATE xmpppubsub_test_support Qt6::Network Qt6::Xml)
 
+    add_anykeep_test(irisprosody_test irisprosody_test.cpp)
+    target_include_directories(irisprosody_test PRIVATE ../plugins/xmpppubsub)
+    target_link_libraries(irisprosody_test PRIVATE xmpppubsub_test_support Qt6::Network Qt6::Xml)
+    set_tests_properties(irisprosody_test PROPERTIES LABELS "storage;xmpp;live")
+
     add_anykeep_test(irisprogressivemedialive_test irisprogressivemedialive_test.cpp)
     target_include_directories(irisprogressivemedialive_test PRIVATE ../plugins/xmpppubsub)
     target_link_libraries(irisprogressivemedialive_test PRIVATE xmpppubsub_test_support Qt6::Network Qt6::Xml)

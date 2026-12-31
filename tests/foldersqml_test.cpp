@@ -210,8 +210,13 @@ void NotesManagerQmlTest::foldersPageUsesInlineRenameAndSharedDragLifecycle()
     QTRY_COMPARE(workspace->property("assignmentCount").toInt(), 2);
     QCOMPARE(workspace->property("assignedFolderId").toString(), QStringLiteral("archive"));
 
+    // The assignment can rebind TreeView delegates. Use the settled rows
+    // for the next gesture, as in ManagerInteractionFixture::drag().
+    QVERIFY(waitForQuickFrame(page));
     QTRY_VERIFY((inbox = quickVisibleItemByName(page, QStringLiteral("foldersRow-folder-inbox"))));
     QTRY_VERIFY((archive = quickVisibleItemByName(page, QStringLiteral("foldersRow-folder-archive"))));
+    QTRY_VERIFY(qAbs(inbox->property("reorderOffset").toReal()) < 0.5
+                && qAbs(archive->property("reorderOffset").toReal()) < 0.5);
     const QPointF archiveDragStart = archive->mapToItem(rootItem, QPointF(80, archive->height() / 2));
     const QPointF inboxBottom      = inbox->mapToItem(rootItem, QPointF(80, inbox->height()));
     // One indent step to the right while targeting the gap below Inbox
@@ -219,9 +224,10 @@ void NotesManagerQmlTest::foldersPageUsesInlineRenameAndSharedDragLifecycle()
     // root level.
     const QPointF inboxChildPoint = inboxBottom + QPointF(18, archive->height() / 2);
     QTest::mousePress(&quick, Qt::LeftButton, Qt::NoModifier, archiveDragStart.toPoint());
-    for (int step = 1; step <= 8; ++step)
-        QTest::mouseMove(&quick,
-                         (archiveDragStart + (inboxChildPoint - archiveDragStart) * (qreal(step) / 8)).toPoint(), 15);
+    // Cross the platform drag threshold before moving into the child gap.
+    const QPointF aboveInbox = inbox->mapToItem(rootItem, QPointF(80, inbox->height() / 2));
+    moveMouseAlong(&quick, archiveDragStart, aboveInbox, 6);
+    moveMouseAlong(&quick, aboveInbox, inboxChildPoint, 6);
     QTRY_VERIFY(page->property("dragging").toBool());
     QTRY_COMPARE(page->property("previewCount").toInt(), 1);
     QTRY_VERIFY(inbox->property("dropAfter").toBool());

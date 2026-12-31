@@ -6502,11 +6502,14 @@ private:
             Q_ARG(QVariant, QVariant::fromValue(static_cast<QObject *>(temporaryParagraph)))));
         QTest::qWait(50);
         QCOMPARE(editor.model()->rowCount(), 4);
-        // Changing focus can scroll the scene. Target the image at its
-        // current coordinates, not those from before the focus change.
-        const QPoint imagePoint = image->mapToScene(QPointF(image->width() * 0.5, image->height() - 2)).toPoint();
-        QVERIFY(QRect(QPoint(), quick->size()).contains(imagePoint));
-        QTest::mouseMove(quick, imagePoint, 50);
+        // Focus changes can move the viewport. Drag into the visible interior
+        // of the image after layout, away from the trailing paragraph boundary.
+        QVERIFY(waitForQuickFrame(image));
+        const QRectF visibleImage = image->mapRectToScene(image->boundingRect()).intersected(
+            QRectF(QPointF(), quick->size()));
+        QVERIFY(!visibleImage.isEmpty());
+        const QPoint imagePoint = visibleImage.center().toPoint();
+        moveMouseAlong(quick, selectionStart, imagePoint, 6);
         QTRY_VERIFY(image->property("selected").toBool());
         QTRY_VERIFY(outline->isVisible());
         QVERIFY(!alt->isVisible());

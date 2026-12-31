@@ -146,7 +146,11 @@ private slots:
             QTRY_VERIFY(window->minimumWidth() >= minimumWidth);
             QTRY_VERIFY(window->minimumHeight() >= minimumHeight);
             window->resize(window->minimumSize());
-            QTRY_VERIFY(general->height() >= general->implicitHeight() - 1);
+            // The previous (larger) page also satisfies the height check.
+            // Wait for Qt Quick to lay out the footer at the requested size.
+            QVERIFY(waitForQuickFrame(root));
+            QCOMPARE(window->size(), window->minimumSize());
+            QVERIFY(general->height() >= general->implicitHeight() - 1);
             QVERIFY(accept->mapToItem(root, QPointF(0, accept->height())).y() <= root->height());
             QVERIFY(tabs->setProperty("currentIndex", 3));
             QTRY_VERIFY(priority->isVisible());

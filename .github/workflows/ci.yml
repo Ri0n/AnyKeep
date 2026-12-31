@@ -403,6 +403,12 @@ jobs:
           done < <(find "${{ matrix.build_dir }}" -type f \
             \( -name 'anykeep' -o -name 'libanykeep*.so*' -o -name '*_test' -o -path '*/plugins/*.so' \) -print0)
 
+      - name: Verify negative priority, OMEMO recovery and live note sync on Prosody
+        if: matrix.ubuntu-version == '26.04'
+        run: |
+          python3 .github/scripts/ubuntu_apt_ci.py install -y --no-install-recommends prosody lua-sec lua-event
+          bash tests/run-iris-prosody.sh "${{ matrix.build_dir }}/tests/irisprosody_test"
+
       - name: Report Ubuntu ccache statistics
         if: always()
         run: command -v ccache >/dev/null && ccache --show-stats || true

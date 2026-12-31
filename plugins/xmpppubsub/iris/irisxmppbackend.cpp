@@ -100,6 +100,31 @@ namespace {
 
     XMPP::Jid bareJid(const XmppConfig &config) { return XMPP::Jid(config.jid).withResource({}); }
 
+    // Before Iris 1.6.5 the client decrypted incoming IQs internally. Newer
+    // clients delegate session selection to the application.
+    template<typename Client>
+    void installKeySyncDecryption(Client *client, XMPP::OmemoEncryption *omemo, const XMPP::Jid &owner)
+    {
+        if constexpr (requires { typename Client::IncomingEncryptedStanzaHandler; }) {
+            using Purpose = typename Client::EncryptionSessionPurpose;
+            client->setIncomingEncryptedStanzaHandler(
+                [owner, omemo](const QDomElement &xml, const QString &method, const XMPP::EncryptionContext &context,
+                               Purpose purpose) -> XMPP::EncryptionJob * {
+                    const XMPP::Jid from(xml.attribute(QStringLiteral("from")));
+                    if (purpose != Purpose::Protocol || xml.tagName() != QStringLiteral("iq")
+                        || method != XMPP::OmemoEncryption::methodId() || !from.isValid() || from.resource().isEmpty()
+                        || !from.compare(owner, false))
+                        return nullptr;
+                    auto *session = omemo->startSession(XMPP::EncryptionMethod::XmppStanza, context);
+                    if (!session)
+                        return nullptr;
+                    auto *job = session->decrypt(xml);
+                    session->close();
+                    return job;
+                });
+        }
+    }
+
     XMPP::PubSubOptions privateNodeOptions(const QString &payloadType = XmppPayloadXml::payloadNamespace)
     {
         return {
@@ -575,6 +600,7 @@ void IrisXmppBackend::createClient()
                                                   | XMPP::EncryptionTrustLevel::Authenticated);
     omemo_->setNewIdentityTrustLevel(XMPP::EncryptionTrustLevel::Undecided);
     client_->encryptionManager()->registerMethod(omemo_);
+    installKeySyncDecryption(client_, omemo_, bareJid(config_));
 
     jinglePublicationProvider_ = new IrisJinglePublicationProvider(
         this, config_, irisStatePath + QStringLiteral(".jinglepub"), config_.omemoStateKey, client_);
@@ -683,7 +709,11 @@ void IrisXmppBackend::createClient()
         qInfo().noquote() << "Iris XMPP authenticated; publishing presence for resource" << stream_->jid().resource();
         const XMPP::Jid jid(config_.jid);
         client_->start(jid.domain(), jid.node(), config_.password, stream_->jid().resource());
-        client_->setPresence(XMPP::Status());
+        // Keep presence for PEP and full-JID key sync without accepting
+        // ordinary chats addressed to the account's bare JID.
+        XMPP::Status presence;
+        presence.setPriority(-1);
+        client_->setPresence(presence);
         connected_ = true;
         prepared_  = false;
         emit connectionChanged(true);
