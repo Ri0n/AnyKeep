@@ -1,4 +1,5 @@
 #include "iris/irisxmppbackend.h"
+#include "draftmanager.h"
 #include "notemanager.h"
 #include "secureenvelope.h"
 #include "securekeystore.h"
@@ -55,6 +56,8 @@ private slots:
         QVERIFY(!trust.certificates().isEmpty());
         QCoreApplication::setOrganizationName(QStringLiteral("AnyKeepProsodyTest"));
         QVERIFY(QSettings().isWritable());
+        QString draftError;
+        QVERIFY2(DraftManager::instance()->initialize(&draftError), qPrintable(draftError));
         const auto type = XmppStorage::storageId;
         const auto jidA = QStringLiteral("first@local.test");
         const auto jidB = QStringLiteral("second@local.test");
@@ -179,6 +182,27 @@ private slots:
         const auto remoteB = run<XmppNoteResult>([&](auto cb) { readerB.getNoteAsync(noteB, cb); });
         QVERIFY(remoteB.ok && remoteB.note.content == restored->result().text());
         QVERIFY(b->note(noteA).isNull());
+
+        // Require fresh inbound events after reattachment, not a cached body.
+        XmppRemoteNote inbound;
+        inbound.title = QStringLiteral("Remote");
+        inbound.content = QUuid::createUuid().toString();
+        inbound.modified = QDateTime::currentDateTimeUtc();
+        const auto created = run<XmppNoteResult>([&](auto cb) { readerB.saveNoteAsync(inbound, cb); });
+        QVERIFY2(created.ok, qPrintable(created.error));
+        const auto id = created.note.id;
+        QTRY_VERIFY_WITH_TIMEOUT(!b->note(id).isNull(), 15000);
+        QVERIFY(a->note(id).isNull());
+        auto *incoming = b->loadNoteAsync(id);
+        QTRY_VERIFY_WITH_TIMEOUT(incoming->isFinished(), 30000);
+        QVERIFY2(incoming->state() == StorageJob::Succeeded, qPrintable(incoming->error().message));
+        QVERIFY(incoming->result().text() == inbound.content);
+        const auto removed = run<XmppStatusResult>([&](auto cb) { readerB.deleteNoteAsync(id, cb); });
+        QVERIFY2(removed.ok, qPrintable(removed.error));
+        QTRY_VERIFY_WITH_TIMEOUT(b->note(id).isNull(), 15000);
+        QVERIFY(a->note(id).isNull() && a->note(noteA).text() == changed.text());
+        checkRemote(readerA, update->result());
+        checkRemote(readerB, restored->result());
         readerB.shutdown();
         readerA.shutdown();
     }
