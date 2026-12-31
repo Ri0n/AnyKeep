@@ -38,6 +38,15 @@ namespace AnyKeep {
 
 static const QLatin1String pluginId("spellchecker");
 
+static QString dictionaryName(const QLocale &locale)
+{
+    const auto native = locale.nativeLanguageName();
+    const auto language = native.isEmpty() ? QLocale::languageToString(locale.language())
+                                           : locale.toUpper(native.left(1)) + native.mid(1);
+    const auto territory = locale.nativeTerritoryName();
+    return territory.isEmpty() ? language : QStringLiteral("%1 (%2)").arg(language, territory);
+}
+
 class HunspellProvider final : public SpellCheckProvider {
 public:
     explicit HunspellProvider(std::shared_ptr<SpellEngineInterface> engine) : engine_(std::move(engine)) {}
@@ -91,11 +100,8 @@ public:
         switch (role) {
         case LocaleCodeRole:
             return row.dict.locale.bcp47Name();
-        case DisplayNameRole: {
-            const QString language  = row.dict.locale.nativeLanguageName();
-            const QString territory = row.dict.locale.nativeTerritoryName();
-            return territory.isEmpty() ? language : QStringLiteral("%1 (%2)").arg(language, territory);
-        }
+        case DisplayNameRole:
+            return dictionaryName(row.dict.locale);
         case SelectedRole:
             return row.selected;
         case SystemSelectedRole:
@@ -334,12 +340,7 @@ bool SpellCheckPlugin::initialize()
     foreach (auto &l, langs) {
         if (sei->addLanguage(l) == SpellEngineInterface::NotInstalledError && sei->canDownload(l)
             && !failedDownloads.contains(l.name())) {
-            auto downloader = download(l);
-            connect(downloader, &DictionaryDownloader::finished, this, [this, l, downloader]() {
-                if (!downloader->hasErrors()) {
-                    sei->addLanguage(l);
-                }
-            });
+            download(l);
         }
     }
     qInfo() << "Spell checker initialized with" << sei->loadedDicts().size() << "dictionary/dictionaries";
@@ -377,12 +378,10 @@ QString SpellCheckPlugin::tooltip() const
     QList<SpellEngineInterface::DictInfo> dicts = sei->loadedDicts();
     QStringList                           dictsHtml;
     foreach (auto &d, dicts) {
-        QLocale locale(d.language, d.country);
-        QString l = QLatin1String("<i>") + locale.nativeLanguageName() + QLatin1String(" (")
-            + locale.nativeTerritoryName() + QLatin1Char(')');
+        QString l = QLatin1String("<i>") + dictionaryName(d.toLocale()).toHtmlEscaped();
         if (!d.filename.isEmpty()) {
             l += QLatin1String(":</i> ");
-            l += d.filename;
+            l += d.filename.toHtmlEscaped();
         } else {
             l += QLatin1String("</i>");
         }
@@ -426,9 +425,12 @@ QList<QLocale> SpellCheckPlugin::systemLanguagePreferences() const
 
 void SpellCheckPlugin::removeDictionary(const QLocale &locale)
 {
-    if (sei) {
-        sei->removeDictionary(locale);
-    }
+    if (!sei)
+        return;
+    const auto count = sei->loadedDicts().size();
+    sei->removeDictionary(locale);
+    if (host && count != sei->loadedDicts().size())
+        host->rehighlight();
 }
 
 QList<SpellCheckPlugin::Dict> SpellCheckPlugin::dictionaries() const
@@ -476,7 +478,9 @@ DictionaryDownloader *SpellCheckPlugin::download(const QLocale &locale)
         return nullptr;
     }
     auto downloader = sei->download(locale);
-    connect(downloader, &DictionaryDownloader::finished, this, [locale, downloader]() {
+    if (!downloader)
+        return nullptr;
+    connect(downloader, &DictionaryDownloader::finished, this, [this, locale, downloader]() {
         QSettings s;
         s.beginGroup(QLatin1String("plugins"));
         s.beginGroup(pluginId);
@@ -490,6 +494,17 @@ DictionaryDownloader *SpellCheckPlugin::download(const QLocale &locale)
                 s.setValue("failed-dl", failedDownloads);
             }
         } else {
+            // A download can finish after the user has changed languages.
+            // Only activate dictionaries in the currently applied selection.
+            auto active = userLanguagePreferences();
+            if (active.isEmpty())
+                active = systemLanguagePreferences();
+            if (sei && active.contains(locale)) {
+                const auto count = sei->loadedDicts().size();
+                sei->addLanguage(locale);
+                if (host && count != sei->loadedDicts().size())
+                    host->rehighlight();
+            }
             if (wasFailed) {
                 failedDownloads.removeOne(name);
                 if (failedDownloads.isEmpty()) {
@@ -532,18 +547,24 @@ void SpellCheckPlugin::applyLanguagePreferences(const QList<QLocale> &selected, 
     settings.beginGroup(pluginId);
 
     QStringList storedLanguages;
+    const auto previousCount = sei->loadedDicts().size();
     for (const auto &locale : activeLanguages)
         sei->addLanguage(locale);
+    bool changed = previousCount != sei->loadedDicts().size();
     if (!useSystemPreferences) {
         for (const auto &locale : selected)
             storedLanguages.append(locale.bcp47Name());
     }
     for (const auto &dict : sei->loadedDicts()) {
         const auto locale = dict.toLocale();
-        if (!activeLanguages.contains(locale))
+        if (!activeLanguages.contains(locale)) {
             sei->removeLanguage(locale);
+            changed = true;
+        }
     }
     settings.setValue(QStringLiteral("langs"), storedLanguages);
+    if (changed && host)
+        host->rehighlight();
 }
 
 } // namespace AnyKeep
