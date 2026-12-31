@@ -3,6 +3,7 @@
 #include "mediareference.h"
 #include "mediasource.h"
 
+#include <QByteArrayView>
 #include <QCryptographicHash>
 
 #include <cstring>
@@ -87,7 +88,7 @@ public:
         if (!hashValid || start != hashPosition || count < 0)
             return;
         if (count > 0)
-            hash.addData(data, count);
+            hash.addData(QByteArrayView(data, count));
         hashPosition += count;
         if (hashPosition == totalWireSize)
             completedHash = hash.result();
