@@ -87,6 +87,8 @@ namespace {
     {
         QMap<QString, QVariantMap> cards;
         QHash<QString, QString> byAttachment;
+        QHash<QString, QString> byToken;
+        QSet<QString> ambiguous;
         QHash<QString, bool> available;
         for (const auto &entry : entries)
             available.insert(entry.token, entry.localAvailable);
@@ -97,8 +99,21 @@ namespace {
         for (const auto &value : rows) {
             const auto row = value.toMap();
             const auto attachment = row.value("attachmentId").toString();
-            if (!attachment.isEmpty() && row.value("kind") == QStringLiteral("blob"))
-                byAttachment.insert(attachment, row.value("identity").toString());
+            const auto kind = row.value("kind").toString();
+            const auto token = row.value("mediaToken").toString();
+            const auto identity = row.value("identity").toString();
+            if (kind == QLatin1String("blob")) {
+                if (!token.isEmpty())
+                    byToken.insert(token, identity);
+                if (!attachment.isEmpty()) {
+                    if (byAttachment.contains(attachment) && byAttachment.value(attachment) != identity)
+                        ambiguous.insert(attachment);
+                    byAttachment.insert(attachment, identity);
+                }
+            } else if (kind == QLatin1String("partial") && !token.isEmpty()
+                       && cards.contains(QStringLiteral("partial:") + identity) && !byToken.contains(token)) {
+                byToken.insert(token, QStringLiteral("partial:") + identity);
+            }
         }
         QHash<QString, QVariantList> owners;
         QHash<QString, QSet<QString>> seen;
@@ -111,10 +126,18 @@ namespace {
             const auto token = row.value("mediaToken").toString();
             const auto ref = result.ownerMedia.value(token);
             QString id = identity;
-            if (kind == QLatin1String("attachment"))
-                id = byAttachment.value(attachment, QStringLiteral("attachment:") + identity);
-            else if (kind != QLatin1String("blob") && kind != QLatin1String("poster"))
+            if (kind == QLatin1String("attachment")) {
+                id = byToken.value(token);
+                if (id.isEmpty() && !ambiguous.contains(attachment))
+                    id = byAttachment.value(attachment);
+                if (id.isEmpty())
+                    id = QStringLiteral("attachment:") + identity;
+            } else if (kind != QLatin1String("blob") && kind != QLatin1String("poster")) {
                 id = kind + QLatin1Char(':') + identity;
+                // A provider may mark an expected cache before downloading any chunks.
+                if (kind == QLatin1String("partial") && !cards.contains(id) && !token.isEmpty())
+                    continue;
+            }
             auto &card = cards[id];
             card["id"] = id;
             card["used"] = true;

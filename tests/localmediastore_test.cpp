@@ -3,7 +3,9 @@
 #include "foldercatalog.h"
 #include "localmediaimageprovider.h"
 #include "localmediastore.h"
+#include "medialistmodel.h"
 #include "mediapartialchunkcache.h"
+#include "mediarangeservice.h"
 #include "mediasource.h"
 #include "mediastream.h"
 #include "notedata.h"
@@ -110,6 +112,38 @@ class LocalMediaStoreTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void downloadMissingMediaInBoundedRanges()
+    {
+        MediaReference ref;
+        ref.id = QUuid::createUuid();
+        ref.portableName = QStringLiteral("remote.bin");
+        ref.size = 2 * 1024 * 1024 + 17;
+        ref.remoteData.insert(QStringLiteral("provider"), QStringLiteral("test"));
+        qint64 received = 0;
+        QObject provider;
+        MediaRangeService::registerResolver(&provider,
+            [id = ref.id](const MediaReference &candidate) { return candidate.id == id; },
+            [&](MediaReference, qint64 offset, qint64 length, MediaRangeService::Completion done) {
+                QCOMPARE(offset, received);
+                QVERIFY(length > 0 && length <= 1024 * 1024);
+                received += length;
+                done(QByteArray(length, 'x'), {});
+            });
+        MediaListModel model;
+        const auto token = QStringLiteral("remote");
+        model.replace({ { token, ref, false } });
+        QSignalSpy finished(&model, &MediaListModel::downloadFinished);
+        model.downloadMissing(token);
+        QVERIFY(model.downloading());
+        model.cancelDownload();
+        QVERIFY(!model.downloading());
+        model.downloadMissing(token);
+        QTRY_COMPARE(finished.size(), 1);
+        QVERIFY(finished.first().first().toString().isEmpty());
+        QCOMPARE(received, ref.size);
+        QVERIFY(!model.downloading());
+    }
+
     void inventoryRechecksSelectedFiles()
     {
         QTemporaryDir profile;
@@ -921,6 +955,18 @@ void LocalMediaStoreTest::legacyManagedEnvelopeRemainsReadable()
 
     QVERIFY(store.containsManagedBlob(blobId));
     QVERIFY(!store.isChunkedManagedBlob(blobId));
+    QVERIFY(ageFile(blobPath));
+    LocalMediaStore wrongKey(directory.path(), SecureEnvelope::generateMasterKey());
+    MediaInventoryRequest request;
+    const auto inventory = wrongKey.collectGarbage(noManifests, LocalMediaStore::GarbageGracePeriod,
+                                                   {}, {}, [](QVariantList) {}, &request);
+    QCOMPARE(inventory.files.size(), 1);
+    const auto card = inventory.files.first().toMap();
+    QCOMPARE(card.value("format").toString(), QStringLiteral("QNSE"));
+    QCOMPARE(card.value("state").toString(), QStringLiteral("authentication"));
+    QVERIFY(card.value("removable").toBool());
+    QCOMPARE(inventory.removed, 0);
+    QVERIFY(QFileInfo::exists(blobPath));
     const auto opened = store.data(blobId);
     QVERIFY2(opened, qPrintable(opened.error));
     QCOMPARE(opened.value, plain);

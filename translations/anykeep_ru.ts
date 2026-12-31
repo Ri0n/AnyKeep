@@ -2067,6 +2067,22 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
         <translation>Не удалось завершить проверку владельцев. Подробности в журнале очистки.</translation>
     </message>
+    <message>
+        <source>Rechecking selected files…</source>
+        <translation>Повторная проверка выбранных файлов…</translation>
+    </message>
+    <message>
+        <source>Verifying encrypted files…</source>
+        <translation>Проверка зашифрованных файлов…</translation>
+    </message>
+    <message>
+        <source>%1 entries · %2 on disk · %3 problems</source>
+        <translation>Записей — %1 · на диске %2 · проблем — %3</translation>
+    </message>
+    <message>
+        <source>Removed %1 · skipped %2 · freed %3</source>
+        <translation>Удалено %1 · пропущено %2 · освобождено %3</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaPlaybackSession</name>
@@ -6762,6 +6778,10 @@ Encryption: end-to-end, key %4</source>
         <source> (ordinary legacy reader)</source>
         <translation type="vanished"> (обычный обработчик старого формата)</translation>
     </message>
+    <message>
+        <source>Media inventory requires an ownership scan.</source>
+        <translation>Для просмотра файлов требуется проверка владельцев.</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -7110,6 +7130,146 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="242"/>
         <source>Save As…</source>
         <translation>Сохранить как…</translation>
+    </message>
+    <message>
+        <source>Manage files</source>
+        <translation>Управление файлами</translation>
+    </message>
+    <message>
+        <source>Authentication failed. A different key may be needed.</source>
+        <translation>Ошибка аутентификации. Возможно, нужен другой ключ.</translation>
+    </message>
+    <message>
+        <source>Invalid file structure</source>
+        <translation>Неверная структура файла</translation>
+    </message>
+    <message>
+        <source>Content verification failed</source>
+        <translation>Содержимое не прошло проверку</translation>
+    </message>
+    <message>
+        <source>Unknown format</source>
+        <translation>Неизвестный формат</translation>
+    </message>
+    <message>
+        <source>Read error</source>
+        <translation>Ошибка чтения</translation>
+    </message>
+    <message>
+        <source>Verified</source>
+        <translation>Проверен</translation>
+    </message>
+    <message>
+        <source>Content not checked</source>
+        <translation>Содержимое не проверено</translation>
+    </message>
+    <message>
+        <source>Remote reference</source>
+        <translation>Ссылка на удалённый файл</translation>
+    </message>
+    <message>
+        <source>Available locally</source>
+        <translation>Доступен локально</translation>
+    </message>
+    <message>
+        <source>Local file missing</source>
+        <translation>Нет локального файла</translation>
+    </message>
+    <message>
+        <source>Partial cache</source>
+        <translation>Частичный кэш</translation>
+    </message>
+    <message>
+        <source>Cached</source>
+        <translation>В кэше</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Ссылка</translation>
+    </message>
+    <message>
+        <source>Delete local files?</source>
+        <translation>Удалить локальные файлы?</translation>
+    </message>
+    <message>
+        <source>Permanently delete %1 unused files (%2)? Authentication may fail if the original key is missing. Changed files and files with new owners will be skipped.</source>
+        <translation>Безвозвратно удалить неиспользуемые файлы (%1 шт., %2)? Ошибка аутентификации возможна при отсутствии исходного ключа. Изменённые файлы и файлы с новыми владельцами будут пропущены.</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>Verify files</source>
+        <translation>Проверить файлы</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Все</translation>
+    </message>
+    <message>
+        <source>In use</source>
+        <translation>Используется</translation>
+    </message>
+    <message>
+        <source>Unused</source>
+        <translation>Не используется</translation>
+    </message>
+    <message>
+        <source>Problems</source>
+        <translation>Проблемы</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Снять выбор</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Выбрать все</translation>
+    </message>
+    <message>
+        <source>Delete (%1)</source>
+        <translation>Удалить (%1)</translation>
+    </message>
+    <message>
+        <source>No matching files</source>
+        <translation>Подходящих файлов нет</translation>
+    </message>
+    <message>
+        <source>Select file</source>
+        <translation>Выбрать файл</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>Copy file ID</source>
+        <translation>Копировать ID файла</translation>
+    </message>
+    <message>
+        <source>Protected for 24 hours</source>
+        <translation>Защищён на 24 часа</translation>
+    </message>
+    <message>
+        <source>Protected</source>
+        <translation>Защищён</translation>
+    </message>
+    <message>
+        <source>Owners (%1)</source>
+        <translation>Владельцы (%1)</translation>
+    </message>
+    <message>
+        <source>Unused with errors</source>
+        <translation>Неиспользуемые с ошибками</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Отменить загрузку</translation>
+    </message>
+    <message>
+        <source>Download missing data</source>
+        <translation>Загрузить недостающие данные</translation>
     </message>
 </context>
 <context>

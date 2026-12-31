@@ -953,11 +953,12 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         return { 0, tr("The local media key is unavailable.") };
 
     const QFileInfo rootInfo(rootPath());
-    if (!rootInfo.exists() && !rootInfo.isSymLink())
+    const bool missingRoot = !rootInfo.exists() && !rootInfo.isSymLink();
+    if (missingRoot && !inventory)
         return {};
     const QDir root(rootInfo.absoluteFilePath());
     const auto physicalRoot = rootInfo.canonicalFilePath();
-    if (rootInfo.isSymLink() || !rootInfo.isDir() || physicalRoot.isEmpty())
+    if (!missingRoot && (rootInfo.isSymLink() || !rootInfo.isDir() || physicalRoot.isEmpty()))
         return { 0, tr("The media directory is unavailable or unsafe.") };
 
     LocalMediaReachability marked;
@@ -995,6 +996,17 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         return { 0, {}, true };
     if (!error.isEmpty())
         return { 0, error };
+
+    if (missingRoot) {
+        // A remote-only profile can have owners before the first download.
+        LocalMediaCollectionResult result;
+        inspect(marked.ownershipRows());
+        for (auto &reference : marked.ownerMedia_)
+            reference.localUse_.reset();
+        result.ownerMedia = std::move(marked.ownerMedia_);
+        result.interrupted = snapshotChanged() || QFileInfo::exists(rootPath());
+        return result;
+    }
 
     // A locator is also ownership information. In particular an old reference
     // can have only an attachment UUID, with its blob ID stored in the locator.

@@ -27,7 +27,7 @@ Item {
         property bool deleteWholeNote: false
         title: deleteWholeNote ? qsTr("Delete note and attachments") : qsTr("Remove attachment")
         standardButtons: Dialog.Yes | Dialog.Cancel
-        implicitHeight: contentHeight + topPadding + bottomPadding + header.height + footer.height + 2 * spacing
+        implicitHeight: contentHeight + topPadding + bottomPadding + (header ? header.implicitHeight : 0) + (footer ? footer.implicitHeight : 0) + 2 * spacing
         contentHeight: confirmationLabel.implicitHeight
         contentItem: Label {
             id: confirmationLabel
@@ -165,14 +165,25 @@ Item {
             visible: root.ownersVisible
             Layout.fillWidth: true
             Layout.fillHeight: true
-            readonly property bool busy: !root.cleanup || root.cleanup.busy
+            readonly property bool downloading: !!root.mediaModel && root.mediaModel.downloading
+            readonly property bool busy: !root.cleanup || root.cleanup.busy || downloading
+            property string downloadError
+            Connections {
+                target: root.mediaModel
+                function onDownloadFinished(error) {
+                    manager.downloadError = error
+                    if (root.ownersVisible && !root.cleanup.busy)
+                        root.cleanup.inspectOwnership()
+                }
+            }
             property var selection: ({})
             readonly property var tokens: Object.keys(selection)
             readonly property var matches: {
                 const filter = category.currentIndex
-                return (root.ownersVisible && root.cleanup ? root.cleanup.files : []).filter(file =>
+                return (root.ownersVisible && root.cleanup ? (root.cleanup.files || []) : []).filter(file =>
                     filter === 1 ? file.used : filter === 2 ? !file.used :
-                    filter === 3 ? file.problem : filter === 4 ? file.partial : true)
+                    filter === 3 ? file.problem : filter === 4 ? file.partial :
+                    filter === 5 ? file.problem && !file.used : true)
             }
             readonly property var eligible: matches.filter(file => !!file.removalToken)
             readonly property string selectedSize: Qt.locale().formattedDataSize(
@@ -201,13 +212,13 @@ Item {
                 id: confirmFiles
                 parent: Overlay.overlay
                 anchors.centerIn: parent
-                width: Math.min(460, parent.width - 24)
+                width: Math.max(1, Math.min(460, root.width - 24))
                 modal: true
                 title: qsTr("Delete local files?")
                 standardButtons: Dialog.Yes | Dialog.Cancel
                 property var pending: []
                 property string sizeText
-                implicitHeight: contentHeight + topPadding + bottomPadding + header.height + footer.height + 2 * spacing
+                implicitHeight: contentHeight + topPadding + bottomPadding + (header ? header.implicitHeight : 0) + (footer ? footer.implicitHeight : 0) + 2 * spacing
                 contentHeight: warning.implicitHeight
                 contentItem: Label {
                     id: warning
@@ -237,6 +248,11 @@ Item {
                 wrapMode: Text.Wrap
                 text: root.cleanup ? root.cleanup.ownershipStatus : ""
             }
+            Button {
+                visible: manager.downloading
+                text: qsTr("Cancel download")
+                onClicked: root.mediaModel.cancelDownload()
+            }
             ProgressBar {
                 Layout.fillWidth: true
                 visible: manager.busy || (!!root.fileActions && root.fileActions.mediaExportBusy)
@@ -247,7 +263,7 @@ Item {
                 visible: text.length > 0
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
-                text: (root.fileActions && root.fileActions.mediaExportError)
+                text: manager.downloadError || (root.fileActions && root.fileActions.mediaExportError)
                       || (root.workspace && root.workspace.errorString) || ""
             }
             RowLayout {
@@ -256,7 +272,8 @@ Item {
                     objectName: "mediaFilter"
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    model: [qsTr("All"), qsTr("In use"), qsTr("Unused"), qsTr("Problems"), qsTr("Partial cache")]
+                    model: [qsTr("All"), qsTr("In use"), qsTr("Unused"), qsTr("Problems"),
+                            qsTr("Partial cache"), qsTr("Unused with errors")]
                 }
                 Button {
                     objectName: "selectUnusedMedia"
@@ -376,6 +393,15 @@ Item {
                                         text: qsTr("Save As…")
                                         enabled: card.canAccess && card.info.localAvailable === true
                                         onTriggered: root.fileActions.saveMediaAs(root.mediaModel, card.file.mediaToken)
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Download missing data")
+                                        enabled: !manager.busy && !!root.mediaModel && !!card.file.remoteToken
+                                            && !card.file.available && card.file.logicalSize > 0
+                                        onTriggered: {
+                                            manager.downloadError = ""
+                                            root.mediaModel.downloadMissing(card.file.remoteToken)
+                                        }
                                     }
                                     MenuItem {
                                         text: qsTr("Copy file ID")

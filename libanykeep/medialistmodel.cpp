@@ -2,6 +2,9 @@
 
 #include "localmediastore.h"
 #include "utils.h"
+#include "mediarangeservice.h"
+
+#include <QPointer>
 
 #include <QFileInfo>
 #include <utility>
@@ -12,6 +15,63 @@ namespace {
 }
 
 MediaListModel::MediaListModel(QObject *parent) : QAbstractListModel(parent) {}
+
+MediaListModel::~MediaListModel()
+{
+    if (cancelRange_)
+        cancelRange_();
+}
+
+void MediaListModel::downloadMissing(const QString &token)
+{
+    const auto item = entry(indexOf(token));
+    if (downloading() || !item.reference.isValid() || item.reference.remoteData.isEmpty()
+        || item.reference.size <= 0 || item.localAvailable)
+        return;
+    download_ = item.reference;
+    LocalMediaStore::retain(download_);
+    emit downloadingChanged();
+    if (downloading())
+        readNextRange(0);
+}
+
+void MediaListModel::cancelDownload()
+{
+    if (!downloading())
+        return;
+    ++requestId_;
+    if (auto cancel = std::exchange(cancelRange_, {}))
+        cancel();
+    download_ = {};
+    emit downloadingChanged();
+}
+
+void MediaListModel::readNextRange(qint64 offset)
+{
+    // The provider owns the encrypted cache. Never buffer the whole file or
+    // discard existing chunks. Queue continuations even on synchronous hits.
+    const auto length = qMin<qint64>(1024 * 1024, download_.size - offset);
+    const auto request = ++requestId_;
+    cancelRange_ = MediaRangeService::readRangeAsync(download_, offset, length,
+        [self = QPointer<MediaListModel>(this), request, offset, length](QByteArray data, QString error) {
+            if (!self)
+                return;
+            const auto count = data.size();
+            QMetaObject::invokeMethod(self.data(), [self, request, offset, length, count, error] {
+                if (!self || self->requestId_ != request)
+                    return;
+                self->cancelRange_ = {};
+                if (error.isEmpty() && count > 0 && count <= length && offset + count < self->download_.size) {
+                    self->readNextRange(offset + count);
+                    return;
+                }
+                self->download_ = {};
+                emit self->downloadingChanged();
+                emit self->downloadFinished(error.isEmpty() && count != length
+                    ? QStringLiteral("Incomplete media range") : error);
+            }, Qt::QueuedConnection);
+        });
+}
 
 int MediaListModel::rowCount(const QModelIndex &parent) const
 {
@@ -43,6 +103,7 @@ QHash<int, QByteArray> MediaListModel::roleNames() const
 
 void MediaListModel::replace(QList<Entry> entries, Factories factories)
 {
+    cancelDownload();
     beginResetModel();
     entries_ = std::move(entries);
     factories_ = std::move(factories);
