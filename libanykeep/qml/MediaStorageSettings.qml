@@ -290,7 +290,8 @@ Item {
                         acceptedButtons: Qt.RightButton
                         onTapped: ownerMenu.popup()
                     }
-                    TextArea {
+                    // Read-only rows need selection, but no styled input toolbar.
+                    TextEdit {
                         id: details
                         objectName: "mediaOwnerDetails"
                         Layout.minimumWidth: 0
@@ -300,8 +301,10 @@ Item {
                         selectByMouse: true
                         textFormat: TextEdit.PlainText
                         wrapMode: TextEdit.WrapAnywhere
-                        background: null
-                        padding: 0
+                        font: ownerRow.font
+                        color: ownerRow.palette.text
+                        selectionColor: ownerRow.palette.highlight
+                        selectedTextColor: ownerRow.palette.highlightedText
                         text: {
                             const row = ownerRow.modelData
                             return [ownerRow.sourceLabel, row.title, row.note, row.name, row.kind + ": " + row.identity]

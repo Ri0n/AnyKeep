@@ -328,6 +328,11 @@ private slots:
         auto *actions = quickItemByName(list, QStringLiteral("mediaOwnerActions"));
         QVERIFY(actions);
         QVERIFY(details->property("text").toString().contains(QStringLiteral("voice.wav")));
+        QVERIFY(details->property("readOnly").toBool());
+        QVERIFY(details->property("selectByMouse").toBool());
+        QVERIFY(QMetaObject::invokeMethod(details, "selectAll"));
+        QCOMPARE(details->property("selectedText").toString(), details->property("text").toString());
+        QVERIFY(QMetaObject::invokeMethod(details, "deselect"));
         for (int width : { 900, 360, 900 }) {
             quick.resize(width, 700);
             QTRY_COMPARE(root->width(), qreal(width));
