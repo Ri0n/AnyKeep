@@ -21,10 +21,12 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 
 #include <QAbstractListModel>
 #include <QDebug>
+#include <QFileInfo>
 #include <QLocale>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QtPlugin>
+#include <algorithm>
 #include <memory>
 
 #include "dictionarydownloader.h"
@@ -99,9 +101,9 @@ public:
         const auto &row = rows_.at(index.row());
         switch (role) {
         case LocaleCodeRole:
-            return row.dict.locale.bcp47Name();
+            return row.dict.unknownFile.isEmpty() ? row.dict.locale.bcp47Name() : QString();
         case DisplayNameRole:
-            return dictionaryName(row.dict.locale);
+            return row.dict.unknownFile.isEmpty() ? dictionaryName(row.dict.locale) : row.dict.unknownFile;
         case SelectedRole:
             return row.selected;
         case SystemSelectedRole:
@@ -147,7 +149,8 @@ public:
 
     void setSelected(int index, bool selected)
     {
-        if (index < 0 || index >= rows_.size() || rows_[index].selected == selected)
+        if (index < 0 || index >= rows_.size() || !rows_[index].dict.unknownFile.isEmpty()
+            || rows_[index].selected == selected)
             return;
         rows_[index].selected = selected;
         emit dataChanged(this->index(index), this->index(index), { SelectedRole });
@@ -195,6 +198,9 @@ public:
 
     Q_INVOKABLE void setDictionarySelected(int row, bool selected)
     {
+        const auto *entry = model_->row(row);
+        if (!entry || !entry->dict.unknownFile.isEmpty())
+            return;
         model_->setSelected(row, selected);
         if (useSystem_) {
             useSystem_ = false;
@@ -411,7 +417,7 @@ QList<QLocale> SpellCheckPlugin::systemLanguagePreferences() const
     ret.reserve(uiLangs.size() + 1);
     foreach (const QString &uiLang, uiLangs) {
         auto locale = QLocale(uiLang);
-        if (!ret.contains(locale)) {
+        if (locale != QLocale::c() && !ret.contains(locale)) {
             ret.append(locale);
         }
     }
@@ -447,7 +453,10 @@ QList<SpellCheckPlugin::Dict> SpellCheckPlugin::dictionaries() const
         DictFlags flags = DictInstalled;
         flags |= (d.isWritable ? DictWritable : DictNone);
         flags |= (d.isLoaded ? DictActivated : DictNone);
-        ret.append({ QLocale(d.language, d.country), flags });
+        if (d.language == QLocale::C)
+            ret.append({ QLocale::c(), DictInstalled, QFileInfo(d.filename).fileName() });
+        else
+            ret.append({ d.toLocale(), flags, {} });
     }
 
     QList<SpellCheckPlugin::Dict> systemPrefDicts;
@@ -460,10 +469,17 @@ QList<SpellCheckPlugin::Dict> SpellCheckPlugin::dictionaries() const
         } else {
             if (sei->canDownload(locale)) {
                 DictFlags flags = (DictSystemSelected | DictWritable);
-                systemPrefDicts.push_back({ locale, flags });
+                systemPrefDicts.push_back({ locale, flags, {} });
             }
         }
     }
+    std::sort(ret.begin(), ret.end(), [](const Dict &a, const Dict &b) {
+        if (a.unknownFile.isEmpty() != b.unknownFile.isEmpty())
+            return a.unknownFile.isEmpty();
+        if (!a.unknownFile.isEmpty())
+            return a.unknownFile < b.unknownFile;
+        return dictionaryName(a.locale) < dictionaryName(b.locale);
+    });
     ret = systemPrefDicts + ret;
 
     for (auto &d : ret) {

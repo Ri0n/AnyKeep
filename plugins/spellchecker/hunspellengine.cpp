@@ -3,13 +3,16 @@
 #include <QCoreApplication>
 #include <QDataStream>
 #include <QDir>
+#include <QHash>
 #include <QLibraryInfo>
 #include <QNetworkAccessManager>
+#include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
 #include <QString>
 #include <QStringDecoder>
 #include <QStringEncoder>
+#include <algorithm>
 #ifdef Q_OS_WIN
 #include <hunspell/hunspell.hxx>
 #else
@@ -78,29 +81,85 @@ static QStringList findDictPaths()
     QString pathFromEnv = QString::fromLocal8Bit(qgetenv("MYSPELL_DICT_DIR"));
     if (!pathFromEnv.isEmpty()) {
         auto cfp = QFileInfo(pathFromEnv).canonicalFilePath();
-        if (!uniqueDirs.contains(cfp))
+        if (!cfp.isEmpty()) {
+            dictPaths.removeAll(cfp);
             dictPaths.prepend(cfp);
+        }
     }
 
     return dictPaths;
 }
 
-static bool scanDictPaths(const QStringList &dictPaths, const QString &language, QFileInfo &aff, QFileInfo &dic)
+static QLocale dictionaryLocale(const QString &stem)
 {
-    foreach (const QString &dictPath, dictPaths) {
-        QDir dir(dictPath);
-        if (dir.exists()) {
-            QFileInfo affInfo(dir.filePath(language + QLatin1String(".aff")));
-            QFileInfo dicInfo(dir.filePath(language + QLatin1String(".dic")));
-            if (affInfo.isReadable() && dicInfo.isReadable()) {
-                aff = affInfo;
-                dic = dicInfo;
-                return true;
-            }
-        }
+    // QLocale accepts invalid suffixes and silently chooses a default territory.
+    // Prefer an explicit language/territory pair anywhere in a vendor filename.
+    static const QRegularExpression separator(QStringLiteral("[^\\p{L}\\p{N}]+"));
+    const auto parts = stem.toCaseFolded().split(separator, Qt::SkipEmptyParts);
+    for (qsizetype i = 1; i < parts.size(); ++i) {
+        const auto code = parts.at(i - 1) + QLatin1Char('_') + parts.at(i);
+        const QLocale locale(code);
+        if (locale != QLocale::c() && locale.name().compare(code, Qt::CaseInsensitive) == 0)
+            return locale;
     }
 
-    return false;
+    if (parts.size() == 1 && stem.size() <= 3)
+        return QLocale(stem);
+    static const auto names = [] {
+        QHash<QString, QLocale> result;
+        const auto locales = QLocale::matchingLocales(QLocale::AnyLanguage, QLocale::AnyScript, QLocale::AnyTerritory);
+        for (const auto &locale : locales) {
+            const QLocale preferred(locale.language());
+            result.insert(QLocale::languageToString(locale.language()).toCaseFolded(), preferred);
+            result.insert(locale.nativeLanguageName().toCaseFolded(), preferred);
+        }
+        result.insert(QStringLiteral("american"), QLocale(QStringLiteral("en_US")));
+        result.insert(QStringLiteral("british"), QLocale(QStringLiteral("en_GB")));
+        result.insert(QStringLiteral("brazilian"), QLocale(QStringLiteral("pt_BR")));
+        return result;
+    }();
+    for (const auto &part : parts) {
+        const auto it = names.constFind(part);
+        if (it != names.cend())
+            return it.value();
+    }
+    return QLocale::c();
+}
+
+static QString affixPath(const QFileInfo &dic)
+{
+    return dic.dir().filePath(dic.completeBaseName() + QStringLiteral(".aff"));
+}
+
+void HunspellEngine::scanDictionaries()
+{
+    dictionaries.clear();
+    const auto paths = findDictPaths();
+    for (const auto &path : paths) {
+        const QDir dir(path);
+        const auto files = dir.entryInfoList({ QStringLiteral("*.dic") }, QDir::Files | QDir::Readable, QDir::Name);
+        for (const auto &dic : files) {
+            const QFileInfo aff(affixPath(dic));
+            if (!aff.isFile() || !aff.isReadable())
+                continue;
+            const auto stem = dic.completeBaseName();
+            const auto locale = dictionaryLocale(stem);
+            const bool known = locale != QLocale::c();
+            const auto key = known ? locale.name() : dic.filePath();
+            const auto existing = dictionaries.constFind(key);
+            // Search path priority wins. Within a directory prefer the exact filename.
+            const bool canonical = known && stem == locale.name();
+            if (existing != dictionaries.cend() && (!canonical || QFileInfo(existing->filename).path() != path))
+                continue;
+            DictInfo info;
+            info.language = locale.language();
+            info.country = locale.territory();
+            info.filename = dic.filePath();
+            info.isWritable = canonical && dic.isWritable() && aff.isWritable();
+            dictionaries.insert(key, info);
+            addDiag(QObject::tr("Found %1 dictionary").arg(stem));
+        }
+    }
 }
 
 HunspellEngine::HunspellEngine(PluginHostInterface *host) :
@@ -117,7 +176,7 @@ HunspellEngine::HunspellEngine(PluginHostInterface *host) :
             runtimeDict << w;
         }
     }
-    dictPaths = findDictPaths();
+    scanDictionaries();
 }
 
 HunspellEngine::~HunspellEngine()
@@ -139,46 +198,29 @@ HunspellEngine::~HunspellEngine()
     }
 }
 
-QList<HunspellEngine::DictInfo> HunspellEngine::supportedLanguages() const
+QList<HunspellEngine::DictInfo> HunspellEngine::supportedLanguages()
 {
-    QMap<QString, DictInfo> retHash;
-    foreach (const QString &dictPath, dictPaths) {
-        QDir dir(dictPath);
-        if (!dir.exists()) {
-            addDiag(QObject::tr("Directory %1 doesn't exist").arg(dictPath));
-            continue;
-        }
-        addDiag(QObject::tr("Checking if %1 has dictionaries").arg(dictPath));
-        foreach (const QFileInfo &fi, dir.entryInfoList(QStringList() << "*.dic", QDir::Files)) {
-            QLocale locale(fi.baseName());
-            if (locale != QLocale::c()) {
-                DictInfo info;
-                info.filename   = fi.filePath();
-                info.language   = locale.language();
-                info.country    = locale.territory();
-                QString key     = locale.nativeLanguageName() + locale.nativeTerritoryName();
-                info.isLoaded   = std::ranges::any_of(languages, [&info](auto const &l) {
-                    return l.info.country == info.country && l.info.language == info.language;
-                });
-                info.isWritable = fi.isWritable();
-                retHash.insert(key, info);
-                addDiag(QObject::tr("Found %1 dictionary").arg(fi.baseName()));
-            } else {
-                addDiag(QObject::tr("Ignore %1 dictionary as C locale").arg(fi.baseName()));
-            }
-        }
+    scanDictionaries();
+    auto result = dictionaries.values();
+    for (auto &info : result) {
+        info.isLoaded = std::ranges::any_of(languages, [&info](const auto &item) {
+            return item.info.filename == info.filename;
+        });
     }
-    return retHash.values();
+    return result;
 }
 
 HunspellEngine::Error HunspellEngine::addLanguage(const QLocale &locale)
 {
-    if (findLangItem(locale) != -1) {
-        return NoError; // already added
-    }
-    QString   language = locale.name();
-    QFileInfo aff, dic;
-    if (scanDictPaths(dictPaths, language, aff, dic)) {
+    if (findLangItem(locale) != -1)
+        return NoError;
+
+    const auto it = dictionaries.constFind(locale.name());
+    if (it == dictionaries.cend())
+        return NotInstalledError;
+    const QFileInfo dic(it->filename);
+    const QFileInfo aff(affixPath(dic));
+    if (dic.isReadable() && aff.isReadable()) {
         LangItem li;
         // qDebug() << "Add hunspell:" << aff.absoluteFilePath() << dic.absoluteFilePath();
         li.hunspell = new Hunspell(aff.absoluteFilePath().toLocal8Bit(), dic.absoluteFilePath().toLocal8Bit());
@@ -229,7 +271,7 @@ DictionaryDownloader *HunspellEngine::download(const QLocale &locale)
     auto downloader = new HunspellDownloader(locale, storePath, qnam, this);
     connect(downloader, &HunspellDownloader::finished, this, [downloader, this]() {
         if (!downloader->hasErrors()) {
-            dictPaths = findDictPaths(); // downloader could create a dir
+            scanDictionaries(); // downloader could create a dir
             emit availableDictsUpdated();
         }
     });
@@ -240,13 +282,13 @@ DictionaryDownloader *HunspellEngine::download(const QLocale &locale)
 
 void HunspellEngine::removeDictionary(const QLocale &locale)
 {
+    const auto info = dictionaries.value(locale.name());
+    if (!info.isWritable)
+        return;
     removeLanguage(locale);
-    QString   language = locale.name();
-    QFileInfo aff, dic;
-    if (scanDictPaths(dictPaths, language, aff, dic)) {
-        QFile::remove(aff.filePath());
-        QFile::remove(dic.filePath());
-    }
+    QFile::remove(affixPath(QFileInfo(info.filename)));
+    QFile::remove(info.filename);
+    scanDictionaries();
 }
 
 bool HunspellEngine::spell(const QString &word) const
