@@ -294,6 +294,7 @@ Item {
                         id: details
                         objectName: "mediaOwnerDetails"
                         Layout.minimumWidth: 0
+                        Layout.minimumHeight: Math.ceil(contentHeight)
                         Layout.fillWidth: true
                         readOnly: true
                         selectByMouse: true
