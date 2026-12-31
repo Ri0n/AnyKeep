@@ -40,6 +40,7 @@ public:
     QList<Note>         noteList(int limit = 0) override;
     virtual QString     findStorageDir() const = 0;
     QString             customStoragePath() const;
+    static bool         overlapsDirectory(const QString &path, const QString &other);
     bool                setStoragePath(const QString &path);
     bool                isConfigurable() const override { return !explicitPath_; }
     QUrl                settingsComponent() const override;

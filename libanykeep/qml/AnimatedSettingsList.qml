@@ -31,6 +31,7 @@ Item {
     implicitHeight: pluginMode ? 280 : 150
 
     signal configureRequested(string itemId)
+    signal detachRequested(string itemId, string name)
 
     SystemPalette {
         id: applicationPalette
@@ -88,7 +89,7 @@ Item {
                                                      : String(model.storageId || "")
             readonly property string subtitle: root.pluginMode
                                                ? String(model.versionText || "")
-                                               : String(model.connectivityText || "")
+                                               : String(model.connectivityText || model.storageDirectory || "")
             readonly property int connectivityState: root.pluginMode
                                                       ? 0 : Number(model.connectivityState || 0)
             readonly property string resolvedIconSource: {
@@ -232,6 +233,7 @@ Item {
 
                     Label {
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                         text: String(rowDelegate.model.name || "")
                         color: rowDelegate.highlighted
                                ? rowDelegate.palette.highlightedText
@@ -279,6 +281,16 @@ Item {
                         ToolTip.text: Accessible.name
                         onClicked: root.configureRequested(rowDelegate.itemId)
                     }
+                }
+
+                ToolButton {
+                    objectName: "disconnectStorage-" + rowDelegate.itemId
+                    visible: !root.pluginMode && Boolean(rowDelegate.model.extraInstance)
+                    text: "−"
+                    Accessible.name: qsTr("Disconnect %1").arg(String(rowDelegate.model.name || ""))
+                    ToolTip.visible: hovered
+                    ToolTip.text: Accessible.name
+                    onClicked: root.detachRequested(rowDelegate.itemId, rowDelegate.model.name)
                 }
 
                 CheckBox {

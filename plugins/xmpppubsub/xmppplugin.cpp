@@ -48,11 +48,15 @@ bool XmppPlugin::initialize()
     if (!manager)
         return false;
 
-    auto ownedStorage = std::make_unique<XmppStorage>(nullptr);
-    storage_          = ownedStorage.get();
-    manager->registerStorage(std::move(ownedStorage));
-
-    // Keep an unconfigured remote storage enabled so its settings remain reachable.
+    if (!manager->registerStorageType(XmppStorage::storageId, [](const StorageInstance &item) {
+#ifdef ANYKEEP_XMPP_BACKEND_IRIS
+        if (!item.id.isEmpty())
+            IrisJinglePublicationProvider::registerMediaRoot(item);
+#endif
+        return std::make_unique<XmppStorage>(nullptr, nullptr, nullptr, item);
+    }))
+        return false;
+    storage_ = manager->storage(XmppStorage::storageId);
     return true;
 }
 
@@ -60,9 +64,8 @@ void XmppPlugin::shutdown()
 {
     if (!storage_)
         return;
-    auto *manager = host_ && host_->noteManager() ? host_->noteManager() : NoteManager::instance();
-    if (manager)
-        manager->unregisterStorage(storage_.data());
+    if (auto *manager = host_ && host_->noteManager() ? host_->noteManager() : NoteManager::instance())
+        manager->unregisterStorageType(XmppStorage::storageId);
     storage_.clear();
 }
 

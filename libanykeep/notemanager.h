@@ -29,6 +29,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QObject>
 #include <QPointer>
 #include <QSet>
+#include <functional>
 #include <map>
 #include <memory>
 
@@ -65,6 +66,13 @@ public:
     static GlobalNoteFinder *search() { return new GlobalNoteFinder(instance()); }
 
     NotesIndex *notesIndex() const { return _notesIndex; }
+
+    using StorageFactory = std::function<std::unique_ptr<NoteStorage>(const StorageInstance &)>;
+    bool registerStorageType(const QString &type, StorageFactory factory);
+    void unregisterStorageType(const QString &type);
+    QStringList storageTypes() const { return factories_.keys(); }
+    QString storageType(const QString &id) const { return instanceTypes_.value(id, id); }
+    void registerConfiguredStorages(const QString &type);
 
     void registerStorage(std::unique_ptr<NoteStorage> storage);
     void unregisterStorage(NoteStorage *storage);
@@ -106,6 +114,8 @@ private:
 
     static NoteManager                             *_instance;
     QStringList                                     _priorities;
+    QMap<QString, StorageFactory>                    factories_;
+    QMap<QString, QString>                           instanceTypes_;
     QMap<QString, NoteStorage::Ptr>                 _storages;
     mutable std::list<NoteStorage::Ptr>             _prioCache;
     std::map<QString, std::unique_ptr<NoteStorage>> _ownedStorages;

@@ -1637,6 +1637,42 @@ private slots:
         QCOMPARE(opened.value, fileBytes);
     }
 
+    void additionalDirectoriesKeepIdenticalNoteIdsSeparate()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QDir dir(root.path());
+        QVERIFY(dir.mkdir("one") && dir.mkdir("two"));
+        const StorageInstance first { "ptf", "first", "First", QFileInfo(dir.filePath("one")).canonicalFilePath() };
+        const StorageInstance second { "ptf", "second", "Second", QFileInfo(dir.filePath("two")).canonicalFilePath() };
+        QVERIFY(FileStorage::overlapsDirectory(first.directory, dir.filePath("one/../one")));
+        QVERIFY(FileStorage::overlapsDirectory(first.directory, dir.filePath("one/nested")));
+        QVERIFY(!FileStorage::overlapsDirectory(first.directory, second.directory));
+        PTFStorage a(first), b(second);
+        QVERIFY(a.init() && b.init());
+        QCOMPARE(a.systemName(), first.id);
+        QCOMPARE(b.name(), second.label);
+        for (auto *storage : { &a, &b }) {
+            Note note = storage->createNote();
+            note.setTitle(QStringLiteral("Same title"));
+            note.setText(storage->name(), Note::Markdown);
+            QVERIFY(storage->saveNote(note));
+        }
+        const auto notes = a.noteList();
+        QCOMPARE(notes.size(), 1);
+        const auto id = notes.first().id();
+        QCOMPARE(b.note(id).text(), second.label);
+        PTFStorage reopened(first);
+        QVERIFY(reopened.init());
+        QCOMPARE(reopened.note(id).text(), first.label);
+        reopened.removeNote(id);
+        QVERIFY(a.noteList().isEmpty());
+        QCOMPARE(b.note(id).text(), second.label);
+        PTFStorage missing(StorageInstance { "ptf", "missing", "Missing", dir.filePath("offline") });
+        QVERIFY(!missing.init());
+        QVERIFY(!dir.exists("offline"));
+    }
+
     void noteSurvivesFreshStorageInstance()
     {
         QTemporaryDir directory;

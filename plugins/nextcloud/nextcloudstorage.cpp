@@ -499,8 +499,8 @@ namespace {
 } // namespace
 
 NextcloudStorage::NextcloudStorage(QObject *parent, FolderCatalogManager *folderCatalogManager,
-                                   LocalMediaStore *mediaStore) :
-    NoteStorage(parent),
+                                   LocalMediaStore *mediaStore, StorageInstance instance) :
+    NoteStorage(parent), instance_(std::move(instance)),
     folderCatalogManager_(folderCatalogManager ? folderCatalogManager : FolderCatalogManager::instance()),
     mediaStore_(mediaStore ? mediaStore : LocalMediaStore::instance())
 {
@@ -914,7 +914,8 @@ std::unique_ptr<MediaSource> NextcloudStorage::cachedMediaSource(const MediaRefe
 
 NextcloudConfig NextcloudStorage::readConfig() const
 {
-    QSettings       settings;
+    QSettings settings;
+    instance_.selectSettings(settings);
     NextcloudConfig config;
 
     const auto urlText = settings.value(QStringLiteral("storage.nextcloud.url")).toString();
@@ -1040,9 +1041,9 @@ StorageInitJob *NextcloudStorage::initAsync(QObject *owner)
     return job;
 }
 
-const QString NextcloudStorage::systemName() const { return storageId; }
+const QString NextcloudStorage::systemName() const { return instance_.systemName(storageId); }
 
-const QString NextcloudStorage::name() const { return tr("Nextcloud Notes"); }
+const QString NextcloudStorage::name() const { return instance_.name(tr("Nextcloud Notes")); }
 
 QIcon NextcloudStorage::storageIcon() const { return QIcon(QStringLiteral(":/nextcloud/nextcloud-notes.svg")); }
 
@@ -2226,6 +2227,7 @@ void NextcloudStorage::reportError(const QString &error, bool invalidate)
 void NextcloudStorage::applyConfig(const NextcloudConfig &config)
 {
     QSettings settings;
+    instance_.selectSettings(settings);
     settings.setValue(QStringLiteral("storage.nextcloud.url"),
                       config.serverUrl.toString(QUrl::RemoveQuery | QUrl::RemoveFragment));
     settings.setValue(QStringLiteral("storage.nextcloud.username"), config.userName);

@@ -27,6 +27,7 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include <QObject> // just for compatibility with qt<4.6
 #include <QPointer>
 #include <QUrl>
+#include <QSettings>
 
 #include "anykeep_export.h"
 #include "foldercatalog.h"
@@ -42,6 +43,20 @@ class SettingsController;
 } // namespace AnyKeep
 
 namespace AnyKeep {
+
+// The provider's original storage keeps its historical id and settings.
+struct ANYKEEP_EXPORT StorageInstance {
+    QString type;
+    QString id;
+    QString label;
+    QString directory;
+
+    static QList<StorageInstance> configured();
+    static bool save(const QList<StorageInstance> &instances);
+    void selectSettings(QSettings &settings) const;
+    QString systemName(const QString &fallback) const { return id.isEmpty() ? fallback : id; }
+    QString name(const QString &fallback) const { return label.isEmpty() ? fallback : label; }
+};
 
 class ANYKEEP_EXPORT NoteStorage : public QObject {
     Q_OBJECT

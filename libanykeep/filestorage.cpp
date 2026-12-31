@@ -73,6 +73,14 @@ protected:
         const bool    custom = values.value(QStringLiteral("customPathEnabled")).toBool();
         const QString path
             = custom ? values.value(QStringLiteral("path")).toString().trimmed() : storage_->findStorageDir();
+        const auto instances = StorageInstance::configured();
+        for (const auto &item : instances) {
+            if (FileStorage::overlapsDirectory(path, item.directory)) {
+                if (error)
+                    *error = tr("This directory overlaps another local storage.");
+                return false;
+            }
+        }
         if (!storage_->setStoragePath(path)) {
             if (error)
                 *error = tr("The selected directory does not exist or is not writable.");
@@ -148,6 +156,28 @@ void FileStorage::notifyNoteSaved(const Note &note, const QString &oldNoteId, bo
     } else {
         emit noteAdded(note);
     }
+}
+
+bool FileStorage::overlapsDirectory(const QString &path, const QString &other)
+{
+    if (path.isEmpty() || other.isEmpty())
+        return false;
+    const auto normalized = [](const QString &value) {
+        const QFileInfo info(value);
+        auto result = info.canonicalFilePath();
+        if (result.isEmpty())
+            result = QDir::cleanPath(info.absoluteFilePath());
+#ifdef Q_OS_WIN
+        result = result.toCaseFolded();
+#endif
+        if (!result.endsWith(QLatin1Char('/')))
+            result += QLatin1Char('/');
+        return result;
+    };
+    const auto a = normalized(path);
+    const auto b = normalized(other);
+    // A nested directory may belong to another note's attachment sidecar.
+    return a.startsWith(b) || b.startsWith(a);
 }
 
 QString FileStorage::customStoragePath() const

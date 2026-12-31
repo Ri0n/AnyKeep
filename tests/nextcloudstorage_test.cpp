@@ -181,6 +181,30 @@ class NextcloudStorageTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void independentInstances()
+    {
+        const StorageInstance a { "nextcloud", QUuid::createUuid().toString(QUuid::WithoutBraces), "First", {} };
+        const StorageInstance b { "nextcloud", QUuid::createUuid().toString(QUuid::WithoutBraces), "Second", {} };
+        QSettings settings;
+        a.selectSettings(settings);
+        settings.setValue("storage.nextcloud.url", "https://one.example.org");
+        settings.setValue("storage.nextcloud.username", "alice");
+        settings.endGroup();
+        b.selectSettings(settings);
+        settings.setValue("storage.nextcloud.url", "https://two.example.org");
+        settings.setValue("storage.nextcloud.username", "bob");
+        settings.endGroup();
+        NextcloudStorage first(nullptr, nullptr, nullptr, a), second(nullptr, nullptr, nullptr, b);
+        const auto firstInfo = first.tooltip();
+        const auto secondInfo = second.tooltip();
+        settings.remove("storage-instance/" + a.id);
+        settings.remove("storage-instance/" + b.id);
+        QCOMPARE(first.systemName(), a.id);
+        QCOMPARE(second.systemName(), b.id);
+        QVERIFY(firstInfo.contains("one.example.org") && firstInfo.contains("alice"));
+        QVERIFY(secondInfo.contains("two.example.org") && secondInfo.contains("bob"));
+    }
+
     void metadataOnlyFolderMoveUsesCategoryPath();
     void legacyMediaLinksPreventUnsafeFolderMove();
     void dirtyPublishIncludesFolderCategory();

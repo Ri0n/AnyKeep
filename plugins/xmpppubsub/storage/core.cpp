@@ -59,8 +59,8 @@ namespace {
 
 using namespace XmppStoragePrivate;
 
-XmppStorage::XmppStorage(QObject *parent, XmppBackend *backend, FolderCatalogManager *folderCatalogManager) :
-    NoteStorage(parent), icon_(xmppStorageIcon()),
+XmppStorage::XmppStorage(QObject *parent, XmppBackend *backend, FolderCatalogManager *folderCatalogManager, StorageInstance instance) :
+    NoteStorage(parent), instance_(std::move(instance)), icon_(xmppStorageIcon()),
     folderCatalogManager_(folderCatalogManager ? folderCatalogManager : FolderCatalogManager::instance())
 {
     connect(this, &NoteStorage::backgroundSuspensionRequested, this, &XmppStorage::applyBackgroundSuspension);
@@ -165,7 +165,7 @@ bool XmppStorage::installReceivedStorageKey(const QString &jid, const QByteArray
 {
     const auto            epoch = configEpoch_;
     QPointer<XmppStorage> guard(this);
-    const auto            error = SecureKeyStore::write(storageKeyName(jid), key);
+    const auto            error = SecureKeyStore::write(storageKeyName(accountScope(instance_, jid)), key);
     // The keychain bridge may dispatch Qt events while completing the write.
     if (!guard || transportStopped() || epoch != configEpoch_)
         return false;
@@ -175,7 +175,8 @@ bool XmppStorage::installReceivedStorageKey(const QString &jid, const QByteArray
         return false;
     }
     const auto keyId = SecureEnvelope::keyId(key, KeyDerivationProfile::PrivateNotes);
-    QSettings  settings;
+    QSettings settings;
+    instance_.selectSettings(settings);
     if (freshStart)
         settings.setValue(freshStorageKeySetting(jid), QString::fromLatin1(keyId.toHex()));
     else
@@ -571,7 +572,8 @@ void XmppStorage::stopTransport()
 
 XmppConfig XmppStorage::readConfig() const
 {
-    QSettings  settings;
+    QSettings settings;
+    instance_.selectSettings(settings);
     XmppConfig config;
     config.instanceId = settings.value(QStringLiteral("storage.xmpppubsub.instanceId")).toString();
     if (config.instanceId.isEmpty()) {
@@ -586,7 +588,7 @@ XmppConfig XmppStorage::readConfig() const
 
     config.jid = configuredJid(settings);
     if (!config.jid.isEmpty()) {
-        const auto ownPassword = SecureKeyStore::readPassword(AnyKeepKeychainService, passwordKeyName(config.jid));
+        const auto ownPassword = SecureKeyStore::readPassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance_, config.jid)));
         if (ownPassword) {
             config.password = ownPassword.value;
             settings.remove(QStringLiteral("storage.xmpppubsub.password"));
@@ -597,14 +599,14 @@ XmppConfig XmppStorage::readConfig() const
             const auto psiPassword = SecureKeyStore::readPassword(PsiKeychainService, config.jid);
             if (psiPassword) {
                 config.password = psiPassword.value;
-                if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(config.jid),
+                if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance_, config.jid)),
                                                    config.password))
                     settings.remove(QStringLiteral("storage.xmpppubsub.password"));
             } else {
                 const auto legacy = settings.value(QStringLiteral("storage.xmpppubsub.password")).toString();
                 if (!legacy.isEmpty()) {
                     config.password = legacy;
-                    if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(config.jid), legacy))
+                    if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance_, config.jid)), legacy))
                         settings.remove(QStringLiteral("storage.xmpppubsub.password"));
                 }
             }
@@ -618,7 +620,7 @@ XmppConfig XmppStorage::readConfig() const
     config.nodeName           = configuredNodeName(settings);
     config.timeoutMs          = settings.value(QStringLiteral("storage.xmpppubsub.timeoutMs"), 15000).toInt();
     if (!config.jid.isEmpty()) {
-        const auto key = SecureKeyStore::read(storageKeyName(config.jid));
+        const auto key = SecureKeyStore::read(storageKeyName(accountScope(instance_, config.jid)));
         if (key)
             config.masterKey = key.value;
         if (config.masterKey.size() == SecureEnvelope::MasterKeySize) {
@@ -626,8 +628,8 @@ XmppConfig XmppStorage::readConfig() const
             config.allowForeignKeyIndices = settings.value(freshStorageKeySetting(config.jid)).toString()
                 == QString::fromLatin1(currentKeyId.toHex());
         }
-        config.omemoStatePath   = omemoStatePath(Utils::anykeepDataDir(), config.jid);
-        const auto omemoKeyName = omemoStateKeyName(config.jid);
+        config.omemoStatePath   = omemoStatePath(Utils::anykeepDataDir(), accountScope(instance_, config.jid));
+        const auto omemoKeyName = omemoStateKeyName(accountScope(instance_, config.jid));
 #ifdef Q_OS_ANDROID
         const auto omemoKey = SecureKeyStore::read(omemoKeyName);
         if (omemoKey) {
@@ -891,9 +893,9 @@ void XmppStorage::cancelInitJobs()
     }
 }
 
-const QString XmppStorage::systemName() const { return storageId; }
+const QString XmppStorage::systemName() const { return instance_.systemName(storageId); }
 
-const QString XmppStorage::name() const { return tr("XMPP Private Notes"); }
+const QString XmppStorage::name() const { return instance_.name(tr("XMPP Private Notes")); }
 
 QIcon XmppStorage::storageIcon() const { return icon_; }
 

@@ -139,6 +139,48 @@ class NotesIndexTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void storageFactoriesRestoreEveryInstance()
+    {
+        auto *manager = NoteManager::instance();
+        const auto type = QStringLiteral("multi-test");
+        const auto previous = StorageInstance::configured();
+        const auto cleanup = qScopeGuard([&] {
+            manager->unregisterStorageType(type);
+            StorageInstance::save(previous);
+        });
+        const auto factory = [type](const StorageInstance &item) {
+            return std::make_unique<FakeStorage>(item.systemName(type));
+        };
+        QVERIFY(manager->registerStorageType(type, factory));
+        QVERIFY(!manager->registerStorageType(type, factory));
+        StoragePriorityModel peer;
+        QSignalSpy resets(&peer, &QAbstractItemModel::modelReset);
+        {
+            StoragePriorityModel cancelled;
+            QVERIFY(cancelled.addInstance(type, QStringLiteral("Cancelled"), {}, false).isEmpty());
+            QCOMPARE(cancelled.rowCount(), peer.rowCount() + 1);
+        }
+        QCOMPARE(StorageInstance::configured().size(), previous.size());
+        StoragePriorityModel options;
+        QVERIFY(options.addInstance(type, QStringLiteral("First"), {}, false).isEmpty());
+        QVERIFY(options.addInstance(type, QStringLiteral("Second"), {}, false).isEmpty());
+        const auto ids = options.priorityList();
+        const auto first = ids.at(ids.size() - 2);
+        const auto second = ids.last();
+        QVERIFY(first != second);
+        QVERIFY(!manager->storage(first));
+        QVERIFY(options.applyInstances().isEmpty());
+        QCOMPARE(peer.priorityList(), ids);
+        QCOMPARE(resets.count(), 0);
+        QCOMPARE(manager->storageType(first), type);
+        QVERIFY(manager->storage(first) != manager->storage(second));
+        manager->unregisterStorageType(type);
+        QVERIFY(!manager->storage(first) && !manager->storage(second) && !manager->storage(type));
+        QVERIFY(manager->registerStorageType(type, factory));
+        QVERIFY(manager->storage(type) && manager->storage(first) && manager->storage(second));
+        QCOMPARE(resets.count(), 0);
+    }
+
     void bodySearchCompletesWithoutStorages()
     {
         QVERIFY(NoteManager::instance()->storages().isEmpty());

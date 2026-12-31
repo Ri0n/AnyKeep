@@ -31,11 +31,12 @@ void NextcloudPlugin::setHost(PluginHostInterface *host) { host_ = host; }
 bool NextcloudPlugin::initialize()
 {
     shutdown();
-    auto ownedStorage = std::make_unique<NextcloudStorage>(nullptr);
-    storage_          = ownedStorage.get();
-    NoteManager::instance()->registerStorage(std::move(ownedStorage));
-    // Keep the backend registered while it is not configured so its QML
-    // settings remain reachable on both desktop and Android.
+    auto *manager = NoteManager::instance();
+    if (!manager->registerStorageType(NextcloudStorage::storageId, [](const StorageInstance &item) {
+        return std::make_unique<NextcloudStorage>(nullptr, nullptr, nullptr, item);
+    }))
+        return false;
+    storage_ = manager->storage(NextcloudStorage::storageId);
     return true;
 }
 
@@ -43,7 +44,8 @@ void NextcloudPlugin::shutdown()
 {
     if (!storage_)
         return;
-    NoteManager::instance()->unregisterStorage(storage_.data());
+    if (auto *manager = NoteManager::instance())
+        manager->unregisterStorageType(NextcloudStorage::storageId);
     storage_.clear();
 }
 

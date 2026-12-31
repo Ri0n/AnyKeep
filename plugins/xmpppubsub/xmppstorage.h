@@ -41,7 +41,7 @@ class XmppStorage final : public NoteStorage {
 
 public:
     explicit XmppStorage(QObject *parent = nullptr, XmppBackend *backend = nullptr,
-                         FolderCatalogManager *folderCatalogManager = nullptr);
+                         FolderCatalogManager *folderCatalogManager = nullptr, StorageInstance instance = {});
     ~XmppStorage() override;
     void shutdown() override;
     void applyBackgroundSuspension(bool suspended);
@@ -82,6 +82,9 @@ public:
     QString             tooltip() override;
 
     static QString storageId;
+
+private:
+    StorageInstance instance_;
 
 signals:
     void encryptionKeyChanged(const QByteArray &keyId, const QString &message);

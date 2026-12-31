@@ -460,7 +460,7 @@ namespace {
 
 QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachability &marked)
 {
-    const auto scan = [&](const QString &path, bool allowMissing, bool active) {
+    const auto scan = [&](const QString &path, bool allowMissing, const QString &ownerId) {
         return StorageFiles::visit(path, allowMissing, [&](const QFileInfo &entry) {
             if (entry.suffix().compare(QLatin1String("md"), Qt::CaseInsensitive) != 0)
                 return true;
@@ -472,7 +472,7 @@ QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachabil
                 return false;
             if (marked.inspecting())
                 marked.setOwner(QStringLiteral("ptf"), entry.absoluteFilePath(), {},
-                                active ? storageId : QString(), active ? entry.completeBaseName() : QString());
+                                ownerId, ownerId.isEmpty() ? QString() : entry.completeBaseName());
             marked.addAttachmentUris(body);
             QList<MediaReference> media;
             QString               error;
@@ -493,10 +493,15 @@ QString PTFStorage::markProfileMedia(const QString &profile, LocalMediaReachabil
                      .value(QStringLiteral("storage.ptf.path"))
                      .toString();
     }
-    if (!custom.isEmpty() && !scan(custom, false, true))
+    if (!custom.isEmpty() && !scan(custom, false, storageId))
         return tr("The configured local notes directory or its media manifests could not be read.");
 #endif
-    if (!scan(QDir(profile).filePath(storageId), true, custom.isEmpty()))
+    const auto instances = StorageInstance::configured();
+    for (const auto &item : instances) {
+        if (item.type == storageId && (item.directory.isEmpty() || !scan(item.directory, false, item.id)))
+            return tr("An additional local notes directory or its media manifests could not be read.");
+    }
+    if (!scan(QDir(profile).filePath(storageId), true, custom.isEmpty() ? storageId : QString()))
         return tr("The local notes or their media manifests could not be read.");
     return {};
 }
@@ -517,6 +522,12 @@ PTFStorage::PTFStorage(LocalMediaStore &mediaStore, const QString &directory, QO
     fileExt.append(QLatin1String("md"));
 }
 
+PTFStorage::PTFStorage(const StorageInstance &instance) : PTFStorage(*LocalMediaStore::instance(), instance.directory)
+{
+    instance_ = instance;
+    notesDir.setPath(instance.directory);
+}
+
 bool PTFStorage::init()
 {
     const auto change = LocalMediaStore::beginManifestChange();
@@ -524,6 +535,13 @@ bool PTFStorage::init()
         if (explicitPath_->isEmpty() || !QDir::isAbsolutePath(*explicitPath_))
             return false;
         notesDir.setPath(*explicitPath_);
+        if (!instance_.id.isEmpty()) {
+            // An unplugged volume must not be recreated on its parent filesystem.
+            if (!isAccessible())
+                return false;
+            loadFolderCatalog();
+            return true;
+        }
         if ((!notesDir.exists() && !notesDir.mkpath(QStringLiteral("."))) || !isAccessible())
             return false;
         // Never migrate or touch the ordinary profile's settings or files.
@@ -572,13 +590,21 @@ bool PTFStorage::isAccessible() const
     if (explicitPath_ && (explicitPath_->isEmpty() || !QDir::isAbsolutePath(*explicitPath_)
                           || notesDir.absolutePath() != QDir(*explicitPath_).absolutePath()))
         return false;
+    if (!instance_.id.isEmpty()) {
+        const QFileInfo directory(notesDir.absolutePath());
+        return directory.isDir() && directory.isReadable() && directory.isWritable()
+            && directory.canonicalFilePath() == *explicitPath_;
+    }
     const bool readable = notesDir.isReadable();
     return readable;
 }
 
-const QString PTFStorage::systemName() const { return storageId; }
+const QString PTFStorage::systemName() const { return instance_.systemName(storageId); }
 
-const QString PTFStorage::name() const { return tr("Plain Text Storage"); }
+const QString PTFStorage::name() const
+{
+    return instance_.name(tr("Plain Text Storage"));
+}
 
 QIcon PTFStorage::storageIcon() const { return icon; }
 
@@ -671,7 +697,7 @@ Note PTFStorage::readSnapshot(const QString &noteId, QString *error)
     if (!error)
         return {};
     error->clear();
-    if (!explicitPath_ || !folderCatalogAvailable_ || noteId.isEmpty()
+    if (!instance_.id.isEmpty() || !explicitPath_ || !folderCatalogAvailable_ || noteId.isEmpty()
         || noteId == QStringLiteral(".") || noteId == QStringLiteral("..")
         || noteId.contains(QLatin1Char('/')) || noteId.contains(QLatin1Char('\\'))
         || QDir::isAbsolutePath(noteId)) {
@@ -752,7 +778,7 @@ bool PTFStorage::saveNote(const Note &note)
 bool PTFStorage::copySnapshot(const Note &source, Note *saved, QList<MediaReference> *unavailableMedia,
                               const std::function<bool()> &continueCopy)
 {
-    if (!explicitPath_ || !isAccessible() || !folderCatalogAvailable_ || source.isNull() || !source.isLoaded()
+    if (!instance_.id.isEmpty() || !explicitPath_ || !isAccessible() || !folderCatalogAvailable_ || source.isNull() || !source.isLoaded()
         || !saved || !unavailableMedia)
         return false;
     *saved = {};

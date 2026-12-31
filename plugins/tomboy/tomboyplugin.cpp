@@ -28,7 +28,6 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #include "tomboystorage.h"
 
 namespace AnyKeep {
-static NoteStorage::Ptr storage;
 
 //------------------------------------------------------------
 // TomboyPlugin
@@ -44,19 +43,22 @@ bool TomboyPlugin::initialize()
     shutdown();
     if (!host || !host->noteManager())
         return false;
-    auto ownedStorage = std::make_unique<TomboyStorage>(nullptr);
-    storage           = ownedStorage.get();
-    host->noteManager()->registerStorage(std::move(ownedStorage));
-    return storage && storage->isAccessible();
+    auto *manager = host->noteManager();
+    if (!manager->registerStorageType(TomboyStorage::storageId, [](const StorageInstance &item) {
+        return item.id.isEmpty() ? std::make_unique<TomboyStorage>(nullptr) : std::make_unique<TomboyStorage>(item);
+    }))
+        return false;
+    registered_ = true;
+    return true;
 }
 
 void TomboyPlugin::shutdown()
 {
-    if (!storage)
+    if (!registered_)
         return;
-    if (host && host->noteManager())
-        host->noteManager()->unregisterStorage(storage.data());
-    storage.clear();
+    if (auto *manager = host ? host->noteManager() : nullptr)
+        manager->unregisterStorageType(TomboyStorage::storageId);
+    registered_ = false;
 }
 
 } // namespace AnyKeep

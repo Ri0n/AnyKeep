@@ -27,6 +27,12 @@ inline bool isStorageKeyMismatch(const QString &error)
     return error.contains(QStringLiteral("storage key mismatch"), Qt::CaseInsensitive);
 }
 
+// Only for local credential and device-state keys. Never change the wire JID.
+inline QString accountScope(const StorageInstance &instance, const QString &jid)
+{
+    return instance.id.isEmpty() ? jid : instance.id + QLatin1Char(':') + jid;
+}
+
 inline QString passwordKeyName(const QString &jid)
 {
     return QStringLiteral("xmpp-password-v1:%1").arg(jid.trimmed().section(QLatin1Char('/'), 0, 0));

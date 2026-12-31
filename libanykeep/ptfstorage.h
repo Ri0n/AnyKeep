@@ -43,6 +43,8 @@ class ANYKEEP_EXPORT PTFStorage : public FileStorage {
 public:
     PTFStorage(QObject *parent = 0);
     explicit PTFStorage(LocalMediaStore &mediaStore, QObject *parent = nullptr);
+    // An additional desktop storage is bound to an existing directory.
+    explicit PTFStorage(const StorageInstance &instance);
     // Unregistered, explicitly located storage for portable import/export.
     PTFStorage(LocalMediaStore &mediaStore, const QString &directory, QObject *parent = nullptr);
     bool          init() override;
@@ -106,6 +108,7 @@ private:
     bool                  folderCatalogAvailable_ { true };
     QString               folderCatalogError_;
     LocalMediaStore      &mediaStore_;
+    StorageInstance       instance_;
 };
 
 } // namespace AnyKeep

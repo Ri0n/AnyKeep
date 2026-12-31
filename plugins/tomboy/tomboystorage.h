@@ -33,6 +33,7 @@ class TomboyStorage : public FileStorage {
     Q_DISABLE_COPY(TomboyStorage)
 public:
     TomboyStorage(QObject *parent);
+    explicit TomboyStorage(const StorageInstance &instance);
     bool          init() override;
     bool          isAccessible() const override;
     const QString systemName() const override;
@@ -56,6 +57,9 @@ public:
     qint64              requestedModificationTimeResolutionMs() const override { return 1000; }
 
     static QString storageId;
+
+private:
+    StorageInstance instance_;
 };
 
 } // namespace

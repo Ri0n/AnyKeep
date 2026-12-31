@@ -121,6 +121,7 @@ private slots:
             window->close();
         } else {
             QVERIFY(quickItemByName(root, QStringLiteral("animatedStoragePriorityView")));
+            QVERIFY(quickItemByName(root, QStringLiteral("addStorage")));
             QVERIFY(quickItemByName(root, QStringLiteral("mediaStorageSettings")));
             QVERIFY(quickItemByName(root, QStringLiteral("rulesView")));
             auto *tabs = quickItemByName(root, QStringLiteral("optionsTabs"));

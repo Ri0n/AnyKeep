@@ -36,6 +36,7 @@ class TomboyPlugin : public QObject, public PluginInterface, public RegularPlugi
     Q_INTERFACES(AnyKeep::PluginInterface AnyKeep::RegularPluginInterface)
 
     PluginHostInterface *host;
+    bool registered_ = false;
 
 public:
     explicit TomboyPlugin(QObject *parent = 0);

@@ -2,6 +2,7 @@
 #define STORAGEPRIORITYMODEL_H
 
 #include "anykeep_export.h"
+#include "notestorage.h"
 
 #include <QAbstractListModel>
 
@@ -21,6 +22,8 @@ public:
         IconSourceRole,
         ConnectivityRole,
         ConnectivityTextRole,
+        ExtraInstanceRole,
+        DirectoryRole,
     };
     Q_ENUM(Role)
 
@@ -47,6 +50,11 @@ public:
     Q_INVOKABLE bool moveStorage(int sourceRow, int destinationRow);
     Q_INVOKABLE bool moveStorageById(const QString &sourceStorageId, const QString &destinationStorageId);
     Q_INVOKABLE bool moveStorageToRow(const QString &sourceStorageId, int destinationRow);
+    Q_INVOKABLE QVariantList storageTypes() const;
+    Q_INVOKABLE QString addInstance(const QString &type, const QString &label, const QUrl &directory, bool immediate);
+    Q_INVOKABLE QString detachInstance(const QString &id, bool immediate);
+    Q_INVOKABLE QString applyInstances();
+
     // The desktop Options dialog persists its working order only on accept.
     Q_INVOKABLE bool reorderStorage(int sourceRow, int destinationRow);
 
@@ -59,7 +67,10 @@ private:
     void resetFromManager();
     int  rowForStorage(const QString &storageId) const;
 
+    QString validateDirectory(const QString &path) const;
     QList<Item> items_;
+    QList<StorageInstance> additions_;
+    QStringList removals_;
 };
 
 } // namespace AnyKeep

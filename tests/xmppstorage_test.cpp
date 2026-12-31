@@ -199,6 +199,29 @@ class XmppStorageTest : public QObject {
 
 private slots:
     void init();
+    void independentInstances()
+    {
+        const StorageInstance a { "xmpp-pubsub", QUuid::createUuid().toString(QUuid::WithoutBraces), "First", {} };
+        const StorageInstance b { "xmpp-pubsub", QUuid::createUuid().toString(QUuid::WithoutBraces), "Second", {} };
+        const auto cacheKey = QStringLiteral("storage.xmpppubsub.instanceId");
+        const auto originKey = QStringLiteral("storage.xmpppubsub.originId");
+        QSettings settings;
+        const auto legacy = settings.value(cacheKey);
+        XmppStorage first(nullptr, new FakeXmppBackend, nullptr, a);
+        XmppStorage second(nullptr, new FakeXmppBackend, nullptr, b);
+        const auto one = QStringLiteral("storage-instance/") + a.id + QLatin1Char('/');
+        const auto two = QStringLiteral("storage-instance/") + b.id + QLatin1Char('/');
+        QCOMPARE(first.systemName(), a.id);
+        QCOMPARE(second.systemName(), b.id);
+        QCOMPARE(settings.value(cacheKey), legacy);
+        for (const auto &key : { cacheKey, originKey }) {
+            QVERIFY(!settings.value(one + key).toString().isEmpty());
+            QVERIFY(!settings.value(two + key).toString().isEmpty());
+            QVERIFY(settings.value(one + key) != settings.value(two + key));
+        }
+        settings.remove("storage-instance/" + a.id);
+        settings.remove("storage-instance/" + b.id);
+    }
     void foregroundResumeProbesOnlineStreamWithoutRestart();
     void offlineOpenRetainsLastCompleteBody_data();
     void offlineOpenRetainsLastCompleteBody();

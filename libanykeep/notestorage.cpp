@@ -5,6 +5,9 @@
 #include <QSet>
 #include <QTimeZone>
 #include <QTimer>
+#include <QUuid>
+#include <QDir>
+#include "localmediastore.h"
 
 #include <algorithm>
 #include <numeric>
@@ -17,6 +20,48 @@ constexpr auto TimeZoneUTC = Qt::UTC;
 #endif
 
 namespace AnyKeep {
+
+static const auto instancesKey = QStringLiteral("storage.instances");
+
+QList<StorageInstance> StorageInstance::configured()
+{
+    QList<StorageInstance> instances;
+    QSet<QString> ids;
+    const auto saved = QSettings().value(instancesKey).toList();
+    for (const auto &entry : saved) {
+        const auto map = entry.toMap();
+        StorageInstance item { map.value("type").toString(), map.value("id").toString(),
+                               map.value("label").toString(), map.value("directory").toString() };
+        if (item.type.isEmpty() || item.label.isEmpty() || ids.contains(item.id)
+            || QUuid(item.id).isNull() || QUuid(item.id).toString(QUuid::WithoutBraces) != item.id
+            || (!item.directory.isEmpty() && !QDir::isAbsolutePath(item.directory)))
+            continue;
+        ids.insert(item.id);
+        instances.append(item);
+    }
+    return instances;
+}
+
+bool StorageInstance::save(const QList<StorageInstance> &instances)
+{
+    const auto change = LocalMediaStore::beginManifestChange();
+    QVariantList saved;
+    for (const auto &item : instances) {
+        saved.append(QVariantMap { { "type", item.type }, { "id", item.id },
+                                   { "label", item.label }, { "directory", item.directory } });
+    }
+    QSettings settings;
+    settings.setValue(instancesKey, saved);
+    settings.sync();
+    return settings.status() == QSettings::NoError;
+}
+
+void StorageInstance::selectSettings(QSettings &settings) const
+{
+    if (!id.isEmpty())
+        settings.beginGroup(QStringLiteral("storage-instance/") + id);
+}
+
 
 namespace {
     StorageError unavailableError(const QString &message)
