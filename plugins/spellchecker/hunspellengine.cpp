@@ -251,7 +251,7 @@ void HunspellEngine::removeDictionary(const QLocale &locale)
 
 bool HunspellEngine::spell(const QString &word) const
 {
-    if (runtimeDict.size() && runtimeDict.contains(word)) {
+    if (languages.isEmpty() || runtimeDict.contains(word)) {
         return true;
     }
     foreach (const LangItem &li, languages) {

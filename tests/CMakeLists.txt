@@ -301,6 +301,17 @@ if(TARGET QXmpp::QXmpp)
 endif()
 
 add_anykeep_test(pluginmetadata_test pluginmetadata_test.cpp)
+
+if(TARGET spellchecker)
+  get_target_property(spellchecker_type spellchecker TYPE)
+  if(spellchecker_type MATCHES "^(MODULE|SHARED)_LIBRARY$")
+    add_anykeep_test(spellcheckplugin_test spellcheckplugin_test.cpp)
+    target_include_directories(spellcheckplugin_test PRIVATE ../plugins)
+    target_compile_definitions(spellcheckplugin_test PRIVATE SPELLCHECK_PLUGIN_PATH="$<TARGET_FILE:spellchecker>")
+    add_dependencies(spellcheckplugin_test spellchecker)
+    set_tests_properties(spellcheckplugin_test PROPERTIES LABELS "settings;plugins")
+  endif()
+endif()
 add_anykeep_test(printservice_test printservice_test.cpp)
 
 add_anykeep_test(cryptoproviders_test cryptoproviders_test.cpp)
