@@ -3,6 +3,9 @@
 #include "settingsproviderinterface.h"
 #include "spellcheckprovider.h"
 
+#include <QAbstractItemModel>
+#include <QFile>
+#include <QLocale>
 #include <QPluginLoader>
 #include <QScopeGuard>
 #include <QSettings>
@@ -103,6 +106,13 @@ private slots:
         QVERIFY(host.provider->isCorrect(QStringLiteral("secondword")));
         QVERIFY(controller->apply());
         QCOMPARE(host.refreshes, before + 1);
+
+        QVERIFY(QMetaObject::invokeMethod(controller.get(), "setDictionarySelected", Q_ARG(int, russian),
+                                          Q_ARG(bool, false)));
+        QVERIFY(controller->apply());
+        QCOMPARE(host.refreshes, before + 2);
+        QVERIFY(!host.provider->isValid());
+        QVERIFY(host.provider->isCorrect(QStringLiteral("unrecognizedword")));
     }
 };
 
