@@ -197,6 +197,46 @@ Item {
                 tokens.reduce((sum, token) => sum + selection[token], 0))
             onMatchesChanged: selection = ({})
 
+            function ownerTitle(row) {
+                const source = row.source || ""
+                switch (source) {
+                case "draft": return row.title ? qsTr("Draft “%1”").arg(row.title) : qsTr("Draft")
+                case "recovered-draft": return row.title ? qsTr("Recovery draft “%1”").arg(row.title) : qsTr("Recovery draft")
+                case "jingle": return qsTr("XMPP file sharing (Jingle)")
+                case "live": return qsTr("In use by AnyKeep")
+                case "locator": return qsTr("External attachment")
+                case "external": return qsTr("Protected external file")
+                case "remote": return qsTr("Unknown remote media source")
+                default:
+                    if (source === "ptf" || source.startsWith("cache:"))
+                        return row.title ? qsTr("Note “%1”").arg(row.title) : qsTr("Untitled note")
+                    return qsTr("Other reference")
+                }
+            }
+
+            function ownerDescription(row) {
+                const source = row.source || ""
+                switch (source) {
+                case "live": return qsTr("The app holds a temporary reference. Refresh after closing the note or player.")
+                case "jingle": {
+                    const note = row.noteTitle ? qsTr("Note “%1”").arg(row.noteTitle) : ""
+                    return [row.storageName, note, qsTr("Kept for sharing on request. This does not indicate an active transfer.")]
+                        .filter(Boolean).join(" · ")
+                }
+                case "locator": return qsTr("An attachment links to this file outside the media store.")
+                case "external": return qsTr("Cleanup never deletes the original file.")
+                case "remote": return qsTr("The provider could not identify which cached files are safe to remove.")
+                case "recovered-draft": return qsTr("Kept so the draft can be recovered.")
+                default: {
+                    const role = row.kind === "poster" ? qsTr("Video preview")
+                        : row.kind === "partial" ? qsTr("Cached download") : qsTr("Attachment")
+                    const storage = row.storageName || (source.startsWith("cache:") ? qsTr("Local copy of a synced note")
+                        : source === "ptf" ? qsTr("Text file storage") : "")
+                    return [storage, role].filter(Boolean).join(" · ")
+                }
+                }
+            }
+
             function status(file) {
                 switch (file.state) {
                 case "authentication": return qsTr("Authentication failed. A different key may be needed.")
@@ -435,19 +475,11 @@ Item {
                         }
                         ToolButton {
                             id: expand
+                            objectName: "showMediaUsage"
+                            visible: card.owners.length > 0
                             checkable: true
-                            text: (checked ? "▾ " : "▸ ") + qsTr("Owners (%1)").arg(card.owners.length)
-                        }
-                        TextEdit {
-                            id: identifier
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            visible: expand.checked
-                            readOnly: true
-                            selectByMouse: true
-                            wrapMode: TextEdit.WrapAnywhere
-                            color: card.palette.text
-                            text: card.file.id || card.file.identity || ""
+                            onCheckedChanged: if (!checked) technical.checked = false
+                            text: (checked ? "▾ " : "▸ ") + qsTr("Where this file is used")
                         }
                         Repeater {
                             model: expand.checked ? card.owners : []
@@ -464,13 +496,29 @@ Item {
                                     confirmOwnerAction.deleteWholeNote = wholeNote
                                     confirmOwnerAction.open()
                                 }
-                                Label {
+                                ColumnLayout {
                                     Layout.fillWidth: true
                                     Layout.minimumWidth: 0
-                                    wrapMode: Text.WrapAnywhere
-                                    textFormat: Text.PlainText
-                                    text: [owner.row.title || owner.row.note, owner.row.storageId,
-                                           owner.row.source, owner.row.kind].filter(Boolean).join(" · ")
+                                    Layout.leftMargin: 12
+                                    spacing: 2
+                                    Label {
+                                        objectName: "mediaUsageTitle"
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
+                                        wrapMode: Text.Wrap
+                                        textFormat: Text.PlainText
+                                        font.bold: true
+                                        text: manager.ownerTitle(owner.row)
+                                    }
+                                    Label {
+                                        objectName: "mediaUsageDescription"
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
+                                        wrapMode: Text.Wrap
+                                        textFormat: Text.PlainText
+                                        opacity: 0.8
+                                        text: manager.ownerDescription(owner.row)
+                                    }
                                 }
                                 ToolButton {
                                     contentItem: ActionsIcon {}
@@ -497,6 +545,44 @@ Item {
                                     }
                                 }
                             }
+                        }
+                        ToolButton {
+                            id: technical
+                            objectName: "showMediaIdentifiers"
+                            visible: expand.checked || !card.owners.length
+                            checkable: true
+                            text: (checked ? "▾ " : "▸ ") + qsTr("Technical details")
+                        }
+                        TextEdit {
+                            id: identifier
+                            objectName: "mediaFileId"
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            visible: technical.visible && technical.checked
+                            readOnly: true
+                            selectByMouse: true
+                            textFormat: TextEdit.PlainText
+                            wrapMode: TextEdit.WrapAnywhere
+                            color: card.palette.text
+                            text: card.file.id || card.file.identity || ""
+                        }
+                        TextEdit {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            visible: identifier.visible && card.owners.length > 0
+                            readOnly: true
+                            selectByMouse: true
+                            textFormat: TextEdit.PlainText
+                            wrapMode: TextEdit.WrapAnywhere
+                            color: card.palette.text
+                            text: visible ? card.owners.map(row => [
+                                [row.source, row.kind].filter(Boolean).join(" · "),
+                                row.storageId ? qsTr("Storage ID — %1").arg(row.storageId) : "",
+                                row.note && row.source !== "locator" ? qsTr("Note ID — %1").arg(row.note) : "",
+                                row.source === "jingle" ? qsTr("Publication ID — %1").arg(row.title) : "",
+                                row.attachmentId || row.source === "locator"
+                                    ? qsTr("Attachment ID — %1").arg(row.attachmentId || row.note) : ""
+                            ].filter(Boolean).join("\n")).join("\n\n") : ""
                         }
                     }
                 }

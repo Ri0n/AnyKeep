@@ -83,9 +83,11 @@ namespace {
     // One managed file can have several attachment UUIDs and multiple
     // owners. A poster or a partial cache is a distinct physical object.
     QVariantList fileCards(const LocalMediaCollectionResult &result, const QVariantList &rows,
-                           const QList<MediaListModel::Entry> &entries)
+                           const QList<MediaListModel::Entry> &entries,
+                           const QHash<QString, QString> &storageNames)
     {
         QMap<QString, QVariantMap> cards;
+        QHash<QPair<QString, QString>, QString> noteTitles;
         QHash<QString, QString> byAttachment;
         QHash<QString, QString> byToken;
         QSet<QString> ambiguous;
@@ -102,6 +104,10 @@ namespace {
             const auto kind = row.value("kind").toString();
             const auto token = row.value("mediaToken").toString();
             const auto identity = row.value("identity").toString();
+            const auto storage = row.value("storageId").toString();
+            const auto note = row.value("actionNoteId").toString();
+            if (!storage.isEmpty() && !note.isEmpty() && row.value("source").toString().startsWith(QLatin1String("cache:")))
+                noteTitles.insert({storage, note}, row.value("title").toString());
             if (kind == QLatin1String("blob")) {
                 if (!token.isEmpty())
                     byToken.insert(token, identity);
@@ -165,7 +171,14 @@ namespace {
                 row.value("note").toString(), row.value("actionNoteId").toString(), attachment }.join(QChar(0));
             if (!seen[id].contains(key)) {
                 seen[id].insert(key);
-                owners[id].append(value);
+                auto owner = row;
+                const auto storage = row.value("storageId").toString();
+                owner["storageName"] = storageNames.value(storage);
+                // The journal stores a publication ID in title. Only resolve
+                // the note name from the same storage instance and note ID.
+                if (row.value("source") == QStringLiteral("jingle"))
+                    owner["noteTitle"] = noteTitles.value({storage, row.value("actionNoteId").toString()});
+                owners[id].append(owner);
             }
         }
         QVariantList files;
@@ -379,7 +392,13 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
     auto rows = std::make_shared<QVariantList>();
     auto entries = std::make_shared<QList<MediaListModel::Entry>>();
     const bool inspection = mode_ == Mode::Inspect;
-    worker_ = QThread::create([this, result, rows, entries, inspection, inventory = inventory_, profile, key = std::move(key), providers = std::move(providers), cachedFactories] {
+    QHash<QString, QString> storageNames;
+    if (inspection) {
+        for (const auto &storage : NoteManager::instance()->storages(true))
+            storageNames.insert(storage->systemName(), storage->name());
+    }
+    worker_ = QThread::create([this, result, rows, entries, inspection, inventory = inventory_, profile,
+                               key = std::move(key), providers = std::move(providers), cachedFactories, storageNames] {
         const auto activity = [this](const QString &message) {
             const auto timestamp = ActivityLog::timestamp();
             QMetaObject::invokeMethod(this, [this, message, timestamp] { appendActivity(message, timestamp); },
@@ -407,7 +426,7 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
                 seen.insert(token);
                 entries->append({token, *it, bool(MediaListModel::localSource(*it, cachedFactories))});
             }
-            result->files = fileCards(*result, *rows, *entries);
+            result->files = fileCards(*result, *rows, *entries, storageNames);
         }
     });
     worker_->setParent(this);

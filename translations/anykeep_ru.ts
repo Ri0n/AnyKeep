@@ -7271,6 +7271,106 @@ Encryption: end-to-end, key %4</source>
         <source>Download missing data</source>
         <translation>Загрузить недостающие данные</translation>
     </message>
+    <message>
+        <source>Draft “%1”</source>
+        <translation>Черновик «%1»</translation>
+    </message>
+    <message>
+        <source>Recovery draft “%1”</source>
+        <translation>Черновик для восстановления «%1»</translation>
+    </message>
+    <message>
+        <source>XMPP file sharing (Jingle)</source>
+        <translation>Обмен файлами по XMPP (Jingle)</translation>
+    </message>
+    <message>
+        <source>In use by AnyKeep</source>
+        <translation>Используется в AnyKeep</translation>
+    </message>
+    <message>
+        <source>External attachment</source>
+        <translation>Внешнее вложение</translation>
+    </message>
+    <message>
+        <source>Note “%1”</source>
+        <translation>Заметка «%1»</translation>
+    </message>
+    <message>
+        <source>Untitled note</source>
+        <translation>Заметка без названия</translation>
+    </message>
+    <message>
+        <source>Other reference</source>
+        <translation>Другая ссылка на файл</translation>
+    </message>
+    <message>
+        <source>The app holds a temporary reference. Refresh after closing the note or player.</source>
+        <translation>Приложение временно удерживает файл. Закройте заметку или проигрыватель и обновите список.</translation>
+    </message>
+    <message>
+        <source>Kept for sharing on request. This does not indicate an active transfer.</source>
+        <translation>Файл сохранён для передачи по запросу. Эта запись не означает, что передача уже идёт.</translation>
+    </message>
+    <message>
+        <source>An attachment links to this file outside the media store.</source>
+        <translation>Вложение ссылается на файл вне медиахранилища.</translation>
+    </message>
+    <message>
+        <source>Cleanup never deletes the original file.</source>
+        <translation>При очистке исходный файл сохраняется.</translation>
+    </message>
+    <message>
+        <source>The provider could not identify which cached files are safe to remove.</source>
+        <translation>Хранилище не смогло определить, какие файлы кэша можно безопасно удалить.</translation>
+    </message>
+    <message>
+        <source>Kept so the draft can be recovered.</source>
+        <translation>Файл нужен для восстановления черновика.</translation>
+    </message>
+    <message>
+        <source>Video preview</source>
+        <translation>Превью видео</translation>
+    </message>
+    <message>
+        <source>Cached download</source>
+        <translation>Загруженные данные в кэше</translation>
+    </message>
+    <message>
+        <source>Attachment</source>
+        <translation>Вложение</translation>
+    </message>
+    <message>
+        <source>Local copy of a synced note</source>
+        <translation>Локальная копия синхронизированной заметки</translation>
+    </message>
+    <message>
+        <source>Text file storage</source>
+        <translation>Хранилище текстовых файлов</translation>
+    </message>
+    <message>
+        <source>Where this file is used</source>
+        <translation>Где используется файл</translation>
+    </message>
+    <message>
+        <source>Technical details</source>
+        <translation>Технические сведения</translation>
+    </message>
+    <message>
+        <source>Storage ID — %1</source>
+        <translation>ID хранилища — %1</translation>
+    </message>
+    <message>
+        <source>Note ID — %1</source>
+        <translation>ID заметки — %1</translation>
+    </message>
+    <message>
+        <source>Publication ID — %1</source>
+        <translation>ID публикации — %1</translation>
+    </message>
+    <message>
+        <source>Attachment ID — %1</source>
+        <translation>ID вложения — %1</translation>
+    </message>
 </context>
 <context>
     <name>MediaSyncIndicator</name>

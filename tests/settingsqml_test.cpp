@@ -372,8 +372,10 @@ private slots:
         auto *list = quickItemByName(root, QStringLiteral("mediaOwnersList"));
         QVERIFY(list);
         QTRY_VERIFY(list->width() > 0);
-        const QVariantMap row { { QStringLiteral("source"), QStringLiteral("jingle") },
-                                { QStringLiteral("title"), QStringLiteral("Recording") },
+        const QVariantMap publication { { "source", "jingle" }, { "title", "publication-uuid" },
+                                        { "note", "note-uuid" }, { "noteTitle", "Recording" },
+                                        { "storageName", "Personal XMPP" }, { "kind", "attachment" } };
+        const QVariantMap row { { QStringLiteral("owners"), QVariantList { publication } },
                                 { QStringLiteral("name"), QStringLiteral("voice.wav") },
                                 { QStringLiteral("kind"), QStringLiteral("blob") },
                                 { QStringLiteral("identity"), QString(64, QLatin1Char('a')) } };
@@ -388,6 +390,25 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(details, "selectAll"));
         QCOMPARE(details->property("selectedText").toString(), details->property("text").toString());
         QVERIFY(QMetaObject::invokeMethod(details, "deselect"));
+        auto *usage = quickItemByName(list, QStringLiteral("showMediaUsage"));
+        auto *technical = quickItemByName(list, QStringLiteral("showMediaIdentifiers"));
+        auto *identifier = quickItemByName(list, QStringLiteral("mediaFileId"));
+        QVERIFY(usage && technical && identifier);
+        QVERIFY(usage->setProperty("checked", true));
+        QTRY_VERIFY(quickItemByName(list, QStringLiteral("mediaUsageDescription")));
+        const auto title = quickItemByName(list, QStringLiteral("mediaUsageTitle"));
+        const auto description = quickItemByName(list, QStringLiteral("mediaUsageDescription"));
+        QVERIFY(title && description);
+        const auto text = title->property("text").toString() + description->property("text").toString();
+        QVERIFY(text.contains(QStringLiteral("Jingle")));
+        QVERIFY(text.contains(QStringLiteral("Personal XMPP")));
+        QVERIFY(text.contains(QStringLiteral("Recording")));
+        QVERIFY(!text.contains(QStringLiteral("uuid")));
+        QVERIFY(!identifier->isVisible());
+        QVERIFY(technical->setProperty("checked", true));
+        QTRY_VERIFY(identifier->isVisible());
+        QVERIFY(usage->setProperty("checked", false));
+        QTRY_VERIFY(!identifier->isVisible());
         for (int width : { 900, 360, 900 }) {
             quick.resize(width, 700);
             QTRY_COMPARE(root->width(), qreal(width));
