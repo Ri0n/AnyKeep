@@ -26,7 +26,7 @@ public:
         InitError // failed to load/init dict
     };
 
-    virtual QList<DictInfo> supportedLanguages() const = 0;
+    virtual QList<DictInfo> supportedLanguages() = 0;
 
     virtual Error           addLanguage(const QLocale &locale)    = 0;
     virtual void            removeLanguage(const QLocale &locale) = 0;

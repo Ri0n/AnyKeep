@@ -49,7 +49,13 @@ private slots:
         Host host;
         QVERIFY(host.directory.isValid());
         QVERIFY(host.dictionary(QStringLiteral("en_US"), "firstword"));
-        QVERIFY(host.dictionary(QStringLiteral("ru_RU"), "secondword"));
+        QVERIFY(host.dictionary(QStringLiteral("American"), "shadowword"));
+        QVERIFY(host.dictionary(QStringLiteral("vendor.Russian-v2"), "secondword"));
+        QVERIFY(host.dictionary(QStringLiteral("British"), "thirdword"));
+        QVERIFY(host.dictionary(QStringLiteral("dict.fr-CA.2026"), "fourthword"));
+        QVERIFY(host.dictionary(QStringLiteral("zz-mystery"), "unknownword"));
+        QVERIFY(host.dictionary(QStringLiteral("zz-incomplete"), "missingaffix"));
+        QVERIFY(QFile::remove(host.directory.filePath(QStringLiteral("zz-incomplete.aff"))));
         qputenv("MYSPELL_DICT_DIR", host.directory.path().toLocal8Bit());
         QCoreApplication::setOrganizationName(QStringLiteral("AnyKeepTest"));
         QSettings::setDefaultFormat(QSettings::IniFormat);
@@ -73,6 +79,7 @@ private slots:
         QVERIFY(host.provider);
         QVERIFY(host.provider->isCorrect(QStringLiteral("firstword")));
         QVERIFY(!host.provider->isCorrect(QStringLiteral("secondword")));
+        QVERIFY(!host.provider->isCorrect(QStringLiteral("shadowword")));
         std::unique_ptr<SettingsController> controller(settings->createSettingsController(nullptr));
         QVERIFY(controller);
         auto *model = controller->property("dictionariesModel").value<QAbstractItemModel *>();
@@ -81,10 +88,22 @@ private slots:
         const auto code = roles.key("localeCode", -1);
         const auto name = roles.key("displayName", -1);
         QVERIFY(code >= 0 && name >= 0);
-        int english = -1, russian = -1;
+        int english = -1, russian = -1, british = -1, canadian = -1, unknown = -1;
         for (int row = 0; row < model->rowCount(); ++row) {
             const auto index = model->index(row, 0);
+            const auto label = index.data(name).toString();
+            QVERIFY(label != QStringLiteral("zz-incomplete.dic"));
+            if (label == QStringLiteral("zz-mystery.dic")) {
+                unknown = row;
+                QVERIFY(index.data(code).toString().isEmpty());
+                QVERIFY(!index.data(roles.key("removable")).toBool());
+                continue;
+            }
             const auto locale = QLocale(index.data(code).toString());
+            if (locale.name() == QStringLiteral("en_GB"))
+                british = row;
+            if (locale.name() == QStringLiteral("fr_CA"))
+                canadian = row;
             if (locale.name() == QStringLiteral("en_US"))
                 english = row;
             if (locale.name() == QStringLiteral("ru_RU")) {
@@ -93,6 +112,10 @@ private slots:
             }
         }
         QVERIFY(english >= 0 && russian >= 0);
+        QVERIFY(british >= 0 && canadian >= 0 && unknown >= 0);
+        QVERIFY(QMetaObject::invokeMethod(controller.get(), "setDictionarySelected", Q_ARG(int, unknown),
+                                          Q_ARG(bool, true)));
+        QVERIFY(!model->index(unknown, 0).data(roles.key("selected")).toBool());
         const int before = host.refreshes;
         QVERIFY(QMetaObject::invokeMethod(controller.get(), "setDictionarySelected", Q_ARG(int, english),
                                           Q_ARG(bool, false)));
@@ -113,6 +136,15 @@ private slots:
         QCOMPARE(host.refreshes, before + 2);
         QVERIFY(!host.provider->isValid());
         QVERIFY(host.provider->isCorrect(QStringLiteral("unrecognizedword")));
+
+        QVERIFY(QMetaObject::invokeMethod(controller.get(), "setDictionarySelected", Q_ARG(int, british),
+                                          Q_ARG(bool, true)));
+        QVERIFY(QMetaObject::invokeMethod(controller.get(), "setDictionarySelected", Q_ARG(int, canadian),
+                                          Q_ARG(bool, true)));
+        QVERIFY(controller->apply());
+        QVERIFY(host.provider->isCorrect(QStringLiteral("thirdword")));
+        QVERIFY(host.provider->isCorrect(QStringLiteral("fourthword")));
+        QVERIFY(!host.provider->isCorrect(QStringLiteral("unknownword")));
     }
 };
 

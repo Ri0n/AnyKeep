@@ -44,6 +44,7 @@ Item {
                 id: dictionaryDelegate
 
                 required property int index
+                required property string localeCode
                 required property string displayName
                 required property bool selected
                 required property bool systemSelected
@@ -61,6 +62,7 @@ Item {
                     spacing: 8
 
                     CheckBox {
+                        enabled: dictionaryDelegate.localeCode.length > 0
                         checked: dictionaryDelegate.selected
                         onToggled: root.controller.setDictionarySelected(dictionaryDelegate.index, checked)
                     }
@@ -71,6 +73,7 @@ Item {
 
                         Label {
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: dictionaryDelegate.displayName
                             elide: Text.ElideRight
                         }
@@ -78,9 +81,10 @@ Item {
                         Label {
                             Layout.fillWidth: true
                             visible: dictionaryDelegate.errorString.length > 0
-                                     || dictionaryDelegate.systemSelected
+                                     || dictionaryDelegate.systemSelected || !dictionaryDelegate.localeCode
                             text: dictionaryDelegate.errorString.length > 0
                                   ? dictionaryDelegate.errorString
+                                  : !dictionaryDelegate.localeCode ? qsTr("Unrecognized dictionary language")
                                   : qsTr("Selected by the operating system")
                             color: dictionaryDelegate.errorString.length > 0
                                    ? palette.brightText : palette.mid

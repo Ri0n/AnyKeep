@@ -60,6 +60,7 @@ public:
     struct Dict {
         QLocale   locale;
         DictFlags flags;
+        QString   unknownFile;
     };
 
     explicit SpellCheckPlugin(QObject *parent = 0);

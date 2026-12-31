@@ -1,6 +1,7 @@
 #ifndef HUNSPELLENGINE_H
 #define HUNSPELLENGINE_H
 
+#include <QMap>
 #include <QSet>
 #include <QString>
 
@@ -30,7 +31,7 @@ public:
     HunspellEngine(PluginHostInterface *host);
     ~HunspellEngine();
 
-    QList<DictInfo> supportedLanguages() const override;
+    QList<DictInfo> supportedLanguages() override;
     Error           addLanguage(const QLocale &locale) override;
     void            removeLanguage(const QLocale &locale) override;
 
@@ -51,7 +52,8 @@ private:
 private:
     QList<LangItem>        languages;
     QSet<QString>          runtimeDict;
-    QStringList            dictPaths;
+    QMap<QString, DictInfo> dictionaries;
+    void scanDictionaries();
     QString                customDictionaryPath_;
     QNetworkAccessManager *qnam = nullptr;
     QString                lastError_;
