@@ -392,10 +392,14 @@ Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(fal
     connect(d->dbus, &AnyKeepDBus::openNoteRequested, this, &Main::openNoteDialog);
 #endif
 
-    // TODO it's a little ugly. refactor
-    QAction *actNoteFromSel = new QAction(_shortcutsManager->friendlyName(ShortcutsManager::SKNoteFromSelection), this);
-    connect(actNoteFromSel, SIGNAL(triggered(bool)), SLOT(createNewNoteFromSelection()));
-    _shortcutsManager->registerGlobal(ShortcutsManager::SKNoteFromSelection, actNoteFromSel);
+    const auto registerShortcut = [this](const char *id, void (Main::*handler)()) {
+        auto *action = new QAction(_shortcutsManager->friendlyName(QLatin1String(id)), this);
+        connect(action, &QAction::triggered, this, handler);
+        _shortcutsManager->registerGlobal(id, action);
+    };
+    registerShortcut(ShortcutsManager::SKNewNote, &Main::createNewNote);
+    registerShortcut(ShortcutsManager::SKNoteManager, &Main::showNoteManager);
+    registerShortcut(ShortcutsManager::SKNoteFromSelection, &Main::createNewNoteFromSelection);
 
 #ifdef Q_OS_WIN
     // Windows updates use our versioned-installation protocol. Linux packages

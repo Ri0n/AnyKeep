@@ -300,6 +300,12 @@ if(TARGET QXmpp::QXmpp)
   endif()
 endif()
 
+add_executable(shortcutsmanager_test shortcutsmanager_test.cpp ../libanykeep/shortcutsmanager.cpp)
+target_include_directories(shortcutsmanager_test PRIVATE ../libanykeep ../plugins)
+target_link_libraries(shortcutsmanager_test PRIVATE Qt6::Gui Qt6::Test)
+register_anykeep_test(shortcutsmanager_test)
+set_tests_properties(shortcutsmanager_test PROPERTIES LABELS "settings")
+
 add_anykeep_test(pluginmetadata_test pluginmetadata_test.cpp)
 
 if(TARGET spellchecker)

@@ -23,6 +23,8 @@ public:
         QKeySequence key;
     };
 
+    inline static constexpr const char *SKNewNote           = "new-note";
+    inline static constexpr const char *SKNoteManager       = "note-manager";
     inline static constexpr const char *SKNoteFromSelection = "note-from-selection";
 
     explicit ShortcutsManager(GlobalShortcutsInterface *gs, QObject *parent = 0);

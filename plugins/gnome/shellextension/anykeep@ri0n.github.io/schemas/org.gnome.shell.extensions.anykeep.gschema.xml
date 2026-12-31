@@ -2,6 +2,14 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <schemalist>
   <schema id="org.gnome.shell.extensions.anykeep" path="/org/gnome/shell/extensions/anykeep/">
+    <key name="new-note" type="as">
+      <default>[]</default>
+      <summary>Create a blank note</summary>
+    </key>
+    <key name="note-manager" type="as">
+      <default>[]</default>
+      <summary>Open the note manager</summary>
+    </key>
     <key name="note-from-selection" type="as">
       <default><![CDATA[['<Ctrl><Alt>M']]]></default>
       <summary>Create a note from the current selection</summary>
