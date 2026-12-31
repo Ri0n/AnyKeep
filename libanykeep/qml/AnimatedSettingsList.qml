@@ -288,7 +288,7 @@ Item {
                     visible: !root.pluginMode && Boolean(rowDelegate.model.extraInstance)
                     readonly property bool pending: !root.pluginMode && Boolean(rowDelegate.model.pendingInstance)
                     text: pending ? "×" : "−"
-                    Accessible.name: (pending ? qsTr("Undo adding %1") : qsTr("Disconnect %1"))
+                    Accessible.name: (pending ? qsTr("Undo adding %1") : qsTr("Remove %1 from the list"))
                                      .arg(String(rowDelegate.model.name || ""))
                     ToolTip.visible: hovered
                     ToolTip.text: Accessible.name

@@ -478,6 +478,54 @@ private slots:
         QTRY_VERIFY(confirm->property("text").toString().isEmpty());
     }
 
+    void addingRemoteStorageShowsAccountFields()
+    {
+        SettingsFormTestController form;
+        QQmlEngine engine;
+        QQuickWindow window;
+        window.resize(420, 520);
+        QQmlComponent modelComponent(&engine);
+        modelComponent.setData(R"qml(
+            import QtQuick
+            QtObject {
+                required property var form
+                function storageTypes() {
+                    return [{ id: "files", name: "Files", local: true },
+                            { id: "remote", name: "Account", local: false,
+                              iconSource: "qrc:/icons/plugin" }]
+                }
+                function beginSetup(type) { return type === "remote" ? form : null }
+                function cancelSetup() {}
+            }
+        )qml", QUrl());
+        std::unique_ptr<QObject> model(modelComponent.createWithInitialProperties({
+            { QStringLiteral("form"), QVariant::fromValue(static_cast<QObject *>(&form)) }
+        }));
+        QVERIFY2(model, qPrintable(modelComponent.errorString()));
+        QQmlComponent component(&engine, QUrl(QStringLiteral("qrc:/qml/StorageInstanceDialog.qml")));
+        std::unique_ptr<QObject> dialog(component.createWithInitialProperties({
+            { QStringLiteral("storageModel"), QVariant::fromValue(model.get()) },
+            { QStringLiteral("parent"), QVariant::fromValue(window.contentItem()) }
+        }));
+        QVERIFY2(dialog, qPrintable(component.errorString()));
+        window.show();
+        QVERIFY(QMetaObject::invokeMethod(dialog.get(), "add"));
+        auto *type = dialog->findChild<QObject *>(QStringLiteral("storageType"));
+        auto *icon = dialog->findChild<QObject *>(QStringLiteral("selectedStorageIcon"));
+        auto *fields = dialog->findChild<QQuickItem *>(QStringLiteral("storageAccountForm"));
+        QVERIFY(type && icon && fields);
+        QTRY_VERIFY(dialog->property("visible").toBool());
+        QVERIFY(!fields->isVisible());
+        QVERIFY(type->setProperty("currentIndex", 1));
+        QTRY_VERIFY(icon->property("source").toUrl() == QUrl(QStringLiteral("qrc:/icons/plugin")));
+        QTRY_VERIFY(quickItemByName(fields, QStringLiteral("settingsFieldEditor-0")));
+        QTRY_VERIFY(fields->isVisible() && fields->height() > 0);
+        QVERIFY(dialog->property("height").toReal() <= window.height());
+        QVERIFY(type->setProperty("currentIndex", 0));
+        QTRY_VERIFY(!fields->isVisible());
+        QVERIFY(!dialog->property("setup").value<QObject *>());
+    }
+
     void genericSettingsFormCreatesBoundEditors()
     {
         SettingsFormTestController controller;

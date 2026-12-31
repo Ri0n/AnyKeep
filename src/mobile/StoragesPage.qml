@@ -288,7 +288,7 @@ Page {
                     MenuItem {
                         visible: Boolean(storageDelegate.model.extraInstance)
                         height: visible ? implicitHeight : 0
-                        text: qsTr("Disconnect storage")
+                        text: qsTr("Remove storage from list")
                         onTriggered: instanceDialog.detach(storageDelegate.storageId, storageDelegate.name)
                     }
                     MenuItem {

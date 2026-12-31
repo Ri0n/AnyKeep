@@ -22,14 +22,20 @@ Dialog {
     readonly property bool editing: editingId.length > 0
     readonly property var selectedType: typeBox.currentIndex >= 0 ? typeBox.model[typeBox.currentIndex] : null
 
+    onSelectedTypeChanged: {
+        if (visible && !editing && !disconnecting)
+            selectType()
+    }
+
     function selectType() {
         directory = ""
         nameField.clear()
         error.text = ""
         setup = null
-        storageModel.cancelSetup()
-        if (selectedType && !selectedType.local && !reconnecting)
+        if (selectedType && !selectedType.local && !selectedType.reconnect)
             setup = storageModel.beginSetup(selectedType.id)
+        else
+            storageModel.cancelSetup()
     }
 
     function configurePending(id) {
@@ -56,7 +62,8 @@ Dialog {
     modal: true
     anchors.centerIn: parent
     width: Math.min(setup ? 540 : 420, parent.width - 24)
-    title: editing ? qsTr("Storage settings") : disconnecting ? qsTr("Disconnect storage") : qsTr("Add storage")
+    height: Math.min(implicitHeight, parent.height - 24)
+    title: editing ? qsTr("Storage settings") : disconnecting ? qsTr("Remove storage from list") : qsTr("Add storage")
 
     function add() {
         detachId = ""
@@ -93,7 +100,7 @@ Dialog {
         Label {
             Layout.fillWidth: true
             visible: dialog.disconnecting
-            text: qsTr("Disconnect “%1”? Notes, files and account settings will be kept. You can reconnect from Add storage.").arg(dialog.detachName)
+            text: qsTr("Remove “%1” from the list? Notes, files and account settings will be kept. You can reconnect from Add storage.").arg(dialog.detachName)
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
         }
@@ -134,7 +141,6 @@ Dialog {
                 highlighted: typeBox.highlightedIndex === index
             }
             Accessible.name: qsTr("Storage type")
-            onActivated: dialog.selectType()
         }
         TextField {
             id: nameField
@@ -147,14 +153,14 @@ Dialog {
         }
         Button {
             Layout.fillWidth: true
-            visible: !dialog.editing && dialog.needsDirectory
+            visible: dialog.needsDirectory
             text: qsTr("Choose folder…")
             onClicked: picker.open()
         }
         Label {
             Layout.fillWidth: true
             Layout.preferredWidth: 0
-            visible: !dialog.editing && dialog.needsDirectory && dialog.directory.toString().length > 0
+            visible: dialog.needsDirectory && dialog.directory.toString().length > 0
             text: decodeURIComponent(dialog.directory.toString())
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
@@ -163,7 +169,9 @@ Dialog {
             id: accountForm
             objectName: "storageAccountForm"
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(100, Math.min(420, dialog.parent.height - 310))
+            Layout.fillHeight: true
+            Layout.minimumHeight: 0
+            Layout.preferredHeight: item ? Math.min(420, item.contentHeight) : 0
             visible: !!dialog.setup
             property var formController: dialog.setup
             onFormControllerChanged: {
@@ -188,7 +196,8 @@ Dialog {
         }
         Button {
             objectName: "submitStorage"
-            text: dialog.editing ? qsTr("Save") : dialog.disconnecting ? qsTr("Disconnect") : dialog.reconnecting ? qsTr("Reconnect") : qsTr("Add")
+            text: dialog.editing ? qsTr("Save") : dialog.disconnecting ? qsTr("Remove from list")
+                                 : dialog.reconnecting ? qsTr("Reconnect") : qsTr("Add")
             enabled: dialog.editing || dialog.disconnecting || dialog.reconnecting || (typeBox.currentIndex >= 0
                      && (!dialog.setup || accountForm.status === Loader.Ready)
                      && (dialog.needsDirectory ? dialog.directory.toString().length > 0 : nameField.text.trim().length > 0))

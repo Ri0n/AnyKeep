@@ -120,6 +120,14 @@ and to other contributors whose names have been lost or not yet added.
 <context>
     <name>AnimatedSettingsList</name>
     <message>
+        <source>Undo adding %1</source>
+        <translation>Отменить добавление «%1»</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <translation>Убрать «%1» из списка</translation>
+    </message>
+    <message>
         <location filename="../libanykeep/qml/AnimatedSettingsList.qml" line="276"/>
         <source>Configure %1</source>
         <translation>Настроить %1</translation>
@@ -3775,6 +3783,66 @@ User: %2</source>
 </context>
 <context>
     <name>AnyKeep::StoragePriorityModel</name>
+    <message>
+        <source>Reconnect %1</source>
+        <translation>Подключить «%1» снова</translation>
+    </message>
+    <message>
+        <source>Choose an existing readable and writable folder.</source>
+        <translation>Выберите существующую папку с правами на чтение и запись.</translation>
+    </message>
+    <message>
+        <source>This folder overlaps an existing storage.</source>
+        <translation>Эта папка пересекается с существующим хранилищем.</translation>
+    </message>
+    <message>
+        <source>The storage provider is unavailable.</source>
+        <translation>Провайдер хранилища недоступен.</translation>
+    </message>
+    <message>
+        <source>Choose a local folder.</source>
+        <translation>Выберите локальную папку.</translation>
+    </message>
+    <message>
+        <source>This storage has already been added.</source>
+        <translation>Это хранилище уже добавлено.</translation>
+    </message>
+    <message>
+        <source>Enter a storage name.</source>
+        <translation>Введите название хранилища.</translation>
+    </message>
+    <message>
+        <source>Choose a different storage name.</source>
+        <translation>Выберите другое название хранилища.</translation>
+    </message>
+    <message>
+        <source>Storage not found.</source>
+        <translation>Хранилище не найдено.</translation>
+    </message>
+    <message>
+        <source>The primary storage cannot be disconnected.</source>
+        <translation>Нельзя убрать основное хранилище.</translation>
+    </message>
+    <message>
+        <source>Cannot check pending changes before disconnecting the storage.</source>
+        <translation>Не удалось проверить несохранённые изменения.</translation>
+    </message>
+    <message>
+        <source>Close open notes and finish pending changes before disconnecting this storage.</source>
+        <translation>Перед удалением хранилища из списка сохраните изменения и закройте заметки.</translation>
+    </message>
+    <message>
+        <source>The storage provider or its configuration has changed.</source>
+        <translation>Провайдер хранилища или его настройки изменились.</translation>
+    </message>
+    <message>
+        <source>Cannot create the private notes folder.</source>
+        <translation>Не удалось создать личную папку для заметок.</translation>
+    </message>
+    <message>
+        <source>Cannot save storage settings.</source>
+        <translation>Не удалось сохранить настройки хранилища.</translation>
+    </message>
     <message>
         <location filename="../libanykeep/storageprioritymodel.cpp" line="83"/>
         <source>Offline</source>
@@ -8909,6 +8977,14 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>StoragesPage</name>
     <message>
+        <source>Add storage</source>
+        <translation>Добавить хранилище</translation>
+    </message>
+    <message>
+        <source>Remove storage from list</source>
+        <translation>Убрать хранилище из списка</translation>
+    </message>
+    <message>
         <location filename="../src/mobile/StoragesPage.qml" line="16"/>
         <source>‹</source>
         <translation>‹</translation>
@@ -9566,6 +9642,72 @@ Encryption: end-to-end, key %4</source>
         <location filename="../plugins/kdeintegration/stickyplasmoid/package/contents/ui/main.qml" line="88"/>
         <source>Unpin</source>
         <translation>Открепить</translation>
+    </message>
+</context>
+<context>
+    <name>StorageInstanceDialog</name>
+    <message>
+        <source>Storage settings</source>
+        <translation>Настройки хранилища</translation>
+    </message>
+    <message>
+        <source>Remove storage from list</source>
+        <translation>Убрать хранилище из списка</translation>
+    </message>
+    <message>
+        <source>Add storage</source>
+        <translation>Добавить хранилище</translation>
+    </message>
+    <message>
+        <source>Remove “%1” from the list? Notes, files and account settings will be kept. You can reconnect from Add storage.</source>
+        <translation>Убрать «%1» из списка? Заметки, файлы и настройки учётной записи сохранятся. Вернуть хранилище можно через «Добавить хранилище».</translation>
+    </message>
+    <message>
+        <source>Storage type</source>
+        <translation>Тип хранилища</translation>
+    </message>
+    <message>
+        <source>Name (optional)</source>
+        <translation>Название (необязательно)</translation>
+    </message>
+    <message>
+        <source>Name (defaults to folder name)</source>
+        <translation>Название (по умолчанию — имя папки)</translation>
+    </message>
+    <message>
+        <source>Storage name</source>
+        <translation>Название хранилища</translation>
+    </message>
+    <message>
+        <source>Choose folder…</source>
+        <translation>Выбрать папку…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <source>Remove from list</source>
+        <translation>Убрать из списка</translation>
+    </message>
+    <message>
+        <source>Reconnect</source>
+        <translation>Подключить снова</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Добавить</translation>
+    </message>
+</context>
+<context>
+    <name>DesktopOptionsWindow</name>
+    <message>
+        <source>Add storage…</source>
+        <translation>Добавить хранилище…</translation>
     </message>
 </context>
 </TS>
