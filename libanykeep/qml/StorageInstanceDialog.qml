@@ -13,6 +13,7 @@ Dialog {
     property string detachId: ""
     property string detachName: ""
     readonly property bool disconnecting: detachId.length > 0
+    readonly property bool reconnecting: typeBox.currentIndex >= 0 && Boolean(typeBox.model[typeBox.currentIndex].reconnect)
     readonly property bool needsDirectory: !disconnecting && Qt.platform.os !== "android"
                                            && typeBox.currentIndex >= 0 && typeBox.model[typeBox.currentIndex].local
     property url directory: ""
@@ -52,25 +53,27 @@ Dialog {
         Label {
             Layout.fillWidth: true
             visible: dialog.disconnecting
-            text: qsTr("Disconnect “%1”? Notes and files will stay in the storage.").arg(dialog.detachName)
+            text: qsTr("Disconnect “%1”? Notes, files and account settings will be kept. You can reconnect from Add storage.").arg(dialog.detachName)
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
         }
         ComboBox {
             id: typeBox
+            model: []
             objectName: "storageType"
             visible: !dialog.disconnecting
             Layout.fillWidth: true
             textRole: "name"
             Accessible.name: qsTr("Storage type")
-            onActivated: dialog.directory = ""
+            onActivated: { dialog.directory = ""; nameField.clear() }
         }
         TextField {
             id: nameField
             objectName: "storageName"
             visible: !dialog.disconnecting
             Layout.fillWidth: true
-            placeholderText: dialog.needsDirectory ? qsTr("Name (defaults to folder name)") : qsTr("Storage name")
+            placeholderText: dialog.reconnecting ? qsTr("Name (optional)")
+                             : dialog.needsDirectory ? qsTr("Name (defaults to folder name)") : qsTr("Storage name")
             maximumLength: 100
         }
         Button {
@@ -90,7 +93,7 @@ Dialog {
         Label {
             Layout.fillWidth: true
             Layout.preferredWidth: 0
-            visible: !dialog.disconnecting && typeBox.currentIndex >= 0 && !typeBox.model[typeBox.currentIndex].local
+            visible: !dialog.disconnecting && typeBox.currentIndex >= 0 && !dialog.reconnecting && !typeBox.model[typeBox.currentIndex].local
             text: dialog.immediate ? qsTr("Tap the new storage to configure the account.")
                                    : qsTr("Save settings, then configure the account using the new storage’s settings button.")
             wrapMode: Text.WordWrap
@@ -110,8 +113,8 @@ Dialog {
             DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
         }
         Button {
-            text: dialog.disconnecting ? qsTr("Disconnect") : qsTr("Add")
-            enabled: dialog.disconnecting || (typeBox.currentIndex >= 0
+            text: dialog.disconnecting ? qsTr("Disconnect") : dialog.reconnecting ? qsTr("Reconnect") : qsTr("Add")
+            enabled: dialog.disconnecting || dialog.reconnecting || (typeBox.currentIndex >= 0
                      && (dialog.needsDirectory ? dialog.directory.toString().length > 0 : nameField.text.trim().length > 0))
             DialogButtonBox.buttonRole: DialogButtonBox.ActionRole
             onClicked: dialog.submit()

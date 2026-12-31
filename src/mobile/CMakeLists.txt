@@ -42,6 +42,7 @@ set(anykeep_mobile_shared_qml
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/NoteEditorPane.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/FolderPickerMenu.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/AdaptiveMenu.qml"
+    "${CMAKE_SOURCE_DIR}/libanykeep/qml/StorageInstanceDialog.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/FoldersPage.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/NotesManagerPage.qml"
     "${CMAKE_SOURCE_DIR}/libanykeep/qml/ThemedIcon.qml")

@@ -50,8 +50,9 @@ struct ANYKEEP_EXPORT StorageInstance {
     QString id;
     QString label;
     QString directory;
+    bool connected = true;
 
-    static QList<StorageInstance> configured();
+    static QList<StorageInstance> configured(bool includeDisconnected = false);
     static bool save(const QList<StorageInstance> &instances);
     void selectSettings(QSettings &settings) const;
     QString systemName(const QString &fallback) const { return id.isEmpty() ? fallback : id; }

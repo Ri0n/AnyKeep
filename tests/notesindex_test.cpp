@@ -12,6 +12,7 @@
 #include <QPointer>
 #include <QScopeGuard>
 #include <QSettings>
+#include <QTemporaryDir>
 
 #include <algorithm>
 #include <utility>
@@ -138,12 +139,23 @@ private:
 class NotesIndexTest : public QObject {
     Q_OBJECT
 
+    QTemporaryDir settingsDir_;
+
 private slots:
+    void initTestCase()
+    {
+        QVERIFY(settingsDir_.isValid());
+        QCoreApplication::setOrganizationName(QStringLiteral("AnyKeepTest"));
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDir_.path());
+        QVERIFY(QSettings().isWritable());
+    }
+
     void storageFactoriesRestoreEveryInstance()
     {
         auto *manager = NoteManager::instance();
         const auto type = QStringLiteral("multi-test");
-        const auto previous = StorageInstance::configured();
+        const auto previous = StorageInstance::configured(true);
         const auto cleanup = qScopeGuard([&] {
             manager->unregisterStorageType(type);
             StorageInstance::save(previous);
@@ -160,7 +172,7 @@ private slots:
             QVERIFY(cancelled.addInstance(type, QStringLiteral("Cancelled"), {}, false).isEmpty());
             QCOMPARE(cancelled.rowCount(), peer.rowCount() + 1);
         }
-        QCOMPARE(StorageInstance::configured().size(), previous.size());
+        QCOMPARE(StorageInstance::configured(true).size(), previous.size());
         StoragePriorityModel options;
         QVERIFY(options.addInstance(type, QStringLiteral("First"), {}, false).isEmpty());
         QVERIFY(options.addInstance(type, QStringLiteral("Second"), {}, false).isEmpty());
@@ -169,7 +181,7 @@ private slots:
         const auto second = ids.last();
         QVERIFY(first != second);
         QVERIFY(!manager->storage(first));
-        QVERIFY(options.applyInstances().isEmpty());
+        QCOMPARE(options.applyInstances(), QString());
         QCOMPARE(peer.priorityList(), ids);
         QCOMPARE(resets.count(), 0);
         QCOMPARE(manager->storageType(first), type);
@@ -178,6 +190,19 @@ private slots:
         QVERIFY(!manager->storage(first) && !manager->storage(second) && !manager->storage(type));
         QVERIFY(manager->registerStorageType(type, factory));
         QVERIFY(manager->storage(type) && manager->storage(first) && manager->storage(second));
+        manager->unregisterStorageType(type);
+        auto saved = StorageInstance::configured(true);
+        for (auto &item : saved) {
+            if (item.id == first)
+                item.connected = false;
+        }
+        QVERIFY(StorageInstance::save(saved));
+        QVERIFY(manager->registerStorageType(type, factory));
+        QVERIFY(!manager->storage(first) && manager->storage(second));
+        QVERIFY(options.addInstance(first, {}, {}, false).isEmpty());
+        QCOMPARE(options.applyInstances(), QString());
+        QVERIFY(manager->storage(first));
+        QCOMPARE(manager->storageType(first), type);
         QCOMPARE(resets.count(), 0);
     }
 

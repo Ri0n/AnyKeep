@@ -588,7 +588,8 @@ XmppConfig XmppStorage::readConfig() const
 
     config.jid = configuredJid(settings);
     if (!config.jid.isEmpty()) {
-        const auto ownPassword = SecureKeyStore::readPassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance_, config.jid)));
+        const auto passwordKey = passwordKeyName(accountScope(instance_, config.jid));
+        const auto ownPassword = SecureKeyStore::readPassword(AnyKeepKeychainService, passwordKey);
         if (ownPassword) {
             config.password = ownPassword.value;
             settings.remove(QStringLiteral("storage.xmpppubsub.password"));
@@ -599,14 +600,14 @@ XmppConfig XmppStorage::readConfig() const
             const auto psiPassword = SecureKeyStore::readPassword(PsiKeychainService, config.jid);
             if (psiPassword) {
                 config.password = psiPassword.value;
-                if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance_, config.jid)),
+                if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKey,
                                                    config.password))
                     settings.remove(QStringLiteral("storage.xmpppubsub.password"));
             } else {
                 const auto legacy = settings.value(QStringLiteral("storage.xmpppubsub.password")).toString();
                 if (!legacy.isEmpty()) {
                     config.password = legacy;
-                    if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance_, config.jid)), legacy))
+                    if (!SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKey, legacy))
                         settings.remove(QStringLiteral("storage.xmpppubsub.password"));
                 }
             }

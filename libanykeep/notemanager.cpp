@@ -253,7 +253,7 @@ void NoteManager::unregisterStorageType(const QString &type)
 void NoteManager::registerStorage(std::unique_ptr<NoteStorage> ownedStorage)
 {
     auto *storage = ownedStorage.get();
-    if (!storage)
+    if (!storage || storage->systemName().isEmpty() || _storages.contains(storage->systemName()))
         return;
     _prioCache.clear();
     _storages.insert(storage->systemName(), storage);

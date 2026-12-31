@@ -321,13 +321,20 @@ QVariantList StoragePriorityModel::storageTypes() const
         result.append(QVariantMap { { "id", type }, { "name", primary->name() },
                                     { "local", qobject_cast<FileStorage *>(primary.data()) != nullptr } });
     }
+    const auto saved = StorageInstance::configured(true);
+    for (const auto &item : saved) {
+        if (!item.connected && types.contains(item.type) && rowForStorage(item.id) < 0) {
+            result.append(QVariantMap { { "id", item.id }, { "name", tr("Reconnect %1").arg(item.label) },
+                                        { "local", false }, { "reconnect", true } });
+        }
+    }
     return result;
 }
 
 QString StoragePriorityModel::validateDirectory(const QString &path) const
 {
     const QFileInfo dir(path);
-    if (!dir.isDir() || !dir.isReadable() || !dir.isWritable() || dir.canonicalFilePath() != path || QDir(path).isRoot())
+    if (path.isEmpty() || !dir.isDir() || !dir.isReadable() || !dir.isWritable() || dir.canonicalFilePath() != path || QDir(path).isRoot())
         return tr("Choose an existing readable and writable folder.");
     const auto storages = NoteManager::instance()->storages(true);
     for (const auto &storage : storages) {
@@ -347,11 +354,21 @@ QString StoragePriorityModel::validateDirectory(const QString &path) const
 QString StoragePriorityModel::addInstance(const QString &type, const QString &label, const QUrl &directory, bool immediate)
 {
     auto *manager = NoteManager::instance();
-    const auto primary = manager->storage(type);
-    if (!primary || !manager->storageTypes().contains(type))
-        return tr("The storage provider is unavailable.");
     StorageInstance item { type, QUuid::createUuid().toString(QUuid::WithoutBraces), label.trimmed(), {} };
-    if (qobject_cast<FileStorage *>(primary.data())) {
+    const auto saved = StorageInstance::configured(true);
+    for (const auto &previous : saved) {
+        if (!previous.connected && previous.id == type) {
+            item = previous;
+            item.connected = true;
+            if (!label.trimmed().isEmpty())
+                item.label = label.trimmed();
+            break;
+        }
+    }
+    const auto primary = manager->storage(item.type);
+    if (!primary || !manager->storageTypes().contains(item.type))
+        return tr("The storage provider is unavailable.");
+    if (type == item.type && qobject_cast<FileStorage *>(primary.data())) {
 #ifdef Q_OS_ANDROID
         Q_UNUSED(directory)
         item.directory = QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("local-storages/") + item.id);
@@ -361,16 +378,16 @@ QString StoragePriorityModel::addInstance(const QString &type, const QString &la
         item.directory = QFileInfo(directory.toLocalFile()).canonicalFilePath();
         if (const auto error = validateDirectory(item.directory); !error.isEmpty())
             return error;
-        for (const auto &other : std::as_const(additions_)) {
-            if (FileStorage::overlapsDirectory(item.directory, other.directory))
-                return tr("This folder overlaps another storage.");
-        }
         if (item.label.isEmpty())
             item.label = QDir(item.directory).dirName();
         // Reattachment restores the routing identity for this provider and path.
         static const QUuid ns(QStringLiteral("{71fe478c-0ae7-4767-ae7c-48421d251cb5}"));
         item.id = QUuid::createUuidV5(ns, (type + QLatin1Char('/') + item.directory).toUtf8()).toString(QUuid::WithoutBraces);
 #endif
+    }
+    for (const auto &other : std::as_const(additions_)) {
+        if (item.id == other.id || FileStorage::overlapsDirectory(item.directory, other.directory))
+            return tr("This storage has already been added.");
     }
     if (item.label.isEmpty())
         return tr("Enter a storage name.");
@@ -435,8 +452,11 @@ QString StoragePriorityModel::applyInstances()
                 return tr("Close open notes and finish pending changes before disconnecting this storage.");
         }
     }
-    auto instances = StorageInstance::configured();
-    instances.removeIf([this](const auto &item) { return removals_.contains(item.id); });
+    auto instances = StorageInstance::configured(true);
+    for (auto &item : instances) {
+        if (removals_.contains(item.id))
+            item.connected = false;
+    }
     QSet<QString> types;
     for (const auto &item : std::as_const(additions_)) {
         if (!manager->storageTypes().contains(item.type) || manager->storage(item.id))
@@ -450,6 +470,7 @@ QString StoragePriorityModel::applyInstances()
                 return error;
 #endif
         }
+        instances.removeIf([&item](const auto &old) { return old.id == item.id; });
         instances.append(item);
         types.insert(item.type);
     }

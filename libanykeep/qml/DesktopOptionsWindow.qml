@@ -451,7 +451,7 @@ ApplicationWindow {
 
     StorageInstanceDialog {
         id: instanceDialog
-        storageModel: window.controller.priorityModel
+        storageModel: window.recoveryMode ? null : window.controller.priorityModel
     }
 
     QuickDialogs.FontDialog {

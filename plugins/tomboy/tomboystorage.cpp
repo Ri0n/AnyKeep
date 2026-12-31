@@ -275,7 +275,7 @@ bool TomboyStorage::init()
 bool TomboyStorage::isAccessible() const
 {
     if (!explicitPath_)
-        return notesDir.isReadable();
+        return !notesDir.isRelative() && notesDir.isReadable();
     const QFileInfo dir(notesDir.absolutePath());
     return !explicitPath_->isEmpty() && dir.isDir() && dir.isReadable() && dir.isWritable()
         && dir.canonicalFilePath() == *explicitPath_;
