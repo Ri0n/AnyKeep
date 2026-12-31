@@ -113,6 +113,7 @@ private:
     };
 
     friend class XmppSettingsController;
+    friend class IrisProsodyTest;
     XmppConfig           readConfig() const;
     bool                 connectionConfigIsValid(const XmppConfig &config, QString *error) const;
     bool                 configIsValid(const XmppConfig &config, QString *error) const;

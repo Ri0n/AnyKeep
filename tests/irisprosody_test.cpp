@@ -1,5 +1,13 @@
 #include "iris/irisxmppbackend.h"
+#include "notemanager.h"
 #include "secureenvelope.h"
+#include "securekeystore.h"
+#include "storage/private.h"
+#include "storageprioritymodel.h"
+#include "xmppsettingscontroller.h"
+#include "xmppstorage.h"
+
+#include <QScopeGuard>
 
 #include <QtCrypto>
 #include <QtTest>
@@ -38,6 +46,141 @@ class IrisProsodyTest : public QObject {
     }
 
 private slots:
+    void independentStorageInstances()
+    {
+        using namespace XmppStoragePrivate;
+        if (!qEnvironmentVariableIsSet("ANYKEEP_PROSODY_ISOLATED_KEYRING"))
+            QSKIP("Requires the disposable D-Bus keyring in tests/run-iris-prosody.sh");
+        const auto trust = QCA::CertificateCollection::fromFlatTextFile(qEnvironmentVariable("ANYKEEP_PROSODY_CA"));
+        QVERIFY(!trust.certificates().isEmpty());
+        const auto type = XmppStorage::storageId;
+        const auto jidA = QStringLiteral("first@local.test");
+        const auto jidB = QStringLiteral("second@local.test");
+        const auto keyA = SecureEnvelope::generateMasterKey();
+        const auto keyB = SecureEnvelope::generateMasterKey();
+        QVERIFY(!keyA.isEmpty() && !keyB.isEmpty() && keyA != keyB);
+        const auto fill = [](SettingsController *form, const QString &jid, const QString &password) {
+            return form && !password.isEmpty() && form->setValue(0, jid) && form->setValue(1, password)
+                && form->setValue(2, QStringLiteral("127.0.0.1")) && form->setValue(3, 15222);
+        };
+        {
+            XmppStorage provider;
+            const auto setup = provider.createInstanceSetup(&provider);
+            QVERIFY(fill(setup.controller, jidA, qEnvironmentVariable("ANYKEEP_FIRST_PASSWORD")));
+            QVERIFY(setup.controller->apply());
+            setup.save({});
+        }
+        const auto written = SecureKeyStore::write(storageKeyName(jidA), keyA);
+        QVERIFY2(!written, qPrintable(written.message));
+
+        auto *manager = NoteManager::instance();
+        QSet<QString> ready;
+        QObject watch;
+        connect(manager, &NoteManager::storageReady, &watch, [&](NoteStorage::Ptr storage) {
+            ready.insert(storage->systemName());
+        });
+        const auto cleanup = qScopeGuard([&] { manager->unregisterStorageType(type); });
+        // Use the normal instance factory and initialization flow. Only the
+        // TLS trust anchor is specific to this loopback server.
+        QVERIFY(manager->registerStorageType(type, [&](const StorageInstance &instance) {
+            auto *backend = new IrisXmppBackend;
+            auto storage = std::make_unique<XmppStorage>(nullptr, backend, nullptr, instance);
+            backend->setConfig(storage->config_);
+            backend->start();
+            backend->createClient();
+            backend->tlsHandler_->tls()->setTrustedCertificates(trust);
+            return storage;
+        }));
+        StoragePriorityModel options;
+        auto *form = qobject_cast<XmppSettingsController *>(options.beginSetup(type));
+        QVERIFY(fill(form, jidB, qEnvironmentVariable("ANYKEEP_SECOND_PASSWORD")));
+        QCOMPARE(options.addInstance(type, QStringLiteral("Second"), {}, false), QString());
+        const auto idB = options.priorityList().last();
+        QVERIFY(idB != type && !manager->storage(idB));
+        QVERIFY(!SecureKeyStore::write(storageKeyName(idB + QLatin1Char(':') + jidB), keyB));
+        QCOMPARE(options.applyInstances(), QString());
+        auto a = manager->storage(type);
+        auto b = manager->storage(idB);
+        QVERIFY(a && b && a != b);
+        auto *left = static_cast<XmppStorage *>(a.data());
+        auto *right = static_cast<XmppStorage *>(b.data());
+        QVERIFY(left->config_.jid == jidA && right->config_.jid == jidB);
+        QVERIFY(left->config_.masterKey == keyA && right->config_.masterKey == keyB);
+        QVERIFY(left->config_.omemoStateKey != right->config_.omemoStateKey);
+        QVERIFY(left->config_.omemoStatePath != right->config_.omemoStatePath);
+        QVERIFY(cacheScope(left->config_) != cacheScope(right->config_));
+        QTRY_VERIFY_WITH_TIMEOUT(ready.contains(type) && ready.contains(idB), 60000);
+
+        const auto save = [](NoteStorage *storage) {
+            auto note = storage->createNote();
+            note.setTitle(QStringLiteral("Same title"));
+            note.setText(QUuid::createUuid().toString(), Note::Markdown);
+            return storage->saveNoteAsync(note);
+        };
+        auto *saveA = save(a);
+        auto *saveB = save(b);
+        QTRY_VERIFY_WITH_TIMEOUT(saveA->isFinished() && saveB->isFinished(), 60000);
+        QVERIFY2(saveA->state() == StorageJob::Succeeded, qPrintable(saveA->error().message));
+        QVERIFY2(saveB->state() == StorageJob::Succeeded, qPrintable(saveB->error().message));
+        const auto noteA = saveA->result().id();
+        const auto noteB = saveB->result().id();
+        QVERIFY(!noteA.isEmpty() && !noteB.isEmpty() && noteA != noteB);
+        QVERIFY(saveA->result().text() != saveB->result().text());
+
+        // Independent remote reads cannot be satisfied by either storage's cache.
+        QTemporaryDir readers;
+        QVERIFY(readers.isValid());
+        auto connectReader = [&](IrisXmppBackend &reader, XmppConfig config) {
+            config.resource = config.originId = config.instanceId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            config.omemoStatePath = readers.filePath(config.originId);
+            config.omemoStateKey = SecureEnvelope::generateMasterKey();
+            reader.setConfig(config);
+            reader.start();
+            reader.createClient();
+            reader.tlsHandler_->tls()->setTrustedCertificates(trust);
+            return run<XmppStatusResult>([&](auto cb) { reader.probeAsync(cb); });
+        };
+        IrisXmppBackend readerA, readerB;
+        const auto onlineA = connectReader(readerA, left->config_);
+        QVERIFY2(onlineA.ok, qPrintable(onlineA.error));
+        const auto onlineB = connectReader(readerB, right->config_);
+        QVERIFY2(onlineB.ok, qPrintable(onlineB.error));
+        const auto checkRemote = [&](IrisXmppBackend &reader, const Note &expected) {
+            const auto list = run<XmppListResult>([&](auto cb) { reader.listNotesAsync(cb); });
+            QVERIFY2(list.ok, qPrintable(list.error));
+            QCOMPARE(list.notes.size(), 1);
+            QCOMPARE(list.notes.first().id, expected.id());
+            const auto loaded = run<XmppNoteResult>([&](auto cb) { reader.getNoteAsync(expected.id(), cb); });
+            QVERIFY2(loaded.ok, qPrintable(loaded.error));
+            QVERIFY(loaded.note.content == expected.text());
+        };
+        checkRemote(readerA, saveA->result());
+        checkRemote(readerB, saveB->result());
+        QVERIFY(a->note(noteB).isNull() && b->note(noteA).isNull());
+
+        ready.remove(idB);
+        QCOMPARE(options.detachInstance(idB, true), QString());
+        QVERIFY(!b && manager->storage(type) == a);
+        auto changed = saveA->result();
+        changed.setText(QUuid::createUuid().toString(), Note::Markdown);
+        auto *update = a->saveNoteAsync(changed);
+        QTRY_VERIFY_WITH_TIMEOUT(update->isFinished(), 60000);
+        QVERIFY2(update->state() == StorageJob::Succeeded, qPrintable(update->error().message));
+        checkRemote(readerA, update->result());
+        QCOMPARE(options.addInstance(idB, {}, {}, true), QString());
+        QTRY_VERIFY_WITH_TIMEOUT(ready.contains(idB), 60000);
+        b = manager->storage(idB);
+        QVERIFY(b && manager->storage(type) == a);
+        auto *restored = b->loadNoteAsync(noteB);
+        QTRY_VERIFY_WITH_TIMEOUT(restored->isFinished(), 60000);
+        QVERIFY2(restored->state() == StorageJob::Succeeded, qPrintable(restored->error().message));
+        const auto remoteB = run<XmppNoteResult>([&](auto cb) { readerB.getNoteAsync(noteB, cb); });
+        QVERIFY(remoteB.ok && remoteB.note.content == restored->result().text());
+        QVERIFY(b->note(noteA).isNull());
+        readerB.shutdown();
+        readerA.shutdown();
+    }
+
     void recoverKeyAndSyncNotes()
     {
         if (!qEnvironmentVariableIsSet("ANYKEEP_PROSODY_CA"))
