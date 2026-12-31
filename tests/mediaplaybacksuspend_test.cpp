@@ -4,7 +4,10 @@
 #include "mediaplaybacksession.h"
 #include "mediaviewer.h"
 #include "mediarangeservice.h"
+#include "localmediastore.h"
+#include "mediasource.h"
 #include "noteeditor.h"
+#include "secureenvelope.h"
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -278,6 +281,48 @@ private slots:
         QCOMPARE(session->leaseCount(), 1);
         window.reset();
         QTRY_VERIFY(session.isNull());
+    }
+
+    void inlinePlaybackUsesCompleteCacheBeforeRemoteResolver()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        LocalMediaStore store(directory.path(), SecureEnvelope::generateMasterKey());
+        int lookups = 0;
+        NoteEditor editor;
+        MediaPlaybackController playback(&editor);
+        if (!playback.available())
+            QSKIP("Qt Multimedia is unavailable");
+
+        const auto imported = store.importData(silentWav(), QStringLiteral("voice.wav"), QStringLiteral("audio/wav"));
+        QVERIFY(imported);
+        auto reference = imported.value;
+        reference.blobId.clear();
+        reference.remoteData.insert(QStringLiteral("test.cache"), true);
+        LocalMediaStore::registerCachedMediaFactory(
+            QStringLiteral("test.playback"), &editor,
+            [full = imported.value, &store](const MediaReference &candidate) -> std::unique_ptr<MediaSource> {
+                if (candidate.id != full.id)
+                    return {};
+                return createLocalMediaSource(full, &store);
+            });
+        MediaRangeService::registerResolver(
+            &editor,
+            [id = reference.id, &lookups](const MediaReference &candidate) {
+                if (candidate.id != id)
+                    return false;
+                ++lookups;
+                return true;
+            },
+            [](MediaReference, qint64, qint64, MediaRangeService::Completion done) {
+                done({}, QStringLiteral("Unexpected remote read"));
+            });
+        editor.setMedia({ reference });
+        QVERIFY(playback.play(reference.uri()));
+        QCOMPARE(lookups, 0);
+        QTRY_COMPARE_WITH_TIMEOUT(playback.duration(), qint64(8000), 10000);
+        QCOMPARE(lookups, 0);
+        playback.stop();
     }
 
     void remotePlaybackReopensAtSavedPosition()

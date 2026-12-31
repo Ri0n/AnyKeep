@@ -39,7 +39,7 @@ namespace {
             if (!icon.isNull()) {
                 image = icon.pixmap(target).toImage();
             } else {
-                image = pluginIconImage(pluginIdForStorageIcon(storageId), target);
+                image = pluginIconImage(pluginIdForStorageIcon(NoteManager::instance()->storageType(storageId)), target);
             }
             if (size)
                 *size = image.size();

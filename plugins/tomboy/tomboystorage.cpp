@@ -255,9 +255,16 @@ static QString newId()
 
 TomboyStorage::TomboyStorage(QObject *parent) : FileStorage(parent) { fileExt.append("note"); }
 
+TomboyStorage::TomboyStorage(const StorageInstance &instance) :
+    FileStorage(instance.directory, nullptr), instance_(instance)
+{
+    fileExt.append("note");
+    notesDir.setPath(instance.directory);
+}
+
 bool TomboyStorage::init()
 {
-    auto path = QSettings().value("storage.tomboy.path").toString();
+    auto path = customStoragePath();
     path      = path.isEmpty() ? findStorageDir() : path;
     if (path.isEmpty())
         return false;
@@ -265,11 +272,18 @@ bool TomboyStorage::init()
     return isAccessible();
 }
 
-bool TomboyStorage::isAccessible() const { return notesDir.isReadable(); }
+bool TomboyStorage::isAccessible() const
+{
+    if (!explicitPath_)
+        return !notesDir.isRelative() && notesDir.isReadable();
+    const QFileInfo dir(notesDir.absolutePath());
+    return !explicitPath_->isEmpty() && dir.isDir() && dir.isReadable() && dir.isWritable()
+        && dir.canonicalFilePath() == *explicitPath_;
+}
 
-const QString TomboyStorage::systemName() const { return storageId; }
+const QString TomboyStorage::systemName() const { return instance_.systemName(storageId); }
 
-const QString TomboyStorage::name() const { return tr("Tomboy Storage"); }
+const QString TomboyStorage::name() const { return instance_.name(tr("Tomboy Storage")); }
 
 QIcon TomboyStorage::storageIcon() const { return QIcon(":/icons/tomboy"); }
 

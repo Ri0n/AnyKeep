@@ -41,7 +41,7 @@ class XmppStorage final : public NoteStorage {
 
 public:
     explicit XmppStorage(QObject *parent = nullptr, XmppBackend *backend = nullptr,
-                         FolderCatalogManager *folderCatalogManager = nullptr);
+                         FolderCatalogManager *folderCatalogManager = nullptr, StorageInstance instance = {});
     ~XmppStorage() override;
     void shutdown() override;
     void applyBackgroundSuspension(bool suspended);
@@ -77,11 +77,15 @@ public:
     NoteFolderChangeJob *changeNoteFolderAsync(const Note &note, QObject *owner = nullptr) override;
 
     bool                isConfigurable() const override { return true; }
+    InstanceSetup       createInstanceSetup(QObject *parent) override;
     QUrl                settingsComponent() const override;
     SettingsController *createSettingsController(QObject *parent = nullptr) override;
     QString             tooltip() override;
 
     static QString storageId;
+
+private:
+    StorageInstance instance_;
 
 signals:
     void encryptionKeyChanged(const QByteArray &keyId, const QString &message);
@@ -109,6 +113,7 @@ private:
     };
 
     friend class XmppSettingsController;
+    friend class IrisProsodyTest;
     XmppConfig           readConfig() const;
     bool                 connectionConfigIsValid(const XmppConfig &config, QString *error) const;
     bool                 configIsValid(const XmppConfig &config, QString *error) const;

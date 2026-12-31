@@ -1,6 +1,10 @@
 #include "storageprioritymodel.h"
+#include "settingscontroller.h"
 
+#include "draftmanager.h"
 #include "filestorage.h"
+#include "utils.h"
+#include <QUuid>
 #include "notemanager.h"
 #include "storageiconimageprovider.h"
 
@@ -10,6 +14,8 @@
 #include <QIODevice>
 #include <QMimeData>
 #include <QPalette>
+#include <algorithm>
+#include <utility>
 
 namespace AnyKeep {
 
@@ -20,15 +26,33 @@ namespace {
 StoragePriorityModel::StoragePriorityModel(QObject *parent) : QAbstractListModel(parent)
 {
     resetFromManager();
-    connect(NoteManager::instance(), &NoteManager::storageAdded, this, [this](const NoteStorage::Ptr &) {
-        beginResetModel();
-        resetFromManager();
-        endResetModel();
+    connect(NoteManager::instance(), &NoteManager::storageAdded, this, [this](const NoteStorage::Ptr &storage) {
+        const auto id = storage->systemName();
+        const int current = rowForStorage(id);
+        if (current >= 0) {
+            emit dataChanged(index(current), index(current));
+            return;
+        }
+        if (removals_.contains(id))
+            return;
+        int row = 0;
+        for (const auto &candidate : NoteManager::instance()->prioritizedStorages(true)) {
+            if (candidate == storage)
+                break;
+            if (candidate && rowForStorage(candidate->systemName()) >= 0)
+                ++row;
+        }
+        beginInsertRows({}, row, row);
+        items_.insert(row, Item { id, storage->name() });
+        endInsertRows();
     });
-    connect(NoteManager::instance(), &NoteManager::storageRemoved, this, [this](const NoteStorage::Ptr &) {
-        beginResetModel();
-        resetFromManager();
-        endResetModel();
+    connect(NoteManager::instance(), &NoteManager::storageRemoved, this, [this](const NoteStorage::Ptr &storage) {
+        const int row = rowForStorage(storage->systemName());
+        if (row < 0)
+            return;
+        beginRemoveRows({}, row, row);
+        items_.removeAt(row);
+        endRemoveRows();
     });
     connect(NoteManager::instance(), &NoteManager::storageChanged, this, [this](const NoteStorage::Ptr &storage) {
         const int row = storage ? rowForStorage(storage->systemName()) : -1;
@@ -36,6 +60,8 @@ StoragePriorityModel::StoragePriorityModel(QObject *parent) : QAbstractListModel
             emit dataChanged(index(row), index(row));
     });
     connect(NoteManager::instance(), &NoteManager::storageOrderChanged, this, [this] {
+        if (!additions_.isEmpty() || !removals_.isEmpty())
+            return;
         QStringList desired;
         for (const auto &storage : NoteManager::instance()->prioritizedStorages(true)) {
             if (storage)
@@ -112,9 +138,27 @@ QVariant StoragePriorityModel::data(const QModelIndex &index, int role) const
             color.setAlpha(128);
         return color;
     }
+    case PendingRole:
+        return !storage;
+    case ExtraInstanceRole:
+        return !storage || NoteManager::instance()->storageType(item.storageId) != item.storageId;
+    case DirectoryRole:
+        if (auto *file = qobject_cast<FileStorage *>(storage.data()))
+            return file->customStoragePath();
+        for (const auto &pending : additions_) {
+            if (pending.id == item.storageId)
+                return pending.directory;
+        }
+        return QString();
     case StorageIdRole:
         return item.storageId;
     case IconSourceRole:
+        if (!storage) {
+            for (const auto &pending : additions_) {
+                if (pending.id == item.storageId)
+                    return storageIconSource(pending.type);
+            }
+        }
         return storageIconSource(item.storageId);
     case AccessibleRole:
         return storage ? storage->isAccessible() : false;
@@ -133,7 +177,7 @@ QVariant StoragePriorityModel::data(const QModelIndex &index, int role) const
         return QString();
     }
     case ConfigurableRole:
-        return storage ? storage->isConfigurable() : false;
+        return storage ? storage->isConfigurable() : pendingSetups_.contains(item.storageId);
     default:
         return {};
     }
@@ -153,7 +197,8 @@ QHash<int, QByteArray> StoragePriorityModel::roleNames() const
         { StorageIdRole, "storageId" },       { NameRole, "name" },       { AccessibleRole, "accessible" },
         { ConfigurableRole, "configurable" }, { TooltipRole, "tooltip" }, { IconRole, "icon" },
         { IconSourceRole, "iconSource" }, { ConnectivityRole, "connectivityState" },
-        { ConnectivityTextRole, "connectivityText" },
+        { ConnectivityTextRole, "connectivityText" }, { ExtraInstanceRole, "extraInstance" },
+        { DirectoryRole, "storageDirectory" }, { PendingRole, "pendingInstance" },
     };
 }
 
@@ -265,6 +310,229 @@ bool StoragePriorityModel::moveStorageById(const QString &sourceStorageId, const
 bool StoragePriorityModel::moveStorageToRow(const QString &sourceStorageId, int destinationRow)
 {
     return moveStorage(rowForStorage(sourceStorageId), destinationRow);
+}
+
+QVariantList StoragePriorityModel::storageTypes() const
+{
+    QVariantList result;
+    auto *manager = NoteManager::instance();
+    const auto types = manager->storageTypes();
+    for (const auto &type : types) {
+        const auto primary = manager->storage(type);
+        if (!primary)
+            continue;
+        result.append(QVariantMap { { "id", type }, { "name", primary->name() },
+                                    { "iconSource", storageIconSource(type) },
+                                    { "local", qobject_cast<FileStorage *>(primary.data()) != nullptr } });
+    }
+    const auto saved = StorageInstance::configured(true);
+    for (const auto &item : saved) {
+        if (!item.connected && types.contains(item.type) && rowForStorage(item.id) < 0) {
+            result.append(QVariantMap { { "id", item.id }, { "name", tr("Reconnect %1").arg(item.label) },
+                                        { "iconSource", storageIconSource(item.type) },
+                                        { "local", false }, { "reconnect", true } });
+        }
+    }
+    return result;
+}
+
+QObject *StoragePriorityModel::beginSetup(const QString &type)
+{
+    cancelSetup();
+    const auto primary = NoteManager::instance()->storage(type);
+    if (!primary || !NoteManager::instance()->storageTypes().contains(type))
+        return nullptr;
+    setupType_ = type;
+    setup_ = primary->createInstanceSetup(this);
+    return setup_.controller;
+}
+
+QObject *StoragePriorityModel::pendingSetup(const QString &id) const
+{
+    return pendingSetups_.value(id).controller;
+}
+
+void StoragePriorityModel::cancelSetup()
+{
+    if (setup_.controller)
+        setup_.controller->deleteLater();
+    setup_ = {};
+    setupType_.clear();
+}
+
+QString StoragePriorityModel::validateDirectory(const QString &path) const
+{
+    const QFileInfo dir(path);
+    if (path.isEmpty() || !dir.isDir() || !dir.isReadable() || !dir.isWritable() || dir.canonicalFilePath() != path || QDir(path).isRoot())
+        return tr("Choose an existing readable and writable folder.");
+    const auto storages = NoteManager::instance()->storages(true);
+    for (const auto &storage : storages) {
+        auto *file = qobject_cast<FileStorage *>(storage.data());
+        if (file && (FileStorage::overlapsDirectory(path, file->customStoragePath())
+                     || FileStorage::overlapsDirectory(path, file->findStorageDir())))
+            return tr("This folder overlaps an existing storage.");
+    }
+    const auto instances = StorageInstance::configured();
+    for (const auto &instance : instances) {
+        if (FileStorage::overlapsDirectory(path, instance.directory))
+            return tr("This folder overlaps an existing storage.");
+    }
+    return {};
+}
+
+QString StoragePriorityModel::addInstance(const QString &type, const QString &label, const QUrl &directory, bool immediate)
+{
+    auto *manager = NoteManager::instance();
+    StorageInstance item { type, QUuid::createUuid().toString(QUuid::WithoutBraces), label.trimmed(), {} };
+    const auto saved = StorageInstance::configured(true);
+    for (const auto &previous : saved) {
+        if (!previous.connected && previous.id == type) {
+            item = previous;
+            item.connected = true;
+            if (!label.trimmed().isEmpty())
+                item.label = label.trimmed();
+            break;
+        }
+    }
+    const auto primary = manager->storage(item.type);
+    if (!primary || !manager->storageTypes().contains(item.type))
+        return tr("The storage provider is unavailable.");
+    if (type == item.type && qobject_cast<FileStorage *>(primary.data())) {
+#ifdef Q_OS_ANDROID
+        Q_UNUSED(directory)
+        item.directory = QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("local-storages/") + item.id);
+#else
+        if (!directory.isLocalFile() || !QDir::isAbsolutePath(directory.toLocalFile()))
+            return tr("Choose a local folder.");
+        item.directory = QFileInfo(directory.toLocalFile()).canonicalFilePath();
+        if (const auto error = validateDirectory(item.directory); !error.isEmpty())
+            return error;
+        if (item.label.isEmpty())
+            item.label = QDir(item.directory).dirName();
+        // Reattachment restores the routing identity for this provider and path.
+        static const QUuid ns(QStringLiteral("{71fe478c-0ae7-4767-ae7c-48421d251cb5}"));
+        item.id = QUuid::createUuidV5(ns, (type + QLatin1Char('/') + item.directory).toUtf8()).toString(QUuid::WithoutBraces);
+#endif
+    }
+    for (const auto &other : std::as_const(additions_)) {
+        if (item.id == other.id || FileStorage::overlapsDirectory(item.directory, other.directory))
+            return tr("This storage has already been added.");
+    }
+    if (item.label.isEmpty())
+        return tr("Enter a storage name.");
+    for (const auto &existing : std::as_const(items_)) {
+        if (existing.name.compare(item.label, Qt::CaseInsensitive) == 0)
+            return tr("Choose a different storage name.");
+    }
+    if (type == item.type && !qobject_cast<FileStorage *>(primary.data())) {
+        if (setupType_ != type)
+            beginSetup(type);
+        if (setup_.controller) {
+            if (!setup_.controller->apply())
+                return setup_.controller->errorString();
+            pendingSetups_.insert(item.id, std::exchange(setup_, NoteStorage::InstanceSetup {}));
+            setupType_.clear();
+        }
+    }
+    const int row = rowCount();
+    beginInsertRows({}, row, row);
+    additions_.append(item);
+    items_.append({ item.id, item.label });
+    endInsertRows();
+    if (immediate) {
+        if (const auto error = applyInstances(); !error.isEmpty()) {
+            setup_ = pendingSetups_.take(item.id);
+            setupType_ = type;
+            detachInstance(item.id, false);
+            return error;
+        }
+        manager->setPriorities(priorityList());
+    }
+    return {};
+}
+
+QString StoragePriorityModel::detachInstance(const QString &id, bool immediate)
+{
+    const int row = rowForStorage(id);
+    if (row < 0)
+        return tr("Storage not found.");
+    const auto pending = std::find_if(additions_.begin(), additions_.end(), [&](const auto &item) { return item.id == id; });
+    if (pending == additions_.end() && NoteManager::instance()->storageType(id) == id)
+        return tr("The primary storage cannot be disconnected.");
+    if (immediate && pending == additions_.end()) {
+        removals_.append(id);
+        if (const auto error = applyInstances(); !error.isEmpty()) {
+            removals_.removeAll(id);
+            return error;
+        }
+        // storageRemoved has already removed the row.
+        NoteManager::instance()->setPriorities(priorityList());
+        return {};
+    }
+    beginRemoveRows({}, row, row);
+    if (pending != additions_.end()) {
+        if (auto *controller = pendingSetups_.take(id).controller)
+            controller->deleteLater();
+        additions_.erase(pending);
+    } else
+        removals_.append(id);
+    items_.removeAt(row);
+    endRemoveRows();
+    return {};
+}
+
+QString StoragePriorityModel::applyInstances()
+{
+    if (additions_.isEmpty() && removals_.isEmpty())
+        return {};
+    auto *manager = NoteManager::instance();
+    if (!removals_.isEmpty()) {
+        const auto drafts = DraftManager::instance()->backupRecords();
+        if (!drafts)
+            return tr("Cannot check pending changes before disconnecting the storage.");
+        for (const auto &draft : drafts.value) {
+            if (removals_.contains(draft.storageId) || removals_.contains(draft.removeSourceStorageId))
+                return tr("Close open notes and finish pending changes before disconnecting this storage.");
+        }
+    }
+    auto instances = StorageInstance::configured(true);
+    for (auto &item : instances) {
+        if (removals_.contains(item.id))
+            item.connected = false;
+    }
+    QSet<QString> types;
+    for (const auto &item : std::as_const(additions_)) {
+        if (!manager->storageTypes().contains(item.type) || manager->storage(item.id))
+            return tr("The storage provider or its configuration has changed.");
+        if (!item.directory.isEmpty()) {
+#ifdef Q_OS_ANDROID
+            if (!QDir().mkpath(item.directory))
+                return tr("Cannot create the private notes folder.");
+#else
+            if (const auto error = validateDirectory(item.directory); !error.isEmpty())
+                return error;
+#endif
+        }
+        instances.removeIf([&item](const auto &old) { return old.id == item.id; });
+        instances.append(item);
+        types.insert(item.type);
+    }
+    if (!StorageInstance::save(instances))
+        return tr("Cannot save storage settings.");
+    for (const auto &item : std::as_const(additions_)) {
+        const auto setup = pendingSetups_.take(item.id);
+        if (setup.controller) {
+            setup.save(item);
+            setup.controller->deleteLater();
+        }
+    }
+    const auto removed = std::exchange(removals_, QStringList());
+    for (const auto &id : removed)
+        manager->unregisterStorage(manager->storage(id));
+    for (const auto &type : types)
+        manager->registerConfiguredStorages(type);
+    additions_.clear();
+    return {};
 }
 
 void StoragePriorityModel::resetFromManager()

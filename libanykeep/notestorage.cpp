@@ -5,6 +5,10 @@
 #include <QSet>
 #include <QTimeZone>
 #include <QTimer>
+#include <QUuid>
+#include <QDir>
+#include "localmediastore.h"
+#include "utils.h"
 
 #include <algorithm>
 #include <numeric>
@@ -17,6 +21,65 @@ constexpr auto TimeZoneUTC = Qt::UTC;
 #endif
 
 namespace AnyKeep {
+
+static const auto instancesKey = QStringLiteral("storage.instances");
+
+QList<StorageInstance> StorageInstance::configured(bool includeDisconnected)
+{
+    QList<StorageInstance> instances;
+    QSet<QString> ids;
+    const auto saved = QSettings().value(instancesKey).toList();
+    for (const auto &entry : saved) {
+        const auto map = entry.toMap();
+        StorageInstance item { map.value("type").toString(), map.value("id").toString(),
+                               map.value("label").toString(), map.value("directory").toString(),
+                               map.value("connected", true).toBool() };
+        if (!includeDisconnected && !item.connected)
+            continue;
+        if (item.type.isEmpty() || item.label.isEmpty() || ids.contains(item.id)
+            || QUuid(item.id).isNull() || QUuid(item.id).toString(QUuid::WithoutBraces) != item.id
+            || (!item.directory.isEmpty() && !QDir::isAbsolutePath(item.directory)))
+            continue;
+#ifdef Q_OS_ANDROID
+        if (!item.directory.isEmpty()
+            && item.directory != QDir(Utils::anykeepDataDir()).filePath(QStringLiteral("local-storages/") + item.id))
+            continue;
+#endif
+        ids.insert(item.id);
+        instances.append(item);
+    }
+    return instances;
+}
+
+bool StorageInstance::save(const QList<StorageInstance> &instances)
+{
+    const auto change = LocalMediaStore::beginManifestChange();
+    QVariantList saved;
+    for (const auto &item : instances) {
+        saved.append(QVariantMap { { "type", item.type }, { "id", item.id },
+                                   { "label", item.label }, { "directory", item.directory },
+                                   { "connected", item.connected } });
+    }
+    QSettings settings;
+    const auto previous = settings.value(instancesKey);
+    settings.setValue(instancesKey, saved);
+    settings.sync();
+    if (settings.status() == QSettings::NoError)
+        return true;
+    // A failed sync still updates QSettings' in-process cache.
+    if (previous.isValid())
+        settings.setValue(instancesKey, previous);
+    else
+        settings.remove(instancesKey);
+    return false;
+}
+
+void StorageInstance::selectSettings(QSettings &settings) const
+{
+    if (!id.isEmpty())
+        settings.beginGroup(QStringLiteral("storage-instance/") + id);
+}
+
 
 namespace {
     StorageError unavailableError(const QString &message)

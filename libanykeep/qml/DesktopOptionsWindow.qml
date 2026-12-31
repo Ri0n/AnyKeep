@@ -123,6 +123,10 @@ ApplicationWindow {
                     return
                 }
                 const failed = window.controller.apply()
+                if (failed === "storage-priority") {
+                    tabs.currentIndex = 3
+                    return
+                }
                 if (failed.length > 0) {
                     tabs.currentIndex = 1
                     for (let i = 0; i < shortcutFields.count; ++i) {
@@ -385,13 +389,30 @@ ApplicationWindow {
                     sourceComponent: pluginPage
                 }
 
-                AnimatedSettingsList {
-                    objectName: "animatedStoragePriorityView"
+                ColumnLayout {
                     Layout.minimumWidth: implicitWidth
-                    Layout.minimumHeight: 2 * rowHeight
-                    reorderModel: window.controller.priorityModel
-                    pluginMode: false
-                    onConfigureRequested: itemId => window.controller.configureStorage(itemId)
+                    Layout.minimumHeight: storageList.Layout.minimumHeight + spacing + addStorage.implicitHeight
+                    AnimatedSettingsList {
+                        id: storageList
+                        objectName: "animatedStoragePriorityView"
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.minimumWidth: implicitWidth
+                        Layout.minimumHeight: 2 * rowHeight
+                        reorderModel: window.controller.priorityModel
+                        pluginMode: false
+                        onConfigureRequested: itemId => {
+                            if (!instanceDialog.configurePending(itemId))
+                                window.controller.configureStorage(itemId)
+                        }
+                        onDetachRequested: (itemId, name) => instanceDialog.detach(itemId, name)
+                    }
+                    Button {
+                        id: addStorage
+                        objectName: "addStorage"
+                        text: qsTr("Add storage…")
+                        onClicked: instanceDialog.add()
+                    }
                 }
 
                 MediaStorageSettings {
@@ -429,6 +450,11 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    StorageInstanceDialog {
+        id: instanceDialog
+        storageModel: window.recoveryMode ? null : window.controller.priorityModel
     }
 
     QuickDialogs.FontDialog {

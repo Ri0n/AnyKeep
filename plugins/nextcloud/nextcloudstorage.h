@@ -26,7 +26,7 @@ class NextcloudStorage final : public NoteStorage {
 
 public:
     explicit NextcloudStorage(QObject *parent = nullptr, FolderCatalogManager *folderCatalogManager = nullptr,
-                              LocalMediaStore *mediaStore = nullptr);
+                              LocalMediaStore *mediaStore = nullptr, StorageInstance instance = {});
     ~NextcloudStorage() override;
     void shutdown() override;
     static bool markPartialMedia(const MediaReference &reference, LocalMediaReachability &marked);
@@ -62,6 +62,7 @@ public:
     NoteFolderChangeJob *changeNoteFolderAsync(const Note &note, QObject *owner = nullptr) override;
 
     bool                isConfigurable() const override { return true; }
+    InstanceSetup       createInstanceSetup(QObject *parent) override;
     QUrl                settingsComponent() const override;
     SettingsController *createSettingsController(QObject *parent = nullptr) override;
     QString             tooltip() override;
@@ -69,6 +70,7 @@ public:
     static QString storageId;
 
 private:
+    StorageInstance instance_;
     friend class NextcloudSettingsController;
     void applyBackgroundSuspension(bool suspended);
     NextcloudConfig readConfig() const;

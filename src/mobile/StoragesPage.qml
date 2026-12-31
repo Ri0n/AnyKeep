@@ -19,8 +19,19 @@ Page {
             anchors.fill: parent
             ToolButton { text: qsTr("‹"); font.pixelSize: 27; onClicked: page.backRequested() }
             Label { Layout.fillWidth: true; text: qsTr("Storages"); font.pixelSize: 20; font.bold: true; horizontalAlignment: Text.AlignHCenter }
-            Item { Layout.preferredWidth: 40 }
+            ToolButton {
+                objectName: "addStorage"
+                text: "+"
+                Accessible.name: qsTr("Add storage")
+                onClicked: instanceDialog.add()
+            }
         }
+    }
+
+    StorageInstanceDialog {
+        id: instanceDialog
+        storageModel: page.storageModel
+        immediate: true
     }
 
     Reorder.FlatListReorderController {
@@ -63,6 +74,7 @@ Page {
             id: storageDelegate
 
             required property int index
+            required property var model
             required property string storageId
             required property string name
             required property bool accessible
@@ -273,6 +285,12 @@ Page {
                     modal: true
                     dim: false
 
+                    MenuItem {
+                        visible: Boolean(storageDelegate.model.extraInstance)
+                        height: visible ? implicitHeight : 0
+                        text: qsTr("Remove storage from list")
+                        onTriggered: instanceDialog.detach(storageDelegate.storageId, storageDelegate.name)
+                    }
                     MenuItem {
                         objectName: "mobileStorageMoveUp-" + storageDelegate.storageId
                         text: qsTr("Move %1 up").arg(storageDelegate.name)

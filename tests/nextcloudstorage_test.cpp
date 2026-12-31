@@ -1,6 +1,7 @@
 #include "filefoldercatalogstore.h"
 #include "foldercatalogmanager.h"
 #include "nextcloudstorage.h"
+#include "settingscontroller.h"
 #include "mediarangeservice.h"
 #include "localmediastore.h"
 #include "secureenvelope.h"
@@ -181,6 +182,55 @@ class NextcloudStorageTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void setupSavesOnlyToNewAccount()
+    {
+        NextcloudStorage primary;
+        const StorageInstance item { "nextcloud", QUuid::createUuid().toString(QUuid::WithoutBraces), "New", {} };
+        const auto key = QStringLiteral("storage.nextcloud.username");
+        const auto previous = QSettings().value(key);
+        const auto setup = primary.createInstanceSetup(&primary);
+        auto *form = setup.controller;
+        QVERIFY(form && setup.save);
+        QVERIFY(form->value(QStringLiteral("userName")).toString().isEmpty());
+        QVERIFY(!form->apply());
+        QVERIFY(form->setValue(0, QStringLiteral("https://cloud.example.org")));
+        QVERIFY(form->setValue(1, QStringLiteral("second")));
+        QVERIFY(form->setValue(2, QStringLiteral("test-password")));
+        QVERIFY(form->apply());
+        QSettings settings;
+        item.selectSettings(settings);
+        QVERIFY(!settings.contains(key));
+        setup.save(item);
+        const auto saved = settings.value(key);
+        settings.remove(QString());
+        QCOMPARE(saved.toString(), QStringLiteral("second"));
+        QCOMPARE(QSettings().value(key), previous);
+    }
+
+    void independentInstances()
+    {
+        const StorageInstance a { "nextcloud", QUuid::createUuid().toString(QUuid::WithoutBraces), "First", {} };
+        const StorageInstance b { "nextcloud", QUuid::createUuid().toString(QUuid::WithoutBraces), "Second", {} };
+        QSettings settings;
+        a.selectSettings(settings);
+        settings.setValue("storage.nextcloud.url", "https://one.example.org");
+        settings.setValue("storage.nextcloud.username", "alice");
+        settings.endGroup();
+        b.selectSettings(settings);
+        settings.setValue("storage.nextcloud.url", "https://two.example.org");
+        settings.setValue("storage.nextcloud.username", "bob");
+        settings.endGroup();
+        NextcloudStorage first(nullptr, nullptr, nullptr, a), second(nullptr, nullptr, nullptr, b);
+        const auto firstInfo = first.tooltip();
+        const auto secondInfo = second.tooltip();
+        settings.remove("storage-instance/" + a.id);
+        settings.remove("storage-instance/" + b.id);
+        QCOMPARE(first.systemName(), a.id);
+        QCOMPARE(second.systemName(), b.id);
+        QVERIFY(firstInfo.contains("one.example.org") && firstInfo.contains("alice"));
+        QVERIFY(secondInfo.contains("two.example.org") && secondInfo.contains("bob"));
+    }
+
     void metadataOnlyFolderMoveUsesCategoryPath();
     void legacyMediaLinksPreventUnsafeFolderMove();
     void dirtyPublishIncludesFolderCategory();

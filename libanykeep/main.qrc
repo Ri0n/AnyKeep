@@ -110,6 +110,7 @@
         <file alias="DesktopChoiceDialog.qml">qml/DesktopChoiceDialog.qml</file>
         <file alias="DesktopFileDialog.qml">qml/DesktopFileDialog.qml</file>
         <file alias="DesktopFolderDialog.qml">qml/DesktopFolderDialog.qml</file>
+        <file alias="StorageInstanceDialog.qml">qml/StorageInstanceDialog.qml</file>
         <file alias="AnimatedSettingsList.qml">qml/AnimatedSettingsList.qml</file>
         <file alias="RulesPage.qml">qml/RulesPage.qml</file>
     </qresource>

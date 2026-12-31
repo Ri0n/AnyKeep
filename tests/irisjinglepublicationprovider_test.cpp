@@ -3,6 +3,7 @@
 #include "iris/irisxmppbackend.h"
 #include "localmediastore.h"
 #include "mediapartialchunkcache.h"
+#include "remotecachestore.h"
 #include "secureenvelope.h"
 
 #include <iris/jingle-ft.h>
@@ -129,10 +130,77 @@ private slots:
     void discoversChunkedReplicas_data();
     void discoversChunkedReplicas();
     void cachedReplicaServesExactAuthenticatedWireRanges();
+    void restoresLocalRecordingAfterRestart();
     void garbageCollectionKeepsDurableCapabilitiesForInactiveNodes();
     void rejectsChangedServerDescriptor_data();
     void rejectsChangedServerDescriptor();
 };
+
+void IrisJinglePublicationProviderTest::restoresLocalRecordingAfterRestart()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    XmppConfig config;
+    config.instanceId     = QStringLiteral("test-instance");
+    config.jid            = QStringLiteral("offline@example.test");
+    config.omemoStatePath = directory.filePath(QStringLiteral("state"));
+    config.omemoStateKey  = SecureEnvelope::generateMasterKey();
+    const auto path       = config.omemoStatePath + QStringLiteral(".iris.jinglepub");
+    const auto root       = directory.filePath(QStringLiteral("media"));
+    const auto key        = SecureEnvelope::generateMasterKey();
+    const auto plain      = QByteArray(1234, 'p');
+    RemoteCacheRecord record;
+    {
+        LocalMediaStore store(root, key);
+        auto capability = validCapability(config, true, true);
+        const auto imported = store.importData(plain, QStringLiteral("voice.wav"), QStringLiteral("audio/wav"),
+                                               capability.reference.id);
+        QVERIFY(imported);
+        capability.reference             = imported.value;
+        capability.chunked.plainChecksum = imported.value.checksum;
+        capability.node                  = config.jinglePubNodeName();
+        capability.publicationId = capability.itemId = QStringLiteral("test-offer");
+        IrisJinglePublicationProvider provider(nullptr, config, path, config.omemoStateKey);
+        provider.capabilities_.insert(capability.publicationId, capability);
+        QVERIFY(provider.persist());
+
+        record.id = capability.noteId;
+        MediaReference remote;
+        remote.id       = imported.value.id;
+        remote.size     = imported.value.size;
+        remote.checksum = imported.value.checksum;
+        remote.portableName = QStringLiteral("voice.wav");
+        remote.mediaType = QStringLiteral("audio/wav");
+        record.media.append(remote);
+    }
+
+    LocalMediaStore reopened(root, key);
+    QVERIFY(!reopened.contains(record.media.first()));
+    auto other = record;
+    other.id = QStringLiteral("another-note");
+    QList<RemoteCacheRecord> records { record, other };
+    IrisJinglePublicationProvider::restoreCachedBlobs(config, records);
+    QVERIFY(records.last().media.first().blobId.isEmpty());
+    const auto restored = records.first().media.first();
+    QVERIFY(reopened.contains(restored));
+    QCOMPARE(reopened.data(restored).value, plain);
+
+    IrisJinglePublicationProvider provider(nullptr, config, path, config.omemoStateKey);
+    XmppRemoteNote note;
+    note.id = record.id;
+    note.media.append(XmppRemoteMedia { record.media.first(), {} });
+    provider.restorePublishedBlobs(note);
+    QCOMPARE(note.media.first().reference.blobId, restored.blobId);
+    auto &ref = note.media.first().reference;
+    ref.blobId.clear();
+    ++ref.size;
+    provider.restorePublishedBlobs(note);
+    QVERIFY(ref.blobId.isEmpty());
+    --ref.size;
+    ref.checksum = QByteArray(32, 'x');
+    provider.restorePublishedBlobs(note);
+    QVERIFY(ref.blobId.isEmpty());
+}
 
 void IrisJinglePublicationProviderTest::garbageCollectionKeepsDurableCapabilitiesForInactiveNodes()
 {

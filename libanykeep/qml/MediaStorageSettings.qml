@@ -265,12 +265,6 @@ Item {
                     }
                 }
 
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.RightButton
-                    z: 2
-                    onClicked: ownerMenu.popup()
-                }
                 width: Math.max(0, ownersList.width - ownersScrollBar.width)
                 padding: 6
                 readonly property string sourceLabel: {
@@ -292,23 +286,41 @@ Item {
                 }
 
                 contentItem: RowLayout {
-                    TextArea {
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: ownerMenu.popup()
+                    }
+                    // Read-only rows need selection, but no styled input toolbar.
+                    TextEdit {
                         id: details
+                        objectName: "mediaOwnerDetails"
+                        Layout.minimumWidth: 0
+                        Layout.minimumHeight: Math.ceil(contentHeight)
                         Layout.fillWidth: true
                         readOnly: true
                         selectByMouse: true
                         textFormat: TextEdit.PlainText
                         wrapMode: TextEdit.WrapAnywhere
-                        background: null
-                        padding: 0
-                        text: [sourceLabel, modelData.title, modelData.note, modelData.name,
-                               modelData.kind + ": " + modelData.identity].filter(value => value.length).join("\n")
+                        font: ownerRow.font
+                        color: ownerRow.palette.text
+                        selectionColor: ownerRow.palette.highlight
+                        selectedTextColor: ownerRow.palette.highlightedText
+                        text: {
+                            const row = ownerRow.modelData
+                            return [ownerRow.sourceLabel, row.title, row.note, row.name, row.kind + ": " + row.identity]
+                                .filter(value => !!value).join("\n")
+                        }
                     }
                     ToolButton {
                         Layout.alignment: Qt.AlignTop
-                        text: "⋮"
+                        objectName: "mediaOwnerActions"
                         Accessible.name: qsTr("Actions")
-                        display: AbstractButton.TextOnly
+                        contentItem: ThemedIcon {
+                            themeName: "__bundled__"
+                            fallbackName: "view-more-vertical-symbolic.svg"
+                            recolorFallback: true
+                            pixelSize: 20
+                        }
                         ToolTip.visible: hovered
                         ToolTip.text: Accessible.name
                         onClicked: ownerMenu.popup()

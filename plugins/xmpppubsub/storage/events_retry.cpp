@@ -286,27 +286,17 @@ void XmppStorage::resetRetryBackoff()
     retryDelaySeconds_ = MinimumRetryDelaySeconds;
 }
 
-void XmppStorage::applyConfig(const XmppConfig &config)
+static void writeAccountSettings(const StorageInstance &instance, const XmppConfig &config, bool endpointChanged)
 {
-    abortKeyResolution();
-    cancelRefreshAttempt();
-    folderPathUpdateQueue_.clear();
-    folderPathUpdateQueued_.clear();
-    folderPathUpdateInFlight_.clear();
-    folderPathUpdateRunning_   = false;
-    folderPathUpdateScheduled_ = false;
-    ++configEpoch_;
-    cancelInitJobs();
-    shuttingDown_ = false;
-    QSettings  settings;
-    const bool endpointChanged = config_.jid != config.jid || config_.nodeName != config.nodeName;
+    QSettings settings;
+    instance.selectSettings(settings);
     const auto instanceId      = endpointChanged || config.instanceId.isEmpty()
         ? QUuid::createUuid().toString(QUuid::WithoutBraces)
         : config.instanceId;
     settings.setValue(QStringLiteral("storage.xmpppubsub.instanceId"), instanceId);
     settings.setValue(QStringLiteral("storage.xmpppubsub.jid"), config.jid);
     const auto passwordError
-        = SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(config.jid), config.password);
+        = SecureKeyStore::writePassword(AnyKeepKeychainService, passwordKeyName(accountScope(instance, config.jid)), config.password);
     if (passwordError) {
         // Preserve compatibility on systems without a usable keychain. The
         // validation path will continue to report an empty password normally.
@@ -321,6 +311,33 @@ void XmppStorage::applyConfig(const XmppConfig &config)
     settings.setValue(QStringLiteral("storage.xmpppubsub.node"), config.nodeName);
     settings.setValue(QStringLiteral("storage.xmpppubsub.timeoutMs"), config.timeoutMs);
     settings.setValue(QStringLiteral("storage.xmpppubsub.originId"), config.originId);
+}
+
+NoteStorage::InstanceSetup XmppStorage::createInstanceSetup(QObject *parent)
+{
+    XmppConfig initial;
+    initial.originId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    initial.resource = QStringLiteral("private-notes-") + initial.originId.left(8);
+    // No applyConfigRequested connection to the primary storage.
+    auto *form = new XmppSettingsController(this, initial, parent);
+    return { form, [form](const StorageInstance &instance) {
+        writeAccountSettings(instance, form->config(), true);
+    } };
+}
+
+void XmppStorage::applyConfig(const XmppConfig &config)
+{
+    abortKeyResolution();
+    cancelRefreshAttempt();
+    folderPathUpdateQueue_.clear();
+    folderPathUpdateQueued_.clear();
+    folderPathUpdateInFlight_.clear();
+    folderPathUpdateRunning_   = false;
+    folderPathUpdateScheduled_ = false;
+    ++configEpoch_;
+    cancelInitJobs();
+    shuttingDown_ = false;
+    writeAccountSettings(instance_, config, config_.jid != config.jid || config_.nodeName != config.nodeName);
 
     clearErrorState();
     resetRetryBackoff();
@@ -356,7 +373,7 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
             return;
         }
         const auto epoch = configEpoch_;
-        SecureKeyStore::readAsync(widget, storageKeyName(jid), [this, widget, jid, epoch](CryptoResult<QByteArray> existing) {
+        SecureKeyStore::readAsync(widget, storageKeyName(accountScope(instance_, jid)), [this, widget, jid, epoch](CryptoResult<QByteArray> existing) {
             if (epoch != configEpoch_)
                 return;
             if (existing) {
@@ -369,7 +386,7 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
                 return;
             }
             const auto key = SecureEnvelope::generateMasterKey();
-            SecureKeyStore::writeAsync(widget, storageKeyName(jid), key,
+            SecureKeyStore::writeAsync(widget, storageKeyName(accountScope(instance_, jid)), key,
                                        [this, widget, key, epoch](CryptoError error) {
                 if (epoch != configEpoch_)
                     return;
@@ -395,7 +412,7 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
                 }
                 const auto epoch = configEpoch_;
                 SecureKeyStore::readAsync(
-                    widget, storageKeyName(jid), [this, widget, jid, imported, epoch](CryptoResult<QByteArray> existing) {
+                    widget, storageKeyName(accountScope(instance_, jid)), [this, widget, jid, imported, epoch](CryptoResult<QByteArray> existing) {
                         if (epoch != configEpoch_)
                             return;
                         if (existing && existing.value != imported.value) {
@@ -408,7 +425,7 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
                             return;
                         }
                         SecureKeyStore::writeAsync(
-                            widget, storageKeyName(jid), imported.value,
+                            widget, storageKeyName(accountScope(instance_, jid)), imported.value,
                             [this, widget, key = imported.value, epoch](CryptoError error) {
                                 if (epoch != configEpoch_)
                                     return;
@@ -421,8 +438,8 @@ SettingsController *XmppStorage::createSettingsController(QObject *parent)
                             });
                     });
             });
-    connect(widget, &XmppSettingsController::exportKeyRequested, this, [widget](const QString &jid) {
-        SecureKeyStore::readAsync(widget, storageKeyName(jid), [widget](CryptoResult<QByteArray> key) {
+    connect(widget, &XmppSettingsController::exportKeyRequested, this, [this, widget](const QString &jid) {
+        SecureKeyStore::readAsync(widget, storageKeyName(accountScope(instance_, jid)), [widget](CryptoResult<QByteArray> key) {
             if (!key) {
                 widget->setKeyState({}, key.error.message);
                 return;

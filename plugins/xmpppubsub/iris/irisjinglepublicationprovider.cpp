@@ -1156,15 +1156,72 @@ namespace {
     }
 } // namespace
 
+void IrisJinglePublicationProvider::restoreCachedBlobs(const XmppConfig &config, QList<RemoteCacheRecord> &records)
+{
+    // Older snapshots may already have lost the local ID. Read the authenticated
+    // publication journal once, only if a cached attachment needs it, even offline.
+    if (config.omemoStatePath.isEmpty() || config.omemoStateKey.isEmpty())
+        return;
+    QHash<QString, QHash<QUuid, MediaReference *>> missing;
+    for (auto &record : records) {
+        for (auto &reference : record.media) {
+            if (reference.blobId.isEmpty() && reference.checksum.size() == 32)
+                missing[record.id].insert(reference.id, &reference);
+        }
+    }
+    if (missing.isEmpty())
+        return;
+    const auto path = config.omemoStatePath + QStringLiteral(".iris.jinglepub");
+    QHash<QString, IrisJingleCapability> capabilities;
+    if (!readCapabilities(path, config, config.omemoStateKey, capabilities).isEmpty())
+        return;
+    const auto node = config.jinglePubNodeName();
+    for (const auto &capability : std::as_const(capabilities)) {
+        if (capability.node != node)
+            continue;
+        const auto note = missing.constFind(capability.noteId);
+        if (note != missing.cend()) {
+            if (auto *reference = note->value(capability.reference.id))
+                XmppStoragePrivate::restoreLocalBlob(*reference, capability.reference);
+        }
+    }
+}
+
+void IrisJinglePublicationProvider::restorePublishedBlobs(XmppRemoteNote &note) const
+{
+    if (note.media.isEmpty())
+        return;
+    const auto ids = publicationIdsForNote(note.id);
+    for (const auto &id : ids) {
+        const auto &local = capabilities_.constFind(id)->reference;
+        for (auto &attachment : note.media)
+            XmppStoragePrivate::restoreLocalBlob(attachment.reference, local);
+    }
+}
+
 void IrisJinglePublicationProvider::registerMediaRoots()
 {
+    registerMediaRoot({});
+    // A disconnected account may still own a local publication manifest.
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("storage-instance"));
+    const auto groups = settings.childGroups();
+    for (const auto &id : groups) {
+        if (settings.contains(id + QStringLiteral("/storage.xmpppubsub.instanceId")))
+            registerMediaRoot({ XmppStorage::storageId, id, {}, {} });
+    }
+}
+
+void IrisJinglePublicationProvider::registerMediaRoot(const StorageInstance &instance)
+{
     MediaGarbageCollector::instance()->registerProvider(
-        QStringLiteral("xmpp"),
-        [](QObject *context, const QString &profile, std::function<void(MediaGarbageCollector::Provider)> ready) {
+        instance.systemName(QStringLiteral("xmpp")),
+        [instance](QObject *context, const QString &profile, std::function<void(MediaGarbageCollector::Provider)> ready) {
             MediaGarbageCollector::Provider provider;
             provider.markRemote  = markRemoteMedia;
 
-            const QSettings settings;
+            QSettings settings;
+            instance.selectSettings(settings);
             XmppConfig      config;
             config.jid        = XmppStoragePrivate::configuredJid(settings);
             config.instanceId = settings.value(QStringLiteral("storage.xmpppubsub.instanceId")).toString();
@@ -1173,16 +1230,16 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                 return;
             }
             config.nodeName          = XmppStoragePrivate::configuredNodeName(settings);
-            provider.storageId       = XmppStorage::storageId;
+            provider.storageId       = instance.systemName(XmppStorage::storageId);
             provider.activeCachePath = FileRemoteCacheStore::profileCachePath(profile, QStringLiteral("xmpppubsub"),
                                                                               XmppStoragePrivate::cacheScope(config));
             provider.manifestPath
-                = XmppStoragePrivate::omemoStatePath(profile, config.jid) + QStringLiteral(".iris.jinglepub");
+                = XmppStoragePrivate::omemoStatePath(profile, XmppStoragePrivate::accountScope(instance, config.jid)) + QStringLiteral(".iris.jinglepub");
             if (!QFileInfo::exists(provider.manifestPath)) {
                 ready(std::move(provider));
                 return;
             }
-            const auto keyName = XmppStoragePrivate::omemoStateKeyName(config.jid);
+            const auto keyName = XmppStoragePrivate::omemoStateKeyName(XmppStoragePrivate::accountScope(instance, config.jid));
             SecureKeyStore::readAsync(
                 context, keyName,
                 [provider = std::move(provider), config = std::move(config),
@@ -1190,7 +1247,7 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                     // Some replicas are owned only by the publication journal.
                     // Keep its authenticated chunk parameters in the private inspection snapshot.
                     auto parameters       = std::make_shared<QMultiHash<QByteArray, MediaChunkWireParameters>>();
-                    provider.markManifest = [path = provider.manifestPath, config, key = std::move(key.value),
+                    provider.markManifest = [path = provider.manifestPath, storageId = provider.storageId, config, key = std::move(key.value),
                                              parameters](LocalMediaReachability &marked) {
                         return markStoredMedia(
                             path, config, key, marked, [parameters](const IrisJingleCapability &capability) {
@@ -1198,7 +1255,7 @@ void IrisJinglePublicationProvider::registerMediaRoots()
                                     parameters->insert(capability.reference.id.toRfc4122()
                                                            + capability.reference.checksum,
                                                        capability.chunked);
-                            });
+                            }, storageId);
                     };
                     provider.cachedMedia = [parameters](const MediaReference &reference) {
                         const auto candidates = parameters->values(reference.id.toRfc4122() + reference.checksum);
@@ -1217,7 +1274,8 @@ void IrisJinglePublicationProvider::registerMediaRoots()
 
 QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, const XmppConfig &config,
                                                        const QByteArray &key, LocalMediaReachability &marked,
-                                                       const std::function<void(const IrisJingleCapability &)> &inspect)
+                                                       const std::function<void(const IrisJingleCapability &)> &inspect,
+                                                       const QString &storageId)
 {
     QHash<QString, IrisJingleCapability> records;
     if (const auto error = readCapabilities(path, config, key, records); !error.isEmpty())
@@ -1228,7 +1286,7 @@ QString IrisJinglePublicationProvider::markStoredMedia(const QString &path, cons
                 inspect(capability);
             const bool active = capability.node == config.jinglePubNodeName();
             marked.setOwner(QStringLiteral("jingle"), capability.noteId, capability.publicationId,
-                            active ? XmppStorage::storageId : QString(), active ? capability.noteId : QString());
+                            active ? storageId : QString(), active ? capability.noteId : QString());
         }
         if (!marked.add(capability.reference))
             return QStringLiteral("Invalid local identity in a Jingle capability");

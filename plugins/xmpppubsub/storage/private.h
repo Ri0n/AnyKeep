@@ -27,6 +27,12 @@ inline bool isStorageKeyMismatch(const QString &error)
     return error.contains(QStringLiteral("storage key mismatch"), Qt::CaseInsensitive);
 }
 
+// Only for local credential and device-state keys. Never change the wire JID.
+inline QString accountScope(const StorageInstance &instance, const QString &jid)
+{
+    return instance.id.isEmpty() ? jid : instance.id + QLatin1Char(':') + jid;
+}
+
 inline QString passwordKeyName(const QString &jid)
 {
     return QStringLiteral("xmpp-password-v1:%1").arg(jid.trimmed().section(QLatin1Char('/'), 0, 0));
@@ -49,6 +55,15 @@ inline QString configuredNodeName(const QSettings &settings)
 {
     const auto node = settings.value(QStringLiteral("storage.xmpppubsub.node")).toString().trimmed();
     return node.isEmpty() || node == QLatin1String("urn:xmpp:private-notes:0") ? XmppConfig {}.nodeName : node;
+}
+
+// SFS carries a plaintext digest, never the profile-local blob ID. A text
+// edit may change the note revision without changing an attachment.
+inline void restoreLocalBlob(MediaReference &incoming, const MediaReference &local)
+{
+    if (incoming.blobId.isEmpty() && !incoming.id.isNull() && incoming.id == local.id
+        && local.hasContentFingerprint() && incoming.size == local.size && incoming.checksum == local.checksum)
+        incoming.blobId = local.blobId;
 }
 
 inline QString cacheScope(const XmppConfig &config)

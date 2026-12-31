@@ -39,10 +39,10 @@ class NextcloudSettingsController final : public SettingsController {
     Q_DECLARE_TR_FUNCTIONS(AnyKeep::NextcloudSettingsController)
 
 public:
-    explicit NextcloudSettingsController(NextcloudStorage *storage, QObject *parent = nullptr) :
-        SettingsController(parent), storage_(storage)
+    explicit NextcloudSettingsController(NextcloudStorage *storage, QObject *parent = nullptr, bool setup = false) :
+        SettingsController(parent), storage_(storage), setup_(setup)
     {
-        const auto   config = storage_->readConfig();
+        const auto   config = setup ? NextcloudConfig {} : storage->readConfig();
         QList<Field> fields;
         Field        server;
         server.key         = QStringLiteral("serverUrl");
@@ -85,14 +85,20 @@ protected:
         config.userName    = values.value(QStringLiteral("userName")).toString().trimmed();
         config.appPassword = values.value(QStringLiteral("appPassword")).toString();
         config.timeoutMs   = values.value(QStringLiteral("timeoutSeconds"), 15).toInt() * 1000;
-        if (!storage_->configIsValid(config, error))
+        if (!storage_ || !storage_->configIsValid(config, error))
             return false;
-        storage_->applyConfig(config);
+        if (setup_)
+            pending_ = config;
+        else
+            storage_->applyConfig(config);
         return true;
     }
 
 private:
-    NextcloudStorage *storage_;
+    QPointer<NextcloudStorage> storage_;
+    bool setup_;
+    NextcloudConfig pending_;
+    friend class NextcloudStorage;
 };
 
 namespace {
@@ -499,8 +505,8 @@ namespace {
 } // namespace
 
 NextcloudStorage::NextcloudStorage(QObject *parent, FolderCatalogManager *folderCatalogManager,
-                                   LocalMediaStore *mediaStore) :
-    NoteStorage(parent),
+                                   LocalMediaStore *mediaStore, StorageInstance instance) :
+    NoteStorage(parent), instance_(std::move(instance)),
     folderCatalogManager_(folderCatalogManager ? folderCatalogManager : FolderCatalogManager::instance()),
     mediaStore_(mediaStore ? mediaStore : LocalMediaStore::instance())
 {
@@ -914,7 +920,8 @@ std::unique_ptr<MediaSource> NextcloudStorage::cachedMediaSource(const MediaRefe
 
 NextcloudConfig NextcloudStorage::readConfig() const
 {
-    QSettings       settings;
+    QSettings settings;
+    instance_.selectSettings(settings);
     NextcloudConfig config;
 
     const auto urlText = settings.value(QStringLiteral("storage.nextcloud.url")).toString();
@@ -1040,9 +1047,9 @@ StorageInitJob *NextcloudStorage::initAsync(QObject *owner)
     return job;
 }
 
-const QString NextcloudStorage::systemName() const { return storageId; }
+const QString NextcloudStorage::systemName() const { return instance_.systemName(storageId); }
 
-const QString NextcloudStorage::name() const { return tr("Nextcloud Notes"); }
+const QString NextcloudStorage::name() const { return instance_.name(tr("Nextcloud Notes")); }
 
 QIcon NextcloudStorage::storageIcon() const { return QIcon(QStringLiteral(":/nextcloud/nextcloud-notes.svg")); }
 
@@ -2223,15 +2230,28 @@ void NextcloudStorage::reportError(const QString &error, bool invalidate)
     }
 }
 
-void NextcloudStorage::applyConfig(const NextcloudConfig &config)
+static void writeAccountSettings(const StorageInstance &instance, const NextcloudConfig &config)
 {
     QSettings settings;
+    instance.selectSettings(settings);
     settings.setValue(QStringLiteral("storage.nextcloud.url"),
                       config.serverUrl.toString(QUrl::RemoveQuery | QUrl::RemoveFragment));
     settings.setValue(QStringLiteral("storage.nextcloud.username"), config.userName);
     settings.setValue(QStringLiteral("storage.nextcloud.appPassword"), config.appPassword);
     settings.setValue(QStringLiteral("storage.nextcloud.timeoutMs"), config.timeoutMs);
+}
 
+NoteStorage::InstanceSetup NextcloudStorage::createInstanceSetup(QObject *parent)
+{
+    auto *form = new NextcloudSettingsController(this, parent, true);
+    return { form, [form](const StorageInstance &instance) {
+        writeAccountSettings(instance, form->pending_);
+    } };
+}
+
+void NextcloudStorage::applyConfig(const NextcloudConfig &config)
+{
+    writeAccountSettings(instance_, config);
     cache_.clear();
     locallySaved_.clear();
     locallyRemoved_.clear();

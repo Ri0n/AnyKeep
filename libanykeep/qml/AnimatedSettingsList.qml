@@ -31,6 +31,7 @@ Item {
     implicitHeight: pluginMode ? 280 : 150
 
     signal configureRequested(string itemId)
+    signal detachRequested(string itemId, string name)
 
     SystemPalette {
         id: applicationPalette
@@ -88,7 +89,7 @@ Item {
                                                      : String(model.storageId || "")
             readonly property string subtitle: root.pluginMode
                                                ? String(model.versionText || "")
-                                               : String(model.connectivityText || "")
+                                               : String(model.connectivityText || model.storageDirectory || "")
             readonly property int connectivityState: root.pluginMode
                                                       ? 0 : Number(model.connectivityState || 0)
             readonly property string resolvedIconSource: {
@@ -232,6 +233,7 @@ Item {
 
                     Label {
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                         text: String(rowDelegate.model.name || "")
                         color: rowDelegate.highlighted
                                ? rowDelegate.palette.highlightedText
@@ -278,6 +280,23 @@ Item {
                         ToolTip.visible: hovered
                         ToolTip.text: Accessible.name
                         onClicked: root.configureRequested(rowDelegate.itemId)
+                    }
+                }
+
+                ToolButton {
+                    objectName: "disconnectStorage-" + rowDelegate.itemId
+                    visible: !root.pluginMode && Boolean(rowDelegate.model.extraInstance)
+                    readonly property bool pending: !root.pluginMode && Boolean(rowDelegate.model.pendingInstance)
+                    text: pending ? "×" : "−"
+                    Accessible.name: (pending ? qsTr("Undo adding %1") : qsTr("Remove %1 from the list"))
+                                     .arg(String(rowDelegate.model.name || ""))
+                    ToolTip.visible: hovered
+                    ToolTip.text: Accessible.name
+                    onClicked: {
+                        if (pending)
+                            root.reorderModel.detachInstance(rowDelegate.itemId, false)
+                        else
+                            root.detachRequested(rowDelegate.itemId, rowDelegate.model.name)
                     }
                 }
 

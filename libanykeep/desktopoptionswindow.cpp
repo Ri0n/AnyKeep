@@ -325,6 +325,10 @@ QString DesktopOptionsWindow::apply()
             return entry->option();
     }
 
+    if (const auto error = priorityModel_->applyInstances(); !error.isEmpty()) {
+        emit operationFailed(error);
+        return QStringLiteral("storage-priority");
+    }
     NoteManager::instance()->setPriorities(priorityModel_->priorityList());
 
     QSettings settings;

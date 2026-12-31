@@ -210,10 +210,50 @@ NoteManager::NoteManager(QObject *parent) : QObject(parent), _notesIndex(new Not
     });
 }
 
+bool NoteManager::registerStorageType(const QString &type, StorageFactory factory)
+{
+    if (type.isEmpty() || !factory || factories_.contains(type) || storage(type))
+        return false;
+    auto primary = factory({});
+    if (!primary || primary->systemName() != type)
+        return false;
+    factories_.insert(type, std::move(factory));
+    registerStorage(std::move(primary));
+    registerConfiguredStorages(type);
+    return true;
+}
+
+void NoteManager::registerConfiguredStorages(const QString &type)
+{
+    const auto factory = factories_.value(type);
+    if (!factory)
+        return;
+    const auto instances = StorageInstance::configured();
+    for (const auto &item : instances) {
+        if (item.type != type || storage(item.id))
+            continue;
+        auto instance = factory(item);
+        if (instance && instance->systemName() == item.id) {
+            instanceTypes_.insert(item.id, type);
+            registerStorage(std::move(instance));
+        }
+    }
+}
+
+void NoteManager::unregisterStorageType(const QString &type)
+{
+    if (!factories_.remove(type))
+        return;
+    const auto ids = instanceTypes_.keys(type);
+    for (const auto &id : ids)
+        unregisterStorage(storage(id));
+    unregisterStorage(storage(type));
+}
+
 void NoteManager::registerStorage(std::unique_ptr<NoteStorage> ownedStorage)
 {
     auto *storage = ownedStorage.get();
-    if (!storage)
+    if (!storage || storage->systemName().isEmpty() || _storages.contains(storage->systemName()))
         return;
     _prioCache.clear();
     _storages.insert(storage->systemName(), storage);
@@ -268,6 +308,7 @@ void NoteManager::unregisterStorage(NoteStorage *storage)
     _notesIndex->removeStorage(storage);
     disconnect(storage);
     _storages.remove(storageId);
+    instanceTypes_.remove(storageId);
     emit storageRemoved(storage);
     storage->shutdown();
     _ownedStorages.erase(storageId);

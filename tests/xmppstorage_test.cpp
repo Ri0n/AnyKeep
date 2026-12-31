@@ -199,7 +199,55 @@ class XmppStorageTest : public QObject {
 
 private slots:
     void init();
+    void newAccountSetupDoesNotReconfigurePrimary()
+    {
+        auto *backend = new FakeXmppBackend;
+        XmppStorage storage(nullptr, backend);
+        const auto jidKey = QStringLiteral("storage.xmpppubsub.jid");
+        const auto before = QSettings().value(jidKey);
+        const auto setup = storage.createInstanceSetup(&storage);
+        auto *form = qobject_cast<XmppSettingsController *>(setup.controller);
+        QVERIFY(form && setup.save);
+        QVERIFY(form->config().jid.isEmpty());
+        QVERIFY(form->config().password.isEmpty());
+        QVERIFY(!form->apply());
+        QVERIFY(form->setValue(0, QStringLiteral("second@example.test")));
+        QVERIFY(form->setValue(1, QStringLiteral("test-password")));
+        QVERIFY(form->apply());
+        const auto other = storage.createInstanceSetup(&storage);
+        auto *second = qobject_cast<XmppSettingsController *>(other.controller);
+        QVERIFY(second);
+        QVERIFY(second->config().resource != form->config().resource);
+        QVERIFY(second->config().password.isEmpty());
+        QCOMPARE(QSettings().value(jidKey), before);
+        QCOMPARE(backend->startCalls, 0);
+    }
+
+    void independentInstances()
+    {
+        const StorageInstance a { "xmpp-pubsub", QUuid::createUuid().toString(QUuid::WithoutBraces), "First", {} };
+        const StorageInstance b { "xmpp-pubsub", QUuid::createUuid().toString(QUuid::WithoutBraces), "Second", {} };
+        const auto cacheKey = QStringLiteral("storage.xmpppubsub.instanceId");
+        const auto originKey = QStringLiteral("storage.xmpppubsub.originId");
+        QSettings settings;
+        const auto legacy = settings.value(cacheKey);
+        XmppStorage first(nullptr, new FakeXmppBackend, nullptr, a);
+        XmppStorage second(nullptr, new FakeXmppBackend, nullptr, b);
+        const auto one = QStringLiteral("storage-instance/") + a.id + QLatin1Char('/');
+        const auto two = QStringLiteral("storage-instance/") + b.id + QLatin1Char('/');
+        QCOMPARE(first.systemName(), a.id);
+        QCOMPARE(second.systemName(), b.id);
+        QCOMPARE(settings.value(cacheKey), legacy);
+        for (const auto &key : { cacheKey, originKey }) {
+            QVERIFY(!settings.value(one + key).toString().isEmpty());
+            QVERIFY(!settings.value(two + key).toString().isEmpty());
+            QVERIFY(settings.value(one + key) != settings.value(two + key));
+        }
+        settings.remove("storage-instance/" + a.id);
+        settings.remove("storage-instance/" + b.id);
+    }
     void foregroundResumeProbesOnlineStreamWithoutRestart();
+    void refreshPreservesOnlyMatchingLocalMedia();
     void offlineOpenRetainsLastCompleteBody_data();
     void offlineOpenRetainsLastCompleteBody();
     void backgroundRefreshRespectsLocalEdits_data();
@@ -276,6 +324,40 @@ void XmppStorageTest::authenticationStartsWithoutEncryptionKeys()
     QCOMPARE(backend->probeCalls, 0);
     QCOMPARE(storage.connectivityState(), NoteStorage::ConnectivityState::Online);
     QVERIFY(!storage.canAcceptWrites());
+}
+
+void XmppStorageTest::refreshPreservesOnlyMatchingLocalMedia()
+{
+    auto *backend = new FakeXmppBackend;
+    auto note = remoteNote(QStringLiteral("voice"), QDateTime::currentDateTimeUtc());
+    MediaReference local;
+    local.id           = QUuid::createUuid();
+    local.portableName = QStringLiteral("voice.wav");
+    local.mediaType    = QStringLiteral("audio/wav");
+    local.size         = 1234;
+    local.blobId       = QByteArray(32, 'b');
+    local.checksum     = QByteArray(32, 'c');
+    note.media.append(XmppRemoteMedia { local, {} });
+    backend->remote_.insert(note.id, note);
+    XmppStorage storage(nullptr, backend);
+    backend->simulateConnection(true);
+    auto *ready = storage.refreshNotesAsync();
+    QTRY_VERIFY(ready->isFinished());
+    QCOMPARE(ready->state(), StorageJob::Succeeded);
+    QCOMPARE(storage.note(note.id).media().value(0).blobId, local.blobId);
+
+    note.media.first().reference.blobId.clear();
+    note.revision = note.contentRevision = QStringLiteral("same-recording");
+    backend->seed(note);
+    QTRY_COMPARE(storage.note(note.id).backendValue(QStringLiteral("revision")).toString(), note.revision);
+    QCOMPARE(storage.note(note.id).media().value(0).blobId, local.blobId);
+
+    note.media.first().reference.checksum = QByteArray(32, 'd');
+    note.revision = note.contentRevision = QStringLiteral("different-recording");
+    backend->seed(note);
+    QTRY_COMPARE(storage.note(note.id).backendValue(QStringLiteral("revision")).toString(), note.revision);
+    QCOMPARE(storage.note(note.id).media().size(), 1);
+    QVERIFY(storage.note(note.id).media().first().blobId.isEmpty());
 }
 
 void XmppStorageTest::offlineOpenRetainsLastCompleteBody_data()

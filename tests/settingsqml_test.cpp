@@ -121,6 +121,7 @@ private slots:
             window->close();
         } else {
             QVERIFY(quickItemByName(root, QStringLiteral("animatedStoragePriorityView")));
+            QVERIFY(quickItemByName(root, QStringLiteral("addStorage")));
             QVERIFY(quickItemByName(root, QStringLiteral("mediaStorageSettings")));
             QVERIFY(quickItemByName(root, QStringLiteral("rulesView")));
             auto *tabs = quickItemByName(root, QStringLiteral("optionsTabs"));
@@ -301,6 +302,49 @@ private slots:
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
     }
 
+    void mediaOwnerDetailsStayVisibleAfterResize()
+    {
+        QQuickView quick;
+        installThemedIconImageProvider(quick.engine());
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
+        quick.resize(900, 700);
+        quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
+        QCOMPARE(quick.status(), QQuickView::Ready);
+        auto *root = quick.rootObject();
+        QVERIFY(root);
+        quick.show();
+        QVERIFY(root->setProperty("panel", QStringLiteral("owners")));
+        auto *list = quickItemByName(root, QStringLiteral("mediaOwnersList"));
+        QVERIFY(list);
+        QTRY_VERIFY(list->width() > 0);
+        const QVariantMap row { { QStringLiteral("source"), QStringLiteral("jingle") },
+                                { QStringLiteral("title"), QStringLiteral("Recording") },
+                                { QStringLiteral("name"), QStringLiteral("voice.wav") },
+                                { QStringLiteral("kind"), QStringLiteral("blob") },
+                                { QStringLiteral("identity"), QString(64, QLatin1Char('a')) } };
+        QVERIFY(list->setProperty("model", QVariantList { row }));
+        QTRY_VERIFY(quickItemByName(list, QStringLiteral("mediaOwnerDetails")));
+        auto *details = quickItemByName(list, QStringLiteral("mediaOwnerDetails"));
+        auto *actions = quickItemByName(list, QStringLiteral("mediaOwnerActions"));
+        QVERIFY(actions);
+        QVERIFY(details->property("text").toString().contains(QStringLiteral("voice.wav")));
+        QVERIFY(details->property("readOnly").toBool());
+        QVERIFY(details->property("selectByMouse").toBool());
+        QVERIFY(QMetaObject::invokeMethod(details, "selectAll"));
+        QCOMPARE(details->property("selectedText").toString(), details->property("text").toString());
+        QVERIFY(QMetaObject::invokeMethod(details, "deselect"));
+        for (int width : { 900, 360, 900 }) {
+            quick.resize(width, 700);
+            QTRY_COMPARE(root->width(), qreal(width));
+            QVERIFY(waitForQuickFrame(list));
+            QVERIFY(details->isVisible());
+            QVERIFY(details->width() > list->width() / 2);
+            QVERIFY(details->height() >= details->property("contentHeight").toReal());
+            QVERIFY(actions->x() >= details->x() + details->width());
+            QVERIFY(actions->x() + actions->width() <= list->width());
+        }
+    }
+
     void mediaStorageSettingsExposesCleanupAndLog()
     {
         ActivityLog history(2);
@@ -432,6 +476,54 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(dialog.get(), "close"));
         QTRY_VERIFY(password->property("text").toString().isEmpty());
         QTRY_VERIFY(confirm->property("text").toString().isEmpty());
+    }
+
+    void addingRemoteStorageShowsAccountFields()
+    {
+        SettingsFormTestController form;
+        QQmlEngine engine;
+        QQuickWindow window;
+        window.resize(420, 520);
+        QQmlComponent modelComponent(&engine);
+        modelComponent.setData(R"qml(
+            import QtQuick
+            QtObject {
+                required property var form
+                function storageTypes() {
+                    return [{ id: "files", name: "Files", local: true },
+                            { id: "remote", name: "Account", local: false,
+                              iconSource: "qrc:/icons/plugin" }]
+                }
+                function beginSetup(type) { return type === "remote" ? form : null }
+                function cancelSetup() {}
+            }
+        )qml", QUrl());
+        std::unique_ptr<QObject> model(modelComponent.createWithInitialProperties({
+            { QStringLiteral("form"), QVariant::fromValue(static_cast<QObject *>(&form)) }
+        }));
+        QVERIFY2(model, qPrintable(modelComponent.errorString()));
+        QQmlComponent component(&engine, QUrl(QStringLiteral("qrc:/qml/StorageInstanceDialog.qml")));
+        std::unique_ptr<QObject> dialog(component.createWithInitialProperties({
+            { QStringLiteral("storageModel"), QVariant::fromValue(model.get()) },
+            { QStringLiteral("parent"), QVariant::fromValue(window.contentItem()) }
+        }));
+        QVERIFY2(dialog, qPrintable(component.errorString()));
+        window.show();
+        QVERIFY(QMetaObject::invokeMethod(dialog.get(), "add"));
+        auto *type = dialog->findChild<QObject *>(QStringLiteral("storageType"));
+        auto *icon = dialog->findChild<QObject *>(QStringLiteral("selectedStorageIcon"));
+        auto *fields = dialog->findChild<QQuickItem *>(QStringLiteral("storageAccountForm"));
+        QVERIFY(type && icon && fields);
+        QTRY_VERIFY(dialog->property("visible").toBool());
+        QVERIFY(!fields->isVisible());
+        QVERIFY(type->setProperty("currentIndex", 1));
+        QTRY_VERIFY(icon->property("source").toUrl() == QUrl(QStringLiteral("qrc:/icons/plugin")));
+        QTRY_VERIFY(quickItemByName(fields, QStringLiteral("settingsFieldEditor-0")));
+        QTRY_VERIFY(fields->isVisible() && fields->height() > 0);
+        QVERIFY(dialog->property("height").toReal() <= window.height());
+        QVERIFY(type->setProperty("currentIndex", 0));
+        QTRY_VERIFY(!fields->isVisible());
+        QVERIFY(!dialog->property("setup").value<QObject *>());
     }
 
     void genericSettingsFormCreatesBoundEditors()

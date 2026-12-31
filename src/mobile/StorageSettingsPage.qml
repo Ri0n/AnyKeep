@@ -42,7 +42,7 @@ Page {
             ToolButton {
                 visible: page.controller !== null
                 enabled: page.controller !== null
-                text: page.controller && !page.controller.dirty && page.storageId === "xmpp-pubsub"
+                text: page.controller && !page.controller.dirty && page.contentSource.toString() === "qrc:/qml/XmppSettings.qml"
                       ? qsTr("Retry") : qsTr("Save")
                 onClicked: {
                     if (page.controller.apply())

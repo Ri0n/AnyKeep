@@ -2828,6 +2828,8 @@ void IrisXmppBackend::requestNoteAsync(QString id, quint64 generation, NoteCallb
                                       media.reference.mediaType = file.mediaType();
                                       media.reference.checksum  = sha256Hash(file.computedHashes()).data();
                                   }
+                                  if (jinglePublicationProvider_)
+                                      jinglePublicationProvider_->restorePublishedBlobs(output.note);
                                   output.ok = true;
                                   callback(std::move(output));
                               });

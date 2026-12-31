@@ -9,9 +9,9 @@ namespace AnyKeep {
 
 void registerCoreStorages()
 {
-    auto *manager = NoteManager::instance();
-    if (!manager->storage(QStringLiteral("ptf")))
-        manager->registerStorage(std::make_unique<PTFStorage>());
+    NoteManager::instance()->registerStorageType(PTFStorage::storageId, [](const StorageInstance &item) {
+        return item.id.isEmpty() ? std::make_unique<PTFStorage>() : std::make_unique<PTFStorage>(item);
+    });
 }
 
 } // namespace AnyKeep

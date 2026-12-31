@@ -22,11 +22,13 @@ E-Mail: rion4ik@gmail.com XMPP: rion@jabber.ru
 #ifndef NOTESTORAGE_H
 #define NOTESTORAGE_H
 
+#include <functional>
 #include <QDateTime>
 #include <QIcon>
 #include <QObject> // just for compatibility with qt<4.6
 #include <QPointer>
 #include <QUrl>
+#include <QSettings>
 
 #include "anykeep_export.h"
 #include "foldercatalog.h"
@@ -42,6 +44,21 @@ class SettingsController;
 } // namespace AnyKeep
 
 namespace AnyKeep {
+
+// The provider's original storage keeps its historical id and settings.
+struct ANYKEEP_EXPORT StorageInstance {
+    QString type;
+    QString id;
+    QString label;
+    QString directory;
+    bool connected = true;
+
+    static QList<StorageInstance> configured(bool includeDisconnected = false);
+    static bool save(const QList<StorageInstance> &instances);
+    void selectSettings(QSettings &settings) const;
+    QString systemName(const QString &fallback) const { return id.isEmpty() ? fallback : id; }
+    QString name(const QString &fallback) const { return label.isEmpty() ? fallback : label; }
+};
 
 class ANYKEEP_EXPORT NoteStorage : public QObject {
     Q_OBJECT
@@ -117,6 +134,14 @@ public:
     }
     virtual bool saveNote(const Note &note)        = 0;
     virtual void removeNote(const QString &noteId) = 0;
+
+    // A new account is validated without mutating the provider's existing
+    // account. Persist only when the storage list itself is committed.
+    struct InstanceSetup {
+        SettingsController *controller = nullptr;
+        std::function<void(const StorageInstance &)> save;
+    };
+    virtual InstanceSetup createInstanceSetup(QObject *) { return {}; }
 
     virtual bool                isConfigurable() const { return false; }
     virtual QUrl                settingsComponent() const { return {}; }
