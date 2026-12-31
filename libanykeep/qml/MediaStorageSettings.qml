@@ -6,6 +6,13 @@ Item {
     id: root
     property var cleanup: typeof mediaCleanupController !== "undefined" ? mediaCleanupController : null
     property var scheduler: typeof mediaDownloadScheduler !== "undefined" ? mediaDownloadScheduler : null
+    component ActionsIcon: ThemedIcon {
+        themeName: "__bundled__"
+        fallbackName: "view-more-vertical-symbolic.svg"
+        recolorFallback: true
+        pixelSize: 20
+    }
+
     property string panel: ""
     readonly property bool logVisible: panel === "log"
     readonly property bool ownersVisible: panel === "owners"
@@ -139,10 +146,10 @@ Item {
                     Layout.fillWidth: true
                     //: Owners are notes, drafts or internal references retaining a media file, not filesystem users.
                     text: qsTr("Manage files")
-                    enabled: root.cleanup !== null
+                    enabled: root.cleanup !== null && !root.cleanup.busy
                     onClicked: {
-                        root.panel = root.ownersVisible ? "" : "owners"
-                        if (root.ownersVisible && !root.cleanup.busy)
+                        root.panel = "owners"
+                        if (!manager.busy)
                             root.cleanup.inspectOwnership()
                     }
                 }
@@ -210,6 +217,7 @@ Item {
 
             Dialog {
                 id: confirmFiles
+                objectName: "confirmMediaDeletion"
                 parent: Overlay.overlay
                 anchors.centerIn: parent
                 width: Math.max(1, Math.min(460, root.width - 24))
@@ -372,12 +380,7 @@ Item {
                             ToolButton {
                                 objectName: "mediaOwnerActions"
                                 Accessible.name: qsTr("Actions")
-                                contentItem: ThemedIcon {
-                                    themeName: "__bundled__"
-                                    fallbackName: "view-more-vertical-symbolic.svg"
-                                    recolorFallback: true
-                                    pixelSize: 20
-                                }
+                                contentItem: ActionsIcon {}
                                 onClicked: fileMenu.popup()
                                 AdaptiveMenu {
                                     id: fileMenu
@@ -470,7 +473,7 @@ Item {
                                            owner.row.source, owner.row.kind].filter(Boolean).join(" · ")
                                 }
                                 ToolButton {
-                                    text: "⋮"
+                                    contentItem: ActionsIcon {}
                                     visible: owner.canOpen
                                     Accessible.name: qsTr("Actions")
                                     onClicked: ownerMenu.popup()

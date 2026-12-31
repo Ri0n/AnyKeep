@@ -302,6 +302,61 @@ private slots:
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
     }
 
+    void mediaSelectionIsLimitedToVisibleUnusedFiles()
+    {
+        QQuickView quick;
+        installThemedIconImageProvider(quick.engine());
+        QQmlComponent controller(quick.engine());
+        controller.setData(R"(
+            import QtQuick
+            QtObject {
+                property bool busy: false
+                property string status: ""
+                property string ownershipStatus: ""
+                property string activityLog: ""
+                property var mediaModel: null
+                property string removed: ""
+                function removeUnused(tokens) { removed = tokens.join(",") }
+                property var files: [
+                    { id: "good", used: false, bytes: 10, removalToken: "healthy" },
+                    { id: "bad", used: false, bytes: 20, problem: true, removalToken: "damaged" },
+                    { id: "owned", used: true, bytes: 30, problem: true },
+                    { id: "new", used: false, bytes: 40, problem: true, recent: true }
+                ]
+            }
+        )", QUrl());
+        std::unique_ptr<QObject> cleanup(controller.create());
+        QVERIFY2(cleanup, qPrintable(controller.errorString()));
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaCleanupController"), cleanup.get());
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
+        quick.resize(360, 650);
+        quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
+        QCOMPARE(quick.status(), QQuickView::Ready);
+        auto *root = quick.rootObject();
+        QVERIFY(root && root->setProperty("panel", QStringLiteral("owners")));
+        quick.show();
+        auto *confirm = root->findChild<QObject *>(QStringLiteral("confirmMediaDeletion"));
+        auto *filter = quickItemByName(root, QStringLiteral("mediaFilter"));
+        auto *select = quickItemByName(root, QStringLiteral("selectUnusedMedia"));
+        auto *remove = quickItemByName(root, QStringLiteral("removeUnusedMedia"));
+        auto *list = quickItemByName(root, QStringLiteral("mediaOwnersList"));
+        QVERIFY(confirm && filter && select && remove && list);
+        QTRY_COMPARE(list->property("count").toInt(), 4);
+        QVERIFY(filter->setProperty("currentIndex", 3));
+        QTRY_COMPARE(list->property("count").toInt(), 3);
+        QVERIFY(QMetaObject::invokeMethod(select, "clicked"));
+        QTRY_VERIFY(remove->isEnabled());
+        QVERIFY(QMetaObject::invokeMethod(remove, "clicked"));
+        QTRY_VERIFY(confirm->property("visible").toBool());
+        QVERIFY(cleanup->property("removed").toString().isEmpty());
+        QVERIFY(QMetaObject::invokeMethod(confirm, "accept"));
+        QCOMPARE(cleanup->property("removed").toString(), QStringLiteral("damaged"));
+        QVERIFY(filter->setProperty("currentIndex", 1));
+        QTRY_COMPARE(list->property("count").toInt(), 1);
+        QVERIFY(!remove->isEnabled());
+        QVERIFY(!select->isEnabled());
+    }
+
     void mediaOwnerDetailsStayVisibleAfterResize()
     {
         QQuickView quick;
