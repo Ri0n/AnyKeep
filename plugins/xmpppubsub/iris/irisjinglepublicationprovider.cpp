@@ -1156,6 +1156,49 @@ namespace {
     }
 } // namespace
 
+void IrisJinglePublicationProvider::restoreCachedBlobs(const XmppConfig &config, QList<RemoteCacheRecord> &records)
+{
+    // Older snapshots may already have lost the local ID. Read the authenticated
+    // publication journal once, only if a cached attachment needs it, even offline.
+    if (config.omemoStatePath.isEmpty() || config.omemoStateKey.isEmpty())
+        return;
+    QHash<QString, QHash<QUuid, MediaReference *>> missing;
+    for (auto &record : records) {
+        for (auto &reference : record.media) {
+            if (reference.blobId.isEmpty() && reference.checksum.size() == 32)
+                missing[record.id].insert(reference.id, &reference);
+        }
+    }
+    if (missing.isEmpty())
+        return;
+    const auto path = config.omemoStatePath + QStringLiteral(".iris.jinglepub");
+    QHash<QString, IrisJingleCapability> capabilities;
+    if (!readCapabilities(path, config, config.omemoStateKey, capabilities).isEmpty())
+        return;
+    const auto node = config.jinglePubNodeName();
+    for (const auto &capability : std::as_const(capabilities)) {
+        if (capability.node != node)
+            continue;
+        const auto note = missing.constFind(capability.noteId);
+        if (note != missing.cend()) {
+            if (auto *reference = note->value(capability.reference.id))
+                XmppStoragePrivate::restoreLocalBlob(*reference, capability.reference);
+        }
+    }
+}
+
+void IrisJinglePublicationProvider::restorePublishedBlobs(XmppRemoteNote &note) const
+{
+    if (note.media.isEmpty())
+        return;
+    const auto ids = publicationIdsForNote(note.id);
+    for (const auto &id : ids) {
+        const auto &local = capabilities_.constFind(id)->reference;
+        for (auto &attachment : note.media)
+            XmppStoragePrivate::restoreLocalBlob(attachment.reference, local);
+    }
+}
+
 void IrisJinglePublicationProvider::registerMediaRoots()
 {
     registerMediaRoot({});

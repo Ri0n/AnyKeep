@@ -57,6 +57,15 @@ inline QString configuredNodeName(const QSettings &settings)
     return node.isEmpty() || node == QLatin1String("urn:xmpp:private-notes:0") ? XmppConfig {}.nodeName : node;
 }
 
+// SFS carries a plaintext digest, never the profile-local blob ID. A text
+// edit may change the note revision without changing an attachment.
+inline void restoreLocalBlob(MediaReference &incoming, const MediaReference &local)
+{
+    if (incoming.blobId.isEmpty() && !incoming.id.isNull() && incoming.id == local.id
+        && local.hasContentFingerprint() && incoming.size == local.size && incoming.checksum == local.checksum)
+        incoming.blobId = local.blobId;
+}
+
 inline QString cacheScope(const XmppConfig &config)
 {
     const auto nodeHash = QCryptographicHash::hash(config.nodeName.toUtf8(), QCryptographicHash::Sha256).toHex().left(16);

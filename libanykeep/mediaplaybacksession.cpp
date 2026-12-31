@@ -221,6 +221,10 @@ public:
         remoteUrl = QUrl();
         const bool local = LocalMediaStore::instance()->contains(reference);
         auto source = !local && offlineSource ? offlineSource() : nullptr;
+        // Inline playback has no viewer factory. A complete provider cache
+        // can still serve seekable reads without opening a remote range URL.
+        if (!local && !source && !offlineSource)
+            source = LocalMediaStore::cachedMediaSource(reference);
         if (!local && !source) {
             const auto url = MediaRangeService::urlFor(reference);
             if (!url.isEmpty()) {

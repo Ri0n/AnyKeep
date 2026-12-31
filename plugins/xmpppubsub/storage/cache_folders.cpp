@@ -1,6 +1,9 @@
 #include "xmppstorage.h"
 
 #include "private.h"
+#ifdef ANYKEEP_XMPP_BACKEND_IRIS
+#include "iris/irisjinglepublicationprovider.h"
+#endif
 
 #include "draftmanager.h"
 #include "fileremotecachestore.h"
@@ -76,8 +79,20 @@ void XmppStorage::applyRemote(Note &note, const XmppRemoteNote &remote)
     note.setTags(remote.tags);
     QList<MediaReference> media;
     media.reserve(remote.media.size());
+    const auto previous = cache_.value(remote.id);
+    QHash<QUuid, MediaReference> local;
+    if (!previous.isNull() && !remote.media.isEmpty()) {
+        const auto attachments = previous.media();
+        for (const auto &item : attachments) {
+            if (item.hasContentFingerprint())
+                local.insert(item.id, item);
+        }
+    }
     for (const auto &remoteMedia : remote.media) {
         auto reference = remoteMedia.reference;
+        const auto it = local.constFind(reference.id);
+        if (it != local.cend())
+            restoreLocalBlob(reference, it.value());
         reference.remoteData.insert(QStringLiteral("xmpp.instance"), config_.instanceId);
         if (!remoteMedia.fileSharingXml.isEmpty())
             reference.remoteData.insert(QStringLiteral("xmpp.sfs"), remoteMedia.fileSharingXml);
@@ -404,7 +419,7 @@ bool XmppStorage::openPersistentCache(const XmppConfig &config)
         persistentCacheInstanceId_ = cacheScope;
     }
 
-    const auto records = persistentCache_->records();
+    auto records = persistentCache_->records();
     if (!records) {
         // Preserve an unreadable offline manifest. Refreshing from the
         // server cannot reconstruct all of its local media ownership.
@@ -412,8 +427,11 @@ bool XmppStorage::openPersistentCache(const XmppConfig &config)
         reportError(tr("The local note cache could not be read: %1").arg(records.error.message));
         return false;
     }
+#ifdef ANYKEEP_XMPP_BACKEND_IRIS
+    IrisJinglePublicationProvider::restoreCachedBlobs(config, records.value);
+#endif
     cache_.clear();
-    for (const auto &record : records.value) {
+    for (const auto &record : std::as_const(records.value)) {
         Note note(new NoteData(this));
         note.setId(record.id);
         note.setTitle(record.title);

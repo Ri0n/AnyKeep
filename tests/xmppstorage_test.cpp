@@ -223,6 +223,7 @@ private slots:
         settings.remove("storage-instance/" + b.id);
     }
     void foregroundResumeProbesOnlineStreamWithoutRestart();
+    void refreshPreservesOnlyMatchingLocalMedia();
     void offlineOpenRetainsLastCompleteBody_data();
     void offlineOpenRetainsLastCompleteBody();
     void backgroundRefreshRespectsLocalEdits_data();
@@ -299,6 +300,40 @@ void XmppStorageTest::authenticationStartsWithoutEncryptionKeys()
     QCOMPARE(backend->probeCalls, 0);
     QCOMPARE(storage.connectivityState(), NoteStorage::ConnectivityState::Online);
     QVERIFY(!storage.canAcceptWrites());
+}
+
+void XmppStorageTest::refreshPreservesOnlyMatchingLocalMedia()
+{
+    auto *backend = new FakeXmppBackend;
+    auto note = remoteNote(QStringLiteral("voice"), QDateTime::currentDateTimeUtc());
+    MediaReference local;
+    local.id           = QUuid::createUuid();
+    local.portableName = QStringLiteral("voice.wav");
+    local.mediaType    = QStringLiteral("audio/wav");
+    local.size         = 1234;
+    local.blobId       = QByteArray(32, 'b');
+    local.checksum     = QByteArray(32, 'c');
+    note.media.append(XmppRemoteMedia { local, {} });
+    backend->remote_.insert(note.id, note);
+    XmppStorage storage(nullptr, backend);
+    backend->simulateConnection(true);
+    auto *ready = storage.refreshNotesAsync();
+    QTRY_VERIFY(ready->isFinished());
+    QCOMPARE(ready->state(), StorageJob::Succeeded);
+    QCOMPARE(storage.note(note.id).media().value(0).blobId, local.blobId);
+
+    note.media.first().reference.blobId.clear();
+    note.revision = note.contentRevision = QStringLiteral("same-recording");
+    backend->seed(note);
+    QTRY_COMPARE(storage.note(note.id).backendValue(QStringLiteral("revision")).toString(), note.revision);
+    QCOMPARE(storage.note(note.id).media().value(0).blobId, local.blobId);
+
+    note.media.first().reference.checksum = QByteArray(32, 'd');
+    note.revision = note.contentRevision = QStringLiteral("different-recording");
+    backend->seed(note);
+    QTRY_COMPARE(storage.note(note.id).backendValue(QStringLiteral("revision")).toString(), note.revision);
+    QCOMPARE(storage.note(note.id).media().size(), 1);
+    QVERIFY(storage.note(note.id).media().first().blobId.isEmpty());
 }
 
 void XmppStorageTest::offlineOpenRetainsLastCompleteBody_data()

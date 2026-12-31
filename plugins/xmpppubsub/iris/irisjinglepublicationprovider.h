@@ -19,6 +19,7 @@ namespace AnyKeep {
 
 class LocalMediaReachability;
 struct StorageInstance;
+struct RemoteCacheRecord;
 
 class IrisXmppBackend;
 struct IrisChunkedMediaSource;
@@ -67,6 +68,9 @@ public:
                                   QObject *parent = nullptr);
 
     QString                        errorString() const { return error_; }
+    static void restoreCachedBlobs(const XmppConfig &config, QList<RemoteCacheRecord> &records);
+    void restorePublishedBlobs(XmppRemoteNote &note) const;
+
     static void                    registerMediaRoots();
     static void                    registerMediaRoot(const StorageInstance &instance);
     static QString                 markStoredMedia(const QString &path, const XmppConfig &config, const QByteArray &key,
