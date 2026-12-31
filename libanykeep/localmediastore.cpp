@@ -86,10 +86,12 @@ namespace {
 class LocalMediaUse {
 public:
     static std::shared_ptr<const LocalMediaUse> acquire(MediaReference reference, QByteArray partial = {},
-                                                        bool writing = false)
+                                                        bool writing = false, QString purpose = {},
+                                                        QString publicationId = {})
     {
         auto lease = std::shared_ptr<const LocalMediaUse>(
-            new LocalMediaUse(std::move(reference), std::move(partial), writing), [](const LocalMediaUse *use) {
+            new LocalMediaUse(std::move(reference), std::move(partial), writing,
+                              std::move(purpose), std::move(publicationId)), [](const LocalMediaUse *use) {
                 {
                     auto              &live = state();
                     const QMutexLocker lock(&live.mutex);
@@ -137,6 +139,8 @@ public:
 
     const MediaReference reference;
     const QByteArray     partial;
+    const QString        purpose;
+    const QString        publicationId;
 
 private:
     bool changeRoots(State &live, bool acquire) const
@@ -163,8 +167,9 @@ private:
         return added;
     }
 
-    LocalMediaUse(MediaReference reference, QByteArray partial, bool writing) :
-        reference(std::move(reference)), partial(std::move(partial)), writing(writing)
+    LocalMediaUse(MediaReference reference, QByteArray partial, bool writing, QString purpose, QString publicationId) :
+        reference(std::move(reference)), partial(std::move(partial)), purpose(std::move(purpose)),
+        publicationId(std::move(publicationId)), writing(writing)
     {
     }
     const bool writing;
@@ -761,9 +766,19 @@ bool LocalMediaStore::lockProfile()
 
 void LocalMediaStore::retain(MediaReference &reference)
 {
+    if (const auto &lease = reference.localUse_)
+        retain(reference, lease->purpose, lease->publicationId);
+    else
+        retain(reference, QStringLiteral("read"));
+}
+
+void LocalMediaStore::retain(MediaReference &reference, const QString &purpose, const QString &publicationId)
+{
     if (reference.id.isNull() && reference.blobId.isEmpty() && reference.posterBlobId.isEmpty())
         return;
-    if (reference.localUse_ && LocalMediaUse::sameRoots(reference.localUse_->reference, reference))
+    if (reference.localUse_ && reference.localUse_->purpose == purpose
+        && reference.localUse_->publicationId == publicationId
+        && LocalMediaUse::sameRoots(reference.localUse_->reference, reference))
         return;
     MediaReference ids;
     ids.id              = reference.id;
@@ -775,7 +790,7 @@ void LocalMediaStore::retain(MediaReference &reference)
     ids.remoteData      = reference.remoteData;
     ids.size            = reference.size;
     ids.checksum        = reference.checksum;
-    reference.localUse_ = LocalMediaUse::acquire(std::move(ids));
+    reference.localUse_ = LocalMediaUse::acquire(std::move(ids), {}, false, purpose, publicationId);
 }
 
 std::shared_ptr<const LocalMediaUse> LocalMediaStore::beginManifestChange()
@@ -963,11 +978,15 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
 
     LocalMediaReachability marked;
     marked.inspecting_ = bool(inspect);
-    marked.setOwner(QStringLiteral("live"));
     marked.markRemote_         = std::move(markRemote);
     auto                 &live = LocalMediaUse::state();
     quint64               generation;
-    QList<MediaReference> activeReferences;
+    struct ActiveReference {
+        MediaReference reference;
+        QString purpose;
+        QString publicationId;
+    };
+    QList<ActiveReference> activeReferences;
     {
         const QMutexLocker lock(&live.mutex);
         if (live.writers)
@@ -976,16 +995,21 @@ LocalMediaCollectionResult LocalMediaStore::collectGarbage(const MarkManifests &
         for (const auto *use : std::as_const(live.uses)) {
             if (!use->partial.isEmpty()) {
                 marked.partials_.insert(use->partial);
-                if (marked.inspecting())
+                if (marked.inspecting()) {
+                    marked.setOwner(QStringLiteral("live:cache"));
                     marked.recordOwner(QStringLiteral("partial"), QString::fromLatin1(use->partial.toHex()));
+                }
             } else
-                activeReferences.append(use->reference);
+                activeReferences.append(ActiveReference { use->reference, use->purpose, use->publicationId });
         }
     }
-    for (const auto &reference : std::as_const(activeReferences)) {
-        if (!marked.add(reference))
+    for (const auto &active : std::as_const(activeReferences)) {
+        if (marked.inspecting())
+            marked.setOwner(QStringLiteral("live:") + active.purpose, {}, active.publicationId);
+        if (!marked.add(active.reference))
             return { 0, tr("An active attachment has invalid media metadata.") };
     }
+    marked.setOwner(QStringLiteral("live"));
     const auto snapshotChanged = [&] {
         const QMutexLocker lock(&live.mutex);
         return live.generation != generation || QThread::currentThread()->isInterruptionRequested();
@@ -1579,7 +1603,7 @@ LocalMediaResult LocalMediaStore::importSource(const InputFactory &open, const Q
     reference.mediaType = mediaType;
     reference.size = fingerprint.size;
     reference.checksum = fingerprint.checksum;
-    retain(reference);
+    retain(reference, QStringLiteral("import"));
     if (progress && !progress(0))
         return { {}, QStringLiteral("Media import cancelled") };
     const auto path = blobPath(reference.blobId);
@@ -1619,7 +1643,7 @@ LocalMediaResult LocalMediaStore::referenceFile(const QString &fileName, const Q
     reference.portableName = Utils::portableFileName(reference.originalName, QStringLiteral("attachment"));
     reference.mediaType    = mediaTypeForFile(file.absoluteFilePath());
     reference.size         = file.size();
-    retain(reference);
+    retain(reference, QStringLiteral("import"));
 
     LocalMediaExternalSource source;
     source.fileName = file.canonicalFilePath().isEmpty() ? file.absoluteFilePath() : file.canonicalFilePath();
@@ -1722,7 +1746,7 @@ LocalMediaResult LocalMediaStore::importData(const QByteArray &plain, const QStr
     reference.mediaType    = mediaType;
     reference.size         = plain.size();
     reference.checksum     = checksum;
-    retain(reference);
+    retain(reference, QStringLiteral("import"));
     const auto path = blobPath(blobId);
     if (!QFileInfo::exists(path)) {
         if (!QDir().mkpath(QFileInfo(path).absolutePath()))

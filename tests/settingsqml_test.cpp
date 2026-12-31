@@ -310,14 +310,23 @@ private slots:
         controller.setData(R"(
             import QtQuick
             QtObject {
+                id: mockController
                 property bool busy: false
                 property string status: ""
                 property string ownershipStatus: ""
                 property string activityLog: ""
-                property var mediaModel: null
+                property string opened: ""
+                property bool mediaExportBusy: false
+                property string mediaExportError: ""
+                property bool downloading: false
+                readonly property var mediaModel: mockController
+                signal downloadFinished(string error)
+                function fileInfo(token) { return { viewAvailable: token === "playable" } }
+                function openMedia(model, token, url) { opened = token }
                 property string removed: ""
                 function removeUnused(tokens) { removed = tokens.join(",") }
                 property var files: [
+                    { id: "audio", used: true, mediaToken: "playable", bytes: 15 },
                     { id: "good", used: false, bytes: 10, removalToken: "healthy" },
                     { id: "bad", used: false, bytes: 20, problem: true, removalToken: "damaged" },
                     { id: "owned", used: true, bytes: 30, problem: true },
@@ -328,6 +337,7 @@ private slots:
         std::unique_ptr<QObject> cleanup(controller.create());
         QVERIFY2(cleanup, qPrintable(controller.errorString()));
         quick.rootContext()->setContextProperty(QStringLiteral("mediaCleanupController"), cleanup.get());
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaOwnerFileActions"), cleanup.get());
         quick.setResizeMode(QQuickView::SizeRootObjectToView);
         quick.resize(360, 650);
         quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
@@ -341,7 +351,14 @@ private slots:
         auto *remove = quickItemByName(root, QStringLiteral("removeUnusedMedia"));
         auto *list = quickItemByName(root, QStringLiteral("mediaOwnersList"));
         QVERIFY(confirm && filter && select && remove && list);
-        QTRY_COMPARE(list->property("count").toInt(), 4);
+        QTRY_COMPARE(list->property("count").toInt(), 5);
+        QTRY_VERIFY(list->property("currentItem").value<QQuickItem *>());
+        auto *first = list->property("currentItem").value<QQuickItem *>();
+        QVERIFY(first);
+        auto *view = quickItemByName(first, QStringLiteral("viewOwnedMedia"));
+        QVERIFY(view && view->isVisible() && view->isEnabled());
+        QVERIFY(QMetaObject::invokeMethod(view, "clicked"));
+        QCOMPARE(cleanup->property("opened").toString(), QStringLiteral("playable"));
         QVERIFY(filter->setProperty("currentIndex", 3));
         QTRY_COMPARE(list->property("count").toInt(), 3);
         QVERIFY(QMetaObject::invokeMethod(select, "clicked"));
@@ -352,7 +369,7 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(confirm, "accept"));
         QCOMPARE(cleanup->property("removed").toString(), QStringLiteral("damaged"));
         QVERIFY(filter->setProperty("currentIndex", 1));
-        QTRY_COMPARE(list->property("count").toInt(), 1);
+        QTRY_COMPARE(list->property("count").toInt(), 2);
         QVERIFY(!remove->isEnabled());
         QVERIFY(!select->isEnabled());
     }

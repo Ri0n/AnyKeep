@@ -104,7 +104,7 @@ bool MediaViewer::select(int row)
     Q_UNUSED(previousReference)
     index_ = row;
     reference_ = entry.reference;
-    LocalMediaStore::retain(reference_);
+    LocalMediaStore::retain(reference_, QStringLiteral("viewer"));
     session_.clear();
     preview_.clear();
     error_.clear();

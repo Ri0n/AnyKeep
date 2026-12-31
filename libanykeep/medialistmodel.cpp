@@ -29,7 +29,7 @@ void MediaListModel::downloadMissing(const QString &token)
         || item.reference.size <= 0 || item.localAvailable)
         return;
     download_ = item.reference;
-    LocalMediaStore::retain(download_);
+    LocalMediaStore::retain(download_, QStringLiteral("download"));
     emit downloadingChanged();
     if (downloading())
         readNextRange(0);
@@ -163,7 +163,7 @@ MediaSourceFactory MediaListModel::sourceFactory(int row) const
     auto reference = entry(row).reference;
     if (!reference.isValid())
         return {};
-    LocalMediaStore::retain(reference);
+    LocalMediaStore::retain(reference, QStringLiteral("read"));
     return [reference, factories = factories_] { return localSource(reference, factories); };
 }
 

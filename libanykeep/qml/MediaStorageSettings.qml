@@ -197,6 +197,45 @@ Item {
                 tokens.reduce((sum, token) => sum + selection[token], 0))
             onMatchesChanged: selection = ({})
 
+            function usageRows(owners) {
+                const rows = []
+                const purposes = new Set()
+                const publications = new Set()
+                for (const row of owners) {
+                    if (row.source === "jingle" && row.title && row.attachmentId)
+                        publications.add(row.attachmentId + "/" + row.title)
+                }
+                for (const row of owners) {
+                    if (!(row.source || "").startsWith("live:")) {
+                        rows.push(row)
+                        continue
+                    }
+                    if (row.source === "live:jingle" && publications.has(row.attachmentId + "/" + row.title))
+                        continue
+                    purposes.add(row.source.slice(5))
+                }
+                if (purposes.size)
+                    rows.push({ source: "live", purposes: Array.from(purposes).sort() })
+                return rows
+            }
+
+            function purposeLabel(purpose) {
+                switch (purpose) {
+                case "viewer": return qsTr("Media viewer")
+                case "playback": return qsTr("Playback session")
+                case "editor": return qsTr("Note editor")
+                case "note": return qsTr("Note in memory")
+                case "draft": return qsTr("Draft in memory")
+                case "transfer": return qsTr("Attachment transfer")
+                case "export": return qsTr("File export")
+                case "import": return qsTr("Imported attachment")
+                case "cache": return qsTr("Download cache")
+                case "download": return qsTr("Media download")
+                case "jingle": return qsTr("XMPP file sharing (Jingle)")
+                default: return qsTr("Media reader")
+                }
+            }
+
             function ownerTitle(row) {
                 const source = row.source || ""
                 switch (source) {
@@ -217,7 +256,7 @@ Item {
             function ownerDescription(row) {
                 const source = row.source || ""
                 switch (source) {
-                case "live": return qsTr("The app holds a temporary reference. Refresh after closing the note or player.")
+                case "live": return (row.purposes || []).map(p => manager.purposeLabel(p)).join(" · ")
                 case "jingle": {
                     const note = row.noteTitle ? qsTr("Note “%1”").arg(row.noteTitle) : ""
                     return [row.storageName, note, qsTr("Kept for sharing on request. This does not indicate an active transfer.")]
@@ -418,19 +457,28 @@ Item {
                                     + (card.file.id || card.file.identity || "").slice(0, 14) + "…")
                             }
                             ToolButton {
+                                objectName: "viewOwnedMedia"
+                                visible: !!root.fileActions && card.info.viewAvailable === true
+                                enabled: card.canAccess
+                                Accessible.name: qsTr("View file")
+                                ToolTip.visible: hovered
+                                ToolTip.text: Accessible.name
+                                contentItem: ThemedIcon {
+                                    themeName: "view-visible"
+                                    fallbackName: "view-visible-symbolic.svg"
+                                    recolorFallback: true
+                                    pixelSize: 20
+                                }
+                                onClicked: root.fileActions.openMedia(root.mediaModel, card.file.mediaToken,
+                                    Qt.resolvedUrl("editor/blocks/MediaPlayerWindow.qml"))
+                            }
+                            ToolButton {
                                 objectName: "mediaOwnerActions"
                                 Accessible.name: qsTr("Actions")
                                 contentItem: ActionsIcon {}
                                 onClicked: fileMenu.popup()
                                 AdaptiveMenu {
                                     id: fileMenu
-                                    MenuItem {
-                                        objectName: "viewOwnedMedia"
-                                        text: qsTr("View file")
-                                        enabled: card.canAccess && card.info.viewAvailable === true
-                                        onTriggered: root.fileActions.openMedia(root.mediaModel, card.file.mediaToken,
-                                            Qt.resolvedUrl("editor/blocks/MediaPlayerWindow.qml"))
-                                    }
                                     MenuItem {
                                         objectName: "saveOwnedMedia"
                                         text: qsTr("Save As…")
@@ -482,7 +530,7 @@ Item {
                             text: (checked ? "▾ " : "▸ ") + qsTr("Where this file is used")
                         }
                         Repeater {
-                            model: expand.checked ? card.owners : []
+                            model: expand.checked ? manager.usageRows(card.owners) : []
                             delegate: RowLayout {
                                 id: owner
                                 required property var modelData
@@ -579,7 +627,7 @@ Item {
                                 [row.source, row.kind].filter(Boolean).join(" · "),
                                 row.storageId ? qsTr("Storage ID — %1").arg(row.storageId) : "",
                                 row.note && row.source !== "locator" ? qsTr("Note ID — %1").arg(row.note) : "",
-                                row.source === "jingle" ? qsTr("Publication ID — %1").arg(row.title) : "",
+                                (row.source === "jingle" || row.source === "live:jingle") ? qsTr("Publication ID — %1").arg(row.title) : "",
                                 row.attachmentId || row.source === "locator"
                                     ? qsTr("Attachment ID — %1").arg(row.attachmentId || row.note) : ""
                             ].filter(Boolean).join("\n")).join("\n\n") : ""

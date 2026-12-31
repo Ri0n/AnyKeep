@@ -205,7 +205,7 @@ void Note::setMedia(const QList<MediaReference> &media)
         return;
     d->media_ = media;
     for (auto &reference : d->media_)
-        LocalMediaStore::retain(reference);
+        LocalMediaStore::retain(reference, QStringLiteral("note"));
 }
 
 bool Note::isUpdated() const

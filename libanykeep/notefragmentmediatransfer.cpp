@@ -80,7 +80,7 @@ NoteFragmentMediaTransfer::Result NoteFragmentMediaTransfer::cloneForDestination
                                                                    QStringLiteral("image/jpeg"));
                 if (importedPoster) {
                     reference.posterBlobId = importedPoster.value.blobId;
-                    LocalMediaStore::retain(reference);
+                    LocalMediaStore::retain(reference, QStringLiteral("transfer"));
                 }
             }
         }

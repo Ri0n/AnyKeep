@@ -7371,6 +7371,50 @@ Encryption: end-to-end, key %4</source>
         <source>Attachment ID — %1</source>
         <translation>ID вложения — %1</translation>
     </message>
+    <message>
+        <source>Media viewer</source>
+        <translation>Просмотрщик медиа</translation>
+    </message>
+    <message>
+        <source>Playback session</source>
+        <translation>Сеанс воспроизведения</translation>
+    </message>
+    <message>
+        <source>Note editor</source>
+        <translation>Редактор заметки</translation>
+    </message>
+    <message>
+        <source>Note in memory</source>
+        <translation>Заметка в памяти</translation>
+    </message>
+    <message>
+        <source>Draft in memory</source>
+        <translation>Черновик в памяти</translation>
+    </message>
+    <message>
+        <source>Attachment transfer</source>
+        <translation>Перенос вложения</translation>
+    </message>
+    <message>
+        <source>File export</source>
+        <translation>Экспорт файла</translation>
+    </message>
+    <message>
+        <source>Imported attachment</source>
+        <translation>Импортированное вложение</translation>
+    </message>
+    <message>
+        <source>Download cache</source>
+        <translation>Кэш загрузки</translation>
+    </message>
+    <message>
+        <source>Media download</source>
+        <translation>Загрузка медиа</translation>
+    </message>
+    <message>
+        <source>Media reader</source>
+        <translation>Чтение медиафайла</translation>
+    </message>
 </context>
 <context>
     <name>MediaSyncIndicator</name>

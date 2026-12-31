@@ -168,7 +168,8 @@ namespace {
                     card["available"] = true;
             }
             const auto key = QStringList { row.value("source").toString(), row.value("storageId").toString(),
-                row.value("note").toString(), row.value("actionNoteId").toString(), attachment }.join(QChar(0));
+                row.value("note").toString(), row.value("actionNoteId").toString(), attachment,
+                row.value("title").toString() }.join(QChar(0));
             if (!seen[id].contains(key)) {
                 seen[id].insert(key);
                 auto owner = row;

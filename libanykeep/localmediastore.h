@@ -132,6 +132,8 @@ public:
     // Protect in-process snapshots and I/O across queued callbacks. Repeated
     // copies share one lease. Refresh the lease when the identities change.
     static void retain(MediaReference &reference);
+    // A distinct consumer gets its own lease, without relabelling other copies.
+    static void retain(MediaReference &reference, const QString &purpose, const QString &publicationId = {});
     // A manifest transaction can move a root between two files. A scan begun
     // before the transaction must not sweep based on a mixed snapshot.
     static std::shared_ptr<const LocalMediaUse> beginManifestChange();

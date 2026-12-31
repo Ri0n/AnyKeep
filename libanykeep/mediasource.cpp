@@ -299,7 +299,7 @@ std::unique_ptr<MediaSource> createLocalMediaSource(const MediaReference &refere
 {
     auto *resolvedStore = store ? store : LocalMediaStore::instance();
     auto  held          = reference;
-    LocalMediaStore::retain(held);
+    LocalMediaStore::retain(held, QStringLiteral("read"));
     if (resolvedStore) {
         if (const auto managed = resolvedStore->managedReference(held); managed)
             return std::make_unique<LocalManagedMediaSource>(managed.value, resolvedStore);

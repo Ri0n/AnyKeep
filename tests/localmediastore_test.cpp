@@ -144,6 +144,38 @@ private slots:
         QVERIFY(!model.downloading());
     }
 
+    void copiedMediaReportsIndependentConsumers()
+    {
+        QTemporaryDir profile;
+        QVERIFY(profile.isValid());
+        LocalMediaStore store(profile.path(), SecureEnvelope::generateMasterKey());
+        auto note = store.importData("held", QStringLiteral("file.bin"), {}).value;
+        QVERIFY(note.isValid());
+        LocalMediaStore::retain(note, QStringLiteral("note"));
+        const auto sources = [&] {
+            QSet<QString> result;
+            store.collectGarbage(noManifests, LocalMediaStore::GarbageGracePeriod, {}, {}, [&](QVariantList rows) {
+                for (const auto &value : rows) {
+                    const auto row = value.toMap();
+                    if (row.value("identity").toString() == QString::fromLatin1(note.blobId.toHex()))
+                        result.insert(row.value("source").toString());
+                }
+            });
+            return result;
+        };
+        const QSet<QString> noteOnly { QStringLiteral("live:note") };
+        QCOMPARE(sources(), noteOnly);
+        {
+            auto viewer = note;
+            LocalMediaStore::retain(viewer, QStringLiteral("viewer"));
+            LocalMediaStore::retain(viewer);
+            auto both = noteOnly;
+            both.insert(QStringLiteral("live:viewer"));
+            QCOMPARE(sources(), both);
+        }
+        QCOMPARE(sources(), noteOnly);
+    }
+
     void inventoryRechecksSelectedFiles()
     {
         QTemporaryDir profile;

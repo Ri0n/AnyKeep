@@ -695,7 +695,7 @@ void NoteEditor::setMedia(const QList<MediaReference> &media)
         return;
     auto retained = media;
     for (auto &reference : retained)
-        LocalMediaStore::retain(reference);
+        LocalMediaStore::retain(reference, QStringLiteral("editor"));
     media_ = retained;
     note_.setMedia(retained);
     for (const auto &reference : retained)
