@@ -1,6 +1,7 @@
 #include <QAction>
 #include <QList>
 #include <QLoggingCategory>
+#include <QMap>
 #include <QSettings>
 
 #include "globalshortcutsinterface.h"
@@ -15,10 +16,12 @@ struct BaseInfo {
     QString defaultKey;
 };
 
-static QHash<QString, BaseInfo> shortcuts;
+static QMap<QString, BaseInfo> shortcuts;
 
 ShortcutsManager::ShortcutsManager(GlobalShortcutsInterface *gs, QObject *parent) : QObject(parent), gs(gs)
 {
+    shortcuts.insert(QLatin1String(SKNewNote), { tr("New Note"), {} });
+    shortcuts.insert(QLatin1String(SKNoteManager), { tr("Open Note Manager"), {} });
     shortcuts.insert(QLatin1String(SKNoteFromSelection), { tr("Note From Selection"), QLatin1String("Ctrl+Alt+M") });
 }
 
@@ -47,13 +50,8 @@ QKeySequence ShortcutsManager::key(const QString &option) const
 {
     QSettings                           s;
     QString                             opt = QLatin1String("shortcuts.") + option;
-    static QHash<QString, QKeySequence> defaults;
-    if (!s.contains(opt)) {
-        if (defaults.isEmpty()) {
-            defaults.insert(QLatin1String(SKNoteFromSelection), QKeySequence("Ctrl+Alt+M"));
-        }
-        return defaults.value(option);
-    }
+    if (!s.contains(opt))
+        return QKeySequence::fromString(shortcuts.value(option).defaultKey, QKeySequence::PortableText);
     const QString stored   = s.value(opt).toString();
     auto          sequence = QKeySequence::fromString(stored, QKeySequence::PortableText);
     if (sequence.isEmpty() && !stored.isEmpty())

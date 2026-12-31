@@ -170,6 +170,9 @@ void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
     QTRY_VERIFY((button = quickVisibleItemByName(page, QStringLiteral("noteMenuButton-storage-a-note-a"))));
     auto *device = QTest::createTouchDevice();
     const auto tap = [device](QQuickItem *item) {
+        // A visible delegate can still be waiting for its first layout pass.
+        QVERIFY(waitForQuickFrame(item));
+        QVERIFY(item->isEnabled() && item->width() > 0 && item->height() > 0);
         auto *window = item->window();
         QVERIFY(window);
         const auto point = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
@@ -193,7 +196,6 @@ void NotesManagerQmlTest::mobileNoteMenuStartsSelectionExplicitly()
     auto *select = menu->findChild<QQuickItem *>(QStringLiteral("noteContextSelect"));
     QVERIFY(select);
     QVERIFY(select->isVisible());
-    QVERIFY(waitForQuickFrame(select));
     tap(select);
     QTRY_VERIFY(!menu->property("visible").toBool());
     QTRY_VERIFY(page->property("selectionMode").toBool());
