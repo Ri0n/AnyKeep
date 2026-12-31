@@ -53,6 +53,8 @@ private slots:
             QSKIP("Requires the disposable D-Bus keyring in tests/run-iris-prosody.sh");
         const auto trust = QCA::CertificateCollection::fromFlatTextFile(qEnvironmentVariable("ANYKEEP_PROSODY_CA"));
         QVERIFY(!trust.certificates().isEmpty());
+        QCoreApplication::setOrganizationName(QStringLiteral("AnyKeepProsodyTest"));
+        QVERIFY(QSettings().isWritable());
         const auto type = XmppStorage::storageId;
         const auto jidA = QStringLiteral("first@local.test");
         const auto jidB = QStringLiteral("second@local.test");
