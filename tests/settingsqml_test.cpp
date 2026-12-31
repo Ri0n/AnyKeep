@@ -302,6 +302,44 @@ private slots:
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
     }
 
+    void mediaOwnerDetailsStayVisibleAfterResize()
+    {
+        QQuickView quick;
+        installThemedIconImageProvider(quick.engine());
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
+        quick.resize(900, 700);
+        quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
+        QCOMPARE(quick.status(), QQuickView::Ready);
+        auto *root = quick.rootObject();
+        QVERIFY(root);
+        quick.show();
+        QVERIFY(root->setProperty("panel", QStringLiteral("owners")));
+        auto *list = quickItemByName(root, QStringLiteral("mediaOwnersList"));
+        QVERIFY(list);
+        QTRY_VERIFY(list->width() > 0);
+        const QVariantMap row { { QStringLiteral("source"), QStringLiteral("jingle") },
+                                { QStringLiteral("title"), QStringLiteral("Recording") },
+                                { QStringLiteral("name"), QStringLiteral("voice.wav") },
+                                { QStringLiteral("kind"), QStringLiteral("blob") },
+                                { QStringLiteral("identity"), QString(64, QLatin1Char('a')) } };
+        QVERIFY(list->setProperty("model", QVariantList { row }));
+        QTRY_VERIFY(quickItemByName(list, QStringLiteral("mediaOwnerDetails")));
+        auto *details = quickItemByName(list, QStringLiteral("mediaOwnerDetails"));
+        auto *actions = quickItemByName(list, QStringLiteral("mediaOwnerActions"));
+        QVERIFY(actions);
+        QVERIFY(details->property("text").toString().contains(QStringLiteral("voice.wav")));
+        for (int width : { 900, 360, 900 }) {
+            quick.resize(width, 700);
+            QTRY_COMPARE(root->width(), qreal(width));
+            QVERIFY(waitForQuickFrame(list));
+            QVERIFY(details->isVisible());
+            QVERIFY(details->width() > list->width() / 2);
+            QVERIFY(details->height() >= details->property("contentHeight").toReal());
+            QVERIFY(actions->x() >= details->x() + details->width());
+            QVERIFY(actions->x() + actions->width() <= list->width());
+        }
+    }
+
     void mediaStorageSettingsExposesCleanupAndLog()
     {
         ActivityLog history(2);
