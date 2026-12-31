@@ -2067,6 +2067,22 @@ Notes will be automatically saved to special storage, so you should not worry ab
         <source>Ownership inspection could not be completed. See the cleanup log for details.</source>
         <translation>Не удалось завершить проверку владельцев. Подробности в журнале очистки.</translation>
     </message>
+    <message>
+        <source>Rechecking selected files…</source>
+        <translation>Повторная проверка выбранных файлов…</translation>
+    </message>
+    <message>
+        <source>Verifying encrypted files…</source>
+        <translation>Проверка зашифрованных файлов…</translation>
+    </message>
+    <message>
+        <source>%1 entries · %2 on disk · %3 problems</source>
+        <translation>Записей — %1 · на диске %2 · проблем — %3</translation>
+    </message>
+    <message>
+        <source>Removed %1 · skipped %2 · freed %3</source>
+        <translation>Удалено %1 · пропущено %2 · освобождено %3</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::MediaPlaybackSession</name>
@@ -6762,6 +6778,10 @@ Encryption: end-to-end, key %4</source>
         <source> (ordinary legacy reader)</source>
         <translation type="vanished"> (обычный обработчик старого формата)</translation>
     </message>
+    <message>
+        <source>Media inventory requires an ownership scan.</source>
+        <translation>Для просмотра файлов требуется проверка владельцев.</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -7110,6 +7130,290 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/MediaStorageSettings.qml" line="242"/>
         <source>Save As…</source>
         <translation>Сохранить как…</translation>
+    </message>
+    <message>
+        <source>Manage files</source>
+        <translation>Управление файлами</translation>
+    </message>
+    <message>
+        <source>Authentication failed. A different key may be needed.</source>
+        <translation>Ошибка аутентификации. Возможно, нужен другой ключ.</translation>
+    </message>
+    <message>
+        <source>Invalid file structure</source>
+        <translation>Неверная структура файла</translation>
+    </message>
+    <message>
+        <source>Content verification failed</source>
+        <translation>Содержимое не прошло проверку</translation>
+    </message>
+    <message>
+        <source>Unknown format</source>
+        <translation>Неизвестный формат</translation>
+    </message>
+    <message>
+        <source>Read error</source>
+        <translation>Ошибка чтения</translation>
+    </message>
+    <message>
+        <source>Verified</source>
+        <translation>Проверен</translation>
+    </message>
+    <message>
+        <source>Content not checked</source>
+        <translation>Содержимое не проверено</translation>
+    </message>
+    <message>
+        <source>Remote reference</source>
+        <translation>Ссылка на удалённый файл</translation>
+    </message>
+    <message>
+        <source>Available locally</source>
+        <translation>Доступен локально</translation>
+    </message>
+    <message>
+        <source>Local file missing</source>
+        <translation>Нет локального файла</translation>
+    </message>
+    <message>
+        <source>Partial cache</source>
+        <translation>Частичный кэш</translation>
+    </message>
+    <message>
+        <source>Cached</source>
+        <translation>В кэше</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Ссылка</translation>
+    </message>
+    <message>
+        <source>Delete local files?</source>
+        <translation>Удалить локальные файлы?</translation>
+    </message>
+    <message>
+        <source>Permanently delete %1 unused files (%2)? Authentication may fail if the original key is missing. Changed files and files with new owners will be skipped.</source>
+        <translation>Безвозвратно удалить неиспользуемые файлы (%1 шт., %2)? Ошибка аутентификации возможна при отсутствии исходного ключа. Изменённые файлы и файлы с новыми владельцами будут пропущены.</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>Verify files</source>
+        <translation>Проверить файлы</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Все</translation>
+    </message>
+    <message>
+        <source>In use</source>
+        <translation>Используется</translation>
+    </message>
+    <message>
+        <source>Unused</source>
+        <translation>Не используется</translation>
+    </message>
+    <message>
+        <source>Problems</source>
+        <translation>Проблемы</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Снять выбор</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Выбрать все</translation>
+    </message>
+    <message>
+        <source>Delete (%1)</source>
+        <translation>Удалить (%1)</translation>
+    </message>
+    <message>
+        <source>No matching files</source>
+        <translation>Подходящих файлов нет</translation>
+    </message>
+    <message>
+        <source>Select file</source>
+        <translation>Выбрать файл</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>Copy file ID</source>
+        <translation>Копировать ID файла</translation>
+    </message>
+    <message>
+        <source>Protected for 24 hours</source>
+        <translation>Защищён на 24 часа</translation>
+    </message>
+    <message>
+        <source>Protected</source>
+        <translation>Защищён</translation>
+    </message>
+    <message>
+        <source>Owners (%1)</source>
+        <translation>Владельцы (%1)</translation>
+    </message>
+    <message>
+        <source>Unused with errors</source>
+        <translation>Неиспользуемые с ошибками</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Отменить загрузку</translation>
+    </message>
+    <message>
+        <source>Download missing data</source>
+        <translation>Загрузить недостающие данные</translation>
+    </message>
+    <message>
+        <source>Draft “%1”</source>
+        <translation>Черновик «%1»</translation>
+    </message>
+    <message>
+        <source>Recovery draft “%1”</source>
+        <translation>Черновик для восстановления «%1»</translation>
+    </message>
+    <message>
+        <source>XMPP file sharing (Jingle)</source>
+        <translation>Обмен файлами по XMPP (Jingle)</translation>
+    </message>
+    <message>
+        <source>In use by AnyKeep</source>
+        <translation>Используется в AnyKeep</translation>
+    </message>
+    <message>
+        <source>External attachment</source>
+        <translation>Внешнее вложение</translation>
+    </message>
+    <message>
+        <source>Note “%1”</source>
+        <translation>Заметка «%1»</translation>
+    </message>
+    <message>
+        <source>Untitled note</source>
+        <translation>Заметка без названия</translation>
+    </message>
+    <message>
+        <source>Other reference</source>
+        <translation>Другая ссылка на файл</translation>
+    </message>
+    <message>
+        <source>The app holds a temporary reference. Refresh after closing the note or player.</source>
+        <translation>Приложение временно удерживает файл. Закройте заметку или проигрыватель и обновите список.</translation>
+    </message>
+    <message>
+        <source>Kept for sharing on request. This does not indicate an active transfer.</source>
+        <translation>Файл сохранён для передачи по запросу. Эта запись не означает, что передача уже идёт.</translation>
+    </message>
+    <message>
+        <source>An attachment links to this file outside the media store.</source>
+        <translation>Вложение ссылается на файл вне медиахранилища.</translation>
+    </message>
+    <message>
+        <source>Cleanup never deletes the original file.</source>
+        <translation>При очистке исходный файл сохраняется.</translation>
+    </message>
+    <message>
+        <source>The provider could not identify which cached files are safe to remove.</source>
+        <translation>Хранилище не смогло определить, какие файлы кэша можно безопасно удалить.</translation>
+    </message>
+    <message>
+        <source>Kept so the draft can be recovered.</source>
+        <translation>Файл нужен для восстановления черновика.</translation>
+    </message>
+    <message>
+        <source>Video preview</source>
+        <translation>Превью видео</translation>
+    </message>
+    <message>
+        <source>Cached download</source>
+        <translation>Загруженные данные в кэше</translation>
+    </message>
+    <message>
+        <source>Attachment</source>
+        <translation>Вложение</translation>
+    </message>
+    <message>
+        <source>Local copy of a synced note</source>
+        <translation>Локальная копия синхронизированной заметки</translation>
+    </message>
+    <message>
+        <source>Text file storage</source>
+        <translation>Хранилище текстовых файлов</translation>
+    </message>
+    <message>
+        <source>Where this file is used</source>
+        <translation>Где используется файл</translation>
+    </message>
+    <message>
+        <source>Technical details</source>
+        <translation>Технические сведения</translation>
+    </message>
+    <message>
+        <source>Storage ID — %1</source>
+        <translation>ID хранилища — %1</translation>
+    </message>
+    <message>
+        <source>Note ID — %1</source>
+        <translation>ID заметки — %1</translation>
+    </message>
+    <message>
+        <source>Publication ID — %1</source>
+        <translation>ID публикации — %1</translation>
+    </message>
+    <message>
+        <source>Attachment ID — %1</source>
+        <translation>ID вложения — %1</translation>
+    </message>
+    <message>
+        <source>Media viewer</source>
+        <translation>Просмотрщик медиа</translation>
+    </message>
+    <message>
+        <source>Playback session</source>
+        <translation>Сеанс воспроизведения</translation>
+    </message>
+    <message>
+        <source>Note editor</source>
+        <translation>Редактор заметки</translation>
+    </message>
+    <message>
+        <source>Note in memory</source>
+        <translation>Заметка в памяти</translation>
+    </message>
+    <message>
+        <source>Draft in memory</source>
+        <translation>Черновик в памяти</translation>
+    </message>
+    <message>
+        <source>Attachment transfer</source>
+        <translation>Перенос вложения</translation>
+    </message>
+    <message>
+        <source>File export</source>
+        <translation>Экспорт файла</translation>
+    </message>
+    <message>
+        <source>Imported attachment</source>
+        <translation>Импортированное вложение</translation>
+    </message>
+    <message>
+        <source>Download cache</source>
+        <translation>Кэш загрузки</translation>
+    </message>
+    <message>
+        <source>Media download</source>
+        <translation>Загрузка медиа</translation>
+    </message>
+    <message>
+        <source>Media reader</source>
+        <translation>Чтение медиафайла</translation>
     </message>
 </context>
 <context>

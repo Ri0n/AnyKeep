@@ -25,7 +25,7 @@ namespace {
         {
             for (const auto &item : media) {
                 auto reference = item.reference;
-                LocalMediaStore::retain(reference);
+                LocalMediaStore::retain(reference, QStringLiteral("transfer"));
                 references_.append(std::move(reference));
             }
         }

@@ -302,6 +302,78 @@ private slots:
         QTRY_VERIFY(item->property("iconSource").toUrl() != originalSource);
     }
 
+    void mediaSelectionIsLimitedToVisibleUnusedFiles()
+    {
+        QQuickView quick;
+        installThemedIconImageProvider(quick.engine());
+        QQmlComponent controller(quick.engine());
+        controller.setData(R"(
+            import QtQuick
+            QtObject {
+                id: mockController
+                property bool busy: false
+                property string status: ""
+                property string ownershipStatus: ""
+                property string activityLog: ""
+                property string opened: ""
+                property bool mediaExportBusy: false
+                property string mediaExportError: ""
+                property bool downloading: false
+                readonly property var mediaModel: mockController
+                signal downloadFinished(string error)
+                function fileInfo(token) { return { viewAvailable: token === "playable" } }
+                function openMedia(model, token, url) { opened = token }
+                property string removed: ""
+                function removeUnused(tokens) { removed = tokens.join(",") }
+                property var files: [
+                    { id: "audio", used: true, mediaToken: "playable", bytes: 15 },
+                    { id: "good", used: false, bytes: 10, removalToken: "healthy" },
+                    { id: "bad", used: false, bytes: 20, problem: true, removalToken: "damaged" },
+                    { id: "owned", used: true, bytes: 30, problem: true },
+                    { id: "new", used: false, bytes: 40, problem: true, recent: true }
+                ]
+            }
+        )", QUrl());
+        std::unique_ptr<QObject> cleanup(controller.create());
+        QVERIFY2(cleanup, qPrintable(controller.errorString()));
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaCleanupController"), cleanup.get());
+        quick.rootContext()->setContextProperty(QStringLiteral("mediaOwnerFileActions"), cleanup.get());
+        quick.setResizeMode(QQuickView::SizeRootObjectToView);
+        quick.resize(360, 650);
+        quick.setSource(QUrl(QStringLiteral("qrc:/qml/MediaStorageSettings.qml")));
+        QCOMPARE(quick.status(), QQuickView::Ready);
+        auto *root = quick.rootObject();
+        QVERIFY(root && root->setProperty("panel", QStringLiteral("owners")));
+        quick.show();
+        auto *confirm = root->findChild<QObject *>(QStringLiteral("confirmMediaDeletion"));
+        auto *filter = quickItemByName(root, QStringLiteral("mediaFilter"));
+        auto *select = quickItemByName(root, QStringLiteral("selectUnusedMedia"));
+        auto *remove = quickItemByName(root, QStringLiteral("removeUnusedMedia"));
+        auto *list = quickItemByName(root, QStringLiteral("mediaOwnersList"));
+        QVERIFY(confirm && filter && select && remove && list);
+        QTRY_COMPARE(list->property("count").toInt(), 5);
+        QTRY_VERIFY(list->property("currentItem").value<QQuickItem *>());
+        auto *first = list->property("currentItem").value<QQuickItem *>();
+        QVERIFY(first);
+        auto *view = quickItemByName(first, QStringLiteral("viewOwnedMedia"));
+        QVERIFY(view && view->isVisible() && view->isEnabled());
+        QVERIFY(QMetaObject::invokeMethod(view, "clicked"));
+        QCOMPARE(cleanup->property("opened").toString(), QStringLiteral("playable"));
+        QVERIFY(filter->setProperty("currentIndex", 3));
+        QTRY_COMPARE(list->property("count").toInt(), 3);
+        QVERIFY(QMetaObject::invokeMethod(select, "clicked"));
+        QTRY_VERIFY(remove->isEnabled());
+        QVERIFY(QMetaObject::invokeMethod(remove, "clicked"));
+        QTRY_VERIFY(confirm->property("visible").toBool());
+        QVERIFY(cleanup->property("removed").toString().isEmpty());
+        QVERIFY(QMetaObject::invokeMethod(confirm, "accept"));
+        QCOMPARE(cleanup->property("removed").toString(), QStringLiteral("damaged"));
+        QVERIFY(filter->setProperty("currentIndex", 1));
+        QTRY_COMPARE(list->property("count").toInt(), 2);
+        QVERIFY(!remove->isEnabled());
+        QVERIFY(!select->isEnabled());
+    }
+
     void mediaOwnerDetailsStayVisibleAfterResize()
     {
         QQuickView quick;
@@ -317,8 +389,10 @@ private slots:
         auto *list = quickItemByName(root, QStringLiteral("mediaOwnersList"));
         QVERIFY(list);
         QTRY_VERIFY(list->width() > 0);
-        const QVariantMap row { { QStringLiteral("source"), QStringLiteral("jingle") },
-                                { QStringLiteral("title"), QStringLiteral("Recording") },
+        const QVariantMap publication { { "source", "jingle" }, { "title", "publication-uuid" },
+                                        { "note", "note-uuid" }, { "noteTitle", "Recording" },
+                                        { "storageName", "Personal XMPP" }, { "kind", "attachment" } };
+        const QVariantMap row { { QStringLiteral("owners"), QVariantList { publication } },
                                 { QStringLiteral("name"), QStringLiteral("voice.wav") },
                                 { QStringLiteral("kind"), QStringLiteral("blob") },
                                 { QStringLiteral("identity"), QString(64, QLatin1Char('a')) } };
@@ -333,6 +407,25 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(details, "selectAll"));
         QCOMPARE(details->property("selectedText").toString(), details->property("text").toString());
         QVERIFY(QMetaObject::invokeMethod(details, "deselect"));
+        auto *usage = quickItemByName(list, QStringLiteral("showMediaUsage"));
+        auto *technical = quickItemByName(list, QStringLiteral("showMediaIdentifiers"));
+        auto *identifier = quickItemByName(list, QStringLiteral("mediaFileId"));
+        QVERIFY(usage && technical && identifier);
+        QVERIFY(usage->setProperty("checked", true));
+        QTRY_VERIFY(quickItemByName(list, QStringLiteral("mediaUsageDescription")));
+        const auto title = quickItemByName(list, QStringLiteral("mediaUsageTitle"));
+        const auto description = quickItemByName(list, QStringLiteral("mediaUsageDescription"));
+        QVERIFY(title && description);
+        const auto text = title->property("text").toString() + description->property("text").toString();
+        QVERIFY(text.contains(QStringLiteral("Jingle")));
+        QVERIFY(text.contains(QStringLiteral("Personal XMPP")));
+        QVERIFY(text.contains(QStringLiteral("Recording")));
+        QVERIFY(!text.contains(QStringLiteral("uuid")));
+        QVERIFY(!identifier->isVisible());
+        QVERIFY(technical->setProperty("checked", true));
+        QTRY_VERIFY(identifier->isVisible());
+        QVERIFY(usage->setProperty("checked", false));
+        QTRY_VERIFY(!identifier->isVisible());
         for (int width : { 900, 360, 900 }) {
             quick.resize(width, 700);
             QTRY_COMPARE(root->width(), qreal(width));

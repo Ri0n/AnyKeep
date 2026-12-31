@@ -13,6 +13,8 @@
 #include <QDir>
 #include <QMetaObject>
 #include <QLocale>
+#include <QMimeDatabase>
+#include <QUuid>
 #include <QLoggingCategory>
 
 #include <algorithm>
@@ -77,6 +79,130 @@ namespace {
         if ((!complete || missing) && error.isEmpty())
             error = MediaGarbageCollector::tr("A local publication or recovery manifest could not be read.");
         return error;
+    }
+    // One managed file can have several attachment UUIDs and multiple
+    // owners. A poster or a partial cache is a distinct physical object.
+    QVariantList fileCards(const LocalMediaCollectionResult &result, const QVariantList &rows,
+                           const QList<MediaListModel::Entry> &entries,
+                           const QHash<QString, QString> &storageNames)
+    {
+        QMap<QString, QVariantMap> cards;
+        QHash<QPair<QString, QString>, QString> noteTitles;
+        QHash<QString, QString> byAttachment;
+        QHash<QString, QString> byToken;
+        QSet<QString> ambiguous;
+        QHash<QString, bool> available;
+        for (const auto &entry : entries)
+            available.insert(entry.token, entry.localAvailable);
+        for (const auto &file : result.files) {
+            const auto values = file.toMap();
+            cards.insert(values.value("id").toString(), values);
+        }
+        for (const auto &value : rows) {
+            const auto row = value.toMap();
+            const auto attachment = row.value("attachmentId").toString();
+            const auto kind = row.value("kind").toString();
+            const auto token = row.value("mediaToken").toString();
+            const auto identity = row.value("identity").toString();
+            const auto storage = row.value("storageId").toString();
+            const auto note = row.value("actionNoteId").toString();
+            if (!storage.isEmpty() && !note.isEmpty() && row.value("source").toString().startsWith(QLatin1String("cache:")))
+                noteTitles.insert({storage, note}, row.value("title").toString());
+            if (kind == QLatin1String("blob")) {
+                if (!token.isEmpty())
+                    byToken.insert(token, identity);
+                if (!attachment.isEmpty()) {
+                    if (byAttachment.contains(attachment) && byAttachment.value(attachment) != identity)
+                        ambiguous.insert(attachment);
+                    byAttachment.insert(attachment, identity);
+                }
+            } else if (kind == QLatin1String("partial") && !token.isEmpty()
+                       && cards.contains(QStringLiteral("partial:") + identity) && !byToken.contains(token)) {
+                byToken.insert(token, QStringLiteral("partial:") + identity);
+            }
+        }
+        QHash<QString, QVariantList> owners;
+        QHash<QString, QSet<QString>> seen;
+        QMimeDatabase mime;
+        for (const auto &value : rows) {
+            const auto row = value.toMap();
+            const auto kind = row.value("kind").toString();
+            const auto identity = row.value("identity").toString();
+            const auto attachment = row.value("attachmentId").toString();
+            const auto token = row.value("mediaToken").toString();
+            const auto ref = result.ownerMedia.value(token);
+            QString id = identity;
+            if (kind == QLatin1String("attachment")) {
+                id = byToken.value(token);
+                if (id.isEmpty() && !ambiguous.contains(attachment))
+                    id = byAttachment.value(attachment);
+                if (id.isEmpty())
+                    id = QStringLiteral("attachment:") + identity;
+            } else if (kind != QLatin1String("blob") && kind != QLatin1String("poster")) {
+                id = kind + QLatin1Char(':') + identity;
+                // A provider may mark an expected cache before downloading any chunks.
+                if (kind == QLatin1String("partial") && !cards.contains(id) && !token.isEmpty())
+                    continue;
+            }
+            auto &card = cards[id];
+            card["id"] = id;
+            card["used"] = true;
+            card["removable"] = false;
+            if (!card.contains("state"))
+                card["state"] = QStringLiteral("reference");
+            if (kind == QLatin1String("poster"))
+                card["poster"] = true;
+            if (!row.value("name").toString().isEmpty() && !card.contains("name"))
+                card["name"] = row.value("name");
+            if (ref.isValid()) {
+                if (!card.contains("mediaToken") || available.value(token)) {
+                    card["mediaToken"] = token;
+                    card["name"] = MediaListModel::fileName(ref);
+                    card["mime"] = ref.mediaType;
+                    card["logicalSize"] = ref.size;
+                    card["icon"] = mime.mimeTypeForName(ref.mediaType).iconName();
+                }
+                if (!ref.remoteData.isEmpty())
+                    card["remoteToken"] = token;
+                if (available.value(token))
+                    card["available"] = true;
+            }
+            const auto key = QStringList { row.value("source").toString(), row.value("storageId").toString(),
+                row.value("note").toString(), row.value("actionNoteId").toString(), attachment,
+                row.value("title").toString() }.join(QChar(0));
+            if (!seen[id].contains(key)) {
+                seen[id].insert(key);
+                auto owner = row;
+                const auto storage = row.value("storageId").toString();
+                owner["storageName"] = storageNames.value(storage);
+                // The journal stores a publication ID in title. Only resolve
+                // the note name from the same storage instance and note ID.
+                if (row.value("source") == QStringLiteral("jingle"))
+                    owner["noteTitle"] = noteTitles.value({storage, row.value("actionNoteId").toString()});
+                owners[id].append(owner);
+            }
+        }
+        QVariantList files;
+        for (auto &card : cards) {
+            const auto id = card.value("id").toString();
+            card["owners"] = owners.value(id);
+            if (card.value("state") == QStringLiteral("reference")) {
+                if (card.value("available").toBool())
+                    card["state"] = QStringLiteral("available");
+                else if (card.contains("remoteToken"))
+                    card["state"] = QStringLiteral("remote");
+                else if (card.contains("mediaToken") || card.contains("poster")) {
+                    card["problem"] = true;
+                    card["state"] = QStringLiteral("missing");
+                }
+            } else if (card.value("partial").toBool() && card.value("available").toBool()) {
+                card["state"] = QStringLiteral("cached");
+            }
+            if (card.value("removable").toBool())
+                card["removalToken"] = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            files.append(card);
+        }
+        return files;
     }
 } // namespace
 
@@ -173,8 +299,35 @@ void MediaGarbageCollector::clean()
 
 void MediaGarbageCollector::inspectOwnership()
 {
-    if (!backgroundSuspended_ && !busy())
-        begin(Mode::Inspect);
+    if (backgroundSuspended_ || busy())
+        return;
+    inventory_ = {};
+    begin(Mode::Inspect);
+}
+
+void MediaGarbageCollector::verifyMedia()
+{
+    if (backgroundSuspended_ || busy())
+        return;
+    inventory_ = {};
+    inventory_.verifyAll = true;
+    begin(Mode::Inspect);
+}
+
+void MediaGarbageCollector::removeUnused(const QStringList &tokens)
+{
+    if (backgroundSuspended_ || busy() || tokens.isEmpty())
+        return;
+    MediaInventoryRequest request;
+    request.verifyAll = inventory_.verifyAll;
+    for (const auto &token : tokens) {
+        const auto id = removalIds_.value(token);
+        if (id.isEmpty() || !candidates_.contains(id))
+            return;
+        request.selected.insert(id, candidates_.value(id));
+    }
+    inventory_ = std::move(request);
+    begin(Mode::Inspect);
 }
 
 void MediaGarbageCollector::begin(Mode mode)
@@ -182,7 +335,10 @@ void MediaGarbageCollector::begin(Mode mode)
     mode_ = mode;
     const bool inspection = mode == Mode::Inspect;
     if (inspection) {
-        ownershipStatus_ = tr("Inspecting media ownership…");
+        removalIds_.clear();
+        candidates_.clear();
+        ownershipStatus_ = !inventory_.selected.isEmpty() ? tr("Rechecking selected files…")
+            : inventory_.verifyAll ? tr("Verifying encrypted files…") : tr("Inspecting media ownership…");
         emit ownershipChanged();
         emit changed();
     } else {
@@ -237,7 +393,13 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
     auto rows = std::make_shared<QVariantList>();
     auto entries = std::make_shared<QList<MediaListModel::Entry>>();
     const bool inspection = mode_ == Mode::Inspect;
-    worker_ = QThread::create([this, result, rows, entries, inspection, profile, key = std::move(key), providers = std::move(providers), cachedFactories] {
+    QHash<QString, QString> storageNames;
+    if (inspection) {
+        for (const auto &storage : NoteManager::instance()->storages(true))
+            storageNames.insert(storage->systemName(), storage->name());
+    }
+    worker_ = QThread::create([this, result, rows, entries, inspection, inventory = inventory_, profile,
+                               key = std::move(key), providers = std::move(providers), cachedFactories, storageNames] {
         const auto activity = [this](const QString &message) {
             const auto timestamp = ActivityLog::timestamp();
             QMetaObject::invokeMethod(this, [this, message, timestamp] { appendActivity(message, timestamp); },
@@ -253,7 +415,8 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
                 return std::any_of(providers.cbegin(), providers.cend(), [&](const Provider &provider) {
                     return provider.markRemote && provider.markRemote(reference, marked);
                 });
-            }, inspection ? std::function<void(const QString &)>{} : activity, std::move(inspect));
+            }, inspection ? std::function<void(const QString &)>{} : activity, std::move(inspect),
+            inspection ? &inventory : nullptr);
         if (inspection && !result->interrupted && result->error.isEmpty()) {
             QSet<QString> seen;
             for (const auto &value : *rows) {
@@ -264,6 +427,7 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
                 seen.insert(token);
                 entries->append({token, *it, bool(MediaListModel::localSource(*it, cachedFactories))});
             }
+            result->files = fileCards(*result, *rows, *entries, storageNames);
         }
     });
     worker_->setParent(this);
@@ -288,8 +452,10 @@ void MediaGarbageCollector::prepare(QByteArray key, QList<PrepareProvider> pendi
 void MediaGarbageCollector::finishInspection(const LocalMediaCollectionResult &result, QVariantList rows)
 {
     mode_ = Mode::Idle;
-    if (result.interrupted || !result.error.isEmpty())
+    if (result.interrupted || !result.error.isEmpty()) {
         ownership_.clear();
+        files_.clear();
+    }
     if (result.interrupted)
         ownershipStatus_ = tr("Media changed during inspection. Refresh to try again.");
     else if (!result.error.isEmpty()) {
@@ -297,8 +463,27 @@ void MediaGarbageCollector::finishInspection(const LocalMediaCollectionResult &r
         ownershipStatus_ = tr("Ownership inspection could not be completed. See the cleanup log for details.");
     } else {
         ownership_ = std::move(rows);
-        ownershipStatus_ = tr("Snapshot: %1 — %2 ownership entries.")
-                               .arg(ActivityLog::timestamp()).arg(ownership_.size());
+        files_ = result.files;
+        candidates_ = result.candidates;
+        qint64 bytes = 0;
+        int problems = 0;
+        for (const auto &value : std::as_const(files_)) {
+            const auto card = value.toMap();
+            bytes += card.value("bytes").toLongLong();
+            problems += card.value("problem").toBool();
+            if (card.contains("removalToken"))
+                removalIds_.insert(card.value("removalToken").toString(), card.value("id").toString());
+        }
+        ownershipStatus_ = tr("%1 entries · %2 on disk · %3 problems")
+                               .arg(files_.size()).arg(QLocale().formattedDataSize(bytes)).arg(problems);
+    }
+    if (!inventory_.selected.isEmpty()) {
+        const auto summary = tr("Removed %1 · skipped %2 · freed %3")
+            .arg(result.removed).arg(inventory_.selected.size() - result.removed)
+            .arg(QLocale().formattedDataSize(result.reclaimedBytes));
+        ownershipStatus_ = summary + QLatin1Char('\n') + ownershipStatus_;
+        appendActivity(summary);
+        inventory_.selected.clear();
     }
     emit ownershipChanged();
     emit changed();

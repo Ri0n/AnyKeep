@@ -175,7 +175,7 @@ void MobileEditorPlatformBackend::saveAttachmentAs(const QString &url)
         return;
     }
     auto held = *reference;
-    LocalMediaStore::retain(held);
+    LocalMediaStore::retain(held, QStringLiteral("export"));
     requestMediaExport(held, [held] { return MediaListModel::localSource(held); });
 }
 

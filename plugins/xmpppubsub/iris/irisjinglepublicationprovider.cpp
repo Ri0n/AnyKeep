@@ -711,6 +711,7 @@ IrisJinglePublicationProvider::PrepareResult IrisJinglePublicationProvider::prep
 
     const auto old    = capabilities_.value(capability.publicationId);
     const bool hadOld = capabilities_.contains(capability.publicationId);
+    LocalMediaStore::retain(capability.reference, QStringLiteral("jingle"), capability.publicationId);
     capabilities_.insert(capability.publicationId, capability);
     if (!persist()) {
         if (hadOld)
@@ -1314,7 +1315,7 @@ bool IrisJinglePublicationProvider::load()
     // A node change does not retire its durable publications. Keep all records
     // in the journal while registering only the currently configured node.
     for (auto &capability : loaded)
-        LocalMediaStore::retain(capability.reference);
+        LocalMediaStore::retain(capability.reference, QStringLiteral("jingle"), capability.publicationId);
     capabilities_ = std::move(loaded);
     return true;
 }

@@ -17,7 +17,7 @@ namespace AnyKeep {
 
 class PluginHostInterface;
 
-class BaseIntegrationTray : public TrayImpl {
+class Q_DECL_HIDDEN BaseIntegrationTray : public TrayImpl {
     Q_OBJECT
 
     friend class BaseIntegration;

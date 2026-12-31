@@ -193,7 +193,7 @@ DraftStoreResult<DraftRecord> FileDraftStore::load(const QUuid &id) const
     auto record = readRecord(path, id);
     if (record) {
         for (auto &reference : record.value.media)
-            LocalMediaStore::retain(reference);
+            LocalMediaStore::retain(reference, QStringLiteral("draft"));
     }
     return record;
 }

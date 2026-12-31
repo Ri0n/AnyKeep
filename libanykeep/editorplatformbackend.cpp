@@ -1013,7 +1013,7 @@ void EditorPlatformBackend::exportMediaCopy(MediaReference reference, MediaSourc
             return;
         }
     }
-    LocalMediaStore::retain(reference);
+    LocalMediaStore::retain(reference, QStringLiteral("export"));
     mediaExportBusy_ = true;
     mediaExportError_.clear();
     emit                                  mediaExportChanged();

@@ -60,12 +60,22 @@ private:
     bool                           keepPartial_ { false };
 };
 
+// A removal request only accepts fingerprints produced by a previous inventory.
+// No filesystem paths or deletion permissions come from the UI.
+struct MediaInventoryRequest {
+    bool verifyAll = false;
+    QHash<QString, QByteArray> selected;
+};
+
 struct ANYKEEP_EXPORT LocalMediaCollectionResult {
     qint64                         reclaimedBytes { 0 };
     QString                        error;
     bool                           interrupted { false };
     qint64                         nextEligibleMs { -1 };
     QHash<QString, MediaReference> ownerMedia {};
+    QVariantList files {};
+    QHash<QString, QByteArray> candidates {};
+    int removed = 0;
 };
 
 struct ANYKEEP_EXPORT LocalMediaResult {
@@ -122,6 +132,8 @@ public:
     // Protect in-process snapshots and I/O across queued callbacks. Repeated
     // copies share one lease. Refresh the lease when the identities change.
     static void retain(MediaReference &reference);
+    // A distinct consumer gets its own lease, without relabelling other copies.
+    static void retain(MediaReference &reference, const QString &purpose, const QString &publicationId = {});
     // A manifest transaction can move a root between two files. A scan begun
     // before the transaction must not sweep based on a mixed snapshot.
     static std::shared_ptr<const LocalMediaUse> beginManifestChange();
@@ -134,7 +146,8 @@ public:
                                               std::chrono::seconds                 grace      = GarbageGracePeriod,
                                               MarkRemoteMedia                      markRemote = {},
                                               std::function<void(const QString &)> activity   = {},
-                                              std::function<void(QVariantList)>    inspect    = {}) const;
+                                              std::function<void(QVariantList)>    inspect    = {},
+                                              const MediaInventoryRequest         *inventory = nullptr) const;
 
     // Resolve the keychain-backed encryption key on the application thread.
     // Image providers may call data() from a worker thread, so the first

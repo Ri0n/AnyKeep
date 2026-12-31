@@ -27,7 +27,7 @@ class MediaPlaybackSession::Impl {
 public:
     Impl(MediaPlaybackSession *q, const MediaReference &value) : owner(q), reference(value)
     {
-        LocalMediaStore::retain(reference);
+        LocalMediaStore::retain(reference, QStringLiteral("playback"));
     }
 
 #if defined(ANYKEEP_MULTIMEDIA_AVAILABLE) && QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)

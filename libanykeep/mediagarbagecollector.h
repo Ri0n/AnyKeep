@@ -22,6 +22,7 @@ class ANYKEEP_EXPORT MediaGarbageCollector final : public QObject {
     Q_PROPERTY(QString status READ status NOTIFY changed)
     Q_PROPERTY(QString activityLog READ activityLog NOTIFY activityLogChanged)
     Q_PROPERTY(QVariantList ownership READ ownership NOTIFY ownershipChanged)
+    Q_PROPERTY(QVariantList files READ files NOTIFY ownershipChanged)
     Q_PROPERTY(QString ownershipStatus READ ownershipStatus NOTIFY ownershipChanged)
     Q_PROPERTY(MediaListModel *mediaModel READ mediaModel CONSTANT)
 
@@ -48,6 +49,9 @@ public:
     void             schedule();
     Q_INVOKABLE void clean();
     Q_INVOKABLE void inspectOwnership();
+    Q_INVOKABLE void verifyMedia();
+    Q_INVOKABLE void removeUnused(const QStringList &tokens);
+    QVariantList files() const { return files_; }
     MediaListModel *mediaModel() { return &mediaModel_; }
     QVariantList ownership() const { return ownership_; }
     QString ownershipStatus() const { return ownershipStatus_; }
@@ -82,6 +86,10 @@ private:
     QString                         status_;
     ActivityLog                     activityLog_;
     QVariantList                    ownership_;
+    QVariantList                    files_;
+    MediaInventoryRequest           inventory_;
+    QHash<QString, QByteArray>      candidates_;
+    QHash<QString, QString>         removalIds_;
     QString                         ownershipStatus_;
     MediaListModel mediaModel_ { this };
 };
