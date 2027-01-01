@@ -45,6 +45,7 @@ public:
                                                   const SpeechRecognitionRequest &request) override;
 
     bool downloading() const { return download_ != nullptr; }
+    double downloadFraction() const { return downloadFraction_; }
     QString downloadStatus() const { return downloadStatus_; }
     void startDownload(const QString &modelId);
     void cancelDownload();
@@ -59,6 +60,7 @@ private:
     QNetworkAccessManager network_;
     SpeechRecognitionJob *download_ = nullptr;
     QString downloadStatus_;
+    double downloadFraction_ = -1;
     bool active_ = false;
 };
 

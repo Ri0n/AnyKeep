@@ -53,6 +53,8 @@ public:
 
     static QString downloadLabel(const Model &model) { return tr("Downloading %1…").arg(model.label); }
 
+    double downloadFraction() const { return downloadFraction_; }
+
     ~Job() override
     {
         cancel();
@@ -151,8 +153,13 @@ private:
         emit statusChanged(downloadLabel(model_));
         connect(reply_, &QIODevice::readyRead, this, &Job::drain);
         connect(reply_, &QNetworkReply::downloadProgress, this, [this](qint64 received, qint64 total) {
-            if (total > 0 && received >= 0)
+            if (total > 0 && received >= 0) {
+                downloadFraction_ = qMin(1.0, double(received) / double(total));
                 emit statusChanged(tr("Downloading %1 — %2%").arg(model_.label).arg(received * 100 / total));
+            } else if (downloadFraction_ >= 0) {
+                downloadFraction_ = -1;
+                emit statusChanged(downloadLabel(model_));
+            }
         });
         connect(reply_, &QNetworkReply::finished, this, [this] {
             if (!reply_ || reply_->error() != QNetworkReply::NoError
@@ -263,6 +270,7 @@ private:
     std::unique_ptr<QSaveFile> output_;
     QCryptographicHash digest_ { QCryptographicHash::Sha256 };
     QPointer<QThread> worker_;
+    double downloadFraction_ = -1;
     bool downloadOnly_ = false;
     bool attemptedDownload_ = false;
     bool stopped_ = false;
@@ -285,9 +293,13 @@ public:
         addField({ QStringLiteral("installed"), tr("Downloaded models"), {}, ReadOnly });
         status_ = plugin->downloadStatus();
         refreshModels();
-        connect(plugin, &LocalWhisperPlugin::downloadProgress, this, &Preferences::setStatus);
+        connect(plugin, &LocalWhisperPlugin::downloadProgress, this, [this](const QString &status) {
+            setStatus(status);
+            emit dataChanged(index(ModelRow), index(ModelRow), { FieldProgressRole });
+        });
         connect(plugin, &LocalWhisperPlugin::downloadChanged, this, [this] {
             setStatus(plugin_->downloadStatus());
+            emit dataChanged(index(ModelRow), index(ModelRow), { FieldProgressRole });
             refreshModels();
         });
         connect(this, &SettingsController::fieldActionRequested, this, [this](int row) {
@@ -327,6 +339,8 @@ public:
 
     QVariant data(const QModelIndex &idx, int role) const override
     {
+        if (idx.row() == ModelRow && role == FieldProgressRole && plugin_ && plugin_->downloading())
+            return plugin_->downloadFraction();
         if (idx.row() == ModelRow && role == FieldActionRole) {
             const auto *model = selected();
             const bool installed = model && installed_.contains(model->label);
@@ -427,9 +441,12 @@ void LocalWhisperPlugin::startDownload(const QString &modelId)
     const auto model = LocalSpeech::byId(modelId);
     if (model.id != modelId || QFileInfo(model.path()).isFile())
         return;
-    download_ = new Job(this, &network_, model);
+    auto *job = new Job(this, &network_, model);
+    download_ = job;
+    downloadFraction_ = -1;
     downloadStatus_ = Job::downloadLabel(model);
-    connect(download_, &SpeechRecognitionJob::statusChanged, this, [this](const QString &status) {
+    connect(job, &SpeechRecognitionJob::statusChanged, this, [this, job](const QString &status) {
+        downloadFraction_ = job->downloadFraction();
         downloadStatus_ = status;
         emit downloadProgress(status);
     });

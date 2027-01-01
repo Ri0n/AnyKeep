@@ -639,6 +639,20 @@ private slots:
         auto *usage = quickItemByName(formItem, QStringLiteral("settingsFieldEditor-3"));
         QVERIFY(usage);
         QVERIFY(usage->property("textFormat").toInt() != 0);
+
+        const auto progress = [&] { return quickItemByName(formItem, QStringLiteral("settingsFieldProgress-1")); };
+        QVERIFY(!progress());
+        controller.setProgress(-1.0);
+        QTRY_VERIFY(progress());
+        QPointer<QQuickItem> bar = progress();
+        QVERIFY(bar->property("indeterminate").toBool());
+        controller.setProgress(0.0);
+        QTRY_VERIFY(bar && !bar->property("indeterminate").toBool());
+        controller.setProgress(0.42);
+        QTRY_COMPARE(bar->property("value").toDouble(), 0.42);
+        controller.setProgress({});
+        QTRY_VERIFY(!progress());
+        QVERIFY(!controller.dirty());
     }
 
     void genericSettingsFormCanShowOnlySelectedFields()

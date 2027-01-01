@@ -32,6 +32,7 @@ public:
         PlaceholderRole,
         RestartRequiredRole,
         FieldActionRole, // Optional map with text and enabled for a non-persistent action.
+        FieldProgressRole, // Invalid when idle, negative for unknown total, otherwise a fraction in [0, 1].
     };
     Q_ENUM(Role)
 

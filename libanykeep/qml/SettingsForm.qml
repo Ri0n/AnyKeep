@@ -49,6 +49,7 @@ Flickable {
                 required property string placeholder
                 required property bool restartRequired
                 required property var fieldAction
+                required property var fieldProgress
 
                 Layout.fillWidth: true
                 visible: root.includedIndices.length === 0
@@ -126,6 +127,18 @@ Flickable {
                     wrapMode: TextEdit.Wrap
                     background: null
                     selectByMouse: true
+                }
+
+                Loader {
+                    Layout.fillWidth: true
+                    active: typeof fieldDelegate.fieldProgress === "number"
+                    visible: active
+                    sourceComponent: ProgressBar {
+                        objectName: "settingsFieldProgress-" + fieldDelegate.index
+                        Accessible.name: fieldDelegate.label
+                        indeterminate: fieldDelegate.fieldProgress < 0
+                        value: Math.max(0, fieldDelegate.fieldProgress ?? 0)
+                    }
                 }
 
                 Loader {

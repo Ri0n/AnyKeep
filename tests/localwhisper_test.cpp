@@ -70,6 +70,8 @@ private slots:
         if (!QFileInfo(target.path()).isFile()) {
             // Cancel before the queued start so no network request is made.
             form->fieldActionRequested(0);
+            const auto fraction = [&] { return form->index(0).data(SettingsController::FieldProgressRole); };
+            QCOMPARE(fraction().toDouble(), -1.0);
             const auto cancel = action();
             QVERIFY(cancel != idle);
             QPointer<SpeechRecognitionJob> transfer = instance->findChild<SpeechRecognitionJob *>();
@@ -83,6 +85,7 @@ private slots:
             QCOMPARE(form->value(QStringLiteral("model")).toString(), initial);
             QVERIFY(!form->dirty());
             QCOMPARE(action(), cancel);
+            QCOMPARE(fraction().toDouble(), -1.0);
             QCOMPARE(form->index(0).data(SettingsController::DescriptionRole).toString(), progress);
             QCOMPARE(instance->findChildren<SpeechRecognitionJob *>().size(), 1);
             transfer->statusChanged(QStringLiteral("57%"));
@@ -91,6 +94,7 @@ private slots:
             form->fieldActionRequested(0);
             QCoreApplication::processEvents();
             QCOMPARE(action(), idle);
+            QVERIFY(!fraction().isValid());
             QVERIFY(!QFileInfo(target.path()).exists());
 
             // Simulate another job completing while the form still shows Download.

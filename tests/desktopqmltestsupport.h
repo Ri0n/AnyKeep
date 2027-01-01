@@ -371,7 +371,22 @@ public:
 };
 
 class SettingsFormTestController final : public SettingsController {
+    QVariant progress_;
+
 public:
+    QVariant data(const QModelIndex &idx, int role = Qt::DisplayRole) const override
+    {
+        if (idx.row() == 1 && role == FieldProgressRole)
+            return progress_;
+        return SettingsController::data(idx, role);
+    }
+
+    void setProgress(const QVariant &progress)
+    {
+        progress_ = progress;
+        emit dataChanged(index(1), index(1), { FieldProgressRole });
+    }
+
     SettingsFormTestController()
     {
         addField(
