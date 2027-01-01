@@ -1,18 +1,16 @@
 #include "localwhisperplugin.h"
 #include "models.h"
+#include "common/modeldownload.h"
 #include "settingscontroller.h"
 #include "speechpcm.h"
 
 #include <QAudioDecoder>
 #include <QBuffer>
 #include <QCoreApplication>
-#include <QCryptographicHash>
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
-#include <QNetworkReply>
-#include <QSaveFile>
 #include <QSettings>
 #include <QThread>
 #include <QTimer>
@@ -71,14 +69,7 @@ public:
         stopped_ = true;
         if (decoder_)
             decoder_->stop();
-        if (reply_) {
-            auto *reply = reply_.data();
-            reply_.clear();
-            reply->disconnect(this);
-            reply->abort();
-            reply->deleteLater();
-        }
-        output_.reset();
+        transfer_.cancel();
         if (worker_)
             worker_->requestInterruption();
     }
@@ -142,21 +133,12 @@ private:
 
     void download()
     {
-        if (!QDir().mkpath(QFileInfo(model_.path()).absolutePath()))
-            return fail(tr("Cannot create the speech model folder."));
-        output_ = std::make_unique<QSaveFile>(model_.path());
-        if (!output_->open(QIODevice::WriteOnly))
-            return fail(tr("Cannot save the speech model."));
         attemptedDownload_ = true;
-        QNetworkRequest request(model_.url());
-        request.setTransferTimeout(60000);
-        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-        request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
-        reply_ = network_->get(request);
-        reply_->setReadBufferSize(512 * 1024);
         emit statusChanged(downloadLabel(model_));
-        connect(reply_, &QIODevice::readyRead, this, &Job::drain);
-        connect(reply_, &QNetworkReply::downloadProgress, this, [this](qint64 received, qint64 total) {
+        if (stopped_)
+            return;
+        transfer_.start(*network_, model_.url(), model_.path(), model_.maxBytes, model_.sha256,
+                        [this](qint64 received, qint64 total) {
             if (total > 0 && received >= 0) {
                 downloadFraction_ = qMin(1.0, double(received) / double(total));
                 emit statusChanged(tr("Downloading %1 — %2%").arg(model_.label).arg(received * 100 / total));
@@ -164,21 +146,14 @@ private:
                 downloadFraction_ = -1;
                 emit statusChanged(downloadLabel(model_));
             }
-        });
-        connect(reply_, &QNetworkReply::finished, this, [this] {
-            if (!reply_ || reply_->error() != QNetworkReply::NoError
-                || reply_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200)
-                return fail(tr("Model download failed. Check the connection and try again."));
-            drain();
-            if (stopped_)
-                return;
-            reply_->deleteLater();
-            reply_.clear();
-            if (digest_.result().toHex() != model_.sha256)
-                return fail(tr("The downloaded model failed verification."));
-            if (!output_->commit())
-                return fail(tr("Cannot save the speech model."));
-            output_.reset();
+        }, [this](ModelDownload::Result result) {
+            switch (result) {
+            case ModelDownload::FolderError: return fail(tr("Cannot create the speech model folder."));
+            case ModelDownload::WriteError: return fail(tr("Cannot save the speech model."));
+            case ModelDownload::NetworkError: return fail(tr("Model download failed. Check the connection and try again."));
+            case ModelDownload::DigestError: return fail(tr("The downloaded model failed verification."));
+            case ModelDownload::Saved: break;
+            }
             if (downloadOnly_) {
                 stopped_ = true;
                 emit finished({});
@@ -186,17 +161,6 @@ private:
             }
             recognize();
         });
-    }
-
-    void drain()
-    {
-        while (reply_ && reply_->bytesAvailable() > 0) {
-            const auto data = reply_->read(256 * 1024);
-            if (data.isEmpty() || output_->pos() + data.size() > model_.maxBytes
-                || output_->write(data) != data.size())
-                return fail(tr("Cannot save the speech model."));
-            digest_.addData(data);
-        }
     }
 
     static Result run(const Model &model, const QVector<float> &samples, const QByteArray &language,
@@ -282,9 +246,7 @@ private:
     QVector<float> samples_;
     QBuffer source_;
     QAudioDecoder *decoder_ = nullptr;
-    QPointer<QNetworkReply> reply_;
-    std::unique_ptr<QSaveFile> output_;
-    QCryptographicHash digest_ { QCryptographicHash::Sha256 };
+    ModelDownload transfer_;
     QPointer<QThread> worker_;
     double downloadFraction_ = -1;
     bool downloadOnly_ = false;

@@ -798,6 +798,17 @@ SpeechRecognitionProviderInterface *PluginManager::speechRecognitionProvider() c
     return nullptr;
 }
 
+QObject *PluginManager::punctuationProvider() const
+{
+    const auto ids = pluginsIds();
+    for (const auto &id : ids) {
+        const auto pd = plugins.value(id);
+        if (pd && pd->loadStatus == LS_Initialized && castInterface<PunctuationProviderInterface>(pd))
+            return pd->instance;
+    }
+    return nullptr;
+}
+
 void PluginManager::updateMetadata()
 {
     for (auto it = plugins.cbegin(); it != plugins.cend(); ++it)

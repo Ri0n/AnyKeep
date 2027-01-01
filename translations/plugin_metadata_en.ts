@@ -123,6 +123,16 @@
             <extracomment>xmpp_pubsub_storage plugin description</extracomment>
             <translation type="unfinished" />
         </message>
+        <message id="plugin.punctuation.name">
+            <source>Local punctuation</source>
+            <extracomment>punctuation plugin name</extracomment>
+            <translation>Local punctuation</translation>
+        </message>
+        <message id="plugin.punctuation.description">
+            <source>Restore punctuation in Russian speech on this device</source>
+            <extracomment>punctuation plugin description</extracomment>
+            <translation>Restore punctuation in Russian speech on this device</translation>
+        </message>
         <message id="plugin.yandex.name">
             <source>Yandex</source>
             <extracomment>yandex plugin name</extracomment>

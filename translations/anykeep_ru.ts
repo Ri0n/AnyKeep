@@ -3609,6 +3609,10 @@ User: %2</source>
 </context>
 <context>
     <name>AnyKeep::SpeechRecognitionController</name>
+    <message>
+        <source>Restoring punctuation…</source>
+        <translation>Восстановление пунктуации…</translation>
+    </message>
     <message numerus="yes">
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="34"/>
         <source>%n second(s) left</source>
@@ -10157,6 +10161,57 @@ Encryption: end-to-end, key %4</source>
     <message>
         <source>Offline speech recognition without an API key</source>
         <translation>Автономное распознавание речи без ключа API</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::PunctuationPlugin</name>
+    <message>
+        <source>Local punctuation</source>
+        <translation>Локальная пунктуация</translation>
+    </message>
+    <message>
+        <source>Restore punctuation in Russian speech on this device</source>
+        <translation>Восстановление пунктуации в русской речи на устройстве</translation>
+    </message>
+    <message>
+        <source>Downloading punctuation model…</source>
+        <translation>Загрузка модели пунктуации…</translation>
+    </message>
+    <message>
+        <source>Restores punctuation in Russian speech locally. Downloads on first use.</source>
+        <translation>Восстанавливает пунктуацию в русской речи на устройстве. Модель загрузится при первом использовании.</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>Скачано</translation>
+    </message>
+    <message>
+        <source>Not downloaded</source>
+        <translation>Не скачано</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Отменить загрузку</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Скачать</translation>
+    </message>
+    <message>
+        <source>Could not remove the punctuation model.</source>
+        <translation>Не удалось удалить модель пунктуации.</translation>
+    </message>
+    <message>
+        <source>Could not download or verify the punctuation model. Try again.</source>
+        <translation>Не удалось скачать или проверить модель пунктуации. Повторите попытку.</translation>
+    </message>
+    <message>
+        <source>Punctuation failed. Original text kept. Try downloading the model again.</source>
+        <translation>Не удалось восстановить пунктуацию. Исходный текст сохранён. Попробуйте скачать модель заново.</translation>
     </message>
 </context>
 </TS>

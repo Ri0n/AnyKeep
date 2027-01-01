@@ -256,29 +256,87 @@ void SpeechRecognitionController::finish()
     }
 
     setBusy(true, tr("Recognizing speech…"));
+    watchJob(false);
+}
+
+void SpeechRecognitionController::setPunctuationProvider(QObject *provider)
+{
+    punctuation_ = provider;
+}
+
+void SpeechRecognitionController::processDictation(const QString &text)
+{
+    if (!busy())
+        postprocess(text.trimmed(), false);
+}
+
+void SpeechRecognitionController::postprocess(const QString &text, bool attachment)
+{
+    auto *provider = qobject_cast<PunctuationProviderInterface *>(punctuation_.data());
+    if (provider && !text.isEmpty()) {
+        job_ = provider->restorePunctuation(text);
+        if (job_) {
+            watchJob(attachment, text);
+            setBusy(true, tr("Restoring punctuation…"));
+            return;
+        }
+    }
+    deliver(text, attachment);
+}
+
+void SpeechRecognitionController::watchJob(bool attachment, const QString &fallback)
+{
     const auto guard = job_;
     connect(job_, &SpeechRecognitionJob::statusChanged, this, [this, guard](const QString &message) {
         if (guard && guard == job_)
             setBusy(true, message);
     });
-    connect(job_, &SpeechRecognitionJob::finished, this, [this, guard](const QString &text) {
-        if (guard != job_)
+    connect(job_, &SpeechRecognitionJob::finished, this, [this, guard, attachment, fallback](const QString &text) {
+        if (!guard || guard != job_)
             return;
         job_->deleteLater();
         job_.clear();
-        setBusy(false);
         const QString value = text.trimmed();
-        if (!value.isEmpty())
-            emit recognizedText(value);
+        if (fallback.isEmpty())
+            postprocess(value, attachment);
+        else
+            deliver(value.isEmpty() ? fallback : value, attachment);
     });
-    connect(job_, &SpeechRecognitionJob::failed, this, [this, guard](const QString &error) {
-        if (guard != job_)
+    connect(job_, &SpeechRecognitionJob::failed, this, [this, guard, attachment, fallback](const QString &error) {
+        if (!guard || guard != job_)
             return;
         job_->deleteLater();
         job_.clear();
+        if (!fallback.isEmpty()) {
+            // Optional punctuation must never discard a successful transcription.
+            deliver(fallback, attachment);
+            return;
+        }
+        transcriptionEditor_.clear();
+        transcriptionIndex_ = QPersistentModelIndex();
         setBusy(false);
         emit operationFailed(error);
     });
+}
+
+void SpeechRecognitionController::deliver(const QString &value, bool attachment)
+{
+    const QPointer<NoteEditor>  destination      = transcriptionEditor_;
+    const QPersistentModelIndex destinationIndex = transcriptionIndex_;
+    transcriptionEditor_.clear();
+    transcriptionIndex_ = QPersistentModelIndex();
+    setBusy(false);
+    if (value.isEmpty())
+        return;
+    if (!attachment) {
+        emit recognizedText(value);
+        return;
+    }
+    const bool targetValid = destination && destinationIndex.isValid()
+        && destinationIndex.model() == destination->model()
+        && destination->model()->data(destinationIndex, NoteBlockModel::TypeRole).toInt() == NoteBlockModel::Media;
+    if (!targetValid || !destination->setMediaTranscript(destinationIndex.row(), value))
+        emit operationFailed(tr("Could not attach the transcript to the audio recording."));
 }
 
 void SpeechRecognitionController::cancel()
@@ -367,38 +425,7 @@ bool SpeechRecognitionController::transcribeAudio(int row, const QString &source
     transcriptionEditor_ = editor_;
     transcriptionIndex_  = QPersistentModelIndex(modelIndex);
     setBusy(true, tr("Transcribing audio…"));
-    const auto guard = job_;
-    connect(job_, &SpeechRecognitionJob::statusChanged, this, [this, guard](const QString &message) {
-        if (guard && guard == job_)
-            setBusy(true, message);
-    });
-    connect(job_, &SpeechRecognitionJob::finished, this, [this, guard](const QString &text) {
-        if (guard != job_)
-            return;
-        job_->deleteLater();
-        job_.clear();
-        const QPointer<NoteEditor>  destination      = transcriptionEditor_;
-        const QPersistentModelIndex destinationIndex = transcriptionIndex_;
-        transcriptionEditor_.clear();
-        transcriptionIndex_ = QPersistentModelIndex();
-        setBusy(false);
-        const QString value       = text.trimmed();
-        const bool    targetValid = destination && destinationIndex.isValid()
-            && destinationIndex.model() == destination->model()
-            && destination->model()->data(destinationIndex, NoteBlockModel::TypeRole).toInt() == NoteBlockModel::Media;
-        if (!value.isEmpty() && (!targetValid || !destination->setMediaTranscript(destinationIndex.row(), value)))
-            emit operationFailed(tr("Could not attach the transcript to the audio recording."));
-    });
-    connect(job_, &SpeechRecognitionJob::failed, this, [this, guard](const QString &error) {
-        if (guard != job_)
-            return;
-        job_->deleteLater();
-        job_.clear();
-        transcriptionEditor_.clear();
-        transcriptionIndex_ = QPersistentModelIndex();
-        setBusy(false);
-        emit operationFailed(error);
-    });
+    watchJob(true);
     return true;
 }
 

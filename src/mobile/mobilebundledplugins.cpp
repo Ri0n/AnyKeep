@@ -6,6 +6,9 @@
 #ifdef ANYKEEP_MOBILE_LOCALWHISPER
 #include "localwhisper/localwhisperplugin.h"
 #endif
+#ifdef ANYKEEP_MOBILE_PUNCTUATION
+#include "punctuation/punctuationplugin.h"
+#endif
 #include "openaiwhisperplugin.h"
 #include "yandexplugin.h"
 
@@ -49,6 +52,18 @@ void registerMobileBundledPlugins(BundledPluginRegistry &registry)
     local.loadPolicy   = PluginListSource::LP_Disabled;
     local.configurable = true;
     registry.registerFactory(local, [](QObject *parent) { return new LocalWhisperPlugin(parent); });
+#endif
+
+#ifdef ANYKEEP_MOBILE_PUNCTUATION
+    PluginListSource::Entry punctuation;
+    punctuation.id           = QStringLiteral("punctuation");
+    punctuation.name         = PunctuationPlugin::tr("Local punctuation");
+    punctuation.description  = PunctuationPlugin::tr("Restore punctuation in Russian speech on this device");
+    punctuation.versionText  = QStringLiteral("1.0.0");
+    punctuation.iconSource   = QStringLiteral("qrc:/svg/microphone.svg");
+    punctuation.loadPolicy   = PluginListSource::LP_Disabled;
+    punctuation.configurable = true;
+    registry.registerFactory(punctuation, [](QObject *parent) { return new PunctuationPlugin(parent); });
 #endif
 
     initializeGeminiResourcesForMobile();

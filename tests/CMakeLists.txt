@@ -36,6 +36,17 @@ function(add_anykeep_test target)
   register_anykeep_test(${target})
 endfunction()
 
+add_anykeep_test(punctuation_test punctuation_test.cpp)
+target_include_directories(punctuation_test PRIVATE ../plugins/punctuation)
+set_tests_properties(punctuation_test PROPERTIES LABELS "plugins")
+if(TARGET punctuation)
+  get_target_property(punctuation_type punctuation TYPE)
+  if(punctuation_type MATCHES "^(MODULE|SHARED)_LIBRARY$")
+    target_compile_definitions(punctuation_test PRIVATE PUNCTUATION_PATH="$<TARGET_FILE:punctuation>")
+    add_dependencies(punctuation_test punctuation)
+  endif()
+endif()
+
 add_anykeep_test(
   noteblockmodel_test
   noteblockmodel_test.cpp

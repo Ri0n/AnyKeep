@@ -1050,12 +1050,14 @@ void Main::showNoteManager()
                 &EditorPlatformBackend::setTitleHighlightColor);
         _pluginManager->attachEditorPlatformBackend(d->notesManagerWindow->platformBackend());
         d->notesManagerWindow->setSpeechRecognitionProvider(_pluginManager->speechRecognitionProvider());
+        d->notesManagerWindow->setPunctuationProvider(_pluginManager->punctuationProvider());
         connect(d->notesManagerWindow, &NotesManagerWindow::openNoteRequested, this, &Main::openNoteDialog);
         connect(d->notesManagerWindow, &NotesManagerWindow::operationFailed, this, &Main::notifyError);
         auto *manager = d->notesManagerWindow.data();
         connect(this, &Main::settingsUpdated, manager, [this, manager] {
             manager->platformBackend()->reloadVisualSettings();
             manager->setSpeechRecognitionProvider(_pluginManager->speechRecognitionProvider());
+            manager->setPunctuationProvider(_pluginManager->punctuationProvider());
         });
         connect(manager, &NotesManagerWindow::closeAccepted, this, [this, manager] {
             // Close is accepted inside the QML close event. Never delete the

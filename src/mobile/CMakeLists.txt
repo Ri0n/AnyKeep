@@ -253,6 +253,13 @@ endif()
 # target as well as in the bundled static libraries, so AUTOMOC never produces duplicate plugin entry symbols.
 target_compile_definitions(anykeep_mobile PRIVATE ANYKEEP_BUNDLED_PLUGIN_BUILD)
 
+if(TARGET anykeep_bundled_punctuation)
+  target_compile_definitions(anykeep_mobile PRIVATE ANYKEEP_MOBILE_PUNCTUATION)
+  target_link_libraries(anykeep_mobile PRIVATE anykeep_bundled_punctuation)
+  if(ANDROID AND ANYKEEP_ORT_LIBRARY MATCHES "\\.so$")
+    set_property(TARGET anykeep_mobile APPEND PROPERTY QT_ANDROID_EXTRA_LIBS "${ANYKEEP_ORT_LIBRARY}")
+  endif()
+endif()
 if(TARGET anykeep_bundled_localwhisper)
   target_compile_definitions(anykeep_mobile PRIVATE ANYKEEP_MOBILE_LOCALWHISPER)
   target_link_libraries(anykeep_mobile PRIVATE anykeep_bundled_localwhisper)
