@@ -129,27 +129,21 @@ Flickable {
                     selectByMouse: true
                 }
 
-                Loader {
+                ProgressBar {
                     Layout.fillWidth: true
-                    active: typeof fieldDelegate.fieldProgress === "number"
-                    visible: active
-                    sourceComponent: ProgressBar {
-                        objectName: "settingsFieldProgress-" + fieldDelegate.index
-                        Accessible.name: fieldDelegate.label
-                        indeterminate: fieldDelegate.fieldProgress < 0
-                        value: Math.max(0, fieldDelegate.fieldProgress ?? 0)
-                    }
+                    visible: typeof fieldDelegate.fieldProgress === "number"
+                    objectName: visible ? "settingsFieldProgress-" + fieldDelegate.index : ""
+                    Accessible.name: fieldDelegate.label
+                    indeterminate: visible && fieldDelegate.fieldProgress < 0
+                    value: Math.max(0, fieldDelegate.fieldProgress ?? 0)
                 }
 
-                Loader {
-                    active: !!fieldDelegate.fieldAction
-                    visible: active
-                    sourceComponent: Button {
-                        objectName: "settingsFieldAction-" + fieldDelegate.index
-                        text: fieldDelegate.fieldAction ? fieldDelegate.fieldAction.text : ""
-                        enabled: !!fieldDelegate.fieldAction && fieldDelegate.fieldAction.enabled
-                        onClicked: root.controller.fieldActionRequested(fieldDelegate.index)
-                    }
+                Button {
+                    visible: !!fieldDelegate.fieldAction
+                    objectName: visible ? "settingsFieldAction-" + fieldDelegate.index : ""
+                    text: fieldDelegate.fieldAction ? fieldDelegate.fieldAction.text : ""
+                    enabled: !!fieldDelegate.fieldAction && fieldDelegate.fieldAction.enabled
+                    onClicked: root.controller.fieldActionRequested(fieldDelegate.index)
                 }
 
                 Label {

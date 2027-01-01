@@ -1,17 +1,25 @@
 #include "llamafile/sgemm.h"
 
 #include <cpuid.h>
+#include <immintrin.h>
 
 extern "C" decltype(llamafile_sgemm) anykeep_sgemm_avx2;
 
 namespace {
+__attribute__((target("xsave"))) bool osSavesAvxState()
+{
+    // XCR0 must enable both XMM and YMM state.
+    return (_xgetbv(0) & 0x6) == 0x6;
+}
+
 bool supportsAvx2Kernel()
 {
-    // The compiler's AVX2 check includes OS support for saving YMM state.
-    // Clang does not accept "f16c" in __builtin_cpu_supports on all versions.
+    // Avoid a dependency on compiler-rt's __cpu_model in osxcross builds.
     unsigned eax, ebx, ecx, edx;
-    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma")
-        && __get_cpuid(1, &eax, &ebx, &ecx, &edx) && (ecx & bit_F16C);
+    constexpr unsigned required = bit_OSXSAVE | bit_AVX | bit_FMA | bit_F16C;
+    if (!__get_cpuid(1, &eax, &ebx, &ecx, &edx) || (ecx & required) != required)
+        return false;
+    return __get_cpuid_count(7, 0, &eax, &ebx, &ecx, &edx) && (ebx & bit_AVX2) && osSavesAvxState();
 }
 } // namespace
 
