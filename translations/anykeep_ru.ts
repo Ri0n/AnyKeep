@@ -3159,6 +3159,10 @@ User: %2</source>
         <source>Could not load note</source>
         <translation>Не удалось загрузить заметку</translation>
     </message>
+    <message>
+        <source>Cannot copy a link until the note is available in its storage.</source>
+        <translation>Ссылку можно скопировать, когда заметка станет доступна в хранилище.</translation>
+    </message>
 </context>
 <context>
     <name>AnyKeep::OpenAIWhisperPlugin</name>
@@ -8049,6 +8053,10 @@ Encryption: end-to-end, key %4</source>
         <source>Could not insert recognized text into the note.</source>
         <translation>Не удалось вставить распознанный текст в заметку.</translation>
     </message>
+    <message>
+        <source>The linked note is unavailable. Check that the storage is connected and the note still exists.</source>
+        <translation>Заметка по ссылке недоступна. Проверьте, подключено ли хранилище и существует ли заметка.</translation>
+    </message>
 </context>
 <context>
     <name>NoteFindBar</name>
@@ -8536,6 +8544,10 @@ Encryption: end-to-end, key %4</source>
         <location filename="../libanykeep/qml/notesmanager/NotesManagerPageImpl.qml" line="1003"/>
         <source>Select note</source>
         <translation>Выбрать заметку</translation>
+    </message>
+    <message>
+        <source>Copy link to note</source>
+        <translation>Копировать ссылку на заметку</translation>
     </message>
 </context>
 <context>

@@ -559,6 +559,8 @@ bool MobileApplication::closeCurrentNote()
                                  << "noteIdPresent=" << (editor ? !editor->noteId().isEmpty() : false)
                                  << "draft=" << (editor ? editor->draftIdString() : QString())
                                  << "dirty=" << (editor ? editor->isDirty() : false);
+    if (editor && workspace_->loading())
+        workspace_->cancelPendingOpen();
     const bool closed = workspace_->closeCurrentNote();
     qCInfo(logMobilePersistence) << "Mobile close-note result:" << closed;
     return closed;

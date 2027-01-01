@@ -71,6 +71,15 @@ Page {
             editorPane.blockEditor.exitMediaFullScreen()
             return
         }
+        if (mobileApp.workspace.loading) {
+            mobileApp.workspace.cancelPendingOpen()
+            return
+        }
+        if (mobileApp.workspace.hasPreviousNote()) {
+            if (checkpointEditor())
+                mobileApp.workspace.returnToPreviousNote()
+            return
+        }
         if (editorPane.closeEditor())
             backRequested()
     }
@@ -166,6 +175,10 @@ Page {
 
     NoteEditorPane {
         id: editorPane
+        onOpenLinkedNote: (storageId, noteId) => {
+            if (root.checkpointEditor())
+                mobileApp.workspace.openLinkedNote(storageId, noteId)
+        }
         enabled: !mobileApp.fileImportBusy
         anchors.left: parent.left
         anchors.right: parent.right

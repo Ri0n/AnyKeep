@@ -671,7 +671,6 @@ Item {
                     if (activeFocus)
                         scheduleComfortableWidthUpdate()
                 }
-                onLinkActivated: link => Qt.openUrlExternally(link)
 
                 Item {
                     id: columnHandle

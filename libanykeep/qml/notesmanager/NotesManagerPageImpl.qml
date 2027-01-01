@@ -927,6 +927,7 @@ Item {
 
             Shared.NoteEditorPane {
                 id: managerEditorPane
+                onOpenLinkedNote: (storageId, noteId) => root.openStandalone(storageId, noteId)
                 anchors.fill: parent
                 visible: root.workspace.currentEditor !== null
                 editor: root.workspace.currentEditor
@@ -995,6 +996,12 @@ Item {
             text: qsTr("Open")
             enabled: root.contextNoteCount() === 1
             onTriggered: root.selectNote(root.selectedStorageId, root.selectedNoteId, root.selectedTitle)
+        }
+        CompactContextMenuItem {
+            objectName: "noteContextCopyLink"
+            text: qsTr("Copy link to note")
+            enabled: root.contextNoteCount() === 1 && !root.contextMenuNotes[0].pendingDraft
+            onTriggered: root.workspace.copyNoteLink(root.selectedStorageId, root.selectedNoteId)
         }
         CompactContextMenuItem {
             objectName: "noteContextSelect"

@@ -47,6 +47,7 @@ public:
     bool tutorial() const { return mode_ == Mode::Tutorial; }
 
     Q_INVOKABLE void requestClose();
+    Q_INVOKABLE void openLinkedNote(const QString &storageId, const QString &noteId);
     Q_INVOKABLE bool trashNote();
     Q_INVOKABLE bool pinNote();
     Q_INVOKABLE void setAlwaysOnTop(bool enabled);

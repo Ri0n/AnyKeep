@@ -43,5 +43,4 @@ Editor.NoteBlockTextArea {
     }
     textFormat: TextEdit.MarkdownText
     onTextChanged: commitChangedText(activeFocus)
-    onLinkActivated: link => Qt.openUrlExternally(link)
 }

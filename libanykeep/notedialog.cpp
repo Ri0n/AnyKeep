@@ -417,6 +417,12 @@ bool NoteDialog::trashNote()
     return true;
 }
 
+void NoteDialog::openLinkedNote(const QString &storageId, const QString &noteId)
+{
+    if (main_)
+        main_->openNoteDialog(storageId, noteId);
+}
+
 bool NoteDialog::pinNote()
 {
     if (tutorial())

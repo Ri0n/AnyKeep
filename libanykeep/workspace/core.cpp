@@ -226,6 +226,7 @@ void NotesWorkspaceController::clearCurrentEditor()
         return;
     auto *old = currentEditor_.data();
     currentEditor_.clear();
+    linkHistory_.clear();
     // Shared NoteEditor outlives this workspace while another shell still
     // holds a view lease. Detach this workspace's observer connections now;
     // otherwise a standalone edit can update a manager that no longer owns the

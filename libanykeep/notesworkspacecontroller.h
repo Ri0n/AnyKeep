@@ -80,7 +80,7 @@ public:
     bool                loading() const { return loading_; }
     bool                busy() const;
     bool                editorOperationActive() const { return pendingEditorOperations_ > 0; }
-    void                cancelPendingOpen();
+    Q_INVOKABLE void    cancelPendingOpen();
     bool                metadataBatchBusy() const;
     bool                movePreparationBusy() const;
     QString             errorString() const { return errorString_; }
@@ -96,6 +96,10 @@ public:
     QString             lastTrashedFolderName() const;
 
     Q_INVOKABLE bool         openNote(const QString &storageId, const QString &noteId);
+    Q_INVOKABLE bool         copyNoteLink(const QString &storageId, const QString &noteId);
+    Q_INVOKABLE bool         openLinkedNote(const QString &storageId, const QString &noteId);
+    Q_INVOKABLE bool         hasPreviousNote() const { return !linkHistory_.isEmpty(); }
+    Q_INVOKABLE void         returnToPreviousNote();
     // Completion corresponds to this open request, including synchronous draft opens.
     bool                     openNote(const QString &storageId, const QString &noteId,
                                       std::function<void(bool)> completion);
@@ -224,6 +228,7 @@ private:
     NoteOperationsController             *operations_ { nullptr };
     StoragePriorityModel                 *storagePriorityModel_ { nullptr };
     QPointer<NoteEditor>                  currentEditor_;
+    QList<QPair<QString, QString>>         linkHistory_;
     QPointer<NoteLoadJob>                 loadJob_;
     QList<TrashUndoEntry>                 trashUndoEntries_;
     bool                                  loading_ { false };

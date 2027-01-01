@@ -167,6 +167,7 @@ public:
     Q_INVOKABLE QVariantMap pasteStructuredFromClipboard(QQuickTextDocument *document, int row, int start, int end);
     Q_INVOKABLE QVariantMap pasteTableFromClipboard(int row, int cell);
     Q_INVOKABLE QVariantMap pasteListFromClipboard(QQuickTextDocument *document, int row, int item, int start, int end);
+    Q_INVOKABLE QVariantMap resolveNoteLink(const QString &href) const;
     Q_INVOKABLE QVariantMap linkInfo(QQuickTextDocument *document, int start, int end) const;
     Q_INVOKABLE int         setLink(QQuickTextDocument *document, int start, int end, const QString &href);
     Q_INVOKABLE bool        primaryModifierPressed() const;

@@ -35,6 +35,5 @@ Item {
                 block.index, quoteRoot.editorView.editorBackend.markdownText(textDocument))
         }
         onTextChanged: commitChangedText(activeFocus)
-        onLinkActivated: link => Qt.openUrlExternally(link)
     }
 }

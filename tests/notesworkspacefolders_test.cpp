@@ -12,6 +12,11 @@
 #include "notesmodel.h"
 #include "notessearchmodel.h"
 #include "notesworkspacecontroller.h"
+#include "notetransfercontroller.h"
+
+#include <QClipboard>
+#include <QGuiApplication>
+#include <QMimeData>
 #include "secureenvelope.h"
 
 #include <QScopeGuard>
@@ -134,6 +139,7 @@ class NotesWorkspaceFoldersTest : public QObject {
 
 private slots:
     void initTestCase();
+    void copiesAndFollowsNoteLinks();
     void createsUnnamedFoldersForInlineRename();
     void createsFoldersWithInitialFlagsAtomically();
     void exposesFoldersAndMovesCleanEditorMetadata();
@@ -168,6 +174,69 @@ static std::unique_ptr<FileDraftStore> makeDraftStore(QTemporaryDir &directory)
 {
     return std::make_unique<FileDraftStore>(directory.filePath(QStringLiteral("drafts")),
                                             SecureEnvelope::generateMasterKey());
+}
+
+void NotesWorkspaceFoldersTest::copiesAndFollowsNoteLinks()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    FolderCatalogManager catalog(makeCatalogStore(directory));
+    DraftManager drafts(makeDraftStore(directory));
+    QVERIFY(catalog.initialize());
+    auto storage = std::make_unique<WorkspaceFolderStorage>(QStringLiteral("reference-test"));
+    auto *raw = storage.get();
+    const auto start = raw->makeNote(QStringLiteral("start"), QStringLiteral("Start"));
+    const auto target = raw->makeNote(QStringLiteral("id & #42%20(1)"), QStringLiteral("План [2027]"));
+    raw->notes = { start, target };
+    auto *manager = NoteManager::instance();
+    manager->registerStorage(std::move(storage));
+    const auto cleanup = qScopeGuard([manager, raw] { manager->unregisterStorage(raw); });
+    QTRY_COMPARE(manager->notesIndex()->noteCount(raw->systemName()), 2);
+    NotesWorkspaceController workspace(&catalog, &drafts, nullptr);
+    QVERIFY(workspace.openNote(raw->systemName(), start.id()));
+    QTRY_VERIFY(workspace.editor());
+    QVERIFY(workspace.copyNoteLink(raw->systemName(), target.id()));
+    auto *mime = QGuiApplication::clipboard()->mimeData();
+    QVERIFY(mime && mime->hasText());
+    const auto href = mime->text();
+    QVERIFY(href.startsWith(QStringLiteral("anykeep://note?")));
+    QVERIFY(!href.contains(QLatin1Char(' ')));
+    const auto link = workspace.editor()->resolveNoteLink(href);
+    QCOMPARE(link.value("storageId").toString(), raw->systemName());
+    QCOMPARE(link.value("noteId").toString(), target.id());
+    const auto imported = NoteTransferController().importMimeData(mime);
+    QVERIFY(imported);
+    QCOMPARE(imported.sourceMimeType, QStringLiteral("text/markdown"));
+    QCOMPARE(imported.fragment.blocks.size(), 1);
+    QVERIFY(imported.fragment.blocks.first().markdown.contains(href));
+    QMimeData plain;
+    plain.setText(href);
+    const auto fallback = NoteTransferController().importMimeData(&plain);
+    QVERIFY(fallback);
+    QCOMPARE(fallback.fragment.blocks.size(), 1);
+    QCOMPARE(fallback.fragment.blocks.first().markdown, imported.fragment.blocks.first().markdown);
+    for (const auto &invalid : { href + QStringLiteral("&id=other"),
+                                 QStringLiteral("anykeep://note?storage=missing&id=start"),
+                                 QStringLiteral("anykeep://note?storage=reference-test&id=..%2Foutside"),
+                                 QStringLiteral("anykeep://other?storage=reference-test&id=start") })
+        QVERIFY(workspace.editor()->resolveNoteLink(invalid).isEmpty());
+    QVERIFY(workspace.openLinkedNote(raw->systemName(), start.id()));
+    QVERIFY(!workspace.hasPreviousNote());
+    raw->deferredLoadId = target.id();
+    QVERIFY(workspace.openLinkedNote(raw->systemName(), target.id()));
+    QVERIFY(workspace.loading());
+    workspace.cancelPendingOpen();
+    QVERIFY(!workspace.loading());
+    QCOMPARE(workspace.currentNoteId(), start.id());
+    QVERIFY(!workspace.hasPreviousNote());
+    raw->deferredLoadId.clear();
+    QVERIFY(workspace.openLinkedNote(raw->systemName(), target.id()));
+    QTRY_COMPARE(workspace.currentNoteId(), target.id());
+    QVERIFY(workspace.hasPreviousNote());
+    workspace.returnToPreviousNote();
+    QTRY_COMPARE(workspace.currentNoteId(), start.id());
+    QVERIFY(!workspace.hasPreviousNote());
+    QVERIFY(workspace.closeCurrentNote());
 }
 
 void NotesWorkspaceFoldersTest::createsUnnamedFoldersForInlineRename()

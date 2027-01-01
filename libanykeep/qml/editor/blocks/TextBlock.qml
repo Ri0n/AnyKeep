@@ -256,5 +256,4 @@ Editor.NoteBlockTextArea {
             commitChangedText(activeFocus)
         updateTagCompletion()
     }
-    onLinkActivated: link => Qt.openUrlExternally(link)
 }
