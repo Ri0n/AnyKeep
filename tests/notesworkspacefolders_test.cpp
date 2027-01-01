@@ -222,6 +222,14 @@ void NotesWorkspaceFoldersTest::copiesAndFollowsNoteLinks()
         QVERIFY(workspace.editor()->resolveNoteLink(invalid).isEmpty());
     QVERIFY(workspace.openLinkedNote(raw->systemName(), start.id()));
     QVERIFY(!workspace.hasPreviousNote());
+    raw->deferredLoadId = target.id();
+    QVERIFY(workspace.openLinkedNote(raw->systemName(), target.id()));
+    QVERIFY(workspace.loading());
+    workspace.cancelPendingOpen();
+    QVERIFY(!workspace.loading());
+    QCOMPARE(workspace.currentNoteId(), start.id());
+    QVERIFY(!workspace.hasPreviousNote());
+    raw->deferredLoadId.clear();
     QVERIFY(workspace.openLinkedNote(raw->systemName(), target.id()));
     QTRY_COMPARE(workspace.currentNoteId(), target.id());
     QVERIFY(workspace.hasPreviousNote());

@@ -61,14 +61,18 @@ class AndroidBackNavigationTest(unittest.TestCase):
         )
 
         editor = EDITOR.read_text(encoding="utf-8")
-        # Back dismisses fullscreen first. Closing the note still goes
-        # through the draft-aware save path before popping the page.
+        # After fullscreen, Back cancels a pending link or checkpoints
+        # before returning through history. Only a normal close pops the page.
         self.assertRegex(
             editor,
             r'function closeEditor\(\)\s*\{\s*'
             r'if \(mobileApp\.fileImportBusy\)\s*\{\s*mobileApp\.cancelFileImport\(\)\s*return\s*\}\s*'
             r'if \(editorPane\.blockEditor\.mediaFullScreen\)\s*\{\s*'
             r'editorPane\.blockEditor\.exitMediaFullScreen\(\)\s*return\s*\}\s*'
+            r'if \(mobileApp\.workspace\.loading\)\s*\{\s*'
+            r'mobileApp\.workspace\.cancelPendingOpen\(\)\s*return\s*\}\s*'
+            r'if \(mobileApp\.workspace\.hasPreviousNote\(\)\)\s*\{\s*'
+            r'if \(checkpointEditor\(\)\)\s*mobileApp\.workspace\.returnToPreviousNote\(\)\s*return\s*\}\s*'
             r'if \(editorPane\.closeEditor\(\)\)\s*backRequested\(\)',
         )
         self.assertIn('closeHandler: function() { return mobileApp.closeCurrentNote() }', editor)

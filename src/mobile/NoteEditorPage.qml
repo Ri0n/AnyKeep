@@ -71,6 +71,10 @@ Page {
             editorPane.blockEditor.exitMediaFullScreen()
             return
         }
+        if (mobileApp.workspace.loading) {
+            mobileApp.workspace.cancelPendingOpen()
+            return
+        }
         if (mobileApp.workspace.hasPreviousNote()) {
             if (checkpointEditor())
                 mobileApp.workspace.returnToPreviousNote()

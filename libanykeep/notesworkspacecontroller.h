@@ -80,7 +80,7 @@ public:
     bool                loading() const { return loading_; }
     bool                busy() const;
     bool                editorOperationActive() const { return pendingEditorOperations_ > 0; }
-    void                cancelPendingOpen();
+    Q_INVOKABLE void    cancelPendingOpen();
     bool                metadataBatchBusy() const;
     bool                movePreparationBusy() const;
     QString             errorString() const { return errorString_; }
