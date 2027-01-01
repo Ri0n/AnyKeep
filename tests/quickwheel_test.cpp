@@ -57,17 +57,6 @@ private slots:
         const auto y = [&] { return view->property("contentY").toReal(); };
         const qreal step = QGuiApplication::styleHints()->wheelScrollLines() * 24.0;
         QVERIFY(step > 0);
-        if (qEnvironmentVariableIsSet("ANYKEEP_WHEEL_PROBE")) {
-            for (int interval : { 200, 2 }) {
-                view->setProperty("contentY", 0);
-                for (int i = 0; i < 8; ++i) {
-                    send(window, -120, 10000 / interval * 100 + interval * i);
-                    QTest::qWait(interval);
-                }
-                QTest::qWait(600);
-                qInfo() << "Native wheel" << interval << "ms" << y() << "expected" << 8 * step;
-            }
-        }
         AnyKeep::QuickWheel filter;
         for (int interval : { 200, 2 }) {
             view->setProperty("contentY", 0);
@@ -80,6 +69,41 @@ private slots:
             QCOMPARE(y(), 6.5 * step);
             QVERIFY(!view->property("flicking").toBool());
         }
+    }
+
+    void nativeInput()
+    {
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData("import QtQuick\nFlickable { width: 240; height: 200; contentHeight: 4000 }", QUrl());
+        QScopedPointer<QObject> view(component.create());
+        QVERIFY2(view, qPrintable(component.errorString()));
+
+        // An item filter runs after the application filter, before Qt starts a flick.
+        struct Receiver final : QObject {
+            int count = 0;
+            bool eventFilter(QObject *, QEvent *event) override
+            {
+                if (event->type() != QEvent::Wheel)
+                    return false;
+                ++count;
+                return true;
+            }
+        } receiver;
+        view->installEventFilter(&receiver);
+        AnyKeep::QuickWheel filter;
+        const auto deliver = [&](QPoint pixels, QPoint angle, Qt::KeyboardModifiers mods, Qt::ScrollPhase phase) {
+            QWheelEvent event({}, {}, pixels, angle, Qt::NoButton, mods, phase, false);
+            QCoreApplication::sendEvent(view.data(), &event);
+        };
+        deliver({0, -10}, {0, -120}, Qt::NoModifier, Qt::NoScrollPhase);
+        deliver({}, {0, -120}, Qt::NoModifier, Qt::ScrollUpdate);
+        deliver({}, {0, -120}, Qt::ControlModifier, Qt::NoScrollPhase);
+        deliver({}, {-120, 0}, Qt::NoModifier, Qt::NoScrollPhase);
+        view->setProperty("interactive", false);
+        deliver({}, {0, -120}, Qt::NoModifier, Qt::NoScrollPhase);
+        QCOMPARE(receiver.count, 5);
+        QCOMPARE(view->property("contentY").toReal(), 0.0);
     }
 
     void nested()

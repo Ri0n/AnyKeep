@@ -30,19 +30,22 @@ protected:
         if (!receiver->inherits("QQuickFlickable") || !receiver->property("interactive").toBool())
             return false;
         auto *view = static_cast<QQuickItem *>(receiver);
-        if (view->property("dragging").toBool())
+        if (view->property("dragging").toBool()
+            || view->property("flickableDirection").toString() == QLatin1String("HorizontalFlick"))
             return false;
 
         // Match the nominal Qt Quick wheel step, without estimating velocity
         // from event timestamps or replacing unfinished flick animations.
-        const qreal step = QGuiApplication::styleHints()->wheelScrollLines() * 24.0;
+        constexpr qreal pixelsPerLine = 24.0;
+        constexpr qreal unitsPerNotch = 120.0;
+        const qreal step = QGuiApplication::styleHints()->wheelScrollLines() * pixelsPerLine;
         const qreal origin = view->property("originY").toReal();
         const qreal top = origin - view->property("topMargin").toReal();
         const qreal bottom = origin + view->property("contentHeight").toReal()
             + view->property("bottomMargin").toReal() - view->height();
         const qreal y = view->property("contentY").toReal();
-        const qreal delta = -wheel->angleDelta().y() / 120.0 * step;
-        if (bottom <= top || (delta < 0 && y <= top) || (delta > 0 && y >= bottom) || !delta) {
+        const qreal delta = -qreal(wheel->angleDelta().y()) / unitsPerNotch * step;
+        if (bottom <= top || (delta < 0 && y <= top) || (delta > 0 && y >= bottom) || delta == 0) {
             wheel->ignore(); // let an enclosing view scroll
             return true;
         }
