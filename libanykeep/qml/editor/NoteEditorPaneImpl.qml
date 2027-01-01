@@ -40,6 +40,20 @@ Item {
     readonly property bool findVisible: findBar.visible
 
     signal backRequested()
+    signal openLinkedNote(string storageId, string noteId)
+
+    Dialog {
+        id: unavailableLink
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        width: Math.max(1, Math.min(root.width - 24, 420))
+        standardButtons: Dialog.Ok
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            text: qsTr("The linked note is unavailable. Check that the storage is connected and the note still exists.")
+        }
+    }
     signal deleteRequested()
     signal shareRequested()
     signal exportRequested()
@@ -230,6 +244,17 @@ Item {
 
         NoteBlockEditorImpl {
             id: editorView
+            onNoteLinkRequested: href => {
+                if (!root.editor)
+                    return
+                const target = root.editor.resolveNoteLink(href)
+                if (!target.noteId) {
+                    unavailableLink.open()
+                    return
+                }
+                if (root.editor.storageId !== target.storageId || root.editor.noteId !== target.noteId)
+                    root.openLinkedNote(target.storageId, target.noteId)
+            }
             Layout.fillWidth: true
             Layout.fillHeight: true
             noteHovered: noteHover.hovered

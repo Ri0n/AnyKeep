@@ -755,6 +755,15 @@ TextArea {
 
     function refreshSpelling() { spellRefresh.restart() }
 
+    function followLink(href) {
+        if (/^anykeep:/i.test(String(href).trim()))
+            editorView.noteLinkRequested(String(href).trim())
+        else
+            Qt.openUrlExternally(href)
+    }
+
+    onLinkActivated: link => followLink(link)
+
     function plainLinkInfoAtPosition(position) {
         if (codeDocument)
             return null
@@ -766,7 +775,7 @@ TextArea {
             if (position >= match.index && position < end)
                 return { href: match[1], start: match.index, end: end }
         }
-        const rawUrl = /(?:(?:https?|ftp):\/\/|www\.)[^\s<>{}\[\]"']+/gi
+        const rawUrl = /(?:(?:https?|ftp|anykeep):\/\/|www\.)[^\s<>{}\[\]"']+/gi
         while ((match = rawUrl.exec(source)) !== null) {
             let visibleUrl = match[0]
             while (visibleUrl.length > 0 && ".,;:!?".indexOf(visibleUrl[visibleUrl.length - 1]) >= 0)
@@ -986,11 +995,11 @@ TextArea {
                     if (blockArea.renderedMarkdown) {
                         const info = blockArea.renderedLinkInfoAt(mouse.x, mouse.y)
                         if (info)
-                            Qt.openUrlExternally(info.href)
+                            blockArea.followLink(info.href)
                     } else if (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) {
                         const link = blockArea.plainLinkAtPosition(position)
                         if (link.length > 0)
-                            Qt.openUrlExternally(link)
+                            blockArea.followLink(link)
                     }
                 }
                 selecting = false

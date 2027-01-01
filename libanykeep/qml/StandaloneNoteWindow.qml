@@ -53,6 +53,10 @@ Item {
         pinActionsVisible: !standaloneHost.tutorial
         pinVisible: standaloneHost.pinAvailable
         alwaysOnTop: standaloneHost.alwaysOnTop
+        onOpenLinkedNote: (storageId, noteId) => {
+            if (editorPane.checkpointEditor())
+                standaloneHost.openLinkedNote(storageId, noteId)
+        }
         onDeleteRequested: standaloneHost.trashNote()
         onPrintRequested: desktopNoteActions.printNote()
         onExportRequested: desktopNoteActions.exportNote()

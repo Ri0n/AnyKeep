@@ -2,6 +2,7 @@
 
 #include "localmediastore.h"
 #include "noteblockmodel.h"
+#include "notelink.h"
 
 #include <QBuffer>
 #include <QMimeData>
@@ -580,8 +581,21 @@ NoteTransferController::ImportResult NoteTransferController::importMimeData(cons
         }
     }
 
-    if (mimeData->hasText())
-        return fragmentFromMarkdown(mimeData->text(), QStringLiteral("text/plain"));
+    if (mimeData->hasText()) {
+        const auto text = mimeData->text();
+        // Some mobile clipboards only preserve the plain URL.
+        if (text.startsWith(QLatin1String("anykeep://note?"))) {
+            const auto target = NoteLink::resolve(text);
+            if (!target.isEmpty()) {
+                const auto storage = target.value(QStringLiteral("storageId")).toString();
+                const auto id = target.value(QStringLiteral("noteId")).toString();
+                const auto label = NoteLink::lookup(storage, id).displayTitle();
+                return fragmentFromMarkdown(NoteLink::markdown(label, NoteLink::url(storage, id)),
+                                            QString::fromLatin1(MarkdownMimeType));
+            }
+        }
+        return fragmentFromMarkdown(text, QStringLiteral("text/plain"));
+    }
     return failed(QStringLiteral("clipboard format is not supported"));
 }
 

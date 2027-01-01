@@ -6,6 +6,7 @@
 #include "foldernotesmodel.h"
 #include "folderoperationscontroller.h"
 #include "noteeditor.h"
+#include "notelink.h"
 #include "notemanager.h"
 #include "notesindex.h"
 #include "notesmodel.h"
@@ -17,7 +18,10 @@
 #include "storageprioritymodel.h"
 #include "utils.h"
 
+#include <QClipboard>
+#include <QGuiApplication>
 #include <QLoggingCategory>
+#include <QMimeData>
 #include <QSet>
 #include <QSettings>
 #include <QTimer>
@@ -34,6 +38,60 @@ QString diagnosticNoteId(const QString &noteId)
 {
     return noteId.size() > 16 ? noteId.left(16) + QStringLiteral("…") : noteId;
 }
+}
+
+bool NotesWorkspaceController::copyNoteLink(const QString &storageId, const QString &noteId)
+{
+    const auto note = NoteLink::lookup(storageId, noteId);
+    auto *clipboard = QGuiApplication::clipboard();
+    if (note.isNull() || !clipboard) {
+        setError(tr("Cannot copy a link until the note is available in its storage."));
+        return false;
+    }
+    const auto href = NoteLink::url(storageId, noteId);
+    const auto title = note.displayTitle().simplified();
+    auto *mime = new QMimeData;
+    mime->setText(href);
+    mime->setData(QString::fromLatin1(NoteTransferController::MarkdownMimeType),
+                  NoteLink::markdown(title, href).toUtf8());
+    mime->setHtml(QStringLiteral("<a href=\"%1\">%2</a>").arg(href.toHtmlEscaped(),
+                  title.isEmpty() ? QStringLiteral("AnyKeep") : title.toHtmlEscaped()));
+    clipboard->setMimeData(mime);
+    setError({});
+    return true;
+}
+
+bool NotesWorkspaceController::openLinkedNote(const QString &storageId, const QString &noteId)
+{
+    if (busy() || !currentEditor_ || NoteLink::lookup(storageId, noteId).isNull())
+        return false;
+    if (currentStorageId() == storageId && currentNoteId() == noteId)
+        return true;
+    auto history = linkHistory_;
+    if (!currentNoteId().isEmpty())
+        history.append(qMakePair(currentStorageId(), currentNoteId()));
+    else if (!currentEditor_->draftId().isNull())
+        history.append(qMakePair(DraftManager::draftsStorageId(), currentEditor_->draftId().toString(QUuid::WithoutBraces)));
+    // Switching releases the previous editor. Restore history only after a
+    // successful switch, never on a cancelled or failed asynchronous load.
+    return openNote(storageId, noteId, [this, history](bool opened) {
+        if (opened)
+            linkHistory_ = history;
+    });
+}
+
+void NotesWorkspaceController::returnToPreviousNote()
+{
+    if (busy() || linkHistory_.isEmpty())
+        return;
+    auto history = linkHistory_;
+    const auto target = history.takeLast();
+    openNote(target.first, target.second, [this, history, target](bool opened) {
+        if (opened)
+            linkHistory_ = history;
+        else if (!linkHistory_.isEmpty() && linkHistory_.last() == target)
+            linkHistory_.removeLast();
+    });
 }
 
 bool NotesWorkspaceController::openNote(const QString &storageId, const QString &noteId)

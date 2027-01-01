@@ -24,6 +24,7 @@
 #include <utility>
 
 #include "noteblockmodel.h"
+#include "notelink.h"
 
 namespace AnyKeep {
 namespace {
@@ -670,6 +671,11 @@ bool NoteEditor::primaryModifierPressed() const
 {
     const auto modifiers = QGuiApplication::keyboardModifiers();
     return modifiers.testFlag(Qt::ControlModifier) || modifiers.testFlag(Qt::MetaModifier);
+}
+
+QVariantMap NoteEditor::resolveNoteLink(const QString &href) const
+{
+    return NoteLink::resolve(href);
 }
 
 QVariantMap NoteEditor::linkInfo(QQuickTextDocument *quickDocument, int start, int end) const

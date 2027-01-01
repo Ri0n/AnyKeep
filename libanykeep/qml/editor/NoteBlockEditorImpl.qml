@@ -64,6 +64,7 @@ ListView {
     property var currentFindResult: ({})
     property string currentFindText: ""
     signal findRequested()
+    signal noteLinkRequested(string href)
     readonly property alias linkEditorPopup: linkEditor
     property bool touchMode: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property font editorFont: typeof mobileApp !== "undefined"

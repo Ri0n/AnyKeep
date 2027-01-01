@@ -91,7 +91,6 @@ Editor.ListBlockEditor {
                     return
                 commitChangedText(activeFocus && listBlock && !listBlock.syncingItems)
             }
-            onLinkActivated: link => Qt.openUrlExternally(link)
         }
     }
 }
