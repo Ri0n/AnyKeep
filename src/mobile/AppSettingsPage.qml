@@ -43,11 +43,12 @@ Page {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: mobileApp.androidSpeechAvailable
+                visible: mobileApp.androidSpeechAvailable || mobileApp.onDeviceSpeech
                 spacing: 4
 
                 Switch {
                     Layout.fillWidth: true
+                    visible: !mobileApp.onDeviceSpeech
                     text: qsTr("Use Android speech recognition")
                     checked: mobileApp.androidSpeechEnabled
                     onToggled: mobileApp.androidSpeechEnabled = checked
@@ -57,7 +58,9 @@ Page {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.7
-                    text: qsTr("When enabled, AnyKeep shows a microphone button and asks Android for microphone permission. Recognition is provided by the speech service installed on the device.")
+                    text: mobileApp.onDeviceSpeech
+                        ? qsTr("Local Whisper handles dictation on this device. Disable the plugin to use the Android speech service.")
+                        : qsTr("When enabled, AnyKeep shows a microphone button and asks Android for microphone permission. Recognition is provided by the speech service installed on the device.")
                 }
             }
 

@@ -780,7 +780,9 @@ QList<SpeechRecognitionProviderInterface *> PluginManager::speechRecognitionProv
         if (!pd)
             continue;
         auto provider = castInterface<SpeechRecognitionProviderInterface>(pd);
-        if (provider)
+        if (provider && qobject_cast<OnDeviceSpeechInterface *>(pd->instance))
+            ret.prepend(provider);
+        else if (provider)
             ret.append(provider);
     }
     return ret;

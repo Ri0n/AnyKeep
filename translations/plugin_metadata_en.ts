@@ -73,6 +73,16 @@
             <extracomment>nextcloud_storage plugin description</extracomment>
             <translation type="unfinished" />
         </message>
+        <message id="plugin.localwhisper.name">
+            <source>Local Whisper</source>
+            <extracomment>localwhisper plugin name</extracomment>
+            <translation>Local Whisper</translation>
+        </message>
+        <message id="plugin.localwhisper.description">
+            <source>Offline speech recognition with automatically downloaded Whisper models</source>
+            <extracomment>localwhisper plugin description</extracomment>
+            <translation>Offline speech recognition with automatically downloaded Whisper models</translation>
+        </message>
         <message id="plugin.openaiwhisper.name">
             <source>OpenAI Whisper</source>
             <extracomment>openaiwhisper plugin name</extracomment>

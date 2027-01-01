@@ -48,6 +48,7 @@ class MobileApplication final : public QObject {
     Q_PROPERTY(bool darkColorScheme READ darkColorScheme NOTIFY colorSchemeChanged)
     Q_PROPERTY(bool androidSpeechEnabled READ androidSpeechEnabled WRITE setAndroidSpeechEnabled NOTIFY
                    androidSpeechEnabledChanged)
+    Q_PROPERTY(bool onDeviceSpeech READ onDeviceSpeech NOTIFY voiceInputStateChanged)
     Q_PROPERTY(bool androidSpeechAvailable READ androidSpeechAvailable CONSTANT)
     Q_PROPERTY(bool audioRecordingAvailable READ audioRecordingAvailable NOTIFY voiceInputStateChanged)
     Q_PROPERTY(bool microphoneAvailable READ microphoneAvailable NOTIFY voiceInputStateChanged)
@@ -95,6 +96,7 @@ public:
     bool           darkColorScheme() const;
     bool           androidSpeechEnabled() const;
     bool           androidSpeechAvailable() const;
+    bool           onDeviceSpeech() const { return onDeviceSpeech_; }
     bool           audioRecordingAvailable() const;
     bool           microphoneAvailable() const;
     bool           microphoneBusy() const;
@@ -220,6 +222,7 @@ private:
     bool                         backgroundSuspended_ { false };
     bool                         backgroundUpdateQueued_ { false };
     bool                         askBeforeDelete_ { true };
+    bool                         onDeviceSpeech_ { false };
     bool                         androidSpeechEnabled_ { false };
     VoiceInputMode               microphoneMode_ { AndroidSpeech };
     int                          notesPerPage_ { 30 };

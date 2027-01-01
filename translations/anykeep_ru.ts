@@ -5450,6 +5450,10 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>AppSettingsPage</name>
     <message>
+        <source>Local Whisper handles dictation on this device. Disable the plugin to use the Android speech service.</source>
+        <translation>Диктовку обрабатывает локальный Whisper. Чтобы использовать системную службу Android, отключите плагин.</translation>
+    </message>
+    <message>
         <location filename="../src/mobile/AppSettingsPage.qml" line="12"/>
         <source>‹</source>
         <translation>‹</translation>
@@ -10024,6 +10028,111 @@ Encryption: end-to-end, key %4</source>
     <message>
         <source>Add storage…</source>
         <translation>Добавить хранилище…</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::LocalWhisperSettings</name>
+    <message>
+        <source>Speech model</source>
+        <translation>Модель распознавания речи</translation>
+    </message>
+    <message>
+        <source>Downloaded from Hugging Face on first use. Larger models need more memory. Audio stays on this device.</source>
+        <translation>Модель скачается с Hugging Face при первом использовании. Чем больше модель, тем больше памяти ей нужно. Аудио остаётся на устройстве.</translation>
+    </message>
+    <message>
+        <source>Detect spoken language</source>
+        <translation>Определять язык речи автоматически</translation>
+    </message>
+    <message>
+        <source>When disabled, use the system language.</source>
+        <translation>Если отключено, используется язык системы.</translation>
+    </message>
+    <message>
+        <source>Downloaded models</source>
+        <translation>Загруженные модели</translation>
+    </message>
+    <message>
+        <source>None yet</source>
+        <translation>Пока нет</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::LocalWhisperJob</name>
+    <message>
+        <source>Select a recording up to ten minutes long.</source>
+        <translation>Выберите запись длительностью до десяти минут.</translation>
+    </message>
+    <message>
+        <source>Unsupported audio or recording longer than ten minutes.</source>
+        <translation>Неподдерживаемый формат звука или запись длиннее десяти минут.</translation>
+    </message>
+    <message>
+        <source>Could not decode the recording.</source>
+        <translation>Не удалось декодировать запись.</translation>
+    </message>
+    <message>
+        <source>Unsupported microphone format.</source>
+        <translation>Формат звука микрофона не поддерживается.</translation>
+    </message>
+    <message>
+        <source>No audio to recognize.</source>
+        <translation>Нет звука для распознавания.</translation>
+    </message>
+    <message>
+        <source>Cannot create the speech model folder.</source>
+        <translation>Не удалось создать папку для моделей распознавания речи.</translation>
+    </message>
+    <message>
+        <source>Cannot save the speech model.</source>
+        <translation>Не удалось сохранить модель распознавания речи.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Загрузка %1…</translation>
+    </message>
+    <message>
+        <source>Downloading %1 — %2%</source>
+        <translation>Загрузка %1 — %2%</translation>
+    </message>
+    <message>
+        <source>Model download failed. Check the connection and try again.</source>
+        <translation>Не удалось скачать модель. Проверьте соединение и повторите попытку.</translation>
+    </message>
+    <message>
+        <source>The downloaded model failed verification.</source>
+        <translation>Загруженная модель не прошла проверку.</translation>
+    </message>
+    <message>
+        <source>Cannot read the speech model.</source>
+        <translation>Не удалось прочитать модель распознавания речи.</translation>
+    </message>
+    <message>
+        <source>Cannot load the speech model. Try a smaller model.</source>
+        <translation>Не удалось загрузить модель в память. Попробуйте модель меньшего размера.</translation>
+    </message>
+    <message>
+        <source>Local speech recognition failed.</source>
+        <translation>Не удалось распознать речь на устройстве.</translation>
+    </message>
+    <message>
+        <source>Recognizing speech on this device…</source>
+        <translation>Распознавание речи на устройстве…</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::LocalWhisperPlugin</name>
+    <message>
+        <source>Local Whisper</source>
+        <translation>Локальный Whisper</translation>
+    </message>
+    <message>
+        <source>Offline speech recognition with automatically downloaded Whisper models</source>
+        <translation>Распознавание речи на устройстве с автоматической загрузкой моделей Whisper</translation>
+    </message>
+    <message>
+        <source>Offline speech recognition without an API key</source>
+        <translation>Автономное распознавание речи без ключа API</translation>
     </message>
 </context>
 </TS>

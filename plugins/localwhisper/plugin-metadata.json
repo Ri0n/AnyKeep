@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "localwhisper",
+  "nameId": "plugin.localwhisper.name",
+  "descriptionId": "plugin.localwhisper.description",
+  "author": "Rion",
+  "version": "1.0.0",
+  "minVersion": "4.0.0",
+  "maxVersion": "current",
+  "homepage": "",
+  "features": [
+    "regular"
+  ],
+  "extra": {
+    "configurable": true,
+    "defaultLoadPolicy": "disabled"
+  }
+}

@@ -257,6 +257,10 @@ void SpeechRecognitionController::finish()
 
     setBusy(true, tr("Recognizing speech…"));
     const auto guard = job_;
+    connect(job_, &SpeechRecognitionJob::statusChanged, this, [this, guard](const QString &message) {
+        if (guard && guard == job_)
+            setBusy(true, message);
+    });
     connect(job_, &SpeechRecognitionJob::finished, this, [this, guard](const QString &text) {
         if (guard != job_)
             return;
@@ -364,6 +368,10 @@ bool SpeechRecognitionController::transcribeAudio(int row, const QString &source
     transcriptionIndex_  = QPersistentModelIndex(modelIndex);
     setBusy(true, tr("Transcribing audio…"));
     const auto guard = job_;
+    connect(job_, &SpeechRecognitionJob::statusChanged, this, [this, guard](const QString &message) {
+        if (guard && guard == job_)
+            setBusy(true, message);
+    });
     connect(job_, &SpeechRecognitionJob::finished, this, [this, guard](const QString &text) {
         if (guard != job_)
             return;

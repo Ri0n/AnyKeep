@@ -102,6 +102,10 @@ SpeechRecognitionAudio SpeechAudioRecorder::stop()
 
     audio.data          = buffer.data();
     audio.format        = QLatin1String("audio/l16");
+#ifdef ANYKEEP_MULTIMEDIA_AVAILABLE
+    if (audioInput && audioInput->format().sampleFormat() == QAudioFormat::Float)
+        audio.format = QStringLiteral("audio/f32");
+#endif
     audio.durationMs    = elapsedMs();
     audio.sampleRate    = activeSampleRate;
     audio.channels      = activeChannels;

@@ -194,6 +194,7 @@ MobileApplication::MobileApplication(QObject *parent) :
     });
     connect(editorPlatformBackend_, &EditorPlatformBackend::operationFailed, this, &MobileApplication::operationFailed);
     connect(platformServices_, &AndroidPlatformServices::speechRecognized, this, &MobileApplication::speechRecognized);
+    connect(speechController_, &SpeechRecognitionController::recognizedText, this, &MobileApplication::speechRecognized);
     connect(platformServices_, &AndroidPlatformServices::operationFailed, this, &MobileApplication::operationFailed);
     connect(platformServices_, &AndroidPlatformServices::backupDocumentSelected, this,
             &MobileApplication::backupDocumentSelected);
@@ -316,7 +317,8 @@ bool MobileApplication::audioRecordingAvailable() const
 }
 MobileApplication::VoiceInputMode MobileApplication::effectiveVoiceInputMode() const
 {
-    const bool speech = androidSpeechEnabled_ && androidSpeechAvailable();
+    const bool speech = onDeviceSpeech_ ? speechController_->speechAvailable()
+                                        : androidSpeechEnabled_ && androidSpeechAvailable();
     const bool audio  = audioRecordingAvailable();
     if (microphoneMode_ == AudioRecording && audio)
         return AudioRecording;
@@ -326,8 +328,9 @@ MobileApplication::VoiceInputMode MobileApplication::effectiveVoiceInputMode() c
 }
 bool MobileApplication::microphoneAvailable() const
 {
-    return effectiveVoiceInputMode() == AudioRecording ? audioRecordingAvailable()
-                                                       : androidSpeechEnabled_ && androidSpeechAvailable();
+    if (effectiveVoiceInputMode() == AudioRecording)
+        return audioRecordingAvailable();
+    return onDeviceSpeech_ ? speechController_->speechAvailable() : androidSpeechEnabled_ && androidSpeechAvailable();
 }
 bool MobileApplication::microphoneBusy() const
 {
@@ -336,7 +339,8 @@ bool MobileApplication::microphoneBusy() const
 bool MobileApplication::microphoneRecording() const { return speechController_ && speechController_->recording(); }
 bool MobileApplication::microphoneModeSwitchVisible() const
 {
-    return androidSpeechEnabled_ && androidSpeechAvailable() && audioRecordingAvailable();
+    return audioRecordingAvailable() && (onDeviceSpeech_ ? speechController_->speechAvailable()
+                                                          : androidSpeechEnabled_ && androidSpeechAvailable());
 }
 MobileApplication::VoiceInputMode MobileApplication::microphoneMode() const { return effectiveVoiceInputMode(); }
 bool MobileApplication::homeScreenShortcutAvailable() const { return platformServices_->homeScreenShortcutAvailable(); }
@@ -673,11 +677,13 @@ bool MobileApplication::requestVoiceInput(int insertionRow)
 {
     if (microphoneBusy())
         return false;
-    if (effectiveVoiceInputMode() == AndroidSpeech)
+    const bool dictate = effectiveVoiceInputMode() == AndroidSpeech;
+    if (dictate && !onDeviceSpeech_)
         return requestSpeechRecognition();
     if (!speechController_)
         return false;
-    speechController_->setMode(SpeechRecognitionController::AudioRecording);
+    speechController_->setMode(dictate ? SpeechRecognitionController::SpeechToText
+                                        : SpeechRecognitionController::AudioRecording);
     if (speechController_->recording()) {
         speechController_->finish();
         return true;
@@ -695,8 +701,8 @@ bool MobileApplication::requestVoiceInput(int insertionRow)
     case Qt::PermissionStatus::Undetermined:
         qApp->requestPermission(
             permission, this,
-            [this, expected = QPointer<NoteEditor>(expectedEditor), insertionRow](const QPermission &result) {
-                if (!expected || expected != workspace_->editor())
+            [this, expected = QPointer<NoteEditor>(expectedEditor), insertionRow, dictate](const QPermission &result) {
+                if (!expected || expected != workspace_->editor() || (dictate && !onDeviceSpeech_))
                     return;
                 if (result.status() == Qt::PermissionStatus::Granted)
                     speechController_->start(insertionRow);
@@ -737,13 +743,19 @@ bool MobileApplication::requestSpeechRecognition()
 void MobileApplication::refreshSpeechProvider()
 {
     SpeechRecognitionProviderInterface *selected = nullptr;
+    onDeviceSpeech_ = false;
     for (const QString &pluginId : bundledPlugins_.pluginIds()) {
         QObject *instance = bundledPlugins_.instance(pluginId);
         auto    *provider = instance ? qobject_cast<SpeechRecognitionProviderInterface *>(instance) : nullptr;
-        if (provider && provider->isSpeechRecognitionReady()) {
+        if (!provider || !provider->isSpeechRecognitionReady())
+            continue;
+        if (qobject_cast<OnDeviceSpeechInterface *>(instance)) {
+            onDeviceSpeech_ = true;
             selected = provider;
             break;
         }
+        if (!selected)
+            selected = provider;
     }
     speechController_->setProvider(selected);
 }

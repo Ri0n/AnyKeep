@@ -25,6 +25,7 @@ builds selected plugins as bundled static libraries.
 | `gemini` | `geminiplugin.*` | controller in `geminiplugin.cpp`, shared `SettingsForm.qml` | `pluginmetadata_test` |
 | `gnome` | `gnome.*` | none | `pluginmetadata_test` |
 | `kdeintegration` | `kdeintegration.*` | controller in `kdeintegration.cpp`, shared form | `pluginmetadata_test` |
+| `localwhisper` | `localwhisperplugin.*` | shared form, model catalog in `models.h` | `localwhisper_test` |
 | `macosx` | `macosx.*` | none | `pluginmetadata_test` |
 | `nextcloud` | `nextcloudplugin.*` | `nextcloudstorage.cpp`, shared form | `nextcloudcategory_test`, `nextcloudworker_test`, `nextcloudstorage_test` |
 | `openaiwhisper` | `openaiwhisperplugin.*` | controller in entry point, shared form | `pluginmetadata_test` |

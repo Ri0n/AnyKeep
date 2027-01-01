@@ -4,6 +4,10 @@
         "minimum_mobile": "6.11",
         "minimum_desktop": "6.4"
     },
+    "whisper": {
+        "tag": "v1.8.7",
+        "commit": "48f628a84833905ee4a0658ee6d4a5c915ce1997"
+    },
     "iris": {
         "tag": "v1.6.9",
         "commit": "1c08d7e09ccc2d3b2472017661fdc7558085a188",
