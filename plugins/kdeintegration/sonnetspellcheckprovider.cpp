@@ -1,101 +1,46 @@
 #include "sonnetspellcheckprovider.h"
 
-#include <QLocale>
-#include <QSet>
+#include <QDebug>
+#include <QElapsedTimer>
 #include <QSettings>
+
+#include <utility>
 
 #ifdef ANYKEEP_SONNET_AVAILABLE
 #include <Sonnet/Settings>
 #endif
 
 namespace AnyKeep {
-namespace {
-#ifdef ANYKEEP_SONNET_AVAILABLE
-    QString resolveAvailableLanguage(const QString &candidate, const QStringList &available)
-    {
-        const QString normalized = QString(candidate).replace(QLatin1Char('-'), QLatin1Char('_'));
-        for (const auto &language : available) {
-            if (QString(language).replace(QLatin1Char('-'), QLatin1Char('_')).compare(normalized, Qt::CaseInsensitive)
-                == 0)
-                return language;
-        }
-
-        const QString prefix = normalized.section(QLatin1Char('_'), 0, 0);
-        for (const auto &language : available) {
-            const QString current = QString(language).replace(QLatin1Char('-'), QLatin1Char('_'));
-            if (current.section(QLatin1Char('_'), 0, 0).compare(prefix, Qt::CaseInsensitive) == 0)
-                return language;
-        }
-        return {};
-    }
-
-    QString baseLanguage(const QString &language)
-    {
-        return QString(language).replace(QLatin1Char('-'), QLatin1Char('_')).section(QLatin1Char('_'), 0, 0).toLower();
-    }
-
-    void appendCandidate(QStringList &result, const QString &candidate, const QStringList &available,
-                         const QSet<QString> &preferred)
-    {
-        if (candidate.isEmpty() || result.size() >= 3)
-            return;
-        auto resolved = resolveAvailableLanguage(candidate, available);
-        if (resolved.isEmpty())
-            return;
-        if (!preferred.isEmpty()) {
-            QString preferredVariant;
-            for (const auto &item : preferred) {
-                if (baseLanguage(item) == baseLanguage(resolved)) {
-                    preferredVariant = resolveAvailableLanguage(item, available);
-                    break;
-                }
-            }
-            if (preferredVariant.isEmpty())
-                return;
-            resolved = preferredVariant;
-        }
-        for (const auto &existing : result) {
-            if (baseLanguage(existing) == baseLanguage(resolved))
-                return;
-        }
-        result.append(resolved);
-    }
-#endif
-} // namespace
 
 SonnetSpellCheckProvider::SonnetSpellCheckProvider()
 {
 #ifdef ANYKEEP_SONNET_AVAILABLE
+    QElapsedTimer timer;
+    timer.start();
     Sonnet::Settings settings;
-    Sonnet::Speller  probe;
-    const auto       available = probe.availableLanguages();
-    QSet<QString>    preferred;
-    for (const auto &language : settings.preferredLanguages())
-        preferred.insert(language);
-
-    appendCandidate(languages_, settings.defaultLanguage(), available, preferred);
-    for (const auto &language : QLocale::system().uiLanguages())
-        appendCandidate(languages_, language, available, preferred);
-
-    if (QLocale::system().territory() == QLocale::Belarus) {
-        appendCandidate(languages_, QStringLiteral("ru"), available, preferred);
-        appendCandidate(languages_, QStringLiteral("be"), available, preferred);
-        appendCandidate(languages_, QStringLiteral("en"), available, preferred);
-    } else if (QLocale::system().territory() == QLocale::Ukraine) {
-        appendCandidate(languages_, QStringLiteral("uk"), available, preferred);
-        appendCandidate(languages_, QStringLiteral("ru"), available, preferred);
-        appendCandidate(languages_, QStringLiteral("en"), available, preferred);
+    auto             languages = settings.preferredLanguages();
+    const auto       primary   = settings.defaultLanguage();
+    languages.removeAll(QString());
+    languages.removeDuplicates();
+    // The first working dictionary receives personal words.
+    if (!primary.isEmpty() && (languages.isEmpty() || languages.contains(primary))) {
+        languages.removeAll(primary);
+        languages.prepend(primary);
     }
+    qInfo() << "Sonnet settings loaded in" << timer.elapsed() << "ms";
 
-    QStringList remaining(preferred.begin(), preferred.end());
-    remaining.sort(Qt::CaseInsensitive);
-    for (const auto &language : remaining)
-        appendCandidate(languages_, language, available, preferred);
-
-    for (const auto &language : languages_) {
-        Sonnet::Speller speller(language);
-        if (speller.isValid())
-            spellers_.push_back(std::move(speller));
+    // Copying a Sonnet speller can discard its initialized dictionary.
+    spellers_.reserve(languages.size());
+    for (const auto &language : std::as_const(languages)) {
+        timer.restart();
+        spellers_.emplace_back(language);
+        if (!spellers_.back().isValid()) {
+            spellers_.pop_back();
+            qWarning() << "Sonnet dictionary unavailable:" << language << "after" << timer.elapsed() << "ms";
+            continue;
+        }
+        languages_.append(language);
+        qInfo() << "Sonnet dictionary loaded:" << language << "in" << timer.elapsed() << "ms";
     }
 #endif
 }
