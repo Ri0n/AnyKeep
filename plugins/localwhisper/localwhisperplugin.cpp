@@ -24,6 +24,7 @@ namespace {
 using namespace LocalSpeech;
 
 const auto modelKey = QStringLiteral("localwhisper/model");
+const auto promptKey = QStringLiteral("localwhisper/initial-prompt");
 const auto detectKey = QStringLiteral("localwhisper/detect-language");
 
 struct Result {
@@ -39,7 +40,8 @@ public:
         : SpeechRecognitionJob(owner), network_(network), audio_(std::move(audio)),
           model_(byId(QSettings().value(modelKey).toString())),
           language_(QSettings().value(detectKey, true).toBool() ? QByteArray("auto")
-                    : language.left(2).toLower().toLatin1())
+                    : language.left(2).toLower().toLatin1()),
+          prompt_(QSettings().value(promptKey).toString().trimmed().toUtf8())
     {
         QTimer::singleShot(0, this, &Job::start);
     }
@@ -197,7 +199,8 @@ private:
         }
     }
 
-    static Result run(const Model &model, const QVector<float> &samples, const QByteArray &language)
+    static Result run(const Model &model, const QVector<float> &samples, const QByteArray &language,
+                      const QByteArray &prompt)
     {
         QElapsedTimer timer;
         timer.start();
@@ -225,6 +228,7 @@ private:
         auto params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
         params.n_threads = qBound(1, QThread::idealThreadCount() - 1, 4);
         params.no_context = true;
+        params.initial_prompt = prompt.isEmpty() ? nullptr : prompt.constData();
         params.print_progress = params.print_realtime = params.print_timestamps = params.print_special = false;
         params.language = !language.isEmpty() && language != "auto" && whisper_lang_id(language.constData()) >= 0
             ? language.constData() : "auto";
@@ -252,8 +256,9 @@ private:
         auto result = std::make_shared<Result>();
         // A worker holds only value snapshots. Cancellation detaches the UI;
         // plugin shutdown waits for native code before unloading the library.
-        auto *thread = QThread::create([result, model = model_, samples = samples_, language = language_] {
-            *result = run(model, samples, language);
+        auto *thread = QThread::create([result, model = model_, samples = samples_, language = language_,
+                                        prompt = prompt_] {
+            *result = run(model, samples, language, prompt);
         });
         worker_ = thread;
         thread->setParent(parent());
@@ -276,6 +281,7 @@ private:
     SpeechRecognitionAudio audio_;
     Model model_;
     QByteArray language_;
+    QByteArray prompt_;
     SpeechPcm pcm_;
     QVector<float> samples_;
     QBuffer source_;
@@ -305,6 +311,9 @@ public:
         addField({ QStringLiteral("detect"), tr("Detect spoken language"),
                    tr("When disabled, use the system language."), Boolean, settings.value(detectKey, true) });
         addField({ QStringLiteral("installed"), tr("Downloaded models"), {}, ReadOnly });
+        addField({ QStringLiteral("prompt"), tr("Recognition context"),
+                   tr("Give examples of names and terms as you want them written. Leave empty for standard recognition."),
+                   Multiline, settings.value(promptKey, QString()).toString() });
         status_ = plugin->downloadStatus();
         refreshModels();
         connect(plugin, &LocalWhisperPlugin::downloadProgress, this, [this](const QString &status) {
@@ -416,6 +425,7 @@ private:
                 continue;
             QSettings settings;
             settings.setValue(modelKey, model.id);
+            settings.setValue(promptKey, values.value(QStringLiteral("prompt")).toString());
             settings.setValue(detectKey, values.value(QStringLiteral("detect")).toBool());
             return true;
         }

@@ -5,6 +5,12 @@ a multilingual model. Tiny is the default (78 MB), Base uses 148 MB and Small
 uses 488 MB. Inference also requires additional RAM. Language detection is
 enabled by default. Turn it off to request the system language instead.
 
+Use **Recognition context** to suggest spellings for dictation and audio
+transcription. For example, “Собираем AnyKeep через CMake. Проверяем QML
+и GitHub Actions.” The optional text is stored locally and passed to Whisper
+as its initial prompt. It does not change language detection or enforce a
+vocabulary. Clear the field and apply to disable the hint.
+
 Click **Download** to fetch the selected model from Hugging Face before
 applying the settings. The download continues after closing settings. Reopen
 the form to see the model name and progress or click **Cancel download**.

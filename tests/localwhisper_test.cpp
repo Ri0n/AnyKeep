@@ -121,6 +121,23 @@ private slots:
         QCOMPARE(form->value(QStringLiteral("model")).toString(), initial);
         QVERIFY(!form->dirty());
 
+        const auto promptKey = QStringLiteral("prompt");
+        const auto context = QStringLiteral("Пишем на C++ и QML.\nAnyKeep, GitHub Actions, XMPP.");
+        QCOMPARE(form->index(3).data(SettingsController::FieldTypeRole).toInt(), int(SettingsController::Multiline));
+        QVERIFY(form->setValue(3, context));
+        QVERIFY(form->apply());
+        form.reset(settings->createSettingsController(nullptr));
+        QVERIFY(form);
+        QCOMPARE(form->value(promptKey).toString(), context);
+        QVERIFY(form->setValue(3, QString()));
+        form->reset();
+        QCOMPARE(form->value(promptKey).toString(), context);
+        QVERIFY(form->setValue(3, QString()));
+        QVERIFY(form->apply());
+        form.reset(settings->createSettingsController(nullptr));
+        QVERIFY(form);
+        QVERIFY(form->value(promptKey).toString().isEmpty());
+
         SpeechRecognitionAudio audio;
         audio.sampleRate = 16000;
         audio.channels = 1;

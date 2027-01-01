@@ -10033,6 +10033,14 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>AnyKeep::LocalWhisperSettings</name>
     <message>
+        <source>Recognition context</source>
+        <translation>Контекст распознавания</translation>
+    </message>
+    <message>
+        <source>Give examples of names and terms as you want them written. Leave empty for standard recognition.</source>
+        <translation>Укажите примеры написания имён и терминов. Оставьте поле пустым для распознавания без подсказок.</translation>
+    </message>
+    <message>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
