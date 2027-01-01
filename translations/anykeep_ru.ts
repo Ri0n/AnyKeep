@@ -10033,6 +10033,14 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>AnyKeep::LocalWhisperSettings</name>
     <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Cannot delete the speech model: %1</source>
+        <translation>Не удалось удалить модель распознавания речи: %1</translation>
+    </message>
+    <message>
         <source>Download</source>
         <translation>Скачать</translation>
     </message>

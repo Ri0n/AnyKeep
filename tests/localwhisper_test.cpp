@@ -7,6 +7,7 @@
 #include "settingscontroller.h"
 #include "settingsproviderinterface.h"
 #include "speechrecognitionprovider.h"
+#include <QFile>
 #include <QFileInfo>
 #include <QPluginLoader>
 #include <QScopedPointer>
@@ -64,7 +65,7 @@ private slots:
         QVERIFY(form->setValue(0, target.label));
         const auto idle = action();
         QVERIFY(!idle.value(QStringLiteral("text")).toString().isEmpty());
-        QCOMPARE(idle.value(QStringLiteral("enabled")).toBool(), !QFileInfo(target.path()).isFile());
+        QVERIFY(idle.value(QStringLiteral("enabled")).toBool());
         if (!QFileInfo(target.path()).isFile()) {
             // Cancel before the queued start so no network request is made.
             form->fieldActionRequested(0);
@@ -73,6 +74,25 @@ private slots:
             QCoreApplication::processEvents();
             QCOMPARE(action(), idle);
             QVERIFY(!QFileInfo(target.path()).exists());
+
+            // Simulate another job completing while the form still shows Download.
+            const auto installed = [&] {
+                return form->index(2).data(SettingsController::FieldValueRole).toString();
+            };
+            const auto before = installed();
+            QVERIFY(QDir().mkpath(QFileInfo(target.path()).absolutePath()));
+            QFile fixture(target.path());
+            QVERIFY(fixture.open(QIODevice::WriteOnly | QIODevice::NewOnly));
+            const auto cleanup = qScopeGuard([&] { fixture.remove(); });
+            fixture.close();
+            form->fieldActionRequested(0);
+            QVERIFY(fixture.exists());
+            QVERIFY(installed().contains(target.label));
+            QCOMPARE(action().value(QStringLiteral("text")).toString(), QStringLiteral("Delete"));
+            form->fieldActionRequested(0);
+            QVERIFY(!fixture.exists());
+            QCOMPARE(installed(), before);
+            QCOMPARE(action(), idle);
         }
         QVERIFY(form->dirty());
         form->reset();

@@ -12,8 +12,9 @@ Otherwise the first dictation or attachment transcription fetches a missing mode
 After the download, recognition works offline. AnyKeep checks the SHA-256
 digest before saving the download and before loading a cached model. Cancelling
 a download discards the temporary file. A damaged cache triggers one fresh
-download. To reclaim space, close AnyKeep and remove the corresponding
-`ggml-*.bin` file under `speech-models` in Qt's AppLocalDataLocation.
+download. Select a downloaded model and click **Delete** to remove its
+local file immediately. This leaves the language and model preferences unchanged.
+Using that model again downloads it automatically.
 
 While enabled, this plugin takes priority over cloud providers and Android
 system dictation. An error ends the request. Disable the plugin to return to

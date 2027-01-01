@@ -281,6 +281,7 @@ public:
         addField({ QStringLiteral("detect"), tr("Detect spoken language"),
                    tr("When disabled, use the system language."), Boolean, settings.value(detectKey, true) });
         addField({ QStringLiteral("installed"), tr("Downloaded models"), {}, ReadOnly });
+        refreshModels();
         connect(this, &SettingsController::fieldActionRequested, this, [this](int row) {
             if (row != ModelRow)
                 return;
@@ -290,7 +291,22 @@ public:
                 return;
             }
             const auto *model = selected();
-            if (!model || !network_ || QFileInfo(model->path()).isFile())
+            if (!model)
+                return;
+            // A first-use download may have completed since the button was rendered.
+            const bool installed = installed_.contains(model->label);
+            if (installed != QFileInfo(model->path()).isFile()) {
+                setStatus({});
+                refreshModels();
+                return;
+            }
+            if (installed) {
+                QFile file(model->path());
+                setStatus(file.remove() ? QString() : tr("Cannot delete the speech model: %1").arg(file.errorString()));
+                refreshModels();
+                return;
+            }
+            if (!network_)
                 return;
             job_ = new Job(this, network_, *model);
             connect(job_, &Job::statusChanged, this, &Preferences::setStatus);
@@ -304,7 +320,7 @@ public:
             if (first.row() == ModelRow && roles.contains(FieldValueRole)) {
                 if (!job_)
                     setStatus({});
-                refreshAction();
+                refreshModels();
             }
         });
     }
@@ -313,20 +329,17 @@ public:
     {
         if (idx.row() == ModelRow && role == FieldActionRole) {
             const auto *model = selected();
+            const bool installed = model && installed_.contains(model->label);
+            const auto label = installed ? tr("Delete") : tr("Download");
             return QVariantMap {
-                { QStringLiteral("text"), job_ ? tr("Cancel download") : tr("Download") },
-                { QStringLiteral("enabled"), job_ || (network_ && model && !QFileInfo(model->path()).isFile()) }
+                { QStringLiteral("text"), job_ ? tr("Cancel download") : label },
+                { QStringLiteral("enabled"), job_ || installed || (network_ && model) }
             };
         }
         if (idx.row() == ModelRow && role == DescriptionRole && !status_.isEmpty())
             return status_;
-        if (idx.row() == InstalledRow && role == FieldValueRole) {
-            QStringList installed;
-            for (const auto &model : models())
-                if (QFileInfo(model.path()).isFile())
-                    installed.append(model.label);
-            return installed.isEmpty() ? tr("None yet") : installed.join(QLatin1Char('\n'));
-        }
+        if (idx.row() == InstalledRow && role == FieldValueRole)
+            return installed_.isEmpty() ? tr("None yet") : installed_.join(QLatin1Char('\n'));
         return SettingsController::data(idx, role);
     }
 
@@ -335,6 +348,7 @@ private:
     QPointer<QNetworkAccessManager> network_;
     Job *job_ = nullptr;
     QString status_;
+    QStringList installed_;
 
     const Model *selected() const
     {
@@ -343,6 +357,19 @@ private:
             if (model.label == label)
                 return &model;
         return nullptr;
+    }
+
+    void refreshModels()
+    {
+        QStringList installed;
+        for (const auto &model : models())
+            if (QFileInfo(model.path()).isFile())
+                installed.append(model.label);
+        if (installed_ != installed) {
+            installed_ = installed;
+            emit dataChanged(index(InstalledRow), index(InstalledRow), { FieldValueRole });
+        }
+        refreshAction();
     }
 
     void refreshAction() { emit dataChanged(index(ModelRow), index(ModelRow), { FieldActionRole }); }
@@ -360,8 +387,7 @@ private:
         job_->deleteLater();
         job_ = nullptr;
         setStatus(error);
-        refreshAction();
-        emit dataChanged(index(InstalledRow), index(InstalledRow), { FieldValueRole });
+        refreshModels();
     }
 
     bool applyValues(const QVariantMap &values, QString *) override
