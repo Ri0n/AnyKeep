@@ -21,10 +21,27 @@ function(anykeep_bundle_whisper)
                GGML_METAL GGML_ACCELERATE GGML_OPENMP GGML_BLAS GGML_CCACHE)
     set(${flag} OFF)
   endforeach()
+  # Keep the main CPU backend portable. Only the optional matrix kernel
+  # gets an elevated ISA, and only on single-architecture x86-64 builds.
+  set(runtime_avx2 OFF)
+  if(NOT GGML_NATIVE AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$"
+     AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64|x64)$"
+     AND (NOT APPLE OR NOT CMAKE_OSX_ARCHITECTURES OR CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64"))
+    set(runtime_avx2 ON)
+    set(GGML_LLAMAFILE ON)
+  endif()
   FetchContent_Declare(anykeep_whisper
     URL "https://github.com/ggml-org/whisper.cpp/archive/${ANYKEEP_DEP_WHISPER_COMMIT}.tar.gz"
     TLS_VERIFY ON)
   FetchContent_MakeAvailable(anykeep_whisper)
+  if(runtime_avx2 AND TARGET ggml-cpu)
+    set(kernel_source "${anykeep_whisper_SOURCE_DIR}/ggml/src/ggml-cpu/llamafile/sgemm.cpp")
+    set_property(SOURCE "${kernel_source}" TARGET_DIRECTORY ggml-cpu APPEND PROPERTY
+                 COMPILE_OPTIONS -mavx2 -mfma -mf16c -fno-lto)
+    set_property(SOURCE "${kernel_source}" TARGET_DIRECTORY ggml-cpu APPEND PROPERTY
+                 COMPILE_DEFINITIONS llamafile_sgemm=anykeep_sgemm_avx2)
+    target_sources(ggml-cpu PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sgemmdispatch.cpp")
+  endif()
   # Unoptimized FP16 kernels can take minutes even for a short recording.
   # Keep debug symbols, assertions and the plugin's own debug flags intact.
   if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
