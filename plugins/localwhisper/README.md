@@ -6,9 +6,13 @@ uses 488 MB. Inference also requires additional RAM. Language detection is
 enabled by default. Turn it off to request the system language instead.
 
 Click **Download** to fetch the selected model from Hugging Face before
-applying the settings. Keep the form open until the model appears in
-**Downloaded models**. Cancelling or closing the form stops the transfer.
-Otherwise the first dictation or attachment transcription fetches a missing model. Only the model is requested. The audio stays on the device.
+applying the settings. The download continues after closing settings. Reopen
+the form to see the model name and progress or click **Cancel download**.
+Closing AnyKeep or shutting down the plugin stops the transfer. Downloading
+a model does not change the saved selection.
+
+The first dictation or attachment transcription fetches a missing model.
+Only the model is requested. The audio stays on the device.
 After the download, recognition works offline. AnyKeep checks the SHA-256
 digest before saving the download and before loading a cached model. Cancelling
 a download discards the temporary file. A damaged cache triggers one fresh

@@ -51,6 +51,8 @@ public:
         });
     }
 
+    static QString downloadLabel(const Model &model) { return tr("Downloading %1…").arg(model.label); }
+
     ~Job() override
     {
         cancel();
@@ -146,7 +148,7 @@ private:
         request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
         reply_ = network_->get(request);
         reply_->setReadBufferSize(512 * 1024);
-        emit statusChanged(tr("Downloading %1…").arg(model_.label));
+        emit statusChanged(downloadLabel(model_));
         connect(reply_, &QIODevice::readyRead, this, &Job::drain);
         connect(reply_, &QNetworkReply::downloadProgress, this, [this](qint64 received, qint64 total) {
             if (total > 0 && received >= 0)
@@ -269,7 +271,7 @@ private:
 class Preferences final : public SettingsController {
     Q_DECLARE_TR_FUNCTIONS(AnyKeep::LocalWhisperSettings)
 public:
-    Preferences(QObject *parent, QNetworkAccessManager *network) : SettingsController(parent), network_(network)
+    Preferences(QObject *parent, LocalWhisperPlugin *plugin) : SettingsController(parent), plugin_(plugin)
     {
         QSettings settings;
         QVariantList choices;
@@ -281,13 +283,18 @@ public:
         addField({ QStringLiteral("detect"), tr("Detect spoken language"),
                    tr("When disabled, use the system language."), Boolean, settings.value(detectKey, true) });
         addField({ QStringLiteral("installed"), tr("Downloaded models"), {}, ReadOnly });
+        status_ = plugin->downloadStatus();
         refreshModels();
+        connect(plugin, &LocalWhisperPlugin::downloadProgress, this, &Preferences::setStatus);
+        connect(plugin, &LocalWhisperPlugin::downloadChanged, this, [this] {
+            setStatus(plugin_->downloadStatus());
+            refreshModels();
+        });
         connect(this, &SettingsController::fieldActionRequested, this, [this](int row) {
-            if (row != ModelRow)
+            if (row != ModelRow || !plugin_)
                 return;
-            if (job_) {
-                job_->cancel();
-                finish({});
+            if (plugin_->downloading()) {
+                plugin_->cancelDownload();
                 return;
             }
             const auto *model = selected();
@@ -306,19 +313,12 @@ public:
                 refreshModels();
                 return;
             }
-            if (!network_)
-                return;
-            job_ = new Job(this, network_, *model);
-            connect(job_, &Job::statusChanged, this, &Preferences::setStatus);
-            connect(job_, &Job::failed, this, &Preferences::finish);
-            connect(job_, &Job::finished, this, [this] { finish({}); });
-            setStatus({});
-            refreshAction();
+            plugin_->startDownload(model->id);
         });
         connect(this, &SettingsController::dataChanged, this,
                 [this](const QModelIndex &first, const QModelIndex &, const QList<int> &roles) {
             if (first.row() == ModelRow && roles.contains(FieldValueRole)) {
-                if (!job_)
+                if (!plugin_ || !plugin_->downloading())
                     setStatus({});
                 refreshModels();
             }
@@ -332,8 +332,8 @@ public:
             const bool installed = model && installed_.contains(model->label);
             const auto label = installed ? tr("Delete") : tr("Download");
             return QVariantMap {
-                { QStringLiteral("text"), job_ ? tr("Cancel download") : label },
-                { QStringLiteral("enabled"), job_ || installed || (network_ && model) }
+                { QStringLiteral("text"), plugin_ && plugin_->downloading() ? tr("Cancel download") : label },
+                { QStringLiteral("enabled"), plugin_ && (plugin_->downloading() || model) }
             };
         }
         if (idx.row() == ModelRow && role == DescriptionRole && !status_.isEmpty())
@@ -345,8 +345,7 @@ public:
 
 private:
     enum { ModelRow, DetectRow, InstalledRow };
-    QPointer<QNetworkAccessManager> network_;
-    Job *job_ = nullptr;
+    QPointer<LocalWhisperPlugin> plugin_;
     QString status_;
     QStringList installed_;
 
@@ -382,14 +381,6 @@ private:
         emit dataChanged(index(ModelRow), index(ModelRow), { DescriptionRole });
     }
 
-    void finish(const QString &error)
-    {
-        job_->deleteLater();
-        job_ = nullptr;
-        setStatus(error);
-        refreshModels();
-    }
-
     bool applyValues(const QVariantMap &values, QString *) override
     {
         for (const auto &model : models()) {
@@ -417,6 +408,7 @@ bool LocalWhisperPlugin::initialize()
 void LocalWhisperPlugin::shutdown()
 {
     active_ = false;
+    cancelDownload();
     for (auto *job : findChildren<SpeechRecognitionJob *>(QString(), Qt::FindDirectChildrenOnly))
         job->cancel();
     for (auto *thread : findChildren<QThread *>(QString(), Qt::FindDirectChildrenOnly)) {
@@ -426,7 +418,42 @@ void LocalWhisperPlugin::shutdown()
 }
 QString LocalWhisperPlugin::tooltip() const { return tr("Offline speech recognition without an API key"); }
 QUrl LocalWhisperPlugin::settingsComponent() const { return QUrl(QStringLiteral("qrc:/qml/SettingsForm.qml")); }
-SettingsController *LocalWhisperPlugin::createSettingsController(QObject *parent) { return new Preferences(parent, &network_); }
+SettingsController *LocalWhisperPlugin::createSettingsController(QObject *parent) { return new Preferences(parent, this); }
+
+void LocalWhisperPlugin::startDownload(const QString &modelId)
+{
+    if (download_)
+        return;
+    const auto model = LocalSpeech::byId(modelId);
+    if (model.id != modelId || QFileInfo(model.path()).isFile())
+        return;
+    download_ = new Job(this, &network_, model);
+    downloadStatus_ = Job::downloadLabel(model);
+    connect(download_, &SpeechRecognitionJob::statusChanged, this, [this](const QString &status) {
+        downloadStatus_ = status;
+        emit downloadProgress(status);
+    });
+    connect(download_, &SpeechRecognitionJob::failed, this, &LocalWhisperPlugin::finishDownload);
+    connect(download_, &SpeechRecognitionJob::finished, this, [this] { finishDownload({}); });
+    emit downloadChanged();
+}
+
+void LocalWhisperPlugin::cancelDownload()
+{
+    if (!download_)
+        return;
+    download_->cancel();
+    finishDownload({});
+}
+
+void LocalWhisperPlugin::finishDownload(const QString &error)
+{
+    download_->deleteLater();
+    download_ = nullptr;
+    downloadStatus_ = error;
+    emit downloadChanged();
+}
+
 bool LocalWhisperPlugin::isSpeechRecognitionReady() const { return active_; }
 SpeechRecognitionCapabilities LocalWhisperPlugin::speechRecognitionCapabilities() const
 {

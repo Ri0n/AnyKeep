@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QPluginLoader>
+#include <QPointer>
 #include <QScopedPointer>
 #include <QScopeGuard>
 using namespace AnyKeep;
@@ -69,7 +70,24 @@ private slots:
         if (!QFileInfo(target.path()).isFile()) {
             // Cancel before the queued start so no network request is made.
             form->fieldActionRequested(0);
-            QVERIFY(action() != idle);
+            const auto cancel = action();
+            QVERIFY(cancel != idle);
+            QPointer<SpeechRecognitionJob> transfer = instance->findChild<SpeechRecognitionJob *>();
+            QVERIFY(transfer);
+            form.reset();
+            QVERIFY(transfer);
+            const auto progress = target.label + QStringLiteral(" 42%");
+            transfer->statusChanged(progress);
+            form.reset(settings->createSettingsController(nullptr));
+            QVERIFY(form);
+            QCOMPARE(form->value(QStringLiteral("model")).toString(), initial);
+            QVERIFY(!form->dirty());
+            QCOMPARE(action(), cancel);
+            QCOMPARE(form->index(0).data(SettingsController::DescriptionRole).toString(), progress);
+            QCOMPARE(instance->findChildren<SpeechRecognitionJob *>().size(), 1);
+            transfer->statusChanged(QStringLiteral("57%"));
+            QCOMPARE(form->index(0).data(SettingsController::DescriptionRole).toString(), QStringLiteral("57%"));
+            QVERIFY(form->setValue(0, target.label));
             form->fieldActionRequested(0);
             QCoreApplication::processEvents();
             QCOMPARE(action(), idle);
