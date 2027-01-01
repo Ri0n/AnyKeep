@@ -1,0 +1,43 @@
+# Local Whisper
+
+Enable **Local Whisper** under Settings → Plugins. Open its settings to choose
+a multilingual model. Tiny is the default (78 MB), Base uses 148 MB and Small
+uses 488 MB. Inference also requires additional RAM. Language detection is
+enabled by default. Turn it off to request the system language instead.
+
+The first dictation or attachment transcription downloads the selected model
+from Hugging Face. Only the model is requested. The audio stays on the device.
+After the download, recognition works offline. AnyKeep checks the SHA-256
+digest before saving the download and before loading a cached model. Cancelling
+a download discards the temporary file. A damaged cache triggers one fresh
+download. To reclaim space, close AnyKeep and remove the corresponding
+`ggml-*.bin` file under `speech-models` in Qt's AppLocalDataLocation.
+
+While enabled, this plugin takes priority over cloud providers and Android
+system dictation. An error ends the request. Disable the plugin to return to
+the previously configured providers. The Android system service may use the
+network, depending on the service and its settings.
+
+Dictation is limited to two minutes. For recordings up to ten minutes,
+available formats depend on the Qt Multimedia decoder.
+
+## Building and testing
+
+CMake uses an installed whisper.cpp package or builds the CPU backend at the
+revision in `dependencies.lock.json` when source fallbacks are enabled. Builds
+without Qt Multimedia or either source of whisper.cpp skip the plugin in AUTO
+mode. Use `ANYKEEP_PLUGIN_ENABLE_localwhisper=ON` to require it or OFF to omit it.
+
+Normal tests do not download models. For the optional integration check, use
+the speech sample included with the pinned whisper.cpp source. With a desktop
+build in `build`, run the following from the repository root.
+
+```sh
+cmake --build build --target localwhisper_test
+ANYKEEP_WHISPER_JFK_WAV="$PWD/build/_deps/anykeep_whisper-src/samples/jfk.wav" \
+  ctest --test-dir build -R '^localwhisper_test$' --no-tests=error --output-on-failure --timeout 300
+```
+
+The test loads the plugin, checks cancellation and recording limits, then
+transcribes the sample twice using Qt test paths. The second pass verifies
+that no download progress was emitted.
