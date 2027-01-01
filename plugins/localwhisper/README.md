@@ -35,6 +35,13 @@ revision in `dependencies.lock.json` when source fallbacks are enabled. Builds
 without Qt Multimedia or either source of whisper.cpp skip the plugin in AUTO
 mode. Use `ANYKEEP_PLUGIN_ENABLE_localwhisper=ON` to require it or OFF to omit it.
 
+Bundled whisper.cpp and ggml use compiler optimization even in Debug with
+GCC and Clang using GNU-style flags. AnyKeep and plugin code retain their
+normal debug settings. For a local build on the machine that will run it,
+configure with `-DANYKEEP_WHISPER_NATIVE=ON` to allow ggml to use the build
+CPU's instruction set. Keep this off for distribution. Cross builds ignore
+the option. Installed whisper.cpp packages are unaffected.
+
 Normal tests do not download models. For the optional integration check, use
 the speech sample included with the pinned whisper.cpp source. With a desktop
 build in `build`, run the following from the repository root.

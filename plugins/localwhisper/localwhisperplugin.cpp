@@ -7,6 +7,8 @@
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QDebug>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QNetworkReply>
@@ -197,6 +199,8 @@ private:
 
     static Result run(const Model &model, const QVector<float> &samples, const QByteArray &language)
     {
+        QElapsedTimer timer;
+        timer.start();
         QFile file(model.path());
         if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > model.maxBytes)
             return { {}, tr("Cannot read the speech model."), true };
@@ -209,6 +213,7 @@ private:
             return { {}, tr("The downloaded model failed verification."), true };
         if (QThread::currentThread()->isInterruptionRequested())
             return {};
+        const auto verifyMs = timer.restart();
         auto config = whisper_context_default_params();
         config.use_gpu = false;
         std::unique_ptr<whisper_context, decltype(&whisper_free)> context(
@@ -216,6 +221,7 @@ private:
         file.unmap(mapped);
         if (!context)
             return { {}, tr("Cannot load the speech model. Try a smaller model.") };
+        const auto loadMs = timer.restart();
         auto params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
         params.n_threads = qBound(1, QThread::idealThreadCount() - 1, 4);
         params.no_context = true;
@@ -224,7 +230,15 @@ private:
             ? language.constData() : "auto";
         params.abort_callback_user_data = QThread::currentThread();
         params.abort_callback = [](void *owner) { return static_cast<QThread *>(owner)->isInterruptionRequested(); };
-        if (whisper_full(context.get(), params, samples.constData(), int(samples.size())) != 0)
+        qInfo() << "Local Whisper:" << model.id << "audio-ms=" << samples.size() * 1000 / SpeechPcm::Rate
+                << "threads=" << params.n_threads << "language=" << params.language
+                << "verify-ms=" << verifyMs << "load-ms=" << loadMs;
+        const int result = whisper_full(context.get(), params, samples.constData(), int(samples.size()));
+        qInfo() << "Local Whisper inference-ms=" << timer.elapsed() << "result=" << result;
+#ifndef QT_NO_DEBUG
+        whisper_print_timings(context.get());
+#endif
+        if (result != 0)
             return { {}, tr("Local speech recognition failed.") };
         QString text;
         for (int i = 0; i < whisper_full_n_segments(context.get()); ++i)

@@ -1,8 +1,9 @@
 include(AnyKeepMacro)
 find_package(Qt6 COMPONENTS Multimedia QUIET)
 
-# Keep the vendored CPU backend private to the plugin. Never inherit the
-# build machine's ISA or install whisper's tools, headers or libraries.
+# Keep distributed builds portable. Only opt in for a local build.
+option(ANYKEEP_WHISPER_NATIVE "Tune bundled Whisper for the build CPU (non-portable)" OFF)
+
 function(anykeep_bundle_whisper)
   include(FetchContent)
   set(CMAKE_AUTOMOC OFF)
@@ -11,8 +12,12 @@ function(anykeep_bundle_whisper)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
   set(BUILD_SHARED_LIBS OFF)
   set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+  set(GGML_NATIVE OFF)
+  if(ANYKEEP_WHISPER_NATIVE AND NOT CMAKE_CROSSCOMPILING)
+    set(GGML_NATIVE ON)
+  endif()
   foreach(flag WHISPER_BUILD_TESTS WHISPER_BUILD_EXAMPLES WHISPER_BUILD_SERVER WHISPER_ALL_WARNINGS
-               GGML_NATIVE GGML_SSE42 GGML_AVX GGML_AVX2 GGML_BMI2 GGML_FMA GGML_F16C
+               GGML_SSE42 GGML_AVX GGML_AVX2 GGML_BMI2 GGML_FMA GGML_F16C
                GGML_METAL GGML_ACCELERATE GGML_OPENMP GGML_BLAS GGML_CCACHE)
     set(${flag} OFF)
   endforeach()
@@ -20,6 +25,18 @@ function(anykeep_bundle_whisper)
     URL "https://github.com/ggml-org/whisper.cpp/archive/${ANYKEEP_DEP_WHISPER_COMMIT}.tar.gz"
     TLS_VERIFY ON)
   FetchContent_MakeAvailable(anykeep_whisper)
+  # Unoptimized FP16 kernels can take minutes even for a short recording.
+  # Keep debug symbols, assertions and the plugin's own debug flags intact.
+  if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    foreach(kernel IN ITEMS ggml-base ggml-cpu ggml whisper)
+      if(TARGET ${kernel})
+        get_target_property(imported ${kernel} IMPORTED)
+        if(NOT imported)
+          target_compile_options(${kernel} PRIVATE "$<$<CONFIG:Debug>:-O3>")
+        endif()
+      endif()
+    endforeach()
+  endif()
   set_property(DIRECTORY "${anykeep_whisper_SOURCE_DIR}" PROPERTY EXCLUDE_FROM_ALL TRUE)
 endfunction()
 
