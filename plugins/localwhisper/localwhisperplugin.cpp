@@ -24,42 +24,6 @@ using namespace LocalSpeech;
 const auto modelKey = QStringLiteral("localwhisper/model");
 const auto detectKey = QStringLiteral("localwhisper/detect-language");
 
-class Preferences final : public SettingsController {
-    Q_DECLARE_TR_FUNCTIONS(AnyKeep::LocalWhisperSettings)
-public:
-    explicit Preferences(QObject *parent) : SettingsController(parent)
-    {
-        QSettings settings;
-        QVariantList choices;
-        for (const auto &model : models())
-            choices.append(model.label);
-        addField({ QStringLiteral("model"), tr("Speech model"),
-                   tr("Downloaded from Hugging Face on first use. Larger models need more memory. Audio stays on this device."),
-                   Choice, byId(settings.value(modelKey).toString()).label, choices });
-        addField({ QStringLiteral("detect"), tr("Detect spoken language"),
-                   tr("When disabled, use the system language."), Boolean, settings.value(detectKey, true) });
-        QStringList installed;
-        for (const auto &model : models())
-            if (QFileInfo(model.path()).isFile())
-                installed.append(model.label);
-        addField({ QStringLiteral("installed"), tr("Downloaded models"), {}, ReadOnly,
-                   installed.isEmpty() ? tr("None yet") : installed.join(QLatin1Char('\n')) });
-    }
-private:
-    bool applyValues(const QVariantMap &values, QString *) override
-    {
-        for (const auto &model : models()) {
-            if (model.label != values.value(QStringLiteral("model")).toString())
-                continue;
-            QSettings settings;
-            settings.setValue(modelKey, model.id);
-            settings.setValue(detectKey, values.value(QStringLiteral("detect")).toBool());
-            return true;
-        }
-        return false;
-    }
-};
-
 struct Result {
     QString text;
     QString error;
@@ -76,6 +40,15 @@ public:
                     : language.left(2).toLower().toLatin1())
     {
         QTimer::singleShot(0, this, &Job::start);
+    }
+
+    Job(QObject *owner, QNetworkAccessManager *network, const Model &model)
+        : SpeechRecognitionJob(owner), network_(network), model_(model), downloadOnly_(true)
+    {
+        QTimer::singleShot(0, this, [this] {
+            if (!stopped_)
+                download();
+        });
     }
 
     ~Job() override
@@ -193,6 +166,11 @@ private:
             if (!output_->commit())
                 return fail(tr("Cannot save the speech model."));
             output_.reset();
+            if (downloadOnly_) {
+                stopped_ = true;
+                emit finished({});
+                return;
+            }
             recognize();
         });
     }
@@ -283,9 +261,123 @@ private:
     std::unique_ptr<QSaveFile> output_;
     QCryptographicHash digest_ { QCryptographicHash::Sha256 };
     QPointer<QThread> worker_;
+    bool downloadOnly_ = false;
     bool attemptedDownload_ = false;
     bool stopped_ = false;
 };
+
+class Preferences final : public SettingsController {
+    Q_DECLARE_TR_FUNCTIONS(AnyKeep::LocalWhisperSettings)
+public:
+    Preferences(QObject *parent, QNetworkAccessManager *network) : SettingsController(parent), network_(network)
+    {
+        QSettings settings;
+        QVariantList choices;
+        for (const auto &model : models())
+            choices.append(model.label);
+        addField({ QStringLiteral("model"), tr("Speech model"),
+                   tr("Downloaded from Hugging Face on first use. Larger models need more memory. Audio stays on this device."),
+                   Choice, byId(settings.value(modelKey).toString()).label, choices });
+        addField({ QStringLiteral("detect"), tr("Detect spoken language"),
+                   tr("When disabled, use the system language."), Boolean, settings.value(detectKey, true) });
+        addField({ QStringLiteral("installed"), tr("Downloaded models"), {}, ReadOnly });
+        connect(this, &SettingsController::fieldActionRequested, this, [this](int row) {
+            if (row != ModelRow)
+                return;
+            if (job_) {
+                job_->cancel();
+                finish({});
+                return;
+            }
+            const auto *model = selected();
+            if (!model || !network_ || QFileInfo(model->path()).isFile())
+                return;
+            job_ = new Job(this, network_, *model);
+            connect(job_, &Job::statusChanged, this, &Preferences::setStatus);
+            connect(job_, &Job::failed, this, &Preferences::finish);
+            connect(job_, &Job::finished, this, [this] { finish({}); });
+            setStatus({});
+            refreshAction();
+        });
+        connect(this, &SettingsController::dataChanged, this,
+                [this](const QModelIndex &first, const QModelIndex &, const QList<int> &roles) {
+            if (first.row() == ModelRow && roles.contains(FieldValueRole)) {
+                if (!job_)
+                    setStatus({});
+                refreshAction();
+            }
+        });
+    }
+
+    QVariant data(const QModelIndex &idx, int role) const override
+    {
+        if (idx.row() == ModelRow && role == FieldActionRole) {
+            const auto *model = selected();
+            return QVariantMap {
+                { QStringLiteral("text"), job_ ? tr("Cancel download") : tr("Download") },
+                { QStringLiteral("enabled"), job_ || (network_ && model && !QFileInfo(model->path()).isFile()) }
+            };
+        }
+        if (idx.row() == ModelRow && role == DescriptionRole && !status_.isEmpty())
+            return status_;
+        if (idx.row() == InstalledRow && role == FieldValueRole) {
+            QStringList installed;
+            for (const auto &model : models())
+                if (QFileInfo(model.path()).isFile())
+                    installed.append(model.label);
+            return installed.isEmpty() ? tr("None yet") : installed.join(QLatin1Char('\n'));
+        }
+        return SettingsController::data(idx, role);
+    }
+
+private:
+    enum { ModelRow, DetectRow, InstalledRow };
+    QPointer<QNetworkAccessManager> network_;
+    Job *job_ = nullptr;
+    QString status_;
+
+    const Model *selected() const
+    {
+        const auto label = value(QStringLiteral("model")).toString();
+        for (const auto &model : models())
+            if (model.label == label)
+                return &model;
+        return nullptr;
+    }
+
+    void refreshAction() { emit dataChanged(index(ModelRow), index(ModelRow), { FieldActionRole }); }
+
+    void setStatus(const QString &status)
+    {
+        if (status_ == status)
+            return;
+        status_ = status;
+        emit dataChanged(index(ModelRow), index(ModelRow), { DescriptionRole });
+    }
+
+    void finish(const QString &error)
+    {
+        job_->deleteLater();
+        job_ = nullptr;
+        setStatus(error);
+        refreshAction();
+        emit dataChanged(index(InstalledRow), index(InstalledRow), { FieldValueRole });
+    }
+
+    bool applyValues(const QVariantMap &values, QString *) override
+    {
+        for (const auto &model : models()) {
+            if (model.label != values.value(QStringLiteral("model")).toString())
+                continue;
+            QSettings settings;
+            settings.setValue(modelKey, model.id);
+            settings.setValue(detectKey, values.value(QStringLiteral("detect")).toBool());
+            return true;
+        }
+        return false;
+    }
+};
+
 } // namespace
 
 LocalWhisperPlugin::LocalWhisperPlugin(QObject *parent) : QObject(parent) {}
@@ -308,7 +400,7 @@ void LocalWhisperPlugin::shutdown()
 }
 QString LocalWhisperPlugin::tooltip() const { return tr("Offline speech recognition without an API key"); }
 QUrl LocalWhisperPlugin::settingsComponent() const { return QUrl(QStringLiteral("qrc:/qml/SettingsForm.qml")); }
-SettingsController *LocalWhisperPlugin::createSettingsController(QObject *parent) { return new Preferences(parent); }
+SettingsController *LocalWhisperPlugin::createSettingsController(QObject *parent) { return new Preferences(parent, &network_); }
 bool LocalWhisperPlugin::isSpeechRecognitionReady() const { return active_; }
 SpeechRecognitionCapabilities LocalWhisperPlugin::speechRecognitionCapabilities() const
 {

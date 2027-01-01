@@ -48,6 +48,7 @@ Flickable {
                 required property int maximum
                 required property string placeholder
                 required property bool restartRequired
+                required property var fieldAction
 
                 Layout.fillWidth: true
                 visible: root.includedIndices.length === 0
@@ -125,6 +126,17 @@ Flickable {
                     wrapMode: TextEdit.Wrap
                     background: null
                     selectByMouse: true
+                }
+
+                Loader {
+                    active: !!fieldDelegate.fieldAction
+                    visible: active
+                    sourceComponent: Button {
+                        objectName: "settingsFieldAction-" + fieldDelegate.index
+                        text: fieldDelegate.fieldAction ? fieldDelegate.fieldAction.text : ""
+                        enabled: !!fieldDelegate.fieldAction && fieldDelegate.fieldAction.enabled
+                        onClicked: root.controller.fieldActionRequested(fieldDelegate.index)
+                    }
                 }
 
                 Label {

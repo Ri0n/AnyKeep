@@ -5,8 +5,10 @@ a multilingual model. Tiny is the default (78 MB), Base uses 148 MB and Small
 uses 488 MB. Inference also requires additional RAM. Language detection is
 enabled by default. Turn it off to request the system language instead.
 
-The first dictation or attachment transcription downloads the selected model
-from Hugging Face. Only the model is requested. The audio stays on the device.
+Click **Download** to fetch the selected model from Hugging Face before
+applying the settings. Keep the form open until the model appears in
+**Downloaded models**. Cancelling or closing the form stops the transfer.
+Otherwise the first dictation or attachment transcription fetches a missing model. Only the model is requested. The audio stays on the device.
 After the download, recognition works offline. AnyKeep checks the SHA-256
 digest before saving the download and before loading a cached model. Cancelling
 a download discards the temporary file. A damaged cache triggers one fresh

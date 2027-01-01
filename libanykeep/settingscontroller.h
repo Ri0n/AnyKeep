@@ -31,6 +31,7 @@ public:
         MaximumRole,
         PlaceholderRole,
         RestartRequiredRole,
+        FieldActionRole, // Optional map with text and enabled for a non-persistent action.
     };
     Q_ENUM(Role)
 
@@ -67,6 +68,7 @@ signals:
     void dirtyChanged();
     void errorStringChanged();
     void applied();
+    void fieldActionRequested(int row);
 
 protected:
     void         addField(Field field);

@@ -10033,6 +10033,14 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>AnyKeep::LocalWhisperSettings</name>
     <message>
+        <source>Download</source>
+        <translation>Скачать</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Отменить скачивание</translation>
+    </message>
+    <message>
         <source>Speech model</source>
         <translation>Модель распознавания речи</translation>
     </message>

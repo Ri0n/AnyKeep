@@ -4,8 +4,12 @@
 
 #ifdef LOCAL_WHISPER_PATH
 #include "anykeepplugininterface.h"
+#include "settingscontroller.h"
+#include "settingsproviderinterface.h"
 #include "speechrecognitionprovider.h"
+#include <QFileInfo>
 #include <QPluginLoader>
+#include <QScopedPointer>
 #include <QScopeGuard>
 using namespace AnyKeep;
 #endif
@@ -47,6 +51,33 @@ private slots:
         QVERIFY(regular->initialize());
         const auto shutdown = qScopeGuard([regular] { regular->shutdown(); });
         QVERIFY(provider->isSpeechRecognitionReady());
+
+        auto *settings = qobject_cast<SettingsProviderInterface *>(instance);
+        QVERIFY(settings);
+        QScopedPointer<SettingsController> form(settings->createSettingsController(nullptr));
+        QVERIFY(form);
+        const auto action = [&] {
+            return form->index(0).data(SettingsController::FieldActionRole).toMap();
+        };
+        const auto initial = form->value(QStringLiteral("model")).toString();
+        const auto &target = models().at(initial == models().first().label ? 1 : 0);
+        QVERIFY(form->setValue(0, target.label));
+        const auto idle = action();
+        QVERIFY(!idle.value(QStringLiteral("text")).toString().isEmpty());
+        QCOMPARE(idle.value(QStringLiteral("enabled")).toBool(), !QFileInfo(target.path()).isFile());
+        if (!QFileInfo(target.path()).isFile()) {
+            // Cancel before the queued start so no network request is made.
+            form->fieldActionRequested(0);
+            QVERIFY(action() != idle);
+            form->fieldActionRequested(0);
+            QCoreApplication::processEvents();
+            QCOMPARE(action(), idle);
+            QVERIFY(!QFileInfo(target.path()).exists());
+        }
+        QVERIFY(form->dirty());
+        form->reset();
+        QCOMPARE(form->value(QStringLiteral("model")).toString(), initial);
+        QVERIFY(!form->dirty());
 
         SpeechRecognitionAudio audio;
         audio.sampleRate = 16000;
