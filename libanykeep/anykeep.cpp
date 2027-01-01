@@ -29,6 +29,7 @@
 #include "corestorageregistry.h"
 #include "defaults.h"
 #include "deintegrationinterface.h"
+#include "desktop/quickwheel.h"
 #include "desktopeditorplatformbackend.h"
 #include "desktopoptionswindow.h"
 #include "draftmanager.h"
@@ -138,6 +139,8 @@ public:
 
 Main::Main(QObject *parent) : QObject(parent), d(new Private(this)), _inited(false)
 {
+    new QuickWheel(this);
+
     // loading localization
     QString      langFile     = APPNAME;
     QTranslator *translator   = new QTranslator(qApp);
