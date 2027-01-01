@@ -211,12 +211,8 @@ private:
         auto *mapped = file.map(0, size);
         if (!mapped)
             return { {}, tr("Cannot load the speech model. Try a smaller model.") };
-        const QByteArrayView bytes(reinterpret_cast<const char *>(mapped), qsizetype(size));
-        if (QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex() != model.sha256)
-            return { {}, tr("The downloaded model failed verification."), true };
         if (QThread::currentThread()->isInterruptionRequested())
             return {};
-        const auto verifyMs = timer.restart();
         auto config = whisper_context_default_params();
         config.use_gpu = false;
         std::unique_ptr<whisper_context, decltype(&whisper_free)> context(
@@ -236,7 +232,7 @@ private:
         params.abort_callback = [](void *owner) { return static_cast<QThread *>(owner)->isInterruptionRequested(); };
         qInfo() << "Local Whisper:" << model.id << "audio-ms=" << samples.size() * 1000 / SpeechPcm::Rate
                 << "threads=" << params.n_threads << "language=" << params.language
-                << "verify-ms=" << verifyMs << "load-ms=" << loadMs;
+                << "load-ms=" << loadMs;
         const int result = whisper_full(context.get(), params, samples.constData(), int(samples.size()));
         qInfo() << "Local Whisper inference-ms=" << timer.elapsed() << "result=" << result;
 #ifndef QT_NO_DEBUG

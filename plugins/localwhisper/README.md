@@ -20,9 +20,10 @@ a model does not change the saved selection.
 The first dictation or attachment transcription fetches a missing model.
 Only the model is requested. The audio stays on the device.
 After the download, recognition works offline. AnyKeep checks the SHA-256
-digest before saving the download and before loading a cached model. Cancelling
-a download discards the temporary file. A damaged cache triggers one fresh
-download. Select a downloaded model and click **Delete** to remove its
+digest once before committing the download. Cancelling discards the temporary
+file. Recognition loads the cached file directly without hashing it again.
+An unreadable, empty or oversized model triggers one fresh download. If a
+model no longer loads, select it and click **Delete** to remove its
 local file immediately. This leaves the language and model preferences unchanged.
 Using that model again downloads it automatically.
 
