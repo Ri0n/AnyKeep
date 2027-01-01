@@ -94,6 +94,10 @@ qt_add_resources(settingsqml_test "mobile_storage_settings"
                  BASE "${CMAKE_SOURCE_DIR}/src/mobile"
                  FILES "${CMAKE_SOURCE_DIR}/src/mobile/StoragesPage.qml")
 
+add_anykeep_test(quickwheel_test quickwheel_test.cpp)
+target_link_libraries(quickwheel_test PRIVATE Qt6::Quick)
+set_tests_properties(quickwheel_test PROPERTIES LABELS "desktop;qml")
+
 add_anykeep_test(desktoputilitywindows_test desktoputilitywindows_test.cpp)
 target_include_directories(desktoputilitywindows_test PRIVATE ../plugins)
 target_link_libraries(desktoputilitywindows_test PRIVATE Qt6::Quick)
@@ -104,7 +108,7 @@ qt_add_resources(desktoputilitywindows_test "baseintegration_tray_popup_test"
                  FILES "${CMAKE_SOURCE_DIR}/plugins/baseintegration/tray/DesktopTrayPopup.qml")
 set_tests_properties(desktoputilitywindows_test PROPERTIES LABELS "desktop;qml")
 
-add_custom_target(desktop_qml_tests DEPENDS desktoputilitywindows_test desktopnoteeditorhost_test editorqml_test
+add_custom_target(desktop_qml_tests DEPENDS quickwheel_test desktoputilitywindows_test desktopnoteeditorhost_test editorqml_test
                                             inlineelementsqml_test notesmanagerqml_test settingsqml_test)
 
 # One stable entry point for structured-editor work.  The target builds the model/controller/QML layers together, while

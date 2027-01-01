@@ -388,6 +388,9 @@ jobs:
       - name: Build
         run: cmake --build "${{ matrix.build_dir }}" --parallel 4
 
+      - name: Measure native Qt Quick wheel travel
+        run: ANYKEEP_WHEEL_PROBE=1 ctest --test-dir "${{ matrix.build_dir }}" -V -R '^quickwheel_test$'
+
       - name: Verify desktop and test executables do not link Qt Widgets
         shell: bash
         run: |
