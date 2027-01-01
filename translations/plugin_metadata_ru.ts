@@ -73,6 +73,16 @@
             <extracomment>nextcloud_storage plugin description</extracomment>
             <translation>Чтение и запись заметок через REST API Nextcloud Notes</translation>
         </message>
+        <message id="plugin.localwhisper.name">
+            <source>Local Whisper</source>
+            <extracomment>localwhisper plugin name</extracomment>
+            <translation>Локальный Whisper</translation>
+        </message>
+        <message id="plugin.localwhisper.description">
+            <source>Offline speech recognition with automatically downloaded Whisper models</source>
+            <extracomment>localwhisper plugin description</extracomment>
+            <translation>Распознавание речи на устройстве с автоматической загрузкой моделей Whisper</translation>
+        </message>
         <message id="plugin.openaiwhisper.name">
             <source>OpenAI Whisper</source>
             <extracomment>openaiwhisper plugin name</extracomment>

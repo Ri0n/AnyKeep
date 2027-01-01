@@ -66,6 +66,14 @@ signals:
     void progressChanged(qint64 processedMs, qint64 totalMs);
     void finished(const QString &text);
     void failed(const QString &error);
+    void statusChanged(const QString &text);
+};
+
+// Opt-in marker. Do not change the vtable or the value types of existing
+// speech providers just to describe where inference runs.
+class OnDeviceSpeechInterface {
+public:
+    virtual ~OnDeviceSpeechInterface() = default;
 };
 
 class SpeechRecognitionProviderInterface {
@@ -81,6 +89,7 @@ public:
 
 } // namespace AnyKeep
 
+Q_DECLARE_INTERFACE(AnyKeep::OnDeviceSpeechInterface, "com.rion-soft.AnyKeep.OnDeviceSpeechInterface/1.0")
 Q_DECLARE_INTERFACE(AnyKeep::SpeechRecognitionProviderInterface,
                     "com.rion-soft.AnyKeep.SpeechRecognitionProviderInterface/2.0")
 

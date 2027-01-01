@@ -3,6 +3,9 @@
 #include "bundledpluginregistry.h"
 #include "geminiplugin.h"
 #include "nextcloudplugin.h"
+#ifdef ANYKEEP_MOBILE_LOCALWHISPER
+#include "localwhisper/localwhisperplugin.h"
+#endif
 #include "openaiwhisperplugin.h"
 #include "yandexplugin.h"
 
@@ -35,6 +38,18 @@ void registerMobileBundledPlugins(BundledPluginRegistry &registry)
     nextcloud.loadPolicy   = PluginListSource::LP_Auto;
     nextcloud.configurable = true;
     registry.registerFactory(nextcloud, [](QObject *parent) { return new NextcloudPlugin(parent); });
+
+#ifdef ANYKEEP_MOBILE_LOCALWHISPER
+    PluginListSource::Entry local;
+    local.id           = QStringLiteral("localwhisper");
+    local.name         = LocalWhisperPlugin::tr("Local Whisper");
+    local.description  = LocalWhisperPlugin::tr("Offline speech recognition with automatically downloaded Whisper models");
+    local.versionText  = QStringLiteral("1.0.0");
+    local.iconSource   = QStringLiteral("qrc:/svg/microphone.svg");
+    local.loadPolicy   = PluginListSource::LP_Disabled;
+    local.configurable = true;
+    registry.registerFactory(local, [](QObject *parent) { return new LocalWhisperPlugin(parent); });
+#endif
 
     initializeGeminiResourcesForMobile();
     PluginListSource::Entry gemini;

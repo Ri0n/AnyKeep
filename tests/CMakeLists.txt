@@ -334,6 +334,11 @@ if(TARGET Iris::Iris)
 endif()
 
 if(TARGET Qt6::Multimedia)
+  add_executable(localwhisper_test localwhisper_test.cpp)
+  target_include_directories(localwhisper_test PRIVATE ../plugins/localwhisper)
+  target_link_libraries(localwhisper_test PRIVATE Qt6::Test Qt6::Multimedia)
+  register_anykeep_test(localwhisper_test)
+
   add_executable(yandexspeechutils_test yandexspeechutils_test.cpp ../plugins/yandex/yandexspeechutils.cpp)
   target_include_directories(yandexspeechutils_test PRIVATE ../plugins/yandex)
   target_link_libraries(yandexspeechutils_test PRIVATE Qt6::Test Qt6::Multimedia)

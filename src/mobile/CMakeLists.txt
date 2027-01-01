@@ -253,6 +253,11 @@ endif()
 # target as well as in the bundled static libraries, so AUTOMOC never produces duplicate plugin entry symbols.
 target_compile_definitions(anykeep_mobile PRIVATE ANYKEEP_BUNDLED_PLUGIN_BUILD)
 
+if(TARGET anykeep_bundled_localwhisper)
+  target_compile_definitions(anykeep_mobile PRIVATE ANYKEEP_MOBILE_LOCALWHISPER)
+  target_link_libraries(anykeep_mobile PRIVATE anykeep_bundled_localwhisper)
+endif()
+
 target_include_directories(
   anykeep_mobile
   PRIVATE "${CMAKE_SOURCE_DIR}/plugins"
