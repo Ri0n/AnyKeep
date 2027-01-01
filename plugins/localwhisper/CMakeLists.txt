@@ -32,7 +32,8 @@ function(anykeep_bundle_whisper)
   endif()
   FetchContent_Declare(anykeep_whisper
     URL "https://github.com/ggml-org/whisper.cpp/archive/${ANYKEEP_DEP_WHISPER_COMMIT}.tar.gz"
-    TLS_VERIFY ON)
+    TLS_VERIFY ON
+    PATCH_COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/WhisperPolicy.cmake")
   FetchContent_MakeAvailable(anykeep_whisper)
   if(runtime_avx2 AND TARGET ggml-cpu)
     set(kernel_source "${anykeep_whisper_SOURCE_DIR}/ggml/src/ggml-cpu/llamafile/sgemm.cpp")

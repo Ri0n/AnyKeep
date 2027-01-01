@@ -307,6 +307,43 @@ private slots:
         QCOMPARE(host.model(), editor.model());
     }
 
+    void dictationKeepsTrailingParagraphAndCapturedCursor()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QStringLiteral("alpha"), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(520, 360);
+        host.show();
+        auto *view = host.quickView();
+        QQuickItem *body = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(view->rootObject(), 1)));
+        auto *pane = ancestorWithProperty(body, "microphoneHoldToRecord");
+        QVERIFY(pane);
+        body->forceActiveFocus();
+        QTRY_VERIFY(body->hasActiveFocus());
+        body->setProperty("cursorPosition", 5);
+        QInputMethodEvent input;
+        input.setCommitString(QStringLiteral("x"));
+        QCoreApplication::sendEvent(body, &input);
+        QTest::keyClick(view, Qt::Key_Return);
+        QTRY_COMPARE(body->property("cursorPosition").toInt(), 7);
+        QVERIFY(body->property("sourceTextPending").toBool());
+        QVERIFY(QMetaObject::invokeMethod(pane, "captureSpeechInsertionTarget"));
+        body->setProperty("cursorPosition", 0);
+        QVariant inserted;
+        QVERIFY(QMetaObject::invokeMethod(pane, "insertRecognizedText", Q_RETURN_ARG(QVariant, inserted),
+                                          Q_ARG(QVariant, QVariant(QStringLiteral("second")))));
+        QVERIFY(inserted.toBool());
+        QVariant plain;
+        QVERIFY(QMetaObject::invokeMethod(body, "currentPlainText", Q_RETURN_ARG(QVariant, plain)));
+        QCOMPARE(plain.toString().replace(QChar::ParagraphSeparator, QLatin1Char('\n')), QStringLiteral("alphax\nsecond"));
+        QCOMPARE(body->property("cursorPosition").toInt(), 13);
+        QVERIFY(editor.model()->contents().contains(QStringLiteral("alphax\n\nsecond")));
+    }
+
     void touchTextFocusTransfersDirectly()
     {
         Note note(new NoteData(nullptr));
