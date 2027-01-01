@@ -388,6 +388,13 @@ jobs:
       - name: Build
         run: cmake --build "${{ matrix.build_dir }}" --parallel 4
 
+      - name: Check first-use Whisper Tiny download and offline reuse
+        if: matrix.runner == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'feat/offline-speech'
+        run: |
+          export ANYKEEP_WHISPER_JFK_WAV="$PWD/${{ matrix.build_dir }}/_deps/anykeep_whisper-src/samples/jfk.wav"
+          test -s "$ANYKEEP_WHISPER_JFK_WAV"
+          ctest --test-dir "${{ matrix.build_dir }}" -R '^localwhisper_test$' --no-tests=error --output-on-failure --timeout 300
+
       - name: Verify desktop and test executables do not link Qt Widgets
         shell: bash
         run: |

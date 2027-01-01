@@ -2,6 +2,14 @@
 #include "speechpcm.h"
 #include <QtTest>
 
+#ifdef LOCAL_WHISPER_PATH
+#include "anykeepplugininterface.h"
+#include "speechrecognitionprovider.h"
+#include <QPluginLoader>
+#include <QScopeGuard>
+using namespace AnyKeep;
+#endif
+
 using namespace AnyKeep::LocalSpeech;
 
 class LocalWhisperTest : public QObject {
@@ -23,6 +31,73 @@ class LocalWhisperTest : public QObject {
     }
 
 private slots:
+#ifdef LOCAL_WHISPER_PATH
+    void plugin()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QCoreApplication::setOrganizationName(QStringLiteral("AnyKeepTests"));
+        QPluginLoader loader(QString::fromUtf8(LOCAL_WHISPER_PATH));
+        auto *instance = loader.instance();
+        QVERIFY2(instance, qPrintable(loader.errorString()));
+        QVERIFY(qobject_cast<OnDeviceSpeechInterface *>(instance));
+        auto *regular = qobject_cast<RegularPluginInterface *>(instance);
+        auto *provider = qobject_cast<SpeechRecognitionProviderInterface *>(instance);
+        QVERIFY(regular && provider);
+        QVERIFY(!provider->isSpeechRecognitionReady());
+        QVERIFY(regular->initialize());
+        const auto shutdown = qScopeGuard([regular] { regular->shutdown(); });
+        QVERIFY(provider->isSpeechRecognitionReady());
+
+        SpeechRecognitionAudio audio;
+        audio.sampleRate = 16000;
+        audio.channels = 1;
+        audio.bitsPerSample = 16;
+        audio.format = QStringLiteral("audio/l16");
+        audio.data = QByteArray(32000, 0);
+        auto *job = provider->recognizeSpeech(audio, {});
+        QVERIFY(job);
+        QSignalSpy status(job, &SpeechRecognitionJob::statusChanged);
+        QSignalSpy failed(job, &SpeechRecognitionJob::failed);
+        QSignalSpy finished(job, &SpeechRecognitionJob::finished);
+        job->cancel();
+        QCoreApplication::processEvents();
+        QVERIFY(status.isEmpty() && failed.isEmpty() && finished.isEmpty());
+        delete job;
+
+        audio.durationMs = SpeechPcm::MaxSeconds * 1000 + 1;
+        job = provider->recognizeSpeech(audio, {});
+        QVERIFY(job);
+        QSignalSpy rejected(job, &SpeechRecognitionJob::failed);
+        QTRY_COMPARE(rejected.size(), 1);
+        delete job;
+
+        // Optional end-to-end check with whisper.cpp samples/jfk.wav.
+        // Ordinary test runs never fetch model weights.
+        const auto path = qEnvironmentVariable("ANYKEEP_WHISPER_JFK_WAV");
+        if (path.isEmpty())
+            return;
+        QFile sample(path);
+        QVERIFY(sample.open(QIODevice::ReadOnly));
+        audio.format = QStringLiteral("encoded");
+        audio.durationMs = 0;
+        audio.data = sample.readAll();
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            job = provider->recognizeSpeech(audio, {});
+            QVERIFY(job);
+            QSignalSpy result(job, &SpeechRecognitionJob::finished);
+            QSignalSpy error(job, &SpeechRecognitionJob::failed);
+            QSignalSpy progress(job, &SpeechRecognitionJob::statusChanged);
+            QTRY_VERIFY_WITH_TIMEOUT(!result.isEmpty() || !error.isEmpty(), 150000);
+            if (!error.isEmpty())
+                QFAIL(qPrintable(error.first().first().toString()));
+            QVERIFY(result.first().first().toString().contains(QStringLiteral("country"), Qt::CaseInsensitive));
+            if (attempt)
+                QCOMPARE(progress.size(), 1);
+            delete job;
+        }
+    }
+#endif
+
     void downmix()
     {
         SpeechPcm pcm;

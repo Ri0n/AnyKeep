@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_NAMES = (
     "baseintegration", "cinnamon", "gemini", "gnome", "kdeintegration",
-    "macosx", "nextcloud", "openaiwhisper", "spellchecker", "tomboy",
+    "localwhisper", "macosx", "nextcloud", "openaiwhisper", "spellchecker", "tomboy",
     "yandex", "xmpppubsub",
 )
 
