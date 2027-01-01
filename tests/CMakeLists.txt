@@ -333,6 +333,8 @@ if(TARGET Iris::Iris)
   target_compile_definitions(cryptoproviders_test PRIVATE ANYKEEP_TEST_IRIS_JDNS)
 endif()
 
+# Imported Qt targets in the plugin and library directories are not visible here.
+find_package(Qt6 QUIET COMPONENTS Multimedia)
 if(TARGET Qt6::Multimedia)
   add_executable(localwhisper_test localwhisper_test.cpp)
   target_include_directories(localwhisper_test PRIVATE ../plugins/localwhisper)
