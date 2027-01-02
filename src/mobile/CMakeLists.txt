@@ -317,6 +317,8 @@ if(ANDROID)
     if(NOT TARGET anykeep_bundled_xmpppubsub)
       message(FATAL_ERROR "The static Android build requires Private Notes")
     endif()
+    # Match androiddeployqt's implicit versionCode for the static packager.
+    set_property(TARGET anykeep_mobile PROPERTY QT_ANDROID_VERSION_CODE 1)
     target_sources(anykeep_mobile PRIVATE "${QT6_INSTALL_PREFIX}/AndroidJni.cpp")
     qt_import_plugins(anykeep_mobile
       INCLUDE_BY_TYPE platforms Qt6::QAndroidIntegrationPlugin
