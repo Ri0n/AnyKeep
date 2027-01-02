@@ -4,6 +4,15 @@
         "minimum_mobile": "6.11",
         "minimum_desktop": "6.4"
     },
+    "sentencepiece": {
+        "version": "0.2.1",
+        "sha256": "c1a59e9259c9653ad0ade653dadff074cd31f0a6ff2a11316f67bee4189a8f1b"
+    },
+    "onnxruntime": {
+        "version": "1.22.0",
+        "linux_x64_sha256": "8344d55f93d5bc5021ce342db50f62079daf39aaafb5d311a451846228be49b3",
+        "linux_aarch64_sha256": "bb76395092d150b52c7092dc6b8f2fe4d80f0f3bf0416d2f269193e347e24702"
+    },
     "whisper": {
         "tag": "v1.8.7",
         "commit": "48f628a84833905ee4a0658ee6d4a5c915ce1997"

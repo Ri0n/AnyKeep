@@ -1,9 +1,6 @@
 #ifndef LOCALWHISPERPLUGIN_H
 #define LOCALWHISPERPLUGIN_H
 
-#include <QNetworkAccessManager>
-#include <QPointer>
-
 #include "anykeepplugininterface.h"
 #include "bundledplugininterface.h"
 #include "settingsproviderinterface.h"
@@ -45,7 +42,7 @@ public:
                                                   const SpeechRecognitionRequest &request) override;
 
 private:
-    QNetworkAccessManager network_;
+    class ModelManager *manager_;
     bool active_ = false;
 };
 

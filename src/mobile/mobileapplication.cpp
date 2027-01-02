@@ -193,7 +193,8 @@ MobileApplication::MobileApplication(QObject *parent) :
                                      << "dirty=" << (editor ? editor->isDirty() : false);
     });
     connect(editorPlatformBackend_, &EditorPlatformBackend::operationFailed, this, &MobileApplication::operationFailed);
-    connect(platformServices_, &AndroidPlatformServices::speechRecognized, this, &MobileApplication::speechRecognized);
+    connect(platformServices_, &AndroidPlatformServices::speechRecognized, speechController_,
+            &SpeechRecognitionController::processDictation);
     connect(speechController_, &SpeechRecognitionController::recognizedText, this, &MobileApplication::speechRecognized);
     connect(platformServices_, &AndroidPlatformServices::operationFailed, this, &MobileApplication::operationFailed);
     connect(platformServices_, &AndroidPlatformServices::backupDocumentSelected, this,
@@ -758,6 +759,15 @@ void MobileApplication::refreshSpeechProvider()
             selected = provider;
     }
     speechController_->setProvider(selected);
+    QObject *punctuation = nullptr;
+    for (const auto &id : bundledPlugins_.pluginIds()) {
+        auto *instance = bundledPlugins_.instance(id);
+        if (qobject_cast<PunctuationProviderInterface *>(instance)) {
+            punctuation = instance;
+            break;
+        }
+    }
+    speechController_->setPunctuationProvider(punctuation);
 }
 
 bool MobileApplication::addCurrentNoteToHomeScreen()

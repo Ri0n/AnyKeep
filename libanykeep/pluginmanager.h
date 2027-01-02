@@ -74,6 +74,7 @@ public:
     SettingsController   *createSettingsController(const QString &pluginId, QObject *parent) override;
     QList<SpeechRecognitionProviderInterface *> speechRecognitionProviders() const;
     SpeechRecognitionProviderInterface         *speechRecognitionProvider() const;
+    QObject                                    *punctuationProvider() const;
     void                                        attachEditorPlatformBackend(EditorPlatformBackend *backend);
 
 signals:

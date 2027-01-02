@@ -42,6 +42,9 @@ public:
     void setEditor(NoteEditor *editor);
     void setProvider(SpeechRecognitionProviderInterface *provider);
 
+    void setPunctuationProvider(QObject *provider);
+    void processDictation(const QString &text);
+
     bool      available() const;
     bool      speechAvailable() const;
     bool      audioRecordingAvailable() const;
@@ -69,6 +72,9 @@ private:
     QString   language() const;
     QString   normalizeLanguage(const QString &value) const;
     QString   contextId() const;
+    void      watchJob(bool attachment, const QString &fallback = {});
+    void      deliver(const QString &text, bool attachment);
+    void      postprocess(const QString &text, bool attachment);
     void      scheduleAudioStop();
     void      setBusy(bool busy, const QString &status = {});
 
@@ -78,6 +84,7 @@ private:
     SpeechRecognitionProviderInterface *provider_ { nullptr };
     SpeechAudioRecorder                *speechRecorder_ { nullptr };
     AudioAttachmentRecorder            *audioRecorder_ { nullptr };
+    QPointer<QObject>                   punctuation_;
     QPointer<SpeechRecognitionJob>      job_;
     QString                             localContextId_;
     QString                             statusText_;

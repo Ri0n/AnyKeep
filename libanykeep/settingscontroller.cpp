@@ -76,6 +76,8 @@ QHash<int, QByteArray> SettingsController::roleNames() const
         { MaximumRole, "maximum" },
         { PlaceholderRole, "placeholder" },
         { RestartRequiredRole, "restartRequired" },
+        { FieldActionRole, "fieldAction" },
+        { FieldProgressRole, "fieldProgress" },
     };
 }
 

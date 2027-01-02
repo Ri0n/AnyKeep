@@ -3609,6 +3609,10 @@ User: %2</source>
 </context>
 <context>
     <name>AnyKeep::SpeechRecognitionController</name>
+    <message>
+        <source>Restoring punctuation…</source>
+        <translation>Восстановление пунктуации…</translation>
+    </message>
     <message numerus="yes">
         <location filename="../libanykeep/speechrecognitioncontroller.cpp" line="34"/>
         <source>%n second(s) left</source>
@@ -10033,6 +10037,14 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>AnyKeep::LocalWhisperSettings</name>
     <message>
+        <source>Recognition context</source>
+        <translation>Контекст распознавания</translation>
+    </message>
+    <message>
+        <source>Give examples of names and terms as you want them written. Leave empty for standard recognition.</source>
+        <translation>Укажите примеры написания имён и терминов. Оставьте поле пустым для распознавания без подсказок.</translation>
+    </message>
+    <message>
         <source>Speech model</source>
         <translation>Модель распознавания речи</translation>
     </message>
@@ -10045,20 +10057,16 @@ Encryption: end-to-end, key %4</source>
         <translation>Определять язык речи автоматически</translation>
     </message>
     <message>
-        <source>When disabled, use the system language.</source>
-        <translation>Если отключено, используется язык системы.</translation>
-    </message>
-    <message>
-        <source>Downloaded models</source>
-        <translation>Загруженные модели</translation>
-    </message>
-    <message>
-        <source>None yet</source>
-        <translation>Пока нет</translation>
+        <source>Multilingual models use the system language when disabled. Russian models always use Russian.</source>
+        <translation>Если отключено, многоязычные модели используют язык системы. Русскоязычные модели всегда используют русский язык.</translation>
     </message>
 </context>
 <context>
     <name>AnyKeep::LocalWhisperJob</name>
+    <message>
+        <source>Cannot load the Whisper CPU backend. Check the installation.</source>
+        <translation>Не удалось загрузить модуль Whisper для процессора. Проверьте установку.</translation>
+    </message>
     <message>
         <source>Select a recording up to ten minutes long.</source>
         <translation>Выберите запись длительностью до десяти минут.</translation>
@@ -10078,30 +10086,6 @@ Encryption: end-to-end, key %4</source>
     <message>
         <source>No audio to recognize.</source>
         <translation>Нет звука для распознавания.</translation>
-    </message>
-    <message>
-        <source>Cannot create the speech model folder.</source>
-        <translation>Не удалось создать папку для моделей распознавания речи.</translation>
-    </message>
-    <message>
-        <source>Cannot save the speech model.</source>
-        <translation>Не удалось сохранить модель распознавания речи.</translation>
-    </message>
-    <message>
-        <source>Downloading %1…</source>
-        <translation>Загрузка %1…</translation>
-    </message>
-    <message>
-        <source>Downloading %1 — %2%</source>
-        <translation>Загрузка %1 — %2%</translation>
-    </message>
-    <message>
-        <source>Model download failed. Check the connection and try again.</source>
-        <translation>Не удалось скачать модель. Проверьте соединение и повторите попытку.</translation>
-    </message>
-    <message>
-        <source>The downloaded model failed verification.</source>
-        <translation>Загруженная модель не прошла проверку.</translation>
     </message>
     <message>
         <source>Cannot read the speech model.</source>
@@ -10133,6 +10117,111 @@ Encryption: end-to-end, key %4</source>
     <message>
         <source>Offline speech recognition without an API key</source>
         <translation>Автономное распознавание речи без ключа API</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::PunctuationPlugin</name>
+    <message>
+        <source>Restore punctuation</source>
+        <translation>Восстанавливать пунктуацию</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Всегда</translation>
+    </message>
+    <message>
+        <source>Automatic skips transcripts that already contain punctuation.</source>
+        <translation>В автоматическом режиме текст с уже расставленными знаками препинания остаётся без изменений.</translation>
+    </message>
+    <message>
+        <source>Local punctuation</source>
+        <translation>Локальная пунктуация</translation>
+    </message>
+    <message>
+        <source>Restore punctuation in speech transcripts on this device</source>
+        <translation>Восстановление пунктуации в расшифровках речи на устройстве</translation>
+    </message>
+    <message>
+        <source>Punctuation model</source>
+        <translation>Модель пунктуации</translation>
+    </message>
+    <message>
+        <source>Downloaded on first use. Text stays on this device.</source>
+        <translation>Модель загрузится при первом использовании. Текст остаётся на устройстве.</translation>
+    </message>
+    <message>
+        <source>RUPunct Small · Russian · 29 MB</source>
+        <translation>RUPunct Small · Русский · 29 МБ</translation>
+    </message>
+    <message>
+        <source>PCS Multilingual · 47 languages · 234 MB</source>
+        <translation>PCS Multilingual · 47 языков · 234 МБ</translation>
+    </message>
+    <message>
+        <source>Punctuation failed. Original text kept. Try downloading the model again.</source>
+        <translation>Не удалось восстановить пунктуацию. Исходный текст сохранён. Попробуйте скачать модель заново.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::ManagedModel</name>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Загрузка %1…</translation>
+    </message>
+    <message>
+        <source>Downloading %1 — %2%</source>
+        <translation>Загрузка %1 — %2%</translation>
+    </message>
+    <message>
+        <source>Cannot create the model folder.</source>
+        <translation>Не удалось создать папку для модели.</translation>
+    </message>
+    <message>
+        <source>Cannot save the model.</source>
+        <translation>Не удалось сохранить модель.</translation>
+    </message>
+    <message>
+        <source>Model download failed. Check the connection and try again.</source>
+        <translation>Не удалось скачать модель. Проверьте подключение и повторите попытку.</translation>
+    </message>
+    <message>
+        <source>The downloaded model failed verification.</source>
+        <translation>Скачанная модель не прошла проверку.</translation>
+    </message>
+    <message>
+        <source>Model download cancelled.</source>
+        <translation>Загрузка модели отменена.</translation>
+    </message>
+    <message>
+        <source>Cannot delete the model: %1</source>
+        <translation>Не удалось удалить модель: %1</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::ModelSettings</name>
+    <message>
+        <source>Downloaded models</source>
+        <translation>Скачанные модели</translation>
+    </message>
+    <message>
+        <source>None yet</source>
+        <translation>Пока нет</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Отменить загрузку</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Скачать</translation>
     </message>
 </context>
 </TS>

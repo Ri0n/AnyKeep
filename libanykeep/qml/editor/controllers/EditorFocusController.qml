@@ -607,7 +607,11 @@ QtObject {
         if (!editor)
             return false
         return editorView.runEditTransaction("insert-speech-text", function() {
-            applyEditorAddress(editor, address)
+            // The focused document owns the live paragraph separators. Reloading
+            // its pending Markdown here drops a final empty paragraph before
+            // we can insert at the captured cursor.
+            if (!editor.activeFocus)
+                applyEditorAddress(editor, address)
             const start = Math.max(0, Math.min(editor.length,
                               Math.min(Number(address.selectionStart), Number(address.selectionEnd))))
             const end = Math.max(start, Math.min(editor.length,

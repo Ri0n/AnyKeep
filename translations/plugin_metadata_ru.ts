@@ -123,6 +123,16 @@
             <extracomment>xmpp_pubsub_storage plugin description</extracomment>
             <translation>Хранит заметки как личные постоянные элементы в службе XMPP PEP учётной записи</translation>
         </message>
+        <message id="plugin.punctuation.name">
+            <source>Local punctuation</source>
+            <extracomment>punctuation plugin name</extracomment>
+            <translation>Локальная пунктуация</translation>
+        </message>
+        <message id="plugin.punctuation.description">
+            <source>Restore punctuation in speech transcripts on this device</source>
+            <extracomment>punctuation plugin description</extracomment>
+            <translation>Восстановление пунктуации в расшифровках речи на устройстве</translation>
+        </message>
         <message id="plugin.yandex.name">
             <source>Yandex</source>
             <extracomment>yandex plugin name</extracomment>

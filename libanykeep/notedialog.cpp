@@ -160,6 +160,7 @@ NoteDialog::NoteDialog(const Note &note, Main *main, const QUuid &draftId, Mode 
     desktopActions_->setEditor(editor_);
     speechController_->setEditor(editor_);
     speechController_->setProvider(main_->pluginManager()->speechRecognitionProvider());
+    speechController_->setPunctuationProvider(main_->pluginManager()->punctuationProvider());
     main_->pluginManager()->attachEditorPlatformBackend(platformBackend_);
     platformBackend_->setDragSource(this);
     platformBackend_->setDialogParent(this);
@@ -171,6 +172,7 @@ NoteDialog::NoteDialog(const Note &note, Main *main, const QUuid &draftId, Mode 
     connect(main_, &Main::settingsUpdated, this, [this] {
         platformBackend_->reloadVisualSettings();
         speechController_->setProvider(main_->pluginManager()->speechRecognitionProvider());
+        speechController_->setPunctuationProvider(main_->pluginManager()->punctuationProvider());
     });
     connect(editor_, &NoteEditor::externalCloseRequested, this, [this] {
         trashRequested_ = true;

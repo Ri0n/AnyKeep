@@ -45,6 +45,7 @@ public:
     bool                          openNote(const Note &note, const QUuid &draftId = {});
     bool                          checkpoint();
     void                          show();
+    void                          setPunctuationProvider(QObject *provider);
     void                          setSpeechRecognitionProvider(SpeechRecognitionProviderInterface *provider);
     bool                          close();
     Q_INVOKABLE bool canCloseWorkspace();

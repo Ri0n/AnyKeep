@@ -128,6 +128,11 @@ NotesManagerWindow::~NotesManagerWindow()
     window_.clear();
 }
 
+void NotesManagerWindow::setPunctuationProvider(QObject *provider)
+{
+    speechController_->setPunctuationProvider(provider);
+}
+
 void NotesManagerWindow::setSpeechRecognitionProvider(SpeechRecognitionProviderInterface *provider)
 {
     speechController_->setProvider(provider);

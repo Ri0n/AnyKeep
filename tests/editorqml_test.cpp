@@ -26,8 +26,10 @@
 #include <QScopeGuard>
 #include <QStyleHints>
 #include <QTemporaryDir>
+#include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <QTextLayout>
 #include <QUrl>
 #include <QtTest>
 
@@ -305,6 +307,43 @@ private slots:
             QMetaObject::invokeMethod(quick->rootObject(), "captureEditorState", Q_RETURN_ARG(QVariant, viewState)));
         QVERIFY(viewState.canConvert<QVariantMap>());
         QCOMPARE(host.model(), editor.model());
+    }
+
+    void dictationKeepsTrailingParagraphAndCapturedCursor()
+    {
+        Note note(new NoteData(nullptr));
+        note.setTitle(QStringLiteral("Title"));
+        note.setText(QStringLiteral("alpha"), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.resize(520, 360);
+        host.show();
+        auto *view = host.quickView();
+        QQuickItem *body = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(view->rootObject(), 1)));
+        auto *pane = ancestorWithProperty(body, "microphoneHoldToRecord");
+        QVERIFY(pane);
+        body->forceActiveFocus();
+        QTRY_VERIFY(body->hasActiveFocus());
+        body->setProperty("cursorPosition", 5);
+        QInputMethodEvent input;
+        input.setCommitString(QStringLiteral("x"));
+        QCoreApplication::sendEvent(body, &input);
+        QTest::keyClick(view, Qt::Key_Return);
+        QTRY_COMPARE(body->property("cursorPosition").toInt(), 7);
+        QVERIFY(body->property("sourceTextPending").toBool());
+        QVERIFY(QMetaObject::invokeMethod(pane, "captureSpeechInsertionTarget"));
+        body->setProperty("cursorPosition", 0);
+        QVariant inserted;
+        QVERIFY(QMetaObject::invokeMethod(pane, "insertRecognizedText", Q_RETURN_ARG(QVariant, inserted),
+                                          Q_ARG(QVariant, QVariant(QStringLiteral("second")))));
+        QVERIFY(inserted.toBool());
+        QVariant plain;
+        QVERIFY(QMetaObject::invokeMethod(body, "currentPlainText", Q_RETURN_ARG(QVariant, plain)));
+        QCOMPARE(plain.toString().replace(QChar::ParagraphSeparator, QLatin1Char('\n')), QStringLiteral("alphax\nsecond"));
+        QCOMPARE(body->property("cursorPosition").toInt(), 13);
+        QVERIFY(editor.model()->contents().contains(QStringLiteral("alphax\n\nsecond")));
     }
 
     void touchTextFocusTransfersDirectly()
@@ -6610,6 +6649,50 @@ private:
         QTRY_COMPARE(body->property("selectedText").toString(), QStringLiteral("needle"));
         QTRY_VERIFY(field->hasActiveFocus());
         QCOMPARE(field->property("text").toString(), QStringLiteral("needle"));
+    }
+
+    void deletingSelectedSuffixInvalidatesSpellingRanges()
+    {
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("QTextCursor::setPosition: Position .* out of range")));
+        Note note(new NoteData(nullptr));
+        note.setText(QStringLiteral("keep badone badtwo"), Note::Markdown);
+        DraftManager          drafts(std::make_unique<MemoryDraftStore>());
+        NoteEditor            editor(note, drafts);
+        DesktopNoteEditorHost host(&editor);
+        host.platformBackend()->addHighlightExtension(
+            makeSpellCheckExtension(std::make_shared<RejectAllEditorSpellCheckProvider>()),
+            int(NoteHighlighter::SpellCheck));
+        host.resize(560, 420);
+        host.show();
+        auto *root = qobject_cast<QQuickItem *>(host.quickView()->rootObject());
+        QVERIFY(root);
+        QQuickItem *body = nullptr;
+        QTRY_VERIFY((body = textEditorForBlock(root, 1)));
+        body->forceActiveFocus(Qt::MouseFocusReason);
+        QTRY_VERIFY(body->hasActiveFocus());
+        QTRY_COMPARE(body->property("spellingRanges").toList().size(), 3);
+        auto *quick = body->property("textDocument").value<QQuickTextDocument *>();
+        QVERIFY(quick);
+        auto *document = quick->textDocument();
+        const auto oldFormats = document->begin().layout()->formats();
+        const int end = body->property("length").toInt();
+        QVERIFY(QMetaObject::invokeMethod(body, "select", Q_ARG(int, 4), Q_ARG(int, end)));
+        // Delete synchronously so QtTest cannot process the queued refresh first.
+        const int start = body->property("selectionStart").toInt();
+        QVERIFY(QMetaObject::invokeMethod(body, "remove", Q_ARG(int, start), Q_ARG(int, end)));
+        QCOMPARE(document->toPlainText(), QStringLiteral("keep"));
+        // A paint may run immediately, before the queued spelling refresh.
+        QVERIFY(body->property("spellingRanges").toList().isEmpty());
+
+        // Also simulate a layout that has not yet caught up with the edit.
+        auto *layout = document->begin().layout();
+        const auto currentFormats = layout->formats();
+        layout->setFormats(oldFormats);
+        const auto ranges = host.platformBackend()->spellCheckRanges(quick);
+        layout->setFormats(currentFormats);
+        QCOMPARE(ranges.size(), 1);
+        QCOMPARE(ranges.first().toMap().value(QStringLiteral("length")).toInt(), 4);
+        QTRY_COMPARE(body->property("spellingRanges").toList().size(), 1);
     }
 
     void spellCheckDefaultsToActiveBlockAndCanCheckWholeNote()

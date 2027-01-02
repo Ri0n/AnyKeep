@@ -69,6 +69,14 @@ signals:
     void statusChanged(const QString &text);
 };
 
+// Optional, independent post-processing. Return nullptr to pass the text
+// through unchanged. Jobs start asynchronously, like recognition jobs.
+class PunctuationProviderInterface {
+public:
+    virtual ~PunctuationProviderInterface() = default;
+    virtual SpeechRecognitionJob *restorePunctuation(const QString &text) = 0;
+};
+
 // Opt-in marker. Do not change the vtable or the value types of existing
 // speech providers just to describe where inference runs.
 class OnDeviceSpeechInterface {
@@ -89,6 +97,7 @@ public:
 
 } // namespace AnyKeep
 
+Q_DECLARE_INTERFACE(AnyKeep::PunctuationProviderInterface, "com.rion-soft.AnyKeep.PunctuationProviderInterface/1.0")
 Q_DECLARE_INTERFACE(AnyKeep::OnDeviceSpeechInterface, "com.rion-soft.AnyKeep.OnDeviceSpeechInterface/1.0")
 Q_DECLARE_INTERFACE(AnyKeep::SpeechRecognitionProviderInterface,
                     "com.rion-soft.AnyKeep.SpeechRecognitionProviderInterface/2.0")
