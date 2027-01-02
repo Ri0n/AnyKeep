@@ -93,6 +93,16 @@ find stage/lib -maxdepth 1 \( -type f -o -type l \) -name 'libanykeep*.dylib' -e
 if [[ -d stage/lib/anykeep ]]; then
   cp -a stage/lib/anykeep/. "$app_plugins/"
 fi
+# The toolkit resolves @rpath dylibs in Frameworks. Move both versioned
+# libraries and their aliases, keeping the CPU modules beside localwhisper
+# for the plugin's runtime selection.
+whisper_cpu="$app_plugins/whisper-cpu"
+if [[ -d "$whisper_cpu" ]]; then
+  for library in whisper ggml ggml-base; do
+    mv "$whisper_cpu/libanykeep-$library".*.dylib "$frameworks/"
+  done
+  test -s "$whisper_cpu/ggml-cpu-x64.so"
+fi
 find qca-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libqca*.dylib*' -exec cp -a {} "$frameworks/" \;
 find iris-sdk/lib -maxdepth 1 \( -type f -o -type l \) -name 'libiris*.dylib*' -exec cp -a {} "$frameworks/" \;
 find qca-sdk/lib/qca3-qt6/crypto -maxdepth 1 -type f -name '*.dylib' -exec cp -a {} "$providers/" \;

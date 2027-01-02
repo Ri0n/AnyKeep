@@ -52,11 +52,11 @@ runs:
         registry: ghcr.io
         username: ${{ github.actor }}
         password: ${{ inputs.github-token }}
-    - uses: Ri0n/ci-toolkit/actions/setup-android-static@22a20396519890ae20e1e381b641af089c68e4d5
+    - uses: Ri0n/ci-toolkit/actions/setup-android-static@b5d08eef322ed2f31f6947d5e433fc3337e21b1c
       if: inputs.abi == 'arm64-v8a'
       id: kit
       with:
-        image-ref: ghcr.io/ri0n/ci-toolkit-android-static@sha256:43bf46ca703228189b4ecadb72ff2a519423e27c55f5381f8d7c4b65ef31b1a6
+        image-ref: ghcr.io/ri0n/ci-toolkit-android-static@sha256:30158ebe6c0f2ebf894bd92e17bce079ec1aa65411206b70207f40af3113625b
     - uses: actions/cache@v4
       if: inputs.abi == 'arm64-v8a'
       with:
