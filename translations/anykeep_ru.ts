@@ -10064,6 +10064,10 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>AnyKeep::LocalWhisperJob</name>
     <message>
+        <source>Cannot load the Whisper CPU backend. Check the installation.</source>
+        <translation>Не удалось загрузить модуль Whisper для процессора. Проверьте установку.</translation>
+    </message>
+    <message>
         <source>Select a recording up to ten minutes long.</source>
         <translation>Выберите запись длительностью до десяти минут.</translation>
     </message>

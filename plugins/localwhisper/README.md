@@ -1,9 +1,19 @@
 # Local Whisper
 
 Enable **Local Whisper** under Settings → Plugins. Open its settings to choose
-a multilingual model. Tiny is the default (78 MB), Base uses 148 MB and Small
-uses 488 MB. Inference also requires additional RAM. Language detection is
-enabled by default. Turn it off to request the system language instead.
+a multilingual model. Tiny is the default. Each version is downloaded and
+removed independently. Quantized versions use less storage and can affect
+speed and recognition accuracy. Inference requires additional RAM.
+
+| Model | Original | Q5_1 | Q8_0 |
+| --- | ---: | ---: | ---: |
+| Tiny | 78 MB | 32 MB | 44 MB |
+| Base | 148 MB | 60 MB | 82 MB |
+| Small | 488 MB | 190 MB | 264 MB |
+
+Language detection is enabled by default. Turn it off to request the system
+language instead. The bundled engine reuses the first audio window encoded
+during detection when the offset and audio context match.
 
 Use **Recognition context** to suggest spellings for dictation and audio
 transcription. For example, “Собираем AnyKeep через CMake. Проверяем QML
@@ -44,11 +54,12 @@ mode. Use `ANYKEEP_PLUGIN_ENABLE_localwhisper=ON` to require it or OFF to omit i
 
 Bundled whisper.cpp and ggml use compiler optimization even in Debug with
 GCC and Clang using GNU-style flags. AnyKeep and plugin code retain their
-normal debug settings. On single-architecture x86-64 builds with GCC or
-GNU-style Clang, portable builds include ggml's optional llamafile matrix
-kernel. It runs only when the CPU and OS support AVX2, FMA and F16C.
-Unsupported processors and matrix shapes use ggml's baseline implementation.
-No extra shared library is needed.
+normal debug settings. Portable x86-64 desktop packages for Linux, Windows
+and Intel macOS include a baseline GGML CPU module and optimized AVX2,
+AVX2 with AVX-VNNI (on supported compilers) and AVX-512 modules. Keep the
+installed `whisper-cpu` directory beside the plugin. The first recognition
+job checks OS vector support and lets GGML validate CPU features before
+initializing a module. The log reports the selected variant.
 
 For a local build on the machine that will run it,
 configure with `-DANYKEEP_WHISPER_NATIVE=ON` to allow ggml to use the build

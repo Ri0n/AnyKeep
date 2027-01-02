@@ -18,6 +18,11 @@
 #include <whisper.h>
 
 namespace AnyKeep {
+#ifdef ANYKEEP_WHISPER_DISPATCH
+namespace LocalSpeech {
+bool ensureCpuBackend();
+}
+#endif
 namespace {
 using namespace LocalSpeech;
 
@@ -127,6 +132,10 @@ private:
     static Result run(const ModelSpec &model, const QVector<float> &samples, const QByteArray &language,
                       const QByteArray &prompt)
     {
+#ifdef ANYKEEP_WHISPER_DISPATCH
+        if (!ensureCpuBackend())
+            return { {}, tr("Cannot load the Whisper CPU backend. Check the installation.") };
+#endif
         QElapsedTimer timer;
         timer.start();
         const auto &asset = model.files.first();

@@ -117,6 +117,16 @@ private slots:
         QCOMPARE(form->value(QStringLiteral("model")).toString(), initial);
         QVERIFY(!form->dirty());
 
+        // Persist a quantized selection, then restore the original before recognition.
+        const auto quantized = catalog.last().label == initial ? catalog.at(3).label : catalog.last().label;
+        QVERIFY(form->setValue(0, quantized));
+        QVERIFY(form->apply());
+        form.reset(settings->createSettingsController(nullptr));
+        QVERIFY(form);
+        QCOMPARE(form->value(QStringLiteral("model")).toString(), quantized);
+        QVERIFY(form->setValue(0, initial));
+        QVERIFY(form->apply());
+
         const auto promptKey = QStringLiteral("prompt");
         const auto context = QStringLiteral("Пишем на C++ и QML.\nAnyKeep, GitHub Actions, XMPP.");
         QCOMPARE(form->index(3).data(SettingsController::FieldTypeRole).toInt(), int(SettingsController::Multiline));
@@ -218,14 +228,22 @@ private slots:
     {
         const auto catalog = models();
         QCOMPARE(catalog.first().id, QStringLiteral("tiny"));
+        QSet<QString> expected;
+        for (const auto &name : { QStringLiteral("tiny"), QStringLiteral("base"), QStringLiteral("small") }) {
+            expected << name << name + QStringLiteral("-q5_1") << name + QStringLiteral("-q8_0");
+        }
         for (const auto &model : catalog) {
+            QVERIFY(expected.remove(model.id));
             QCOMPARE(model.baseUrl.scheme(), QStringLiteral("https"));
             QCOMPARE(model.files.size(), 1);
             const auto &file = model.files.first();
+            QCOMPARE(file.name, QStringLiteral("ggml-") + model.id + QStringLiteral(".bin"));
+            QVERIFY(file.maxBytes > 0);
             QCOMPARE(model.baseUrl.resolved(QUrl(file.name)).fileName(), file.name);
             QCOMPARE(QByteArray::fromHex(file.sha256).size(), 32);
             QCOMPARE(QByteArray::fromHex(file.sha256).toHex(), file.sha256);
         }
+        QVERIFY(expected.isEmpty());
     }
 };
 

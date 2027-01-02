@@ -21,7 +21,19 @@ inline QList<ModelSpec> models()
         whisper(QStringLiteral("base"), QStringLiteral("Whisper Base · 148 MB"),
                 QByteArrayLiteral("60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"), 148000000),
         whisper(QStringLiteral("small"), QStringLiteral("Whisper Small · 488 MB"),
-                QByteArrayLiteral("1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"), 490000000)
+                QByteArrayLiteral("1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"), 490000000),
+        whisper(QStringLiteral("tiny-q5_1"), QStringLiteral("Whisper Tiny Q5_1 · 32 MB"),
+                QByteArrayLiteral("818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7"), 32152673),
+        whisper(QStringLiteral("tiny-q8_0"), QStringLiteral("Whisper Tiny Q8_0 · 44 MB"),
+                QByteArrayLiteral("c2085835d3f50733e2ff6e4b41ae8a2b8d8110461e18821b09a15c40c42d1cca"), 43537433),
+        whisper(QStringLiteral("base-q5_1"), QStringLiteral("Whisper Base Q5_1 · 60 MB"),
+                QByteArrayLiteral("422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"), 59707625),
+        whisper(QStringLiteral("base-q8_0"), QStringLiteral("Whisper Base Q8_0 · 82 MB"),
+                QByteArrayLiteral("c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9"), 81768585),
+        whisper(QStringLiteral("small-q5_1"), QStringLiteral("Whisper Small Q5_1 · 190 MB"),
+                QByteArrayLiteral("ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"), 190085487),
+        whisper(QStringLiteral("small-q8_0"), QStringLiteral("Whisper Small Q8_0 · 264 MB"),
+                QByteArrayLiteral("49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f"), 264464607)
     };
 }
 
