@@ -337,7 +337,7 @@ runs:
         args=()
         if [[ '${{ inputs.abi }}' == arm64-v8a ]]; then
           ANDROID_NDK_ROOT="${{ steps.kit.outputs.ndk }}"
-          app_library=build/arm64-v8a/application.so
+          app_library=build/android-arm64-v8a/application.so
           args+=(--static)
         fi
         test -f "$app_library"

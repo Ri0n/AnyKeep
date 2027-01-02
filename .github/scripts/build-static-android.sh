@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-build=build/arm64-v8a
+build=build/android-arm64-v8a
 export PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
 python3 -m unittest discover -s .github/scripts -p 'test_inspect_android_apk.py'
 python3 -m unittest discover -s .github/scripts -p 'test_xmpp_qml_theme.py'
@@ -23,12 +23,17 @@ cmake -DCMAKE_TOOLCHAIN_FILE="$SDK/lib/cmake/Qt6/qt.toolchain.cmake" -S . -B "$b
   -DANYKEEP_QTKEYCHAIN_SDK_ROOT="$SDK/qtkeychain" -DANYKEEP_ALLOW_SOURCE_DEPENDENCY_FALLBACKS=ON \
   -DANYKEEP_BUILD_BUNDLED_QCA=ON -DANYKEEP_BUILD_BUNDLED_IRIS=ON -DBUILD_TESTING=OFF
 cmake --build "$build" --target anykeep_mobile --parallel 4
+if grep -Eq "/qmltooling/|libQt6(Widgets|Test|QuickControls2(FluentWinUI3|Imagine|Fusion|Universal))" "$build/app.map"; then
+  echo "::error::Unexpected desktop style or tooling in static APK"
+  exit 1
+fi
 ccache --show-stats
 for plugin in QAndroidIntegrationPlugin QTlsBackendOpenSSL QAndroidMediaPlugin QFFmpegMediaPlugin QtQuickControls2MaterialStylePlugin QtQuickControls2BasicStylePlugin QGifPlugin qca_ossl qca_cyrus_sasl; do
   grep -Fq "qt_static_plugin_${plugin}()" "$build/app.map" || { echo "Missing $plugin"; exit 1; }
 done
 app=$(find "$build" -name libanykeep_arm64-v8a.so -print -quit)
 llvm-strip --strip-unneeded "$app" -o "$build/application.so"
+stat --format="%s bytes in static application" "$build/application.so"
 llvm-readelf -d "$build/application.so" | grep NEEDED
 tools=$(find "$ANDROID_SDK_ROOT/build-tools" -name aapt | sort -V | tail -1)
 ndk="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
