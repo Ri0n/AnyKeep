@@ -606,8 +606,13 @@ TextArea {
     Connections {
         target: blockArea
         function onTextChanged() {
+            // A queued paint can run before the next highlighting pass. Its
+            // offsets belong to the previous text, even on same-length edits.
+            if (blockArea.spellingRanges.length)
+                blockArea.spellingRanges = []
+            if (editorMouseArea.hoveredPlainLinkInfo || editorMouseArea.hoveredRenderedLinkInfo)
+                editorMouseArea.clearPlainLinkHover()
             spellRefresh.restart()
-            plainLinkHoverCanvas.requestPaint()
         }
         function onSelectedTextChanged() {
             if (editorView.addressSelection)
@@ -1087,6 +1092,8 @@ TextArea {
                 return
 
             const info = editorMouseArea.hoveredPlainLinkInfo
+            if (info.start < 0 || info.end > blockArea.length)
+                return
             ctx.strokeStyle = blockArea.palette.link
             ctx.lineWidth = 1.5
             let segmentLeft = -1
@@ -1145,6 +1152,8 @@ TextArea {
                     ctx.lineWidth = 1.25
                     for (const range of blockArea.spellingRanges) {
                         const end = range.start + range.length
+                        if (range.start < 0 || end > blockArea.length)
+                            continue
                         let segmentLeft = -1
                         let segmentY = 0
                         for (let position = range.start; position < end; ++position) {

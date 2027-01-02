@@ -520,6 +520,10 @@ QVariantList EditorPlatformBackend::spellCheckRanges(QQuickTextDocument *documen
         for (const auto &range : block.layout()->formats()) {
             if (!range.format.property(SpellCheckFormatProperty).toBool())
                 continue;
+            // Layout formats may still describe the previous revision of this
+            // block. A spelling range must fit before its paragraph separator.
+            if (range.start < 0 || range.length <= 0 || range.length > block.length() - 1 - range.start)
+                continue;
             const int start = block.position() + range.start;
             if (visibleTextIsHref(start))
                 continue;
