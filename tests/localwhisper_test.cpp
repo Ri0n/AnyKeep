@@ -118,7 +118,7 @@ private slots:
         QVERIFY(!form->dirty());
 
         // Persist a quantized selection, then restore the original before recognition.
-        const auto quantized = catalog.last().label == initial ? catalog.at(3).label : catalog.last().label;
+        const auto quantized = catalog.at(3).label == initial ? catalog.at(4).label : catalog.at(3).label;
         QVERIFY(form->setValue(0, quantized));
         QVERIFY(form->apply());
         form.reset(settings->createSettingsController(nullptr));
@@ -232,12 +232,22 @@ private slots:
         for (const auto &name : { QStringLiteral("tiny"), QStringLiteral("base"), QStringLiteral("small") }) {
             expected << name << name + QStringLiteral("-q5_1") << name + QStringLiteral("-q8_0");
         }
+        expected << QStringLiteral("tiny-ru") << QStringLiteral("base-ru") << QStringLiteral("small-de-en-es-pl");
+        QSet<QString> files;
         for (const auto &model : catalog) {
             QVERIFY(expected.remove(model.id));
             QCOMPARE(model.baseUrl.scheme(), QStringLiteral("https"));
             QCOMPARE(model.files.size(), 1);
             const auto &file = model.files.first();
-            QCOMPARE(file.name, QStringLiteral("ggml-") + model.id + QStringLiteral(".bin"));
+            QVERIFY(!files.contains(file.name));
+            files.insert(file.name);
+            if (model.id == QStringLiteral("small-de-en-es-pl"))
+                QCOMPARE(file.name, QStringLiteral("ggml-whisper-small-iter2-f16.bin"));
+            else
+                QCOMPARE(file.name, QStringLiteral("ggml-") + model.id + QStringLiteral(".bin"));
+            const bool russian = model.id.endsWith(QStringLiteral("-ru"));
+            QCOMPARE(recognitionLanguage(model.id, true, QStringLiteral("de_DE")), russian ? "ru" : "auto");
+            QCOMPARE(recognitionLanguage(model.id, false, QStringLiteral("de_DE")), russian ? "ru" : "de");
             QVERIFY(file.maxBytes > 0);
             QCOMPARE(model.baseUrl.resolved(QUrl(file.name)).fileName(), file.name);
             QCOMPARE(QByteArray::fromHex(file.sha256).size(), 32);

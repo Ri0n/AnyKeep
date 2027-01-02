@@ -1,7 +1,7 @@
 # Local Whisper
 
 Enable **Local Whisper** under Settings → Plugins. Open its settings to choose
-a multilingual model. Tiny is the default. Each version is downloaded and
+a speech model. Multilingual Tiny is the default. Each version is downloaded and
 removed independently. Quantized versions use less storage and can affect
 speed and recognition accuracy. Inference requires additional RAM.
 
@@ -11,7 +11,22 @@ speed and recognition accuracy. Inference requires additional RAM.
 | Base | 148 MB | 60 MB | 82 MB |
 | Small | 488 MB | 190 MB | 264 MB |
 
-Language detection is enabled by default. Turn it off to request the system
+## Fine-tuned models
+
+- **Tiny · Русский** (78 MB) and **Base · Русский** (148 MB) always use the
+  Russian language token, independent of system locale and detection settings.
+  The GGML conversions of lutskivd/whisper-russian-finetune-v2 and
+  CheeLi03/whisper-base-rus-8 are hosted by wabisabisocial
+  ([Tiny](https://huggingface.co/wabisabisocial/whisper-tiny-russian-ggml),
+  [Base](https://huggingface.co/wabisabisocial/whisper-base-russian-ggml)).
+- **Small · DE/EN/ES/PL** (488 MB) is a [Jevvellabs fine-tune](https://huggingface.co/Jevvellabs/whisper-small-cs-de-en-es-pl)
+  for switching between German, English, Spanish and Polish.
+
+For Russian mixed with English terms, compare the Russian models with the
+original multilingual Small using the same recording and recognition context.
+Switching models preserves the language detection setting.
+
+Language detection is enabled by default for multilingual models. Turn it off to request the system
 language instead. The bundled engine reuses the first audio window encoded
 during detection when the offset and audio context match.
 

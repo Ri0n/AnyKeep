@@ -10057,8 +10057,8 @@ Encryption: end-to-end, key %4</source>
         <translation>Определять язык речи автоматически</translation>
     </message>
     <message>
-        <source>When disabled, use the system language.</source>
-        <translation>Если отключено, используется язык системы.</translation>
+        <source>Multilingual models use the system language when disabled. Russian models always use Russian.</source>
+        <translation>Если отключено, многоязычные модели используют язык системы. Русскоязычные модели всегда используют русский язык.</translation>
     </message>
 </context>
 <context>

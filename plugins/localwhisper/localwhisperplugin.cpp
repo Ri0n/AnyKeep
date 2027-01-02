@@ -40,8 +40,7 @@ class Job final : public SpeechRecognitionJob {
 public:
     Job(QObject *owner, ManagedModel *model, SpeechRecognitionAudio audio, const QString &language)
         : SpeechRecognitionJob(owner), model_(model), audio_(std::move(audio)),
-          language_(QSettings().value(detectKey, true).toBool() ? QByteArray("auto")
-                    : language.left(2).toLower().toLatin1()),
+          language_(recognitionLanguage(model->spec.id, QSettings().value(detectKey, true).toBool(), language)),
           prompt_(QSettings().value(promptKey).toString().trimmed().toUtf8())
     {
         QTimer::singleShot(0, this, &Job::start);
@@ -226,7 +225,7 @@ public:
     {
         QSettings settings;
         addField({ QStringLiteral("detect"), tr("Detect spoken language"),
-                   tr("When disabled, use the system language."), Boolean, settings.value(detectKey, true) });
+                   tr("Multilingual models use the system language when disabled. Russian models always use Russian."), Boolean, settings.value(detectKey, true) });
         addInstalledField();
         addField({ QStringLiteral("prompt"), tr("Recognition context"),
                    tr("Give examples of names and terms as you want them written. Leave empty for standard recognition."),
