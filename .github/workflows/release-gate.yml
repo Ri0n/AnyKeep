@@ -68,9 +68,10 @@ jobs:
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
+      packages: read
 
   extended-android:
-    # Standard CI already checks arm64 using the published QCA SDK.
+    # Standard CI already checks arm64 using static Qt.
     # Check the additional x86_64 ABI here; do not rebuild QCA sources.
     name: Extended Android / ${{ matrix.abi }} / SDK QCA
     needs: validate

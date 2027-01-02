@@ -169,6 +169,15 @@ else()
 endif()
 include(GNUInstallDirs)
 
+set(ANYKEEP_STATIC_ANDROID OFF)
+if(ANDROID AND ANYKEEP_BUILD_MOBILE)
+  get_target_property(_qt_core_type Qt6::Core TYPE)
+  if(_qt_core_type STREQUAL "STATIC_LIBRARY")
+    set(ANYKEEP_STATIC_ANDROID ON)
+    find_package(OpenSSL REQUIRED)
+  endif()
+endif()
+
 foreach(_anykeep_sdk_root IN ITEMS "${ANYKEEP_QCA_SDK_ROOT}" "${ANYKEEP_IRIS_SDK_ROOT}"
                                    "${ANYKEEP_QTKEYCHAIN_SDK_ROOT}")
   if(_anykeep_sdk_root)
@@ -289,16 +298,21 @@ endfunction()
 anykeep_plugin_mode(xmpppubsub _anykeep_xmpp_plugin_mode)
 if(NOT _anykeep_xmpp_plugin_mode STREQUAL "OFF")
   if(ANYKEEP_XMPP_BACKEND STREQUAL "IRIS")
-    # Iris and libanykeep must share one dynamic QCA runtime. Inspect the real
+    # A single Android DSO links the mobile core, bundled plugins and Iris
+    # against one static QCA. Separate library/plugin DSOs require shared QCA. Inspect the real
     # package target rather than the QCA 2 compatibility facade above.
     get_target_property(_anykeep_qca_type ${_anykeep_qca_native_target} TYPE)
     get_target_property(_anykeep_qca_definitions ${_anykeep_qca_native_target} INTERFACE_COMPILE_DEFINITIONS)
-    if(_anykeep_qca_type STREQUAL "STATIC_LIBRARY")
+    if(ANYKEEP_STATIC_ANDROID)
+      if(NOT _anykeep_qca_type STREQUAL "STATIC_LIBRARY" OR NOT ANYKEEP_QCA_IS_BUNDLED)
+        message(FATAL_ERROR "Static Android needs bundled QCA with OpenSSL and Cyrus SASL")
+      endif()
+    elseif(_anykeep_qca_type STREQUAL "STATIC_LIBRARY")
       message(FATAL_ERROR
               "The Iris backend requires shared QCA so AnyKeep and Iris use one QCA instance; "
               "${_anykeep_qca_native_target} is static")
     endif()
-    if(_anykeep_qca_definitions)
+    if(_anykeep_qca_definitions AND NOT ANYKEEP_STATIC_ANDROID)
       list(FIND _anykeep_qca_definitions "QCA_STATIC" _anykeep_qca_static_definition)
       if(NOT _anykeep_qca_static_definition EQUAL -1)
         message(FATAL_ERROR
@@ -373,6 +387,12 @@ if(NOT _anykeep_xmpp_plugin_mode STREQUAL "OFF")
     endif()
 
     if(TARGET Iris::Iris)
+      if(ANYKEEP_STATIC_ANDROID)
+        get_target_property(_iris_type Iris::Iris TYPE)
+        if(NOT _iris_type STREQUAL "STATIC_LIBRARY")
+          message(FATAL_ERROR "Static Android requires static Iris")
+        endif()
+      endif()
       anykeep_validate_iris_qca()
     endif()
   endif()

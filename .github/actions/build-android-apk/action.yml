@@ -46,8 +46,26 @@ inputs:
 runs:
   using: composite
   steps:
+    - uses: docker/login-action@v3
+      if: inputs.abi == 'arm64-v8a'
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ inputs.github-token }}
+    - uses: Ri0n/ci-toolkit/actions/setup-android-static@22a20396519890ae20e1e381b641af089c68e4d5
+      if: inputs.abi == 'arm64-v8a'
+      id: kit
+      with:
+        image-ref: ghcr.io/ri0n/ci-toolkit-android-static@sha256:43bf46ca703228189b4ecadb72ff2a519423e27c55f5381f8d7c4b65ef31b1a6
+    - uses: actions/cache@v4
+      if: inputs.abi == 'arm64-v8a'
+      with:
+        path: ~/.cache/ccache
+        key: ak-static-${{ steps.kit.outputs.key }}-${{ hashFiles('dependencies.lock.json') }}-${{ github.sha }}
+        restore-keys: ak-static-${{ steps.kit.outputs.key }}-${{ hashFiles('dependencies.lock.json') }}-
     # Keep the CMake version required by the NDK and Conan's zlib recipe.
     - name: Set up shared Android build environment
+      if: inputs.abi != 'arm64-v8a'
       uses: Ri0n/ci-toolkit/actions/setup-android@dcd0ccf65cf04d04e9e0ffe1ddfa4aacf002698a
       with:
         qt-version: ${{ inputs.qt-version }}
@@ -59,6 +77,7 @@ runs:
         accept-sdk-licenses: 'yes'
 
     - name: Download QCA/Iris SDKs
+      if: inputs.abi != 'arm64-v8a'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token }}
@@ -78,6 +97,7 @@ runs:
 
     # Use the exact modern Android KeyStore backend pinned in the lock.
     - name: Verify prebuilt QtKeychain SDK
+      if: inputs.abi != 'arm64-v8a'
       shell: ci-android {0}
       run: |
         set -euo pipefail
@@ -100,6 +120,7 @@ runs:
         test -f "$QT_ROOT_DIR/lib/libqt6keychain.a"
 
     - name: Install Conan for Android target dependencies
+      if: inputs.abi != 'arm64-v8a'
       shell: ci-android {0}
       run: |
         python3 -m venv "$RUNNER_TEMP/anykeep-conan"
@@ -107,6 +128,7 @@ runs:
         "$RUNNER_TEMP/anykeep-conan/bin/conan" --version
 
     - name: Provision Android OpenSSL
+      if: inputs.abi != 'arm64-v8a'
       shell: bash
       run: |
         set -euo pipefail
@@ -122,7 +144,7 @@ runs:
 
     - name: Identify Java for Gradle cache
       id: gradle-cache-jdk
-      shell: ci-android {0}
+      shell: bash
       run: |
         set -euo pipefail
         java -version
@@ -142,17 +164,11 @@ runs:
         restore-keys: |
           gradle-deps-v3-${{ runner.os }}-${{ runner.arch }}-jdk${{ steps.gradle-cache-jdk.outputs.version }}-qt${{ inputs.qt-version }}-apk-
 
-    - name: Configure and build APK
-      id: build-apk
-      shell: ci-android {0}
+    - name: Prepare verified Gradle wrapper
+      shell: ${{ inputs.abi == 'arm64-v8a' && 'bash' || 'ci-android {0}' }}
       run: |
         set -euo pipefail
-        export PATH="$RUNNER_TEMP/anykeep-conan/bin:$PATH"
-        python3 -m unittest discover -s .github/scripts -p 'test_xmpp_qml_theme.py'
-        python3 -m unittest discover -s .github/scripts -p 'test_inspect_android_apk.py'
-        qt_cmake=$(find "$QT_ROOT_DIR" -type f -name qt-cmake -print -quit)
-        test -x "$qt_cmake"
-
+        if [[ '${{ inputs.abi }}' == arm64-v8a ]]; then QT_ROOT_DIR="$RUNNER_TEMP/sdk"; fi
         # Use the wrapper version from the installed Qt SDK and verify its checksum,
         # while avoiding services.gradle.org redirects and no-retry defaults.
         # androiddeployqt overlays QT_ANDROID_PACKAGE_SOURCE_DIR onto its template.
@@ -202,6 +218,29 @@ runs:
         Path(sys.argv[2]).write_text("\n".join(lines) + "\n")
         PY
         grep -E '^(distributionUrl|distributionSha256Sum|networkTimeout|retries|retryBackOffMs)=' "$custom_wrapper"
+
+    - name: Build static Android APK
+      if: inputs.abi == 'arm64-v8a'
+      shell: bash
+      env:
+        ANDROID_NDK_ROOT: ${{ steps.kit.outputs.ndk }}
+        SDK: ${{ steps.kit.outputs.root }}
+        CCACHE_MAXSIZE: 1G
+        CCACHE_COMPILERCHECK: content
+      run: bash .github/scripts/build-static-android.sh
+
+    - name: Configure and build APK
+      if: inputs.abi != 'arm64-v8a'
+      id: build-apk
+      shell: ci-android {0}
+      run: |
+        set -euo pipefail
+        export PATH="$RUNNER_TEMP/anykeep-conan/bin:$PATH"
+        python3 -m unittest discover -s .github/scripts -p 'test_xmpp_qml_theme.py'
+        python3 -m unittest discover -s .github/scripts -p 'test_inspect_android_apk.py'
+        qt_cmake=$(find "$QT_ROOT_DIR" -type f -name qt-cmake -print -quit)
+        test -x "$qt_cmake"
+
         qca_root="$PWD/qca-sdk"
         bundled_qca=OFF
         sdk_runtime=ON
@@ -278,7 +317,7 @@ runs:
         echo "app_library=$app_library" >> "$GITHUB_OUTPUT"
 
     - name: Sign and inspect APK
-      shell: ci-android {0}
+      shell: ${{ inputs.abi == 'arm64-v8a' && 'bash' || 'ci-android {0}' }}
       env:
         CI_ANDROID_ENV: ANYKEEP_SIGNING_KEYSTORE_BASE64 ANYKEEP_SIGNING_KEY_ALIAS ANYKEEP_SIGNING_STORE_PASSWORD ANYKEEP_SIGNING_KEY_PASSWORD ANYKEEP_ALLOW_DEBUG_SIGNING
         ANYKEEP_SIGNING_KEYSTORE_BASE64: ${{ inputs.signing-keystore-base64 }}
@@ -295,6 +334,12 @@ runs:
           : "${ANYKEEP_SIGNING_KEY_PASSWORD:?ANDROID_SIGNING_KEY_PASSWORD secret is required}"
         fi
         app_library="${{ steps.build-apk.outputs.app_library }}"
+        args=()
+        if [[ '${{ inputs.abi }}' == arm64-v8a ]]; then
+          ANDROID_NDK_ROOT="${{ steps.kit.outputs.ndk }}"
+          app_library=build/android-arm64-v8a/application.so
+          args+=(--static)
+        fi
         test -f "$app_library"
         readelf_tool="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
         strip_tool="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
@@ -310,4 +355,4 @@ runs:
         apk="${apks[0]}"
 
         bash .github/scripts/sign-android-apk.sh "$apk" "packages/AnyKeep-${{ inputs.abi }}.apk"
-        python3 .github/scripts/inspect-android-apk.py "packages/AnyKeep-${{ inputs.abi }}.apk" "${{ inputs.abi }}" "$app_library" --readelf "$readelf_tool" --strip-tool "$strip_tool"
+        python3 .github/scripts/inspect-android-apk.py "packages/AnyKeep-${{ inputs.abi }}.apk" "${{ inputs.abi }}" "$app_library" --readelf "$readelf_tool" --strip-tool "$strip_tool" "${args[@]}"

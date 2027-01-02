@@ -313,8 +313,27 @@ if(ANDROID)
   if(ANYKEEP_ANDROID_FORCE_XMPP_XML_LOG)
     target_compile_definitions(anykeep_mobile PRIVATE ANYKEEP_ANDROID_FORCE_XMPP_XML_LOG)
   endif()
-  include(AndroidOpenSSL)
-  anykeep_deploy_android_openssl(anykeep_mobile)
+  if(ANYKEEP_STATIC_ANDROID)
+    if(NOT TARGET anykeep_bundled_xmpppubsub)
+      message(FATAL_ERROR "The static Android build requires Private Notes")
+    endif()
+    # The static packager takes permissions from the deployment settings.
+    qt_add_android_permission(anykeep_mobile NAME android.permission.INTERNET)
+    qt_add_android_permission(anykeep_mobile NAME android.permission.ACCESS_NETWORK_STATE)
+    # Match androiddeployqt's implicit versionCode for the static packager.
+    set_property(TARGET anykeep_mobile PROPERTY QT_ANDROID_VERSION_CODE 1)
+    target_sources(anykeep_mobile PRIVATE "${QT6_INSTALL_PREFIX}/AndroidJni.cpp")
+    qt_import_plugins(anykeep_mobile
+      INCLUDE_BY_TYPE platforms Qt6::QAndroidIntegrationPlugin
+      INCLUDE_BY_TYPE tls Qt6::QTlsBackendOpenSSLPlugin
+      INCLUDE_BY_TYPE multimedia Qt6::QAndroidMediaPlugin Qt6::QFFmpegMediaPlugin)
+    target_link_options(anykeep_mobile PRIVATE
+      "-Wl,--gc-sections,--icf=safe,--version-script=${QT6_INSTALL_PREFIX}/android.map"
+      "-Wl,-Map=${CMAKE_BINARY_DIR}/app.map")
+  else()
+    include(AndroidOpenSSL)
+    anykeep_deploy_android_openssl(anykeep_mobile)
+  endif()
   if(COMMAND anykeep_configure_bundled_qca_android_plugins)
     anykeep_configure_bundled_qca_android_plugins(anykeep_mobile)
   endif()

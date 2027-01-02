@@ -37,6 +37,19 @@ class ApkInventoryTests(unittest.TestCase):
             f"lib/{self.ABI}/libcrypto_3.so",
         ]
 
+    def test_static_requires_one_application_and_only_system_dependencies(self):
+        self.make_apk(excluded=self.plugins)
+        with patch.object(inspector.subprocess, "check_output", return_value="(NEEDED) [libc.so]") as elf:
+            def inspect():
+                return inspector.inspect_apk(self.apk, self.ABI, self.linked_elf, "readelf", static=True)
+            self.assertIn("Single application ELF", inspect())
+            elf.return_value += "\n(NEEDED) [libcrypto_3.so]"
+            with self.assertRaisesRegex(ValueError, "Invalid static"):
+                inspect()
+            self.make_apk()
+            with self.assertRaisesRegex(ValueError, "one native library"):
+                inspect()
+
     def make_apk(self, *, excluded=(), included=()):
         with zipfile.ZipFile(self.apk, "w") as archive:
             archive.writestr(self.app_name, self.app_bytes)

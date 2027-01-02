@@ -33,11 +33,10 @@ set(ANYKEEP_BUNDLED_QCA_JOBS
     "${_qca_detected_jobs}"
     CACHE STRING "Parallel jobs used to build bundled QCA")
 
-# QCA is built exactly once by AnyKeep. The QXmpp backend may use a static
-# QCA3, while the Iris backend requires one shared QCA3 instance so libanykeep
-# and Iris never carry independent QCA runtimes.
+# Iris and AnyKeep share one QCA instance. Only a single application DSO
+# can embed both Iris and QCA without a shared QCA runtime.
 set(_qca_build_shared OFF)
-if(ANYKEEP_XMPP_BACKEND STREQUAL "IRIS")
+if(ANYKEEP_XMPP_BACKEND STREQUAL "IRIS" AND NOT ANYKEEP_STATIC_ANDROID)
   set(_qca_build_shared ON)
 endif()
 set(ANYKEEP_BUNDLED_QCA_SHARED ${_qca_build_shared})
@@ -55,7 +54,7 @@ set(_qca_providers ossl cyrus-sasl)
 set(_qca_dependencies)
 if(WIN32)
   set(_qca_providers wincrypto wingss cyrus-sasl)
-elseif(ANDROID)
+elseif(ANDROID AND NOT ANYKEEP_STATIC_ANDROID)
   include(AndroidOpenSSL)
 else()
   if(NOT TARGET OpenSSL::Crypto OR NOT TARGET OpenSSL::SSL)
@@ -156,6 +155,13 @@ set(_qca_cmake_args
     "-DANDROID_PLATFORM=${ANDROID_PLATFORM}"
     "-DANDROID_NDK=${ANDROID_NDK}"
     "-DOSX_FRAMEWORK=OFF")
+
+if(ANYKEEP_STATIC_ANDROID)
+  list(APPEND _qca_cmake_args "-DANDROID_STL=c++_static" "-DQCA_ANDROID_OPENSSL_FETCH=OFF"
+       "-DQCA_VERSION=${ANYKEEP_DEP_QCA_TAG}" "-DWITH_ossl_PLUGIN=yes"
+       "-DCMAKE_CXX_COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}"
+       "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}")
+endif()
 
 set(_qca_patch_args)
 if(UNIX AND NOT APPLE AND _qca_build_shared AND NOT ANYKEEP_QCA_SOURCE_DIR)

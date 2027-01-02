@@ -465,9 +465,12 @@ jobs:
           github-token: ${{ github.token }}
 
   # The everyday CI validates the Android release configuration once.
-  # Additional ABI and source-QCA builds run in release-gate.yml.
+  # The release gate separately checks x86_64 with shared Qt.
   android:
-    name: Android / arm64-v8a / SDK QCA APK
+    permissions:
+      contents: read
+      packages: read
+    name: Android / arm64-v8a / static APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -490,6 +493,29 @@ jobs:
           qca-tag: ${{ env.QCA_TAG }}
           iris-tag: ${{ env.IRIS_TAG }}
           github-token: ${{ github.token }}
+
+      - name: Prepare Android emulator
+        run: |
+          python3 -m pip install Pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch signed ARM64 APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: bash .github/scripts/smoke-static-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-startup
+          path: startup.png
+          if-no-files-found: ignore
+          retention-days: 3
 
   macos:
     name: macOS / ${{ matrix.arch }} / osxcross
@@ -582,6 +608,9 @@ jobs:
   # A branch-scoped installable preview, produced only after *all* CI jobs
   # succeed. Keep release/nightly packaging separate from an unmerged PR.
   android-preview-package:
+    permissions:
+      contents: read
+      packages: read
     name: Android preview package / ${{ matrix.abi }}
     if: ${{ github.event_name == 'pull_request' && github.head_ref == 'fix/android-audio-transcript-layout-20261115' }}
     needs: [package-plan-check, windows, linux, debian13-package, android, macos]
