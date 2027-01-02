@@ -62,50 +62,46 @@ private slots:
             return form->index(0).data(SettingsController::FieldActionRole).toMap();
         };
         const auto initial = form->value(QStringLiteral("model")).toString();
-        const auto &target = models().at(initial == models().first().label ? 1 : 0);
+        const auto catalog = models();
+        const auto &target = catalog.at(initial == catalog.first().label ? 1 : 0);
+        const auto pathToModel = QDir(target.directory).filePath(target.files.first().name);
         QVERIFY(form->setValue(0, target.label));
         const auto idle = action();
         QVERIFY(!idle.value(QStringLiteral("text")).toString().isEmpty());
         QVERIFY(idle.value(QStringLiteral("enabled")).toBool());
-        if (!QFileInfo(target.path()).isFile()) {
+        if (!QFileInfo(pathToModel).isFile()) {
             // Cancel before the queued start so no network request is made.
             form->fieldActionRequested(0);
             const auto fraction = [&] { return form->index(0).data(SettingsController::FieldProgressRole); };
             QCOMPARE(fraction().toDouble(), -1.0);
             const auto cancel = action();
             QVERIFY(cancel != idle);
-            QPointer<SpeechRecognitionJob> transfer = instance->findChild<SpeechRecognitionJob *>();
-            QVERIFY(transfer);
             form.reset();
-            QVERIFY(transfer);
-            const auto progress = target.label + QStringLiteral(" 42%");
-            transfer->statusChanged(progress);
             form.reset(settings->createSettingsController(nullptr));
             QVERIFY(form);
             QCOMPARE(form->value(QStringLiteral("model")).toString(), initial);
             QVERIFY(!form->dirty());
+            QVERIFY(form->index(2).data(SettingsController::FieldValueRole).toString().contains(target.label));
+            QVERIFY(form->setValue(0, target.label));
             QCOMPARE(action(), cancel);
             QCOMPARE(fraction().toDouble(), -1.0);
-            QCOMPARE(form->index(0).data(SettingsController::DescriptionRole).toString(), progress);
-            QCOMPARE(instance->findChildren<SpeechRecognitionJob *>().size(), 1);
-            transfer->statusChanged(QStringLiteral("57%"));
-            QCOMPARE(form->index(0).data(SettingsController::DescriptionRole).toString(), QStringLiteral("57%"));
-            QVERIFY(form->setValue(0, target.label));
+            QVERIFY(form->index(0).data(SettingsController::DescriptionRole).toString().contains(target.label));
             form->fieldActionRequested(0);
             QCoreApplication::processEvents();
             QCOMPARE(action(), idle);
             QVERIFY(!fraction().isValid());
-            QVERIFY(!QFileInfo(target.path()).exists());
+            QVERIFY(!QFileInfo(pathToModel).exists());
 
             // Simulate another job completing while the form still shows Download.
             const auto installed = [&] {
                 return form->index(2).data(SettingsController::FieldValueRole).toString();
             };
             const auto before = installed();
-            QVERIFY(QDir().mkpath(QFileInfo(target.path()).absolutePath()));
-            QFile fixture(target.path());
+            QVERIFY(QDir().mkpath(QFileInfo(pathToModel).absolutePath()));
+            QFile fixture(pathToModel);
             QVERIFY(fixture.open(QIODevice::WriteOnly | QIODevice::NewOnly));
             const auto cleanup = qScopeGuard([&] { fixture.remove(); });
+            QCOMPARE(fixture.write("fixture"), 7);
             fixture.close();
             form->fieldActionRequested(0);
             QVERIFY(fixture.exists());
@@ -220,13 +216,15 @@ private slots:
 
     void catalog()
     {
-        QCOMPARE(byId(QStringLiteral("../invalid")).id, QStringLiteral("tiny"));
-        for (const auto &model : models()) {
-            QCOMPARE(model.url().scheme(), QStringLiteral("https"));
-            QCOMPARE(model.url().fileName(), model.fileName());
-            QCOMPARE(byId(model.id).sha256, model.sha256);
-            QCOMPARE(QByteArray::fromHex(model.sha256).size(), 32);
-            QCOMPARE(QByteArray::fromHex(model.sha256).toHex(), model.sha256);
+        const auto catalog = models();
+        QCOMPARE(catalog.first().id, QStringLiteral("tiny"));
+        for (const auto &model : catalog) {
+            QCOMPARE(model.baseUrl.scheme(), QStringLiteral("https"));
+            QCOMPARE(model.files.size(), 1);
+            const auto &file = model.files.first();
+            QCOMPARE(model.baseUrl.resolved(QUrl(file.name)).fileName(), file.name);
+            QCOMPARE(QByteArray::fromHex(file.sha256).size(), 32);
+            QCOMPARE(QByteArray::fromHex(file.sha256).toHex(), file.sha256);
         }
     }
 };

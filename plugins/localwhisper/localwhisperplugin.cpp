@@ -1,7 +1,6 @@
 #include "localwhisperplugin.h"
 #include "models.h"
-#include "common/modeldownload.h"
-#include "settingscontroller.h"
+#include "modelmanager.h"
 #include "speechpcm.h"
 
 #include <QAudioDecoder>
@@ -9,8 +8,9 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QFile>
-#include <QFileInfo>
+#include <QPointer>
 #include <QSettings>
 #include <QThread>
 #include <QTimer>
@@ -28,34 +28,19 @@ const auto detectKey = QStringLiteral("localwhisper/detect-language");
 struct Result {
     QString text;
     QString error;
-    bool invalidFile = false;
 };
 
 class Job final : public SpeechRecognitionJob {
     Q_DECLARE_TR_FUNCTIONS(AnyKeep::LocalWhisperJob)
 public:
-    Job(QObject *owner, QNetworkAccessManager *network, SpeechRecognitionAudio audio, const QString &language)
-        : SpeechRecognitionJob(owner), network_(network), audio_(std::move(audio)),
-          model_(byId(QSettings().value(modelKey).toString())),
+    Job(QObject *owner, ManagedModel *model, SpeechRecognitionAudio audio, const QString &language)
+        : SpeechRecognitionJob(owner), model_(model), audio_(std::move(audio)),
           language_(QSettings().value(detectKey, true).toBool() ? QByteArray("auto")
                     : language.left(2).toLower().toLatin1()),
           prompt_(QSettings().value(promptKey).toString().trimmed().toUtf8())
     {
         QTimer::singleShot(0, this, &Job::start);
     }
-
-    Job(QObject *owner, QNetworkAccessManager *network, const Model &model)
-        : SpeechRecognitionJob(owner), network_(network), model_(model), downloadOnly_(true)
-    {
-        QTimer::singleShot(0, this, [this] {
-            if (!stopped_)
-                download();
-        });
-    }
-
-    static QString downloadLabel(const Model &model) { return tr("Downloading %1…").arg(model.label); }
-
-    double downloadFraction() const { return downloadFraction_; }
 
     ~Job() override
     {
@@ -69,7 +54,6 @@ public:
         stopped_ = true;
         if (decoder_)
             decoder_->stop();
-        transfer_.cancel();
         if (worker_)
             worker_->requestInterruption();
     }
@@ -125,52 +109,30 @@ private:
         samples_ = pcm_.take();
         if (samples_.isEmpty())
             return fail(tr("No audio to recognize."));
-        if (QFileInfo(model_.path()).isFile())
-            recognize();
-        else
-            download();
-    }
-
-    void download()
-    {
-        attemptedDownload_ = true;
-        emit statusChanged(downloadLabel(model_));
-        if (stopped_)
-            return;
-        transfer_.start(*network_, model_.url(), model_.path(), model_.maxBytes, model_.sha256,
-                        [this](qint64 received, qint64 total) {
-            if (total > 0 && received >= 0) {
-                downloadFraction_ = qMin(1.0, double(received) / double(total));
-                emit statusChanged(tr("Downloading %1 — %2%").arg(model_.label).arg(received * 100 / total));
-            } else if (downloadFraction_ >= 0) {
-                downloadFraction_ = -1;
-                emit statusChanged(downloadLabel(model_));
-            }
-        }, [this](ModelDownload::Result result) {
-            switch (result) {
-            case ModelDownload::FolderError: return fail(tr("Cannot create the speech model folder."));
-            case ModelDownload::WriteError: return fail(tr("Cannot save the speech model."));
-            case ModelDownload::NetworkError: return fail(tr("Model download failed. Check the connection and try again."));
-            case ModelDownload::DigestError: return fail(tr("The downloaded model failed verification."));
-            case ModelDownload::Saved: break;
-            }
-            if (downloadOnly_) {
-                stopped_ = true;
-                emit finished({});
+        connect(model_, &ManagedModel::progressChanged, this, [this] {
+            if (!stopped_ && model_->downloading())
+                emit statusChanged(model_->status());
+        });
+        model_->ensure(this, [this](const QString &error) {
+            if (stopped_)
                 return;
-            }
+            if (!error.isEmpty())
+                return fail(error);
             recognize();
         });
+        if (!stopped_ && model_->downloading())
+            emit statusChanged(model_->status());
     }
 
-    static Result run(const Model &model, const QVector<float> &samples, const QByteArray &language,
+    static Result run(const ModelSpec &model, const QVector<float> &samples, const QByteArray &language,
                       const QByteArray &prompt)
     {
         QElapsedTimer timer;
         timer.start();
-        QFile file(model.path());
-        if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > model.maxBytes)
-            return { {}, tr("Cannot read the speech model."), true };
+        const auto &asset = model.files.first();
+        QFile file(QDir(model.directory).filePath(asset.name));
+        if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > asset.maxBytes)
+            return { {}, tr("Cannot read the speech model.") };
         const auto size = file.size();
         auto *mapped = file.map(0, size);
         if (!mapped)
@@ -216,184 +178,68 @@ private:
         auto result = std::make_shared<Result>();
         // A worker holds only value snapshots. Cancellation detaches the UI;
         // plugin shutdown waits for native code before unloading the library.
-        auto *thread = QThread::create([result, model = model_, samples = samples_, language = language_,
+        auto *thread = QThread::create([result, model = model_->spec, samples = samples_, language = language_,
                                         prompt = prompt_] {
             *result = run(model, samples, language, prompt);
         });
         worker_ = thread;
-        thread->setParent(parent());
-        connect(thread, &QThread::finished, thread, &QObject::deleteLater);
         connect(thread, &QThread::finished, this, [this, result] {
             worker_.clear();
             if (stopped_)
                 return;
-            if (result->invalidFile && !attemptedDownload_)
-                return download();
             if (!result->error.isEmpty())
                 return fail(result->error);
             stopped_ = true;
             emit finished(result->text);
         });
-        thread->start();
+        model_->startWorker(thread);
     }
 
-    QNetworkAccessManager *network_;
+    ManagedModel *model_;
     SpeechRecognitionAudio audio_;
-    Model model_;
     QByteArray language_;
     QByteArray prompt_;
     SpeechPcm pcm_;
     QVector<float> samples_;
     QBuffer source_;
     QAudioDecoder *decoder_ = nullptr;
-    ModelDownload transfer_;
     QPointer<QThread> worker_;
-    double downloadFraction_ = -1;
-    bool downloadOnly_ = false;
-    bool attemptedDownload_ = false;
     bool stopped_ = false;
 };
 
-class Preferences final : public SettingsController {
+class Preferences final : public ModelSettings {
     Q_DECLARE_TR_FUNCTIONS(AnyKeep::LocalWhisperSettings)
 public:
-    Preferences(QObject *parent, LocalWhisperPlugin *plugin) : SettingsController(parent), plugin_(plugin)
+    Preferences(QObject *parent, ModelManager *manager)
+        : ModelSettings(manager, tr("Speech model"),
+                        tr("Downloaded from Hugging Face on first use. Larger models need more memory. Audio stays on this device."),
+                        parent)
     {
         QSettings settings;
-        QVariantList choices;
-        for (const auto &model : models())
-            choices.append(model.label);
-        addField({ QStringLiteral("model"), tr("Speech model"),
-                   tr("Downloaded from Hugging Face on first use. Larger models need more memory. Audio stays on this device."),
-                   Choice, byId(settings.value(modelKey).toString()).label, choices });
         addField({ QStringLiteral("detect"), tr("Detect spoken language"),
                    tr("When disabled, use the system language."), Boolean, settings.value(detectKey, true) });
-        addField({ QStringLiteral("installed"), tr("Downloaded models"), {}, ReadOnly });
+        addInstalledField();
         addField({ QStringLiteral("prompt"), tr("Recognition context"),
                    tr("Give examples of names and terms as you want them written. Leave empty for standard recognition."),
                    Multiline, settings.value(promptKey, QString()).toString() });
-        status_ = plugin->downloadStatus();
-        refreshModels();
-        connect(plugin, &LocalWhisperPlugin::downloadProgress, this, [this](const QString &status) {
-            setStatus(status);
-            emit dataChanged(index(ModelRow), index(ModelRow), { FieldProgressRole });
-        });
-        connect(plugin, &LocalWhisperPlugin::downloadChanged, this, [this] {
-            setStatus(plugin_->downloadStatus());
-            emit dataChanged(index(ModelRow), index(ModelRow), { FieldProgressRole });
-            refreshModels();
-        });
-        connect(this, &SettingsController::fieldActionRequested, this, [this](int row) {
-            if (row != ModelRow || !plugin_)
-                return;
-            if (plugin_->downloading()) {
-                plugin_->cancelDownload();
-                return;
-            }
-            const auto *model = selected();
-            if (!model)
-                return;
-            // A first-use download may have completed since the button was rendered.
-            const bool installed = installed_.contains(model->label);
-            if (installed != QFileInfo(model->path()).isFile()) {
-                setStatus({});
-                refreshModels();
-                return;
-            }
-            if (installed) {
-                QFile file(model->path());
-                setStatus(file.remove() ? QString() : tr("Cannot delete the speech model: %1").arg(file.errorString()));
-                refreshModels();
-                return;
-            }
-            plugin_->startDownload(model->id);
-        });
-        connect(this, &SettingsController::dataChanged, this,
-                [this](const QModelIndex &first, const QModelIndex &, const QList<int> &roles) {
-            if (first.row() == ModelRow && roles.contains(FieldValueRole)) {
-                if (!plugin_ || !plugin_->downloading())
-                    setStatus({});
-                refreshModels();
-            }
-        });
-    }
-
-    QVariant data(const QModelIndex &idx, int role) const override
-    {
-        if (idx.row() == ModelRow && role == FieldProgressRole && plugin_ && plugin_->downloading())
-            return plugin_->downloadFraction();
-        if (idx.row() == ModelRow && role == FieldActionRole) {
-            const auto *model = selected();
-            const bool installed = model && installed_.contains(model->label);
-            const auto label = installed ? tr("Delete") : tr("Download");
-            return QVariantMap {
-                { QStringLiteral("text"), plugin_ && plugin_->downloading() ? tr("Cancel download") : label },
-                { QStringLiteral("enabled"), plugin_ && (plugin_->downloading() || model) }
-            };
-        }
-        if (idx.row() == ModelRow && role == DescriptionRole && !status_.isEmpty())
-            return status_;
-        if (idx.row() == InstalledRow && role == FieldValueRole)
-            return installed_.isEmpty() ? tr("None yet") : installed_.join(QLatin1Char('\n'));
-        return SettingsController::data(idx, role);
     }
 
 private:
-    enum { ModelRow, DetectRow, InstalledRow };
-    QPointer<LocalWhisperPlugin> plugin_;
-    QString status_;
-    QStringList installed_;
-
-    const Model *selected() const
+    bool applyValues(const QVariantMap &values, QString *error) override
     {
-        const auto label = value(QStringLiteral("model")).toString();
-        for (const auto &model : models())
-            if (model.label == label)
-                return &model;
-        return nullptr;
-    }
-
-    void refreshModels()
-    {
-        QStringList installed;
-        for (const auto &model : models())
-            if (QFileInfo(model.path()).isFile())
-                installed.append(model.label);
-        if (installed_ != installed) {
-            installed_ = installed;
-            emit dataChanged(index(InstalledRow), index(InstalledRow), { FieldValueRole });
-        }
-        refreshAction();
-    }
-
-    void refreshAction() { emit dataChanged(index(ModelRow), index(ModelRow), { FieldActionRole }); }
-
-    void setStatus(const QString &status)
-    {
-        if (status_ == status)
-            return;
-        status_ = status;
-        emit dataChanged(index(ModelRow), index(ModelRow), { DescriptionRole });
-    }
-
-    bool applyValues(const QVariantMap &values, QString *) override
-    {
-        for (const auto &model : models()) {
-            if (model.label != values.value(QStringLiteral("model")).toString())
-                continue;
-            QSettings settings;
-            settings.setValue(modelKey, model.id);
-            settings.setValue(promptKey, values.value(QStringLiteral("prompt")).toString());
-            settings.setValue(detectKey, values.value(QStringLiteral("detect")).toBool());
-            return true;
-        }
-        return false;
+        if (!ModelSettings::applyValues(values, error))
+            return false;
+        QSettings settings;
+        settings.setValue(promptKey, values.value(QStringLiteral("prompt")).toString());
+        settings.setValue(detectKey, values.value(QStringLiteral("detect")).toBool());
+        return true;
     }
 };
 
 } // namespace
 
-LocalWhisperPlugin::LocalWhisperPlugin(QObject *parent) : QObject(parent) {}
+LocalWhisperPlugin::LocalWhisperPlugin(QObject *parent)
+    : QObject(parent), manager_(new ModelManager(modelKey, LocalSpeech::models(), this)) {}
 LocalWhisperPlugin::~LocalWhisperPlugin() { shutdown(); }
 void LocalWhisperPlugin::setHost(PluginHostInterface *) {}
 bool LocalWhisperPlugin::initialize()
@@ -404,54 +250,13 @@ bool LocalWhisperPlugin::initialize()
 void LocalWhisperPlugin::shutdown()
 {
     active_ = false;
-    cancelDownload();
     for (auto *job : findChildren<SpeechRecognitionJob *>(QString(), Qt::FindDirectChildrenOnly))
         job->cancel();
-    for (auto *thread : findChildren<QThread *>(QString(), Qt::FindDirectChildrenOnly)) {
-        thread->requestInterruption();
-        thread->wait();
-    }
+    manager_->shutdown();
 }
 QString LocalWhisperPlugin::tooltip() const { return tr("Offline speech recognition without an API key"); }
 QUrl LocalWhisperPlugin::settingsComponent() const { return QUrl(QStringLiteral("qrc:/qml/SettingsForm.qml")); }
-SettingsController *LocalWhisperPlugin::createSettingsController(QObject *parent) { return new Preferences(parent, this); }
-
-void LocalWhisperPlugin::startDownload(const QString &modelId)
-{
-    if (download_)
-        return;
-    const auto model = LocalSpeech::byId(modelId);
-    if (model.id != modelId || QFileInfo(model.path()).isFile())
-        return;
-    auto *job = new Job(this, &network_, model);
-    download_ = job;
-    downloadFraction_ = -1;
-    downloadStatus_ = Job::downloadLabel(model);
-    connect(job, &SpeechRecognitionJob::statusChanged, this, [this, job](const QString &status) {
-        downloadFraction_ = job->downloadFraction();
-        downloadStatus_ = status;
-        emit downloadProgress(status);
-    });
-    connect(download_, &SpeechRecognitionJob::failed, this, &LocalWhisperPlugin::finishDownload);
-    connect(download_, &SpeechRecognitionJob::finished, this, [this] { finishDownload({}); });
-    emit downloadChanged();
-}
-
-void LocalWhisperPlugin::cancelDownload()
-{
-    if (!download_)
-        return;
-    download_->cancel();
-    finishDownload({});
-}
-
-void LocalWhisperPlugin::finishDownload(const QString &error)
-{
-    download_->deleteLater();
-    download_ = nullptr;
-    downloadStatus_ = error;
-    emit downloadChanged();
-}
+SettingsController *LocalWhisperPlugin::createSettingsController(QObject *parent) { return new Preferences(parent, manager_); }
 
 bool LocalWhisperPlugin::isSpeechRecognitionReady() const { return active_; }
 SpeechRecognitionCapabilities LocalWhisperPlugin::speechRecognitionCapabilities() const
@@ -469,6 +274,6 @@ SpeechRecognitionUsageStats LocalWhisperPlugin::speechRecognitionUsageStats() co
 SpeechRecognitionJob *LocalWhisperPlugin::recognizeSpeech(const SpeechRecognitionAudio &audio,
                                                          const SpeechRecognitionRequest &request)
 {
-    return active_ ? new Job(this, &network_, audio, request.language) : nullptr;
+    return active_ ? new Job(this, manager_->current(), audio, request.language) : nullptr;
 }
 } // namespace AnyKeep

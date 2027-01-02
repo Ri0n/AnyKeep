@@ -1,9 +1,6 @@
 #ifndef LOCALWHISPERPLUGIN_H
 #define LOCALWHISPERPLUGIN_H
 
-#include <QNetworkAccessManager>
-#include <QPointer>
-
 #include "anykeepplugininterface.h"
 #include "bundledplugininterface.h"
 #include "settingsproviderinterface.h"
@@ -44,23 +41,8 @@ public:
     SpeechRecognitionJob         *recognizeSpeech(const SpeechRecognitionAudio   &audio,
                                                   const SpeechRecognitionRequest &request) override;
 
-    bool downloading() const { return download_ != nullptr; }
-    double downloadFraction() const { return downloadFraction_; }
-    QString downloadStatus() const { return downloadStatus_; }
-    void startDownload(const QString &modelId);
-    void cancelDownload();
-
-signals:
-    void downloadChanged();
-    void downloadProgress(const QString &status);
-
 private:
-    void finishDownload(const QString &error);
-
-    QNetworkAccessManager network_;
-    SpeechRecognitionJob *download_ = nullptr;
-    QString downloadStatus_;
-    double downloadFraction_ = -1;
+    class ModelManager *manager_;
     bool active_ = false;
 };
 

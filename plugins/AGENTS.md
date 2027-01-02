@@ -25,15 +25,20 @@ builds selected plugins as bundled static libraries.
 | `gemini` | `geminiplugin.*` | controller in `geminiplugin.cpp`, shared `SettingsForm.qml` | `pluginmetadata_test` |
 | `gnome` | `gnome.*` | none | `pluginmetadata_test` |
 | `kdeintegration` | `kdeintegration.*` | controller in `kdeintegration.cpp`, shared form | `pluginmetadata_test` |
-| `localwhisper` | `localwhisperplugin.*` | shared form, model catalog in `models.h` | `localwhisper_test` |
+| `localwhisper` | `localwhisperplugin.*` | `ModelSettings`, model catalog in `models.h` | `localwhisper_test` |
 | `macosx` | `macosx.*` | none | `pluginmetadata_test` |
 | `nextcloud` | `nextcloudplugin.*` | `nextcloudstorage.cpp`, shared form | `nextcloudcategory_test`, `nextcloudworker_test`, `nextcloudstorage_test` |
 | `openaiwhisper` | `openaiwhisperplugin.*` | controller in entry point, shared form | `pluginmetadata_test` |
-| `punctuation` | `punctuationplugin.*` | shared form, per-model downloads | `punctuation_test` |
+| `punctuation` | `punctuationplugin.*` | `ModelSettings`, model catalog in entry point | `punctuation_test` |
 | `spellchecker` | `spellcheckplugin.*` | `SpellcheckSettings.qml` and controller in entry point | `settingsqml_test`, `pluginmetadata_test` |
 | `tomboy` | `tomboyplugin.*` | none | `tomboyfolderoverlay_test`, `pluginmetadata_test` |
 | `yandex` | `yandexplugin.*` | `YandexSettings.qml`, `yandexsettingscontroller.*` | `yandexspeechutils_test` when Multimedia is available |
 | `xmpppubsub` | `xmppplugin.*` | `XmppSettings.qml`, `xmppsettingscontroller.*` | read `xmpppubsub/AGENTS.md` |
+
+Local inference plugins provide their own model catalogs and inference code.
+Use `libanykeep/modelmanager.h` for downloads, settings and file lifetime.
+Capture the selected model when a job starts and use `startWorker()` to
+keep its files in use until the worker exits.
 
 Read the plugin's scoped map before touching Nextcloud or XMPP. Test target
 availability follows optional Qt/provider dependencies in CMake.

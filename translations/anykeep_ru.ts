@@ -10045,22 +10045,6 @@ Encryption: end-to-end, key %4</source>
         <translation>Укажите примеры написания имён и терминов. Оставьте поле пустым для распознавания без подсказок.</translation>
     </message>
     <message>
-        <source>Delete</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>Cannot delete the speech model: %1</source>
-        <translation>Не удалось удалить модель распознавания речи: %1</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation>Скачать</translation>
-    </message>
-    <message>
-        <source>Cancel download</source>
-        <translation>Отменить скачивание</translation>
-    </message>
-    <message>
         <source>Speech model</source>
         <translation>Модель распознавания речи</translation>
     </message>
@@ -10075,14 +10059,6 @@ Encryption: end-to-end, key %4</source>
     <message>
         <source>When disabled, use the system language.</source>
         <translation>Если отключено, используется язык системы.</translation>
-    </message>
-    <message>
-        <source>Downloaded models</source>
-        <translation>Загруженные модели</translation>
-    </message>
-    <message>
-        <source>None yet</source>
-        <translation>Пока нет</translation>
     </message>
 </context>
 <context>
@@ -10106,30 +10082,6 @@ Encryption: end-to-end, key %4</source>
     <message>
         <source>No audio to recognize.</source>
         <translation>Нет звука для распознавания.</translation>
-    </message>
-    <message>
-        <source>Cannot create the speech model folder.</source>
-        <translation>Не удалось создать папку для моделей распознавания речи.</translation>
-    </message>
-    <message>
-        <source>Cannot save the speech model.</source>
-        <translation>Не удалось сохранить модель распознавания речи.</translation>
-    </message>
-    <message>
-        <source>Downloading %1…</source>
-        <translation>Загрузка %1…</translation>
-    </message>
-    <message>
-        <source>Downloading %1 — %2%</source>
-        <translation>Загрузка %1 — %2%</translation>
-    </message>
-    <message>
-        <source>Model download failed. Check the connection and try again.</source>
-        <translation>Не удалось скачать модель. Проверьте соединение и повторите попытку.</translation>
-    </message>
-    <message>
-        <source>The downloaded model failed verification.</source>
-        <translation>Загруженная модель не прошла проверку.</translation>
     </message>
     <message>
         <source>Cannot read the speech model.</source>
@@ -10174,16 +10126,8 @@ Encryption: end-to-end, key %4</source>
         <translation>Восстановление пунктуации в расшифровках речи на устройстве</translation>
     </message>
     <message>
-        <source>Downloading punctuation model…</source>
-        <translation>Загрузка модели пунктуации…</translation>
-    </message>
-    <message>
         <source>Punctuation model</source>
         <translation>Модель пунктуации</translation>
-    </message>
-    <message>
-        <source>Model status</source>
-        <translation>Состояние модели</translation>
     </message>
     <message>
         <source>Downloaded on first use. Text stays on this device.</source>
@@ -10198,12 +10142,54 @@ Encryption: end-to-end, key %4</source>
         <translation>PCS Multilingual · 47 языков · 234 МБ</translation>
     </message>
     <message>
-        <source>Downloaded</source>
-        <translation>Скачано</translation>
+        <source>Punctuation failed. Original text kept. Try downloading the model again.</source>
+        <translation>Не удалось восстановить пунктуацию. Исходный текст сохранён. Попробуйте скачать модель заново.</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::ManagedModel</name>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Загрузка %1…</translation>
     </message>
     <message>
-        <source>Not downloaded</source>
-        <translation>Не скачано</translation>
+        <source>Downloading %1 — %2%</source>
+        <translation>Загрузка %1 — %2%</translation>
+    </message>
+    <message>
+        <source>Cannot create the model folder.</source>
+        <translation>Не удалось создать папку для модели.</translation>
+    </message>
+    <message>
+        <source>Cannot save the model.</source>
+        <translation>Не удалось сохранить модель.</translation>
+    </message>
+    <message>
+        <source>Model download failed. Check the connection and try again.</source>
+        <translation>Не удалось скачать модель. Проверьте подключение и повторите попытку.</translation>
+    </message>
+    <message>
+        <source>The downloaded model failed verification.</source>
+        <translation>Скачанная модель не прошла проверку.</translation>
+    </message>
+    <message>
+        <source>Model download cancelled.</source>
+        <translation>Загрузка модели отменена.</translation>
+    </message>
+    <message>
+        <source>Cannot delete the model: %1</source>
+        <translation>Не удалось удалить модель: %1</translation>
+    </message>
+</context>
+<context>
+    <name>AnyKeep::ModelSettings</name>
+    <message>
+        <source>Downloaded models</source>
+        <translation>Скачанные модели</translation>
+    </message>
+    <message>
+        <source>None yet</source>
+        <translation>Пока нет</translation>
     </message>
     <message>
         <source>Cancel download</source>
@@ -10216,18 +10202,6 @@ Encryption: end-to-end, key %4</source>
     <message>
         <source>Download</source>
         <translation>Скачать</translation>
-    </message>
-    <message>
-        <source>Could not remove the punctuation model.</source>
-        <translation>Не удалось удалить модель пунктуации.</translation>
-    </message>
-    <message>
-        <source>Could not download or verify the punctuation model. Try again.</source>
-        <translation>Не удалось скачать или проверить модель пунктуации. Повторите попытку.</translation>
-    </message>
-    <message>
-        <source>Punctuation failed. Original text kept. Try downloading the model again.</source>
-        <translation>Не удалось восстановить пунктуацию. Исходный текст сохранён. Попробуйте скачать модель заново.</translation>
     </message>
 </context>
 </TS>

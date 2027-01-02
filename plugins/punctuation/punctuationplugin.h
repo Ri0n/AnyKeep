@@ -4,7 +4,6 @@
 #include "bundledplugininterface.h"
 #include "settingsproviderinterface.h"
 #include "speechrecognitionprovider.h"
-#include <QList>
 
 namespace AnyKeep {
 
@@ -29,7 +28,7 @@ public:
 
 private:
     bool active_ = false;
-    QList<class PunctuationModel *> models_;
+    class ModelManager *manager_;
 };
 
 } // namespace AnyKeep

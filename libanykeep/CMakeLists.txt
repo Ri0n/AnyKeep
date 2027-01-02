@@ -200,6 +200,7 @@ set(anykeep_CORE_SRCS
     speechaudiorecorder.cpp
     speechrecognitioncontroller.cpp
     spellcheckprovider.cpp
+    modelmanager.cpp
     settingscontroller.cpp
     storageiconimageprovider.cpp
     themediconimageprovider.cpp
@@ -295,6 +296,8 @@ set(anykeep_CORE_HDRS
     remotecachestore.h
     secureenvelope.h
     securekeystore.h
+    modelmanager.h
+    modeldownload_p.h
     settingscontroller.h
     settingsproviderinterface.h
     speechaudiorecorder.h

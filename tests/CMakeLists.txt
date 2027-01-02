@@ -1,6 +1,6 @@
 find_package(
   Qt6
-  COMPONENTS Test Xml
+  COMPONENTS Test Xml Network
   REQUIRED)
 
 add_library(anykeep_headless_test_init OBJECT headlesstestinit.cpp)
@@ -35,6 +35,10 @@ function(add_anykeep_test target)
   target_link_libraries(${target} PRIVATE anykeep Qt6::Test)
   register_anykeep_test(${target})
 endfunction()
+
+add_anykeep_test(modelmanager_test modelmanager_test.cpp)
+target_link_libraries(modelmanager_test PRIVATE Qt6::Network)
+set_tests_properties(modelmanager_test PROPERTIES LABELS "plugins")
 
 add_anykeep_test(punctuation_test punctuation_test.cpp)
 target_include_directories(punctuation_test PRIVATE ../plugins/punctuation)
@@ -353,11 +357,10 @@ find_package(Qt6 QUIET COMPONENTS Multimedia)
 if(TARGET Qt6::Multimedia)
   add_executable(localwhisper_test localwhisper_test.cpp)
   target_include_directories(localwhisper_test PRIVATE ../plugins/localwhisper)
-  target_link_libraries(localwhisper_test PRIVATE Qt6::Test Qt6::Multimedia)
+  target_link_libraries(localwhisper_test PRIVATE anykeep Qt6::Test Qt6::Multimedia)
   if(TARGET localwhisper)
     get_target_property(localwhisper_type localwhisper TYPE)
     if(localwhisper_type MATCHES "^(MODULE|SHARED)_LIBRARY$")
-      target_link_libraries(localwhisper_test PRIVATE anykeep)
       target_include_directories(localwhisper_test PRIVATE ../plugins)
       target_compile_definitions(localwhisper_test PRIVATE LOCAL_WHISPER_PATH="$<TARGET_FILE:localwhisper>")
       add_dependencies(localwhisper_test localwhisper)
