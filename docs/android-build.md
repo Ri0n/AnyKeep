@@ -19,11 +19,12 @@ Qt toolchain selected by `qt.toolchain_version`; Linux uses its system Qt. `QT_A
 ## Static ARM64 APK
 
 CI and packaging use the same digest-pinned ARM64 SDK as MatterLeast.
-The setup action extracts Qt 6.12.1, FFmpeg, OpenSSL, the JNI dispatcher and
-the patched Android QtKeychain. AnyKeep builds the locked Iris and QCA
-with OpenSSL and Cyrus SASL for Private Notes. The SDK's Android-only QCA
-provider lacks that combination. All mobile plugins, the application core
-and Iris share one QCA instance in the application library.
+The setup action extracts Qt 6.12.1, FFmpeg, OpenSSL, the JNI dispatcher,
+patched Android QtKeychain, QCA and Cyrus SASL. AnyKeep builds the locked
+Iris and links only the SDK's OpenSSL and Cyrus SASL providers for Private
+Notes. CI checks the QCA and SASL pins and rejects qca-android in the link
+map. All mobile plugins, the application core and Iris share one QCA
+instance in the application library.
 
 The static build links with section garbage collection and strips a copy
 of the application ELF for packaging. CI checks the link map, the exact
