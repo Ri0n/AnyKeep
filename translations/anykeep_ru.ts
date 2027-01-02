@@ -10122,6 +10122,22 @@ Encryption: end-to-end, key %4</source>
 <context>
     <name>AnyKeep::PunctuationPlugin</name>
     <message>
+        <source>Restore punctuation</source>
+        <translation>Восстанавливать пунктуацию</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Всегда</translation>
+    </message>
+    <message>
+        <source>Automatic skips transcripts that already contain punctuation.</source>
+        <translation>В автоматическом режиме текст с уже расставленными знаками препинания остаётся без изменений.</translation>
+    </message>
+    <message>
         <source>Local punctuation</source>
         <translation>Локальная пунктуация</translation>
     </message>

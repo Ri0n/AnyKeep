@@ -108,8 +108,13 @@ private slots:
         QVERIFY(provider);
         auto *lifecycle = qobject_cast<BundledPluginInterface *>(plugin);
         QVERIFY(lifecycle && lifecycle->initialize());
+        const auto formatted = QStringLiteral("Аниме - хороший стресс-тест. Музыка, фоновые звуки. Любопытно, что выдаст Small");
+        QVERIFY(!provider->restorePunctuation(formatted));
+        QVERIFY(!provider->restorePunctuation(QStringLiteral("Он спросил: «Как дела?»")));
+        QVERIFY(!provider->restorePunctuation(QStringLiteral("Привет, мир")));
+        QVERIFY(!provider->restorePunctuation(QStringLiteral("Готово.")));
         QVERIFY(!provider->restorePunctuation(QStringLiteral("English only")));
-        auto *job = provider->restorePunctuation(QStringLiteral("привет"));
+        auto *job = provider->restorePunctuation(QStringLiteral("стресс-тест Qt 6.8.2 на example.org занял 1,5 секунды"));
         QVERIFY(job);
         job->cancel();
         delete job;
@@ -132,6 +137,23 @@ private slots:
         const auto options = form->data(form->index(0), SettingsController::OptionsRole).toList();
         QVERIFY(!options.isEmpty());
         QCOMPARE(form->value(QStringLiteral("model")), options.first());
+        const auto modes = form->index(1).data(SettingsController::OptionsRole).toList();
+        QCOMPARE(modes.size(), 2);
+        const auto mode = QStringLiteral("mode");
+        QCOMPARE(form->value(mode), modes.first());
+        QVERIFY(form->setValue(1, modes.last()));
+        QVERIFY(!provider->restorePunctuation(formatted));
+        QVERIFY(form->apply());
+        form.reset(settings->createSettingsController(nullptr));
+        QCOMPARE(form->value(mode), modes.last());
+        job = provider->restorePunctuation(formatted);
+        QVERIFY(job);
+        job->cancel();
+        delete job;
+        QVERIFY(!provider->restorePunctuation(QStringLiteral("English only.")));
+        QVERIFY(form->setValue(1, modes.first()));
+        QVERIFY(form->apply());
+        QVERIFY(!provider->restorePunctuation(formatted));
         if (options.size() > 1) {
             QVERIFY(form->setValue(0, options.at(1)));
             form->reset();
@@ -141,6 +163,8 @@ private slots:
             QVERIFY(form->apply());
             form.reset(settings->createSettingsController(nullptr));
             QCOMPARE(form->value(QStringLiteral("model")), options.at(1));
+            QVERIFY(!provider->restorePunctuation(QStringLiteral("Hello! How are you")));
+            QVERIFY(!provider->restorePunctuation(QStringLiteral("你好。再见")));
             job = provider->restorePunctuation(QStringLiteral("hello how are you today"));
             QVERIFY(job);
             job->cancel();

@@ -3,6 +3,8 @@
 #include "modelmanager.h"
 #include "rupunct.h"
 
+#include <QRegularExpression>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
 #include <QTimer>
@@ -11,6 +13,16 @@
 namespace AnyKeep {
 namespace {
 const auto russianId = QStringLiteral("rupunct-small-v1");
+const auto alwaysKey = QStringLiteral("punctuation/always");
+
+bool alreadyPunctuated(const QString &text)
+{
+    // A transcript can end mid-sentence. Look for boundaries anywhere, but
+    // ignore dots inside versions and URLs, decimal commas and hyphens.
+    static const QRegularExpression boundary(QStringLiteral(
+        R"([。！？、，；]|[.!?…؟।]["'»”’)\]]*(?=\s|$)|\p{L}[,،;:](?=\s))"));
+    return boundary.match(text).hasMatch();
+}
 
 // Upstream manifest: ekhodzitsky/gigastt, PUNCT_FILES.
 const QList<ModelFile> russian = {
@@ -104,7 +116,21 @@ public:
         : ModelSettings(manager, PunctuationPlugin::tr("Punctuation model"),
                         PunctuationPlugin::tr("Downloaded on first use. Text stays on this device."), parent)
     {
+        const auto automatic = PunctuationPlugin::tr("Automatic");
+        const auto always = PunctuationPlugin::tr("Always");
+        addField({ QStringLiteral("mode"), PunctuationPlugin::tr("Restore punctuation"),
+                   PunctuationPlugin::tr("Automatic skips transcripts that already contain punctuation."),
+                   Choice, QSettings().value(alwaysKey, false).toBool() ? always : automatic, { automatic, always } });
         addInstalledField();
+    }
+
+private:
+    bool applyValues(const QVariantMap &values, QString *error) override
+    {
+        if (!ModelSettings::applyValues(values, error))
+            return false;
+        QSettings().setValue(alwaysKey, values.value(QStringLiteral("mode")).toString() == PunctuationPlugin::tr("Always"));
+        return true;
     }
 };
 } // namespace
@@ -137,6 +163,8 @@ SettingsController *PunctuationPlugin::createSettingsController(QObject *parent)
 SpeechRecognitionJob *PunctuationPlugin::restorePunctuation(const QString &text)
 {
     if (!active_ || text.trimmed().isEmpty())
+        return nullptr;
+    if (!QSettings().value(alwaysKey, false).toBool() && alreadyPunctuated(text))
         return nullptr;
     auto *model = manager_->current();
     if (model->spec.id == russianId && !RuPunct::applicable(text))

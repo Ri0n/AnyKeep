@@ -5,6 +5,12 @@ transcription. The plugin is off by default. Choose a model in its settings
 and apply the change. New jobs use the saved selection. Running jobs keep
 their original model.
 
+**Automatic** (default) passes through transcripts with sentence punctuation
+or clause separators such as a comma after a word. This check happens before
+downloading or running the model. **Always** processes every eligible
+transcript, including text already punctuated by the speech provider.
+Disable the plugin to turn restoration off.
+
 | Model | Download | Use |
 | --- | --- | --- |
 | [RUPunct Small INT8](https://huggingface.co/ekhodzitsky/rupunct-small-onnx) (MIT) | ~29 MB | Default for Russian. Skips transcripts without Russian letters. |
