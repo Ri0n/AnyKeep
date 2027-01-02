@@ -232,6 +232,7 @@ private slots:
         for (const auto &name : { QStringLiteral("tiny"), QStringLiteral("base"), QStringLiteral("small") }) {
             expected << name << name + QStringLiteral("-q5_1") << name + QStringLiteral("-q8_0");
         }
+        expected << QStringLiteral("large-v3-turbo-q5_0");
         expected << QStringLiteral("tiny-ru") << QStringLiteral("base-ru") << QStringLiteral("small-de-en-es-pl");
         QSet<QString> files;
         for (const auto &model : catalog) {

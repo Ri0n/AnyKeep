@@ -41,6 +41,8 @@ inline QList<ModelSpec> models()
                 QByteArrayLiteral("ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"), 190085487),
         whisper(QStringLiteral("small-q8_0"), QStringLiteral("Whisper Small Q8_0 · 264 MB"),
                 QByteArrayLiteral("49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f"), 264464607),
+        whisper(QStringLiteral("large-v3-turbo-q5_0"), QStringLiteral("Whisper Large v3 Turbo Q5_0 · 574 MB"),
+                QByteArrayLiteral("394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"), 574041195),
         { QStringLiteral("tiny-ru"), QStringLiteral("Whisper Tiny · Русский · 78 MB"), directory,
           QUrl(QStringLiteral("https://huggingface.co/wabisabisocial/whisper-tiny-russian-ggml/resolve/"
                               "75c2a9c14957f7eb47b984ebcb76bb9c36fe4808/")),

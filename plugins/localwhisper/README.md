@@ -11,6 +11,9 @@ speed and recognition accuracy. Inference requires additional RAM.
 | Base | 148 MB | 60 MB | 82 MB |
 | Small | 488 MB | 190 MB | 264 MB |
 
+**Large v3 Turbo Q5_0** is an additional multilingual download (574 MB).
+It uses the same language detection and recognition context settings as Small.
+
 ## Fine-tuned models
 
 - **Tiny · Русский** (78 MB) and **Base · Русский** (148 MB) always use the
