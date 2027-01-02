@@ -40,3 +40,8 @@ ndk="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
 if [[ ! -e "$ndk" ]]; then ln -s "$ANDROID_NDK_ROOT" "$ndk"; fi
 python3 "$SDK/package.py" "$SDK" "$build" "$build/android-build" "$(basename "$(dirname "$tools")")" src/mobile
 (cd "$build/android-build" && bash gradlew assembleRelease)
+apk="$build/android-build/build/outputs/apk/release/android-build-release-unsigned.apk"
+"$tools" dump permissions "$apk" | tee "$build/permissions.txt"
+for permission in INTERNET ACCESS_NETWORK_STATE RECORD_AUDIO; do
+  grep -Fq "name='android.permission.$permission'" "$build/permissions.txt"
+done

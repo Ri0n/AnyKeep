@@ -317,6 +317,9 @@ if(ANDROID)
     if(NOT TARGET anykeep_bundled_xmpppubsub)
       message(FATAL_ERROR "The static Android build requires Private Notes")
     endif()
+    # The static packager takes permissions from the deployment settings.
+    qt_add_android_permission(anykeep_mobile NAME android.permission.INTERNET)
+    qt_add_android_permission(anykeep_mobile NAME android.permission.ACCESS_NETWORK_STATE)
     # Match androiddeployqt's implicit versionCode for the static packager.
     set_property(TARGET anykeep_mobile PROPERTY QT_ANDROID_VERSION_CODE 1)
     target_sources(anykeep_mobile PRIVATE "${QT6_INSTALL_PREFIX}/AndroidJni.cpp")

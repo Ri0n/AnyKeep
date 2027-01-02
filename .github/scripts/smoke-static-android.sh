@@ -9,7 +9,7 @@ adb shell am start -W -n "$app/.AnyKeepActivity"
 for attempt in {1..30}; do
     sleep 2
     adb shell dumpsys window > windows.txt
-    if grep mCurrentFocus windows.txt | grep -F "$app/.AnyKeepActivity"; then
+    if grep -F mCurrentFocus= windows.txt | grep -F "$app/"; then
         # A splash window can gain focus even if QML fails to load.
         adb exec-out screencap -p > startup.png
         if python3 - <<'PY'
@@ -23,9 +23,12 @@ PY
             sleep 3
             adb shell pidof "$app"
             adb shell dumpsys window > windows.txt
-            grep mCurrentFocus windows.txt | grep -F "$app/.AnyKeepActivity"
+            grep -F mCurrentFocus= windows.txt | grep -F "$app/"
+            adb shell dumpsys activity activities > activity.txt
+            grep -E 'ResumedActivity|topResumedActivity|mResumedActivity' activity.txt | grep -F "$app/.AnyKeepActivity"
             exit 0
         fi
     fi
 done
+grep -F mCurrentFocus= windows.txt || true
 exit 1

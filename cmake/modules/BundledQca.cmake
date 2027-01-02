@@ -33,9 +33,8 @@ set(ANYKEEP_BUNDLED_QCA_JOBS
     "${_qca_detected_jobs}"
     CACHE STRING "Parallel jobs used to build bundled QCA")
 
-# QCA is built exactly once by AnyKeep. The QXmpp backend may use a static
-# QCA3, while the Iris backend requires one shared QCA3 instance so libanykeep
-# and Iris never carry independent QCA runtimes.
+# Iris and AnyKeep share one QCA instance. Only a single application DSO
+# can embed both Iris and QCA without a shared QCA runtime.
 set(_qca_build_shared OFF)
 if(ANYKEEP_XMPP_BACKEND STREQUAL "IRIS" AND NOT ANYKEEP_STATIC_ANDROID)
   set(_qca_build_shared ON)
