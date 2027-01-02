@@ -1,11 +1,17 @@
 #include "bundledplugininterface.h"
 #include "rupunct.h"
+#include "settingscontroller.h"
+#include "settingsproviderinterface.h"
 #include "speechrecognitioncontroller.h"
 #include "speechrecognitionprovider.h"
 
 #include <QPluginLoader>
-#include <QTest>
+#include <QSettings>
 #include <QSignalSpy>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+#include <memory>
 
 using namespace AnyKeep;
 
@@ -89,6 +95,12 @@ private slots:
 #ifdef PUNCTUATION_PATH
     void loadPlugin()
     {
+        QTemporaryDir config;
+        QVERIFY(config.isValid());
+        QStandardPaths::setTestModeEnabled(true);
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, config.path());
+        QCoreApplication::setOrganizationName(QStringLiteral("AnyKeepTests"));
         QPluginLoader loader(QString::fromUtf8(PUNCTUATION_PATH));
         auto *plugin = loader.instance();
         QVERIFY2(plugin, qPrintable(loader.errorString()));
@@ -112,6 +124,47 @@ private slots:
             QVERIFY(text.contains(QStringLiteral("QML")));
             QVERIFY(text.contains(QRegularExpression(QStringLiteral("[.,?!]"))));
             delete job;
+        }
+        auto *settings = qobject_cast<SettingsProviderInterface *>(plugin);
+        QVERIFY(settings);
+        std::unique_ptr<SettingsController> form(settings->createSettingsController(nullptr));
+        QVERIFY(form);
+        const auto options = form->data(form->index(0), SettingsController::OptionsRole).toList();
+        QVERIFY(!options.isEmpty());
+        QCOMPARE(form->value(QStringLiteral("model")), options.first());
+        if (options.size() > 1) {
+            QVERIFY(form->setValue(0, options.at(1)));
+            form->reset();
+            QCOMPARE(form->value(QStringLiteral("model")), options.first());
+            QVERIFY(form->setValue(0, options.at(1)));
+            QVERIFY(!provider->restorePunctuation(QStringLiteral("English only")));
+            QVERIFY(form->apply());
+            form.reset(settings->createSettingsController(nullptr));
+            QCOMPARE(form->value(QStringLiteral("model")), options.at(1));
+            job = provider->restorePunctuation(QStringLiteral("hello how are you today"));
+            QVERIFY(job);
+            job->cancel();
+            delete job;
+            if (qEnvironmentVariableIsSet("ANYKEEP_TEST_PCS")) {
+                const auto input = QStringLiteral("hello how are you today I use Qt and QML with C++  ").repeated(16);
+                job = provider->restorePunctuation(input);
+                QVERIFY(job);
+                QSignalSpy success(job, &SpeechRecognitionJob::finished);
+                QSignalSpy failure(job, &SpeechRecognitionJob::failed);
+                QVERIFY(form->setValue(0, options.first()));
+                QVERIFY(form->apply());
+                QTRY_VERIFY_WITH_TIMEOUT(!success.isEmpty() || !failure.isEmpty(), 300000);
+                QVERIFY(failure.isEmpty());
+                auto output = success.first().first().toString();
+                QVERIFY(output.contains(QRegularExpression(QStringLiteral("[.,?!]"))));
+                QCOMPARE(output.count(QStringLiteral("QML")), 16);
+                QCOMPARE(output.count(QStringLiteral("C++")), 16);
+                output.remove(QRegularExpression(QStringLiteral("[.,?!;]")));
+                QCOMPARE(output.toLower(), input.toLower());
+                delete job;
+            }
+        } else {
+            QVERIFY2(!qEnvironmentVariableIsSet("ANYKEEP_TEST_PCS"), "PCS needs SentencePiece");
         }
         lifecycle->shutdown();
     }

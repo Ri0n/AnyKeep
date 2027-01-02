@@ -10170,16 +10170,32 @@ Encryption: end-to-end, key %4</source>
         <translation>Локальная пунктуация</translation>
     </message>
     <message>
-        <source>Restore punctuation in Russian speech on this device</source>
-        <translation>Восстановление пунктуации в русской речи на устройстве</translation>
+        <source>Restore punctuation in speech transcripts on this device</source>
+        <translation>Восстановление пунктуации в расшифровках речи на устройстве</translation>
     </message>
     <message>
         <source>Downloading punctuation model…</source>
         <translation>Загрузка модели пунктуации…</translation>
     </message>
     <message>
-        <source>Restores punctuation in Russian speech locally. Downloads on first use.</source>
-        <translation>Восстанавливает пунктуацию в русской речи на устройстве. Модель загрузится при первом использовании.</translation>
+        <source>Punctuation model</source>
+        <translation>Модель пунктуации</translation>
+    </message>
+    <message>
+        <source>Model status</source>
+        <translation>Состояние модели</translation>
+    </message>
+    <message>
+        <source>Downloaded on first use. Text stays on this device.</source>
+        <translation>Модель загрузится при первом использовании. Текст остаётся на устройстве.</translation>
+    </message>
+    <message>
+        <source>RUPunct Small · Russian · 29 MB</source>
+        <translation>RUPunct Small · Русский · 29 МБ</translation>
+    </message>
+    <message>
+        <source>PCS Multilingual · 47 languages · 234 MB</source>
+        <translation>PCS Multilingual · 47 языков · 234 МБ</translation>
     </message>
     <message>
         <source>Downloaded</source>

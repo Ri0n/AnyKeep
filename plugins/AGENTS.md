@@ -29,6 +29,7 @@ builds selected plugins as bundled static libraries.
 | `macosx` | `macosx.*` | none | `pluginmetadata_test` |
 | `nextcloud` | `nextcloudplugin.*` | `nextcloudstorage.cpp`, shared form | `nextcloudcategory_test`, `nextcloudworker_test`, `nextcloudstorage_test` |
 | `openaiwhisper` | `openaiwhisperplugin.*` | controller in entry point, shared form | `pluginmetadata_test` |
+| `punctuation` | `punctuationplugin.*` | shared form, per-model downloads | `punctuation_test` |
 | `spellchecker` | `spellcheckplugin.*` | `SpellcheckSettings.qml` and controller in entry point | `settingsqml_test`, `pluginmetadata_test` |
 | `tomboy` | `tomboyplugin.*` | none | `tomboyfolderoverlay_test`, `pluginmetadata_test` |
 | `yandex` | `yandexplugin.*` | `YandexSettings.qml`, `yandexsettingscontroller.*` | `yandexspeechutils_test` when Multimedia is available |

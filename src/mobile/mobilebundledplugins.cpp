@@ -58,7 +58,7 @@ void registerMobileBundledPlugins(BundledPluginRegistry &registry)
     PluginListSource::Entry punctuation;
     punctuation.id           = QStringLiteral("punctuation");
     punctuation.name         = PunctuationPlugin::tr("Local punctuation");
-    punctuation.description  = PunctuationPlugin::tr("Restore punctuation in Russian speech on this device");
+    punctuation.description  = PunctuationPlugin::tr("Restore punctuation in speech transcripts on this device");
     punctuation.versionText  = QStringLiteral("1.0.0");
     punctuation.iconSource   = QStringLiteral("qrc:/svg/microphone.svg");
     punctuation.loadPolicy   = PluginListSource::LP_Disabled;

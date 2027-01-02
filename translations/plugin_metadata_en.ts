@@ -129,9 +129,9 @@
             <translation>Local punctuation</translation>
         </message>
         <message id="plugin.punctuation.description">
-            <source>Restore punctuation in Russian speech on this device</source>
+            <source>Restore punctuation in speech transcripts on this device</source>
             <extracomment>punctuation plugin description</extracomment>
-            <translation>Restore punctuation in Russian speech on this device</translation>
+            <translation>Restore punctuation in speech transcripts on this device</translation>
         </message>
         <message id="plugin.yandex.name">
             <source>Yandex</source>
