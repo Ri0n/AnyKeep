@@ -11,6 +11,9 @@ grep -Fx "$(jq -r .qtkeychain.android_source.commit dependencies.lock.json)" "$S
 grep -Fx "$(jq -r .qt.toolchain_version dependencies.lock.json)" "$SDK/qtkeychain/QT-SDK-VERSION.txt"
 # MatterLeast uses qca-android. Private Notes needs qca-ossl and qca-cyrus-sasl
 # with the same QCA instance in Iris and the mobile core.
+# Prevent host OpenSSL private dependencies from leaking into the Android link.
+export PKG_CONFIG_LIBDIR="$SDK/lib/pkgconfig"
+unset PKG_CONFIG_PATH
 cmake -DCMAKE_TOOLCHAIN_FILE="$SDK/lib/cmake/Qt6/qt.toolchain.cmake" -S . -B "$build" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -Os -ffunction-sections -fdata-sections" \
   -DQT_HOST_PATH="$QT_ROOT_DIR" -DANDROID_STL=c++_static -DANDROID_PLATFORM=android-28 \
@@ -21,7 +24,7 @@ cmake -DCMAKE_TOOLCHAIN_FILE="$SDK/lib/cmake/Qt6/qt.toolchain.cmake" -S . -B "$b
   -DANYKEEP_BUILD_BUNDLED_QCA=ON -DANYKEEP_BUILD_BUNDLED_IRIS=ON -DBUILD_TESTING=OFF
 cmake --build "$build" --target anykeep_mobile --parallel 4
 ccache --show-stats
-for plugin in QAndroidIntegrationPlugin QTlsBackendOpenSSL QAndroidMediaPlugin QFFmpegMediaPlugin QtQuickControls2MaterialStylePlugin QtQuickControls2BasicStylePlugin qca_ossl qca_cyrus_sasl; do
+for plugin in QAndroidIntegrationPlugin QTlsBackendOpenSSL QAndroidMediaPlugin QFFmpegMediaPlugin QtQuickControls2MaterialStylePlugin QtQuickControls2BasicStylePlugin QGifPlugin qca_ossl qca_cyrus_sasl; do
   grep -Fq "qt_static_plugin_${plugin}()" "$build/app.map" || { echo "Missing $plugin"; exit 1; }
 done
 app=$(find "$build" -name libanykeep_arm64-v8a.so -print -quit)
