@@ -11,7 +11,7 @@ grep -Fx "$(jq -r .qtkeychain.android_source.commit dependencies.lock.json)" "$S
 grep -Fx "$(jq -r .qt.toolchain_version dependencies.lock.json)" "$SDK/qtkeychain/QT-SDK-VERSION.txt"
 # MatterLeast uses qca-android. Private Notes needs qca-ossl and qca-cyrus-sasl
 # with the same QCA instance in Iris and the mobile core.
-"$SDK/bin/qt-cmake" -S . -B "$build" -G Ninja \
+cmake -DCMAKE_TOOLCHAIN_FILE="$SDK/lib/cmake/Qt6/qt.toolchain.cmake" -S . -B "$build" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -Os -ffunction-sections -fdata-sections" \
   -DQT_HOST_PATH="$QT_ROOT_DIR" -DANDROID_STL=c++_static -DANDROID_PLATFORM=android-28 \
   -DOPENSSL_ROOT_DIR="$SDK" -DOPENSSL_USE_STATIC_LIBS=ON -DFFMPEG_DIR="$SDK" \

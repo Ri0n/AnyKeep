@@ -16,25 +16,24 @@ desktop floor because Qt is deployed with the APK/AAB. CI/packaging install the
 Qt toolchain selected by `qt.toolchain_version`; Linux uses its system Qt. `QT_ANDROID_MIN_SDK_VERSION` is set to 28 on `anykeep_mobile`.
 
 
-## Release APK size
+## Static ARM64 APK
 
-Android Release links `anykeep_mobile` with lld's `--strip-debug` option,
-removing DWARF sections as part of linking rather than modifying the generated
-`.so` afterward. A post-link `llvm-strip` command executed by CI was
-insufficient: after stripping the 107 MB ELF down to about 8 MB, Ninja relinked
-it when building Qt's `apk` target, and Qt deployed the unstripped binary.
+CI and packaging use the same digest-pinned ARM64 SDK as MatterLeast.
+The setup action extracts Qt 6.12.1, FFmpeg, OpenSSL, the JNI dispatcher and
+the patched Android QtKeychain. AnyKeep builds the locked Iris and QCA
+with OpenSSL and Cyrus SASL for Private Notes. The SDK's Android-only QCA
+provider lacks that combination. All mobile plugins, the application core
+and Iris share one QCA instance in the application library.
 
-The shared Android build action builds the `apk` target directly, then checks
-that the linked application ELF has no DWARF sections and is at most 32 MiB.
-It also checks that the packaged library's size matches that linked ELF, and
-rejects an APK larger than 140 MiB. The release-only linker option does not
-remove debug sections from Debug or RelWithDebInfo builds.
+The static build links with section garbage collection and strips a copy
+of the application ELF for packaging. CI checks the link map, the exact
+packaged ELF, system dependencies, a single native library (up to 112 MiB)
+and a 140 MiB APK limit. The emulator checks that the signed APK opens
+and renders content. See `.github/scripts/build-static-android.sh` for the
+CMake and Gradle steps.
 
-Gradle's `stripReleaseDebugSymbols` may still warn that it cannot locate the
-NDK provisioned outside the SDK's side-by-side `ndk/` directory. This does
-not affect the application ELF because lld has already removed its debug
-sections. Most Qt, Iris, QCA and FFmpeg libraries shipped by upstream/prebuilt
-packages are already stripped.
+The SDK only targets ARM64. x86_64 uses shared Qt and the existing 32 MiB
+application ELF limit. The same signing and APK size checks apply.
 
 ## APK signing in CI
 
@@ -59,40 +58,9 @@ after signing and passwords are passed through environment variables.
 
 ## Production Qt plugin pruning
 
-Android Release targets use `qt_import_plugins(anykeep_mobile EXCLUDE_BY_TYPE qmltooling)`
-to prevent the Qt QML debugger, inspector and profiler plugins from entering
-Release APKs. Debug configurations continue to allow QML debugging. Qt's platform, network/TLS, SVG/image formats, and multimedia
-plugins remain under the standard deployment mechanism. This is preferable to
-setting `QT_ANDROID_DEPLOYMENT_DEPENDENCIES`, which **replaces** all automatic
-Qt dependency discovery and could easily omit runtime dependencies.
-
-The CI script `.github/scripts/inspect-android-apk.py` audits each APK:
-it requires no QML tooling plugins, checks the critical platform/TLS/media
-and Material+Basic style plugins, compares the packaged AnyKeep ELF to the
-linked ELF, and logs a native library inventory with the size baseline from
-PR #142. The compiled material QML code still needs its Basic fallback.
-
-## Material-only Android Release packaging
-
-The Android Release CI package runs Qt's normal `qmlimportscanner` through
-`.github/scripts/filter-android-qml-imports.py`. This strips **only** QML import
-records belonging to the unused `QtQuick.Controls.Fusion`,
-`QtQuick.Controls.Imagine`, `QtQuick.Controls.Universal` and
-`QtQuick.Controls.FluentWinUI3` modules (and their `.impl` modules).
-The scanner still visits the original QML source, and `androiddeployqt`
-performs its ordinary native dependency resolution. Unlike manually deleting
-libraries from an APK or overriding `QT_ANDROID_DEPLOYMENT_DEPENDENCIES`,
-the deployment process retains control over the native startup library list.
-
-Material is Android's default and is also imported by `src/mobile/Main.qml`.
-Basic remains required as its Qt fallback; platform, SSL/TLS, SVG/image,
-multimedia and third-party libraries are unaffected. The APK inventory
-fails if any excluded style's native libraries are still included.
-
-This filter is currently attached to the CI Release packaging action, not Qt
-Creator Debug builds. The Android launch smoke test is still a necessary
-follow-up before treating the trimmed APK as generally deployable; presence
-checks alone cannot prove every dynamically loaded QML component works.
+Both builds exclude QML tooling and retain Material and Basic. The shared
+x86_64 build filters unused style imports before androiddeployqt. The
+ARM64 SDK already restricts Qt Quick Controls to these two styles.
 
 ## Qt Creator setup
 
@@ -141,35 +109,10 @@ desktop defaults to the storage-grouped tree.
 PTF is registered through the same core startup function on both platforms.
 Android plugin discovery uses the explicit bundled factory registry documented
 in [Android bundled plugin loading](mobile-plugin-loading.md). Nextcloud is
-always included. Android builds QCoro 0.13, QXmpp with OMEMO, libomemo-c 0.5.1
-and the protobuf-c runtime from source by default when suitable target packages
-are unavailable. QCA, QXmpp and Qt Network use the same per-ABI shared OpenSSL runtime
-(`libssl_3.so` and `libcrypto_3.so`), including source-built dependencies.
-No static OpenSSL archives are required. CI verifies the APK contains exactly
-one named runtime pair and checks the QCA OpenSSL provider's ELF dependencies
-with the NDK's `llvm-readelf`.
-The native dependency order is:
-
-```text
-Android OpenSSL -> QCA
-Android OpenSSL -> QXmpp + QXmpp OMEMO -> AnyKeep XMPP plugin
-protobuf-c runtime -> libomemo-c ---------^
-```
-
-The source-built native libraries use the active Android toolchain and ABI.
-OpenSSL is selected from `<Android SDK>/android_openssl/ssl_3/<ABI>` or from
-`ANYKEEP_ANDROID_OPENSSL_ROOT` when the bundle is installed elsewhere.
-XMPP Private Notes is included when the resulting build exposes
-`QXmpp::QXmpp`, `QXmpp::Omemo` and `QCoro::Core`; otherwise it is omitted at
-configure time. For offline builds, point `ANYKEEP_QCORO_SOURCE_DIR`,
-`ANYKEEP_QXMPP_SOURCE_DIR`, `ANYKEEP_OMEMO_C_SOURCE_DIR` and
-`ANYKEEP_PROTOBUF_C_SOURCE_DIR` to local source trees. The individual fallbacks
-can be disabled with `ANYKEEP_BUILD_BUNDLED_QCORO=OFF`,
-`ANYKEEP_BUILD_BUNDLED_QXMPP=OFF` or `ANYKEEP_BUILD_BUNDLED_OMEMO_C=OFF`.
-`QXmppOmemoQt6_DIR-NOTFOUND` may remain in CMakeCache when no system package is
-installed; it does not disable the bundled target chain. Gemini speech and
-OpenAI Whisper remain desktop plugins and are not linked into the Android
-application.
+always included. CI uses Iris for Private Notes on both ABIs.
+Shared Qt builds use the per-ABI OpenSSL runtime pair from
+`ANYKEEP_ANDROID_OPENSSL_ROOT`. The x86_64 APK audit verifies that the
+QCA OpenSSL provider links against the packaged pair.
 
 Android platform services currently provide:
 
