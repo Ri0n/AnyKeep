@@ -467,7 +467,10 @@ jobs:
   # The everyday CI validates the Android release configuration once.
   # Additional ABI and source-QCA builds run in release-gate.yml.
   android:
-    name: Android / arm64-v8a / SDK QCA APK
+    permissions:
+      contents: read
+      packages: read
+    name: Android / arm64-v8a / static APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -582,6 +585,9 @@ jobs:
   # A branch-scoped installable preview, produced only after *all* CI jobs
   # succeed. Keep release/nightly packaging separate from an unmerged PR.
   android-preview-package:
+    permissions:
+      contents: read
+      packages: read
     name: Android preview package / ${{ matrix.abi }}
     if: ${{ github.event_name == 'pull_request' && github.head_ref == 'fix/android-audio-transcript-layout-20261115' }}
     needs: [package-plan-check, windows, linux, debian13-package, android, macos]

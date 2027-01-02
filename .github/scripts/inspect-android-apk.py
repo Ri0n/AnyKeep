@@ -47,10 +47,10 @@ def verify_openssl_dependencies(archive, abi, readelf):
                 raise ValueError(f"{name}: unexpected OpenSSL dependencies {sorted(unexpected)}")
 
 
-def verify_application_elf(archive, main_name, linked_elf: Path, strip_tool=None):
+def verify_application_elf(archive, main_name, linked_elf: Path, strip_tool=None, static=False):
     linked_size = linked_elf.stat().st_size
     packaged_size = archive.getinfo(main_name).file_size
-    if max(linked_size, packaged_size) > 32 * 1024 * 1024:
+    if max(linked_size, packaged_size) > (112 if static else 32) * 1024 * 1024:
         raise ValueError("Release application library is unexpectedly large")
     packaged = archive.read(main_name)
     if packaged == linked_elf.read_bytes():
@@ -69,7 +69,7 @@ def verify_application_elf(archive, main_name, linked_elf: Path, strip_tool=None
     raise ValueError("Packaged AnyKeep library differs from the verified linked ELF")
 
 
-def inspect_apk(apk_path: Path, abi: str, linked_elf: Path, readelf=None, strip_tool=None) -> str:
+def inspect_apk(apk_path: Path, abi: str, linked_elf: Path, readelf=None, strip_tool=None, static=False) -> str:
     lib_prefix = f"lib/{abi}/"
     main_name = f"{lib_prefix}libanykeep_{abi}.so"
     with zipfile.ZipFile(apk_path) as archive:
@@ -82,7 +82,7 @@ def inspect_apk(apk_path: Path, abi: str, linked_elf: Path, readelf=None, strip_
         lib_map = {item.filename: item for item in libraries}
         if main_name not in lib_map:
             raise ValueError(f"Missing application library: {main_name}")
-        linked_size = verify_application_elf(archive, main_name, linked_elf, strip_tool)
+        linked_size = verify_application_elf(archive, main_name, linked_elf, strip_tool, static)
 
         # Only the expected ABI is allowed; no accidental universal APK.
         other_abi_libs = [
@@ -115,6 +115,23 @@ def inspect_apk(apk_path: Path, abi: str, linked_elf: Path, readelf=None, strip_
         if unexpected:
             raise ValueError(f"Unused Qt Quick Controls style libraries still packaged: {unexpected}")
 
+        apk_size = apk_path.stat().st_size
+        if apk_size > 140 * 1024 * 1024:
+            raise ValueError("Release APK is unexpectedly large after stripping")
+        if static:
+            if len(libraries) != 1 or not readelf:
+                raise ValueError("Static Android requires one native library and ELF inspection")
+            dynamic = subprocess.check_output([readelf, "-d", str(linked_elf)], text=True)
+            needed = set(re.findall(r"\(NEEDED\).*?\[(.*?)\]", dynamic))
+            allowed = {"lib" + name + ".so" for name in (
+                "android", "log", "c", "dl", "m", "z", "EGL", "GLESv2", "GLESv3",
+                "aaudio", "jnigraphics", "mediandk", "OpenSLES")}
+            if "libc.so" not in needed or needed - allowed:
+                raise ValueError(f"Invalid static Android dependencies: {sorted(needed)}")
+            return (f"### Static Android APK inventory: {abi}\n\n"
+                    f"- APK: {apk_size:,} bytes\n- Single application ELF: {linked_size:,} bytes\n"
+                    f"- System dependencies: {', '.join(sorted(needed))}\n")
+
         # These are runtime dependencies; stripping tooling must not eliminate
         # the Android platform, TLS, Material style, or multimedia support.
         required = (
@@ -133,10 +150,6 @@ def inspect_apk(apk_path: Path, abi: str, linked_elf: Path, readelf=None, strip_
         verify_openssl_inventory(libraries, lib_prefix)
         if readelf:
             verify_openssl_dependencies(archive, abi, readelf)
-
-        apk_size = apk_path.stat().st_size
-        if apk_size > 140 * 1024 * 1024:
-            raise ValueError("Release APK is unexpectedly large after stripping")
 
         styles = [
             item for item in libraries if "QtQuick_Controls_" in item.filename
@@ -177,9 +190,10 @@ def main() -> int:
     parser.add_argument("linked_elf", type=Path)
     parser.add_argument("--readelf", help="NDK llvm-readelf executable for dependency verification")
     parser.add_argument("--strip-tool", help="NDK llvm-strip executable used by Gradle")
+    parser.add_argument("--static", action="store_true")
     args = parser.parse_args()
     try:
-        report = inspect_apk(args.apk, args.abi, args.linked_elf, args.readelf, args.strip_tool)
+        report = inspect_apk(args.apk, args.abi, args.linked_elf, args.readelf, args.strip_tool, args.static)
     except (ValueError, OSError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         print(f"Android APK verification failed: {exc}", file=sys.stderr)
         return 1

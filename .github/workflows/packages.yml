@@ -445,6 +445,9 @@ jobs:
 
 
   android:
+    permissions:
+      contents: read
+      packages: read
     name: Android / ${{ matrix.abi }} APK
     needs: plan
     if: ${{ github.event_name != 'pull_request' && needs.plan.outputs.should_build == 'true' }}
